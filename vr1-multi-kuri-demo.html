@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR1 Digital Kuri Demo</title>
+<style>
+:root{--navy:#081c3b;--green:#123d2a;--gold:#d7b56d;--bg:#eef3f9;--card:#fff;--ink:#16223a;--muted:#64748b;--purple:#6b21d8}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#081c3b,#123d2a);font-family:system-ui,-apple-system,sans-serif;color:var(--ink);min-height:100vh}
+.wrap{max-width:1050px;margin:auto;padding:18px}.brand{color:#fff;text-align:center;padding:12px}.brand h1{margin:5px;color:var(--gold);font-size:28px}.brand p{margin:0;color:#dbe7f5}
+.panel{background:var(--card);border-radius:22px;padding:20px;margin:12px auto;box-shadow:0 14px 40px #0003;max-width:800px}.hidden{display:none!important}
+h2,h3{margin-top:0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}.kuri{border:1px solid #d9e4ee;border-radius:16px;padding:16px;background:#f8fbff;cursor:pointer}.kuri:hover{outline:2px solid var(--gold)}.kuri strong{font-size:22px}
+label{display:block;font-weight:600;margin:10px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;font-size:16px;background:#fff}button{border:0;border-radius:12px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;background:var(--purple);color:white;margin:5px 3px}button.secondary{background:#e2e8f0;color:#1e293b}button.gold{background:var(--gold);color:#12233b}button.red{background:#dc2626}button.green{background:#16804a}.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}.row>*{flex:1}.pill{display:inline-block;background:#e8f1ff;padding:7px 10px;border-radius:99px;color:#234}.small{font-size:13px;color:var(--muted)}.stat{background:#eff7f2;padding:15px;border-radius:14px;text-align:center}.stat b{font-size:24px}.notice{padding:12px;border-radius:12px;background:#fff7dd;margin:10px 0}.danger{color:#b91c1c}.success{color:#15803d}.header{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}.list{padding:10px;border-bottom:1px solid #e2e8f0}.footer{text-align:center;color:#dbe7f5;padding:10px;font-size:12px}
+@media(max-width:600px){.wrap{padding:10px}.panel{padding:16px}.brand h1{font-size:23px}}
+</style></head><body>
+<div class="wrap"><div class="brand"><div style="font-size:30px">✦ VR1</div><h1>VR1 DIGITAL KURI</h1><p>Nammal Onnu – We are One ❤️</p></div>
+<div id="access" class="panel">
+<h2>🔐 Kuri Access</h2><p>നിങ്ങൾ പ്രവേശിക്കേണ്ട കുറി തിരഞ്ഞെടുക്കുക, അതിന്റെ Access Code നൽകുക.</p>
+<div class="grid" id="kuriCards"></div>
+<label>Access Code</label><input id="accessCode" placeholder="Enter Kuri Access Code">
+<button class="gold" onclick="verifyCode()">തുടരുക →</button><p id="accessMsg" class="danger"></p>
+</div>
+<div id="memberLogin" class="panel hidden"><div class="header"><h2 id="loginTitle">Member Login</h2><button class="secondary" onclick="backAccess()">← Back</button></div>
+<label>Username</label><input id="memberUser" placeholder="Username">
+<label>Password</label><div class="row"><input id="memberPass" type="password" placeholder="Password"><button class="secondary" style="flex:0" onclick="toggle('memberPass')">👁</button></div>
+<button onclick="memberLoginNow()">Login</button><p id="memberMsg" class="danger"></p></div>
+<div id="memberDash" class="panel hidden"><div class="header"><h2 id="memberTitle">Member Dashboard</h2><button class="secondary" onclick="logout()">Logout</button></div>
+<div class="grid" id="memberStats"></div><div class="grid" style="margin-top:14px">
+<div class="kuri" onclick="showSection('memberPayments')">📋 <b>My Payments</b></div><div class="kuri" onclick="showSection('memberInfo')">👥 <b>Member Details</b></div><div class="kuri" onclick="showSection('memberWinner')">🏆 <b>Winner</b></div><div class="kuri" onclick="showSection('memberFeedback')">💬 <b>Feedback</b></div><div class="kuri" onclick="showSection('memberReports')">📄 <b>Reports</b></div></div>
+<div id="memberPayments" class="subpanel hidden"><h3>Payment Details</h3><div id="paymentsList"></div></div>
+<div id="memberInfo" class="subpanel hidden"><h3>Members</h3><div id="memberList"></div></div>
+<div id="memberWinner" class="subpanel hidden"><h3>Winner Details</h3><div id="winnerList"></div></div>
+<div id="memberFeedback" class="subpanel hidden"><h3>Feedback & Admin Replies</h3><label>Feedback</label><textarea id="feedbackText" rows="3"></textarea><button onclick="sendFeedback()">Send Feedback</button><div id="myFeedback"></div></div>
+<div id="memberReports" class="subpanel hidden"><h3>Reports</h3><p>Demo reports area. Production reports can be downloadable PDFs once connected to a database.</p></div>
+</div>
+<div id="adminLogin" class="panel hidden"><div class="header"><h2>👑 Admin Access</h2><button class="secondary" onclick="backAccess()">← Back</button></div><label>Admin Username</label><input id="adminUser"><label>Password</label><div class="row"><input id="adminPass" type="password"><button class="secondary" style="flex:0" onclick="toggle('adminPass')">👁</button></div><button onclick="adminLoginNow()">Admin Login</button><p id="adminMsg" class="danger"></p></div>
+<div id="adminDash" class="panel hidden"><div class="header"><h2>👑 Admin Panel</h2><button class="secondary" onclick="logout()">Logout</button></div>
+<div class="grid" id="adminStats"></div><div class="grid" style="margin-top:12px">
+<div class="kuri" onclick="showAdmin('adminKuris')">🔐 Kuri & Access Codes</div><div class="kuri" onclick="showAdmin('adminCredentials')">👤 Login Credentials</div><div class="kuri" onclick="showAdmin('adminFeedback')">💬 Feedback Inbox</div><div class="kuri" onclick="showAdmin('adminSettings')">⚙️ Settings</div><div class="kuri" onclick="showAdmin('adminReports')">📄 Reports</div></div>
+<div id="adminKuris" class="subpanel hidden"><h3>Manage Kuri Access Codes</h3><div id="codeSettings"></div></div>
+<div id="adminCredentials" class="subpanel hidden"><h3>Change Demo Credentials</h3><label>Member Username</label><input id="newMemberU"><label>Member Password</label><input id="newMemberP"><label>Admin Username</label><input id="newAdminU"><label>Admin Password</label><input id="newAdminP"><button onclick="saveCredentials()">Save Credentials</button><p id="credMsg" class="success"></p></div>
+<div id="adminFeedback" class="subpanel hidden"><h3>Feedback Inbox</h3><div id="feedbackInbox"></div></div>
+<div id="adminSettings" class="subpanel hidden"><h3>Settings</h3><label>Language</label><select id="language"><option>Malayalam</option><option>English</option></select><label>Theme</label><select id="theme"><option>Green & Gold</option><option>Blue</option><option>Purple</option><option>Rose</option><option>Dark</option></select><button onclick="alert('Demo setting saved. Production settings need secure storage.')">Save Settings</button></div>
+<div id="adminReports" class="subpanel hidden"><h3>Reports</h3><p>Demo reports overview. PDF/Excel export can be connected in the production build.</p></div>
+</div>
+<div id="adminAccessLink" class="panel" style="text-align:center;background:#f3f6fb"><button class="secondary" onclick="openAdmin()">Admin Access</button></div>
+<div class="footer">Demo only — no real authentication, persistent database, or payment records. Do not use real member data.</div></div>
+<script>
+const kuris=[{name:'₹1,000 Kuri',code:'VR101000',draw:'15th monthly'},{name:'₹2,000 Kuri',code:'VR102000',draw:'15th monthly'},{name:'₹5,000 Kuri',code:'VR105000',draw:'15th monthly'},{name:'₹10,000 Kuri',code:'VR1010000',draw:'15th monthly'}];
+let selected=null, memberU='member',memberP='member123',adminU='admin',adminP='admin123', feedback=[];
+let sampleMembers=['Member 001','Member 002','Member 003','Member 004','Member 005'];
+function renderCards(){document.getElementById('kuriCards').innerHTML=kuris.map((k,i)=>`<div class="kuri" onclick="selectKuri(${i})"><strong>${k.name}</strong><div class="small">Draw: ${k.draw}</div><div class="pill">Select</div></div>`).join('')}
+function selectKuri(i){selected=kuris[i];document.getElementById('accessCode').value='';document.getElementById('accessMsg').textContent='Selected: '+selected.name}
+function verifyCode(){let c=document.getElementById('accessCode').value.trim();if(!selected){document.getElementById('accessMsg').textContent='ആദ്യം Kuri തിരഞ്ഞെടുക്കുക';return}if(c!==selected.code){document.getElementById('accessMsg').textContent='Wrong Access Code';return}hideAll();document.getElementById('memberLogin').classList.remove('hidden');document.getElementById('loginTitle').textContent=selected.name+' Member Login';}
+function memberLoginNow(){if(document.getElementById('memberUser').value===memberU&&document.getElementById('memberPass').value===memberP){hideAll();document.getElementById('memberDash').classList.remove('hidden');renderMember()}else document.getElementById('memberMsg').textContent='Wrong username or password'}
+function renderMember(){document.getElementById('memberTitle').textContent=selected.name+' Dashboard';document.getElementById('memberStats').innerHTML=`<div class="stat"><b>15</b><div>Members</div></div><div class="stat"><b>12</b><div>Paid (Demo)</div></div><div class="stat"><b>3</b><div>Pending (Demo)</div></div>`;document.getElementById('paymentsList').innerHTML=['Dec 2026 — Paid','Jan 2027 — Paid','Feb 2027 — Paid','Mar 2027 — Pending','Apr 2027 — Pending'].map(x=>`<div class="list">${x}</div>`).join('');document.getElementById('memberList').innerHTML=sampleMembers.map(x=>`<div class="list">${x}</div>`).join('');document.getElementById('winnerList').innerHTML='<div class="notice">Winner details will appear here when published.</div>';renderMyFeedback()}
+function showSection(id){document.querySelectorAll('#memberDash .subpanel').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+function sendFeedback(){let t=document.getElementById('feedbackText').value.trim();if(!t)return;feedback.push({name:memberU,kuri:selected.name,text:t,reply:''});document.getElementById('feedbackText').value='';renderMyFeedback();renderInbox();alert('Feedback sent (demo)')}
+function renderMyFeedback(){document.getElementById('myFeedback').innerHTML=feedback.filter(f=>f.name===memberU).map(f=>`<div class="list"><b>${f.kuri}</b><p>${f.text}</p><p class="success">Admin reply: ${f.reply||'Pending'}</p></div>`).join('')}
+function renderInbox(){document.getElementById('feedbackInbox').innerHTML=feedback.map((f,i)=>`<div class="list"><b>${f.name} / ${f.kuri}</b><p>${f.text}</p><label>Reply</label><input id="reply${i}" value="${f.reply}"><button onclick="reply(${i})">Reply</button></div>`).join('')||'No feedback yet'}
+function reply(i){feedback[i].reply=document.getElementById('reply'+i).value;renderInbox();renderMyFeedback()}
+function openAdmin(){hideAll();document.getElementById('adminLogin').classList.remove('hidden');document.getElementById('adminAccessLink').classList.add('hidden')}
+function adminLoginNow(){if(document.getElementById('adminUser').value===adminU&&document.getElementById('adminPass').value===adminP){hideAll();document.getElementById('adminDash').classList.remove('hidden');renderAdmin()}else document.getElementById('adminMsg').textContent='Wrong admin login'}
+function renderAdmin(){document.getElementById('adminStats').innerHTML=kuris.map(k=>`<div class="stat"><b>${k.name}</b><div>Multi-Kuri</div></div>`).join('');document.getElementById('codeSettings').innerHTML=kuris.map((k,i)=>`<div class="list"><b>${k.name}</b><label>Access Code</label><input id="code${i}" value="${k.code}"><button onclick="saveCode(${i})">Save Code</button></div>`).join('');renderInbox();document.getElementById('newMemberU').value=memberU;document.getElementById('newMemberP').value=memberP;document.getElementById('newAdminU').value=adminU;document.getElementById('newAdminP').value=adminP}
+function saveCode(i){kuris[i].code=document.getElementById('code'+i).value.trim();alert('Code updated in demo.')}
+function saveCredentials(){memberU=document.getElementById('newMemberU').value;memberP=document.getElementById('newMemberP').value;adminU=document.getElementById('newAdminU').value;adminP=document.getElementById('newAdminP').value;document.getElementById('credMsg').textContent='Saved in current demo session.'}
+function showAdmin(id){document.querySelectorAll('#adminDash .subpanel').forEach(x=>x.classList.add('hidden'));document.getElementById(id).classList.remove('hidden')}
+function toggle(id){let e=document.getElementById(id);e.type=e.type==='password'?'text':'password'}
+function backAccess(){hideAll();document.getElementById('access').classList.remove('hidden');document.getElementById('adminAccessLink').classList.remove('hidden')}
+function logout(){selected=null;hideAll();document.getElementById('access').classList.remove('hidden');document.getElementById('adminAccessLink').classList.remove('hidden')}
+function hideAll(){['access','memberLogin','memberDash','adminLogin','adminDash','adminAccessLink'].forEach(id=>document.getElementById(id).classList.add('hidden'))}
+renderCards();document.getElementById('access').classList.remove('hidden');document.getElementById('adminAccessLink').classList.remove('hidden');
+</script></body></html>
