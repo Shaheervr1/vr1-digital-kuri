@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#032b1b">
+<title>VR1 Digital Kuri | Main Access</title>
+<style>
+:root{--green:#032b1b;--green2:#075332;--gold:#e7bd45;--cream:#fff8df;--muted:#c7d6cc}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at top,#0b5634 0,#032b1b 58%,#01170f 100%);color:var(--cream);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;display:flex;align-items:center;justify-content:center;padding:22px}
+.shell{width:min(100%,480px);text-align:center}
+.panel{border:1.5px solid var(--gold);border-radius:26px;padding:28px 22px;background:linear-gradient(145deg,rgba(7,73,43,.96),rgba(1,28,18,.98));box-shadow:0 18px 55px #0008,inset 0 0 24px #d6ad3020}
+.logo{width:min(64vw,230px);height:auto;object-fit:contain;display:block;margin:0 auto 16px;filter:drop-shadow(0 8px 18px #0008)}
+h1{font-size:clamp(25px,7vw,34px);line-height:1.15;color:var(--gold);margin:8px 0}
+.tag{letter-spacing:.04em;font-size:14px;color:#fff;margin:8px 0 24px}
+h2{font-size:21px;color:var(--gold);margin:0 0 8px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 22px}
+label{display:block;text-align:left;color:#f5e7b8;font-size:14px;margin:0 0 8px}
+input{width:100%;border:1px solid #bfa64c;border-radius:13px;background:#fff;color:#17251d;padding:15px 14px;font-size:18px;letter-spacing:.12em;outline:none}
+input:focus{box-shadow:0 0 0 3px #e7bd4544}
+button{width:100%;margin-top:14px;border:1px solid #f4d66e;border-radius:13px;padding:14px;background:linear-gradient(110deg,#d8a92e,#f4dc7b,#c9951e);color:#172414;font-size:16px;font-weight:800}
+.note{margin-top:18px;padding:12px;border-radius:12px;background:#fff2c91a;color:#f6e7b5;font-size:12px;line-height:1.5}
+.msg{min-height:24px;margin-top:12px;color:#ffd5a0;font-size:14px}
+.foot{font-size:11px;color:#a9bdb0;margin-top:18px}
+</style>
+</head>
+<body>
+<main class="shell">
+<section class="panel">
+<img class="logo" src="vr1-logo-official-transparent.png" alt="VR1 Digital Kuri Official Logo">
+<h1>VR1 DIGITAL KURI</h1>
+<div class="tag">നമ്മളൊന്ന് – WE ARE ONE</div>
+<h2>Member Access</h2>
+<p class="sub">നിങ്ങളുടെ വ്യക്തിഗത Access Code നൽകുക</p>
+<form id="accessForm">
+<label for="accessCode">Individual Access Code</label>
+<input id="accessCode" name="accessCode" type="password" autocomplete="one-time-code" placeholder="Enter your access code" required>
+<button type="submit">CONTINUE</button>
+</form>
+<div id="message" class="msg" role="status"></div>
+<div class="note"><strong>Access Portal Preview</strong><br>ഇത് V19-ന്റെ ഡിസൈൻ പ്രിവ്യൂ മാത്രമാണ്. യഥാർത്ഥ അംഗങ്ങളുടെ Access Code പരിശോധനയും Public Dashboard പ്രവേശനവും Firebase Authentication / സുരക്ഷിത Server-side verification ബന്ധിപ്പിച്ചശേഷം മാത്രമേ പ്രവർത്തിക്കൂ. ഈ പേജിൽ യഥാർത്ഥ അംഗ കോഡുകൾ സൂക്ഷിച്ചിട്ടില്ല.</div>
+</section>
+<div class="foot">Premium Gold • Green Portal</div>
+</main>
+<script>
+document.getElementById('accessForm').addEventListener('submit',function(e){
+ e.preventDefault();
+ document.getElementById('message').textContent='Access Code verification is not connected yet. Firebase setup is required before member access can be enabled.';
+});
+</script>
+</body>
+</html>
