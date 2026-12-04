@@ -12,9 +12,9 @@
   "lang": "ml",
   "icons": [
     {
-      "src": "vr1-logo.jpeg",
+      "src": "vr1-logo-official-transparent.png",
       "sizes": "any",
-      "type": "image/jpeg"
+      "type": "image/png"
     }
   ]
 }
