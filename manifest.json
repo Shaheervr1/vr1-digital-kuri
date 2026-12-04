@@ -1,0 +1,20 @@
+
+{
+  "name": "VR1 Digital Kuri",
+  "short_name": "VR1 Kuri",
+  "description": "നമ്മളൊന്ന് – We are one",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#052b19",
+  "theme_color": "#052b19",
+  "orientation": "portrait",
+  "lang": "ml",
+  "icons": [
+    {
+      "src": "vr1-logo-official-transparent.png",
+      "sizes": "any",
+      "type": "image/png"
+    }
+  ]
+}
