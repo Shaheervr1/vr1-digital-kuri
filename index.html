@@ -1,11 +1,14 @@
+
 <!DOCTYPE html>
 <html lang="ml">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>VR1 Digital Kuri | നമ്മളൊന്ന്</title>
-<meta name="theme-color" content="#06391e">
-<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#052b19">
+<meta name="description" content="നമ്മളൊന്ന് – We are one">
+<link rel="manifest" href="./manifest.json">
+
 <style>
 :root{
   --green:#052b19;
@@ -35,14 +38,11 @@ header{
   margin:0 auto 10px;
   object-fit:contain;
 }
-header h1{
-  color:var(--gold);
-  margin:8px 0;
-}
+header h1{color:var(--gold);margin:8px 0}
 header p{margin:5px}
 .panel{
   margin-top:18px;
-  background:#031d12eF;
+  background:#031d12ef;
   border:1px solid var(--gold);
   border-radius:20px;
   padding:18px;
@@ -89,11 +89,7 @@ input,textarea,select{
   font-size:16px;
 }
 label{display:block;color:#f1df9c}
-.row{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
-}
+.row{display:flex;flex-wrap:wrap;gap:10px}
 .row>*{flex:1}
 .notice{color:#f2df9a}
 .preview{
@@ -151,7 +147,8 @@ label{display:block;color:#f1df9c}
 <main class="wrap">
 
 <header>
-  <img class="logo" src="vr1-logo.jpeg"
+  <img class="logo"
+       src="./vr1-logo-official-transparent.png"
        alt="VR1 Official Logo"
        onerror="this.style.display='none'">
   <h1>VR1 DIGITAL KURI</h1>
@@ -169,17 +166,14 @@ label{display:block;color:#f1df9c}
       <small data-ml="അംഗങ്ങൾ" data-en="Members">അംഗങ്ങൾ</small>
       <strong>30</strong>
     </div>
-
     <div class="card">
       <small data-ml="പ്രതിമാസ തുക" data-en="Monthly Contribution">പ്രതിമാസ തുക</small>
       <strong>₹1,000</strong>
     </div>
-
     <div class="card">
       <small data-ml="മാസത്തെ മൊത്തം" data-en="Monthly Pool">മാസത്തെ മൊത്തം</small>
       <strong>₹30,000</strong>
     </div>
-
     <div class="card">
       <small data-ml="കാലാവധി" data-en="Duration">കാലാവധി</small>
       <strong>30 Months</strong>
@@ -190,7 +184,6 @@ label{display:block;color:#f1df9c}
 <!-- DATE AND TIME -->
 <section class="panel">
   <h2 data-ml="📅 അടുത്ത Kuri തീയതി" data-en="📅 Next Kuri Date">📅 അടുത്ത Kuri തീയതി</h2>
-
   <div class="card">
     <h3 id="drawDateDisplay" style="color:var(--gold)">തീയതി അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</h3>
     <p id="drawTimeDisplay">സമയം അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</p>
@@ -201,12 +194,8 @@ label{display:block;color:#f1df9c}
 <!-- VIDEO -->
 <section class="panel">
   <h2 data-ml="🎬 Kuri Update Video" data-en="🎬 Kuri Update Video">🎬 Kuri Update Video</h2>
-
   <p class="notice">Kuri സംബന്ധിച്ച പുതിയ വീഡിയോ ഇവിടെ പ്രദർശിപ്പിക്കും.</p>
-
-  <video id="videoPreview" class="preview hidden"
-         controls playsinline></video>
-
+  <video id="videoPreview" class="preview hidden" controls playsinline></video>
   <p id="videoPlaceholder" class="notice">
     പുതിയ വീഡിയോ അപ്ഡേറ്റ് ചെയ്യുമ്പോൾ ഇവിടെ Preview കാണാം.
   </p>
@@ -215,24 +204,19 @@ label{display:block;color:#f1df9c}
 <!-- WINNER -->
 <section class="panel" id="winnerSection">
   <h2 data-ml="🏆 വിജയിയുടെ പ്രഖ്യാപനം" data-en="🏆 Winner Announcement">🏆 വിജയിയുടെ പ്രഖ്യാപനം</h2>
-
   <div class="winner">
     <img id="winnerPoster" class="preview hidden" alt="Winner Poster">
     <h2 id="winnerTitle">WINNER ANNOUNCEMENT</h2>
     <p id="winnerText">വിജയിയുടെ പോസ്റ്റർ ഇവിടെ പ്രസിദ്ധീകരിക്കും.</p>
   </div>
-
   <p>
-    <button class="secondary" onclick="shareWinner()">
-      WhatsApp Share
-    </button>
+    <button class="secondary" onclick="shareWinner()">WhatsApp Share</button>
   </p>
 </section>
 
 <!-- ADMIN DEMO -->
 <section class="panel">
   <h2>🔐 Admin Update Preview</h2>
-
   <p class="notice">
     ഈ വിഭാഗം ഇപ്പോൾ Preview Demo ആണ്.
     അപ്ഡേറ്റുകൾ ഈ ബ്രൗസറിൽ മാത്രം താൽക്കാലികമായി കാണും.
@@ -245,8 +229,7 @@ label{display:block;color:#f1df9c}
   <input type="time" id="adminTime">
 
   <label>Announcement</label>
-  <textarea id="adminNote" rows="3"
-    placeholder="Announcement"></textarea>
+  <textarea id="adminNote" rows="3" placeholder="Announcement"></textarea>
 
   <button onclick="updateDraw()">Update Date & Announcement</button>
 
@@ -268,8 +251,7 @@ label{display:block;color:#f1df9c}
   <input id="adminWinnerTitle" placeholder="Winner Announcement">
 
   <label>Winner Message</label>
-  <textarea id="adminWinnerMessage" rows="3"
-    placeholder="Winner details"></textarea>
+  <textarea id="adminWinnerMessage" rows="3" placeholder="Winner details"></textarea>
 
   <button onclick="updateWinner()">Update Winner Section</button>
 </section>
@@ -277,7 +259,6 @@ label{display:block;color:#f1df9c}
 <!-- RECEIPT -->
 <section class="panel">
   <h2>🧾 Payment Receipt Preview</h2>
-
   <p class="notice">
     Receipt വിവരങ്ങൾ പൂരിപ്പിച്ച് Print / Save PDF ഉപയോഗിക്കുക.
   </p>
@@ -301,7 +282,8 @@ label{display:block;color:#f1df9c}
 
   <div id="receipt" class="panel hidden">
     <div style="text-align:center">
-      <img src="vr1-logo.jpeg" style="width:120px;max-width:40%"
+      <img src="./vr1-logo-official-transparent.png"
+           style="width:120px;max-width:40%"
            alt="VR1 Logo">
       <h2 style="color:#b38a1c">VR1 DIGITAL KURI</h2>
       <p>നമ്മളൊന്ന് – WE ARE ONE</p>
@@ -320,17 +302,12 @@ label{display:block;color:#f1df9c}
 
     <hr>
 
-    <p style="text-align:center">
-      Thank you for your payment!
-    </p>
+    <p style="text-align:center">Thank you for your payment!</p>
 
-    <button class="no-print" onclick="window.print()">
-      Print / Save PDF
-    </button>
+    <button class="no-print" onclick="window.print()">Print / Save PDF</button>
   </div>
 </section>
 
-<!-- FOOTER -->
 <footer class="footer">
   VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE
 </footer>
@@ -365,8 +342,7 @@ function updateDraw(){
     document.getElementById("drawTimeDisplay").textContent=time;
   }
 
-  document.getElementById("drawNoteDisplay").textContent=
-    note||"അറിയിപ്പ്";
+  document.getElementById("drawNoteDisplay").textContent=note||"അറിയിപ്പ്";
 }
 
 function previewVideo(){
@@ -402,13 +378,13 @@ function updateWinner(){
 }
 
 function generateReceipt(){
-  const name=document.getElementById("rName").value;
-  const member=document.getElementById("rNumber").value;
-  const month=document.getElementById("rMonth").value;
+  const name=document.getElementById("rName").value.trim();
+  const member=document.getElementById("rNumber").value.trim();
+  const month=document.getElementById("rMonth").value.trim();
   const amount=document.getElementById("rAmount").value;
   const date=document.getElementById("rDate").value;
 
-  if(!name||!member||!month||!date){
+  if(!name||!member||!month||!date||!amount){
     alert("Please fill all receipt details");
     return;
   }
@@ -436,13 +412,16 @@ function shareWinner(){
   );
 }
 </script>
+
+<!-- PWA SERVICE WORKER REGISTRATION -->
 <script>
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", () => {
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{
     navigator.serviceWorker.register("./service-worker.js")
-      .catch(error => console.log("Service Worker error:", error));
+      .catch(error=>console.log("Service Worker error:",error));
   });
 }
 </script>
+
 </body>
 </html>
