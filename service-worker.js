@@ -1,5 +1,6 @@
 
-const CACHE_NAME = "vr1-kuri-cache-v1";
+
+const CACHE_NAME = "vr1-kuri-cache-v2";
 
 const APP_FILES = [
   "./",
@@ -7,10 +8,17 @@ const APP_FILES = [
   "./manifest.json",
   "./vr1-logo-official-transparent.png"
 ];
+
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => {
-      return cache.addAll(APP_FILES);
+    caches.open(CACHE_NAME).then(async cache => {
+      for (const file of APP_FILES) {
+        try {
+          await cache.add(file);
+        } catch (error) {
+          console.log("Cache file skipped:", file);
+        }
+      }
     })
   );
 
@@ -40,7 +48,17 @@ self.addEventListener("fetch", event => {
     caches.match(event.request).then(cached => {
       if (cached) return cached;
 
-      return fetch(event.request).catch(() => {
+      return fetch(event.request).then(response => {
+        if (response && response.ok) {
+          const copy = response.clone();
+
+          caches.open(CACHE_NAME).then(cache => {
+            cache.put(event.request, copy);
+          });
+        }
+
+        return response;
+      }).catch(() => {
         if (event.request.mode === "navigate") {
           return caches.match("./index.html");
         }
@@ -48,4 +66,3 @@ self.addEventListener("fetch", event => {
     })
   );
 });
-
