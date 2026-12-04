@@ -4,9 +4,9 @@ const CACHE_NAME = "vr1-kuri-cache-v1";
 const APP_FILES = [
   "./",
   "./index.html",
-  "./manifest.json"
+  "./manifest.json",
+  "./vr1-logo-official-transparent.png"
 ];
-
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME).then(cache => {
