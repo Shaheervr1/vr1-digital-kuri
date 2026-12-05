@@ -10,147 +10,39 @@
 <link rel="manifest" href="./manifest.json">
 
 <style>
-:root{
-  --green:#052b19;
-  --green2:#0b5430;
-  --gold:#e4b52f;
-  --cream:#fff9e8;
-}
+:root{--green:#052b19;--green2:#0b5430;--gold:#e4b52f;--cream:#fff9e8}
 *{box-sizing:border-box}
-body{
-  margin:0;
-  background:linear-gradient(145deg,#03190f,#0b542b,#03190f);
-  color:var(--cream);
-  font-family:system-ui,-apple-system,sans-serif;
-}
+body{margin:0;background:linear-gradient(145deg,#03190f,#0b542b,#03190f);color:var(--cream);font-family:system-ui,-apple-system,sans-serif}
 .wrap{max-width:1000px;margin:auto;padding:15px}
-header{
-  background:#031d12;
-  border:1px solid var(--gold);
-  border-radius:22px;
-  padding:18px;
-  text-align:center;
-}
-.logo{
-  display:block;
-  width:190px;
-  max-width:70%;
-  margin:0 auto 10px;
-  object-fit:contain;
-}
-header h1{color:var(--gold);margin:8px 0}
-header p{margin:5px}
-.panel{
-  margin-top:18px;
-  background:#031d12ef;
-  border:1px solid var(--gold);
-  border-radius:20px;
-  padding:18px;
-}
+header{background:#031d12;border:1px solid var(--gold);border-radius:22px;padding:18px;text-align:center}
+.logo{display:block;width:190px;max-width:70%;margin:0 auto 10px;object-fit:contain}
+header h1{color:var(--gold);margin:8px 0}header p{margin:5px}
+.panel{margin-top:18px;background:#031d12ef;border:1px solid var(--gold);border-radius:20px;padding:18px}
 h2{color:var(--gold);margin-top:0}
-.grid{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
-  gap:12px;
-}
-.card{
-  background:linear-gradient(145deg,#0b5430,#031d12);
-  border:1px solid #bd941f;
-  border-radius:16px;
-  padding:17px;
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:linear-gradient(145deg,#0b5430,#031d12);border:1px solid #bd941f;border-radius:16px;padding:17px}
 .card small{color:#e7d8a0}
-.card strong{
-  display:block;
-  color:var(--gold);
-  font-size:1.6rem;
-  margin-top:5px;
-}
-button{
-  cursor:pointer;
-  border:0;
-  border-radius:12px;
-  padding:12px 16px;
-  font-weight:800;
-  background:linear-gradient(135deg,#f8d75c,#c78a09);
-  color:#17331f;
-}
-.secondary{
-  background:#0b542b;
-  border:1px solid var(--gold);
-  color:white;
-}
-input,textarea,select{
-  width:100%;
-  padding:12px;
-  border-radius:10px;
-  border:1px solid #d5a923;
-  margin:6px 0 12px;
-  font-size:16px;
-}
+.card strong{display:block;color:var(--gold);font-size:1.35rem;margin-top:5px;overflow-wrap:anywhere}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:800;background:linear-gradient(135deg,#f8d75c,#c78a09);color:#17331f;margin:4px 0}
+.secondary{background:#0b542b;border:1px solid var(--gold);color:white}
+input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #d5a923;margin:6px 0 12px;font-size:16px}
 label{display:block;color:#f1df9c}
-.row{display:flex;flex-wrap:wrap;gap:10px}
-.row>*{flex:1}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1;min-width:140px}
 .notice{color:#f2df9a}
-.preview{
-  width:100%;
-  max-height:500px;
-  object-fit:contain;
-  border-radius:14px;
-  border:1px solid var(--gold);
-  margin-top:10px;
-}
-.hidden{display:none}
-.winner{
-  border:2px solid var(--gold);
-  border-radius:18px;
-  padding:22px;
-  text-align:center;
-  background:radial-gradient(circle,#16552b,#031d12);
-}
+.preview{width:100%;max-height:500px;object-fit:contain;border-radius:14px;border:1px solid var(--gold);margin-top:10px}
+.qr{display:block;width:220px;max-width:100%;margin:12px auto;background:white;padding:8px;border-radius:12px}
+.hidden{display:none!important}
+.winner{border:2px solid var(--gold);border-radius:18px;padding:22px;text-align:center;background:radial-gradient(circle,#16552b,#031d12)}
 .footer{text-align:center;padding:25px;color:#dfd4a8}
-.progress{
-  background:#244d36;
-  border-radius:20px;
-  height:15px;
-  overflow:hidden;
-}
-.progress div{
-  background:var(--gold);
-  height:100%;
-  width:0%;
-}
-@media(max-width:600px){
-  .wrap{padding:10px}
-  .panel{padding:14px}
-  .logo{width:150px}
-}
-@media print{
-  body{background:white;color:black}
-  body *{visibility:hidden}
-  #receipt,#receipt *{visibility:visible}
-  #receipt{
-    position:absolute;
-    left:0;
-    top:0;
-    width:100%;
-    background:white;
-    color:black;
-    border:2px solid #b99730;
-  }
-  .no-print{display:none!important}
-}
+hr{border:0;border-top:1px solid #b99730;margin:20px 0}
+@media(max-width:600px){.wrap{padding:10px}.panel{padding:14px}.logo{width:150px}}
+@media print{body{background:white;color:black}body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:absolute;left:0;top:0;width:100%;background:white;color:black;border:2px solid #b99730}.no-print{display:none!important}}
 </style>
 </head>
-
 <body>
 <main class="wrap">
-
 <header>
-  <img class="logo"
-       src="./vr1-logo-official-transparent.png"
-       alt="VR1 Official Logo"
-       onerror="this.style.display='none'">
+  <img class="logo" src="./vr1-logo-official-transparent.png" alt="VR1 Official Logo" onerror="this.style.display='none'">
   <h1>VR1 DIGITAL KURI</h1>
   <p>നമ്മളൊന്ന് – WE ARE ONE</p>
   <p>Premium Gold • Green Portal</p>
@@ -160,24 +52,31 @@ label{display:block;color:#f1df9c}
 <!-- DASHBOARD -->
 <section class="panel">
   <h2 data-ml="പ്രധാന ഡാഷ്ബോർഡ്" data-en="Main Dashboard">പ്രധാന ഡാഷ്ബോർഡ്</h2>
-
   <div class="grid">
-    <div class="card">
-      <small data-ml="അംഗങ്ങൾ" data-en="Members">അംഗങ്ങൾ</small>
-      <strong>30</strong>
-    </div>
-    <div class="card">
-      <small data-ml="പ്രതിമാസ തുക" data-en="Monthly Contribution">പ്രതിമാസ തുക</small>
-      <strong>₹1,000</strong>
-    </div>
-    <div class="card">
-      <small data-ml="മാസത്തെ മൊത്തം" data-en="Monthly Pool">മാസത്തെ മൊത്തം</small>
-      <strong>₹30,000</strong>
-    </div>
-    <div class="card">
-      <small data-ml="കാലാവധി" data-en="Duration">കാലാവധി</small>
-      <strong>30 Months</strong>
-    </div>
+    <div class="card"><small data-ml="അംഗങ്ങൾ" data-en="Members">അംഗങ്ങൾ</small><strong>30</strong></div>
+    <div class="card"><small data-ml="പ്രതിമാസ തുക" data-en="Monthly Contribution">പ്രതിമാസ തുക</small><strong>₹1,000</strong></div>
+    <div class="card"><small data-ml="മാസത്തെ മൊത്തം" data-en="Monthly Pool">മാസത്തെ മൊത്തം</small><strong>₹30,000</strong></div>
+    <div class="card"><small data-ml="കാലാവധി" data-en="Duration">കാലാവധി</small><strong>30 Months</strong></div>
+  </div>
+</section>
+
+<!-- PUBLIC PAYMENT DETAILS -->
+<section class="panel" id="publicPaymentSection">
+  <h2 data-ml="💳 പേയ്മെന്റ് വിവരങ്ങൾ" data-en="💳 Payment Details">💳 പേയ്മെന്റ് വിവരങ്ങൾ</h2>
+  <div class="card">
+    <p>Google Pay / UPI Number</p>
+    <strong id="publicGpayNumber">Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</strong>
+    <button class="secondary" onclick="copyPaymentValue('number')">Copy Number</button>
+    <hr>
+    <p>UPI ID</p>
+    <strong id="publicUpiId">Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</strong>
+    <button class="secondary" onclick="copyPaymentValue('upi')">Copy UPI ID</button>
+    <hr>
+    <p>Payee Name</p>
+    <strong id="publicPayeeName">Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</strong>
+    <p id="publicPaymentNote" class="notice">Payment Instructions</p>
+    <img id="publicPaymentQR" class="qr hidden" alt="Google Pay / UPI QR Code">
+    <p id="publicQrCaption" class="notice hidden" style="text-align:center">Scan QR code to pay</p>
   </div>
 </section>
 
@@ -196,9 +95,7 @@ label{display:block;color:#f1df9c}
   <h2 data-ml="🎬 Kuri Update Video" data-en="🎬 Kuri Update Video">🎬 Kuri Update Video</h2>
   <p class="notice">Kuri സംബന്ധിച്ച പുതിയ വീഡിയോ ഇവിടെ പ്രദർശിപ്പിക്കും.</p>
   <video id="videoPreview" class="preview hidden" controls playsinline></video>
-  <p id="videoPlaceholder" class="notice">
-    പുതിയ വീഡിയോ അപ്ഡേറ്റ് ചെയ്യുമ്പോൾ ഇവിടെ Preview കാണാം.
-  </p>
+  <p id="videoPlaceholder" class="notice">പുതിയ വീഡിയോ അപ്ഡേറ്റ് ചെയ്യുമ്പോൾ ഇവിടെ Preview കാണാം.</p>
 </section>
 
 <!-- WINNER -->
@@ -209,89 +106,81 @@ label{display:block;color:#f1df9c}
     <h2 id="winnerTitle">WINNER ANNOUNCEMENT</h2>
     <p id="winnerText">വിജയിയുടെ പോസ്റ്റർ ഇവിടെ പ്രസിദ്ധീകരിക്കും.</p>
   </div>
-  <p>
-    <button class="secondary" onclick="shareWinner()">WhatsApp Share</button>
-  </p>
+  <p><button class="secondary" onclick="shareWinner()">WhatsApp Share</button></p>
 </section>
 
 <!-- ADMIN DEMO -->
-<section class="panel">
+<section class="panel" id="adminPanel">
   <h2>🔐 Admin Update Preview</h2>
-  <p class="notice">
-    ഈ വിഭാഗം ഇപ്പോൾ Preview Demo ആണ്.
-    അപ്ഡേറ്റുകൾ ഈ ബ്രൗസറിൽ മാത്രം താൽക്കാലികമായി കാണും.
-  </p>
+  <p class="notice">ഇത് ഇപ്പോൾ Preview Demo മാത്രമാണ്. ഈ വിഭാഗം പൊതുജനങ്ങൾക്ക് കാണാം; Firebase Authentication/Admin access ചേർക്കുന്നതുവരെ യഥാർത്ഥ സുരക്ഷയില്ല. Updates ഈ browser-ൽ മാത്രം save ചെയ്യും.</p>
 
-  <label>Draw Date</label>
-  <input type="date" id="adminDate">
-
-  <label>Draw Time</label>
-  <input type="time" id="adminTime">
-
-  <label>Announcement</label>
-  <textarea id="adminNote" rows="3" placeholder="Announcement"></textarea>
-
+  <label>Draw Date</label><input type="date" id="adminDate">
+  <label>Draw Time</label><input type="time" id="adminTime">
+  <label>Announcement</label><textarea id="adminNote" rows="3" placeholder="Announcement"></textarea>
   <button onclick="updateDraw()">Update Date & Announcement</button>
 
   <hr>
+  <h3 style="color:var(--gold)">💳 Google Pay / UPI Payment Settings</h3>
+  <p class="notice">ഇവിടെ ചേർക്കുന്ന വിവരങ്ങൾ ഈ browser-ൽ save ചെയ്ത് Public Dashboard-ൽ കാണിക്കും. എല്ലാ അംഗങ്ങൾക്കും കാണിക്കാൻ പിന്നീട് Firebase ബന്ധിപ്പിക്കണം.</p>
 
+  <label>Google Pay / UPI Number</label>
+  <input type="tel" id="adminGpayNumber" placeholder="+91 XXXXX XXXXX">
+
+  <label>UPI ID</label>
+  <input type="text" id="adminUpiId" placeholder="yourname@upi">
+
+  <label>Payee Name</label>
+  <input type="text" id="adminPayeeName" placeholder="VR1 Digital Kuri">
+
+  <label>Payment Instructions</label>
+  <textarea id="adminPaymentNote" rows="3" placeholder="Payment ചെയ്യുമ്പോൾ Member Name നൽകുക"></textarea>
+
+  <label style="display:flex;align-items:center;gap:10px">
+    <input type="checkbox" id="adminShowPayment" checked style="width:auto;margin:0">
+    Public Dashboard-ൽ Payment Details കാണിക്കുക
+  </label>
+
+  <label>Upload Google Pay / UPI QR Code</label>
+  <input type="file" id="adminPaymentQRUpload" accept="image/*">
+  <img id="adminPaymentQRPreview" class="qr hidden" alt="QR Preview">
+  <button class="secondary" onclick="clearPaymentQR()">Remove QR Code</button>
+  <button onclick="savePaymentSettings()">Save Google Pay Settings</button>
+
+  <hr>
   <h3 style="color:var(--gold)">Upload Kuri Video</h3>
   <input type="file" accept="video/*" id="videoUpload">
   <button onclick="previewVideo()">Preview Video</button>
 
   <hr>
-
   <h3 style="color:var(--gold)">Upload Winner Poster</h3>
   <input type="file" accept="image/*" id="posterUpload">
   <button onclick="previewPoster()">Preview Poster</button>
 
   <hr>
-
-  <label>Winner Title</label>
-  <input id="adminWinnerTitle" placeholder="Winner Announcement">
-
-  <label>Winner Message</label>
-  <textarea id="adminWinnerMessage" rows="3" placeholder="Winner details"></textarea>
-
+  <label>Winner Title</label><input id="adminWinnerTitle" placeholder="Winner Announcement">
+  <label>Winner Message</label><textarea id="adminWinnerMessage" rows="3" placeholder="Winner details"></textarea>
   <button onclick="updateWinner()">Update Winner Section</button>
 </section>
 
 <!-- RECEIPT -->
 <section class="panel">
   <h2>🧾 Payment Receipt Preview</h2>
-  <p class="notice">
-    Receipt വിവരങ്ങൾ പൂരിപ്പിച്ച് Print / Save PDF ഉപയോഗിക്കുക.
-  </p>
-
-  <label>Member Name</label>
-  <input id="rName" placeholder="Member name">
-
-  <label>Member Number</label>
-  <input id="rNumber" placeholder="Member number">
-
-  <label>Payment Month</label>
-  <input id="rMonth" placeholder="December 2026">
-
-  <label>Amount (₹)</label>
-  <input id="rAmount" type="number" value="1000">
-
-  <label>Payment Date</label>
-  <input id="rDate" type="date">
-
+  <p class="notice">Receipt വിവരങ്ങൾ പൂരിപ്പിച്ച് Print / Save PDF ഉപയോഗിക്കുക.</p>
+  <label>Member Name</label><input id="rName" placeholder="Member name">
+  <label>Member Number</label><input id="rNumber" placeholder="Member number">
+  <label>Payment Month</label><input id="rMonth" placeholder="December 2026">
+  <label>Amount (₹)</label><input id="rAmount" type="number" value="1000">
+  <label>Payment Date</label><input id="rDate" type="date">
   <button onclick="generateReceipt()">Generate Receipt</button>
 
   <div id="receipt" class="panel hidden">
     <div style="text-align:center">
-      <img src="./vr1-logo-official-transparent.png"
-           style="width:120px;max-width:40%"
-           alt="VR1 Logo">
+      <img src="./vr1-logo-official-transparent.png" style="width:120px;max-width:40%" alt="VR1 Logo">
       <h2 style="color:#b38a1c">VR1 DIGITAL KURI</h2>
       <p>നമ്മളൊന്ന് – WE ARE ONE</p>
       <h3>PAYMENT RECEIPT</h3>
     </div>
-
     <hr>
-
     <p><strong>Receipt No:</strong> <span id="receiptNo"></span></p>
     <p><strong>Member Name:</strong> <span id="receiptName"></span></p>
     <p><strong>Member No:</strong> <span id="receiptMember"></span></p>
@@ -299,33 +188,24 @@ label{display:block;color:#f1df9c}
     <p><strong>Amount:</strong> ₹<span id="receiptAmount"></span></p>
     <p><strong>Payment Date:</strong> <span id="receiptDate"></span></p>
     <p><strong>Status:</strong> PAID ✓</p>
-
     <hr>
-
     <p style="text-align:center">Thank you for your payment!</p>
-
     <button class="no-print" onclick="window.print()">Print / Save PDF</button>
   </div>
 </section>
 
-<footer class="footer">
-  VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE
-</footer>
-
+<footer class="footer">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE</footer>
 </main>
 
 <script>
 let currentLanguage="ml";
+let paymentQRData="";
 
 function toggleLanguage(){
   currentLanguage=currentLanguage==="ml"?"en":"ml";
-
   document.querySelectorAll("[data-ml]").forEach(el=>{
-    el.textContent=el.getAttribute(
-      currentLanguage==="ml"?"data-ml":"data-en"
-    );
+    el.textContent=el.getAttribute(currentLanguage==="ml"?"data-ml":"data-en");
   });
-
   document.documentElement.lang=currentLanguage==="ml"?"ml":"en";
 }
 
@@ -333,22 +213,14 @@ function updateDraw(){
   const date=document.getElementById("adminDate").value;
   const time=document.getElementById("adminTime").value;
   const note=document.getElementById("adminNote").value;
-
-  if(date){
-    document.getElementById("drawDateDisplay").textContent=date;
-  }
-
-  if(time){
-    document.getElementById("drawTimeDisplay").textContent=time;
-  }
-
+  if(date) document.getElementById("drawDateDisplay").textContent=date;
+  if(time) document.getElementById("drawTimeDisplay").textContent=time;
   document.getElementById("drawNoteDisplay").textContent=note||"അറിയിപ്പ്";
 }
 
 function previewVideo(){
   const file=document.getElementById("videoUpload").files[0];
   if(!file)return alert("Please select a video");
-
   const video=document.getElementById("videoPreview");
   video.src=URL.createObjectURL(file);
   video.classList.remove("hidden");
@@ -358,7 +230,6 @@ function previewVideo(){
 function previewPoster(){
   const file=document.getElementById("posterUpload").files[0];
   if(!file)return alert("Please select a poster");
-
   const poster=document.getElementById("winnerPoster");
   poster.src=URL.createObjectURL(file);
   poster.classList.remove("hidden");
@@ -367,14 +238,8 @@ function previewPoster(){
 function updateWinner(){
   const title=document.getElementById("adminWinnerTitle").value;
   const message=document.getElementById("adminWinnerMessage").value;
-
-  if(title){
-    document.getElementById("winnerTitle").textContent=title;
-  }
-
-  if(message){
-    document.getElementById("winnerText").textContent=message;
-  }
+  if(title) document.getElementById("winnerTitle").textContent=title;
+  if(message) document.getElementById("winnerText").textContent=message;
 }
 
 function generateReceipt(){
@@ -383,34 +248,137 @@ function generateReceipt(){
   const month=document.getElementById("rMonth").value.trim();
   const amount=document.getElementById("rAmount").value;
   const date=document.getElementById("rDate").value;
-
   if(!name||!member||!month||!date||!amount){
-    alert("Please fill all receipt details");
-    return;
+    alert("Please fill all receipt details");return;
   }
-
   const receiptId="VR1-"+Date.now().toString().slice(-8);
-
   document.getElementById("receiptNo").textContent=receiptId;
   document.getElementById("receiptName").textContent=name;
   document.getElementById("receiptMember").textContent=member;
   document.getElementById("receiptMonth").textContent=month;
   document.getElementById("receiptAmount").textContent=amount;
   document.getElementById("receiptDate").textContent=date;
-
   document.getElementById("receipt").classList.remove("hidden");
 }
 
 function shareWinner(){
-  const text=
-    "VR1 Digital Kuri – നമ്മളൊന്ന്\n"+
-    "Winner announcement will be updated on our portal.";
-
-  window.open(
-    "https://wa.me/?text="+encodeURIComponent(text),
-    "_blank"
-  );
+  const text="VR1 Digital Kuri – നമ്മളൊന്ന്\\nWinner announcement will be updated on our portal.";
+  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
 }
+
+/* PAYMENT SETTINGS - LOCAL DEMO STORAGE */
+function getPaymentSettings(){
+  try{return JSON.parse(localStorage.getItem("vr1PaymentSettings")||"{}");}
+  catch(error){return {};}
+}
+
+function savePaymentSettings(){
+  const settings={
+    number:document.getElementById("adminGpayNumber").value.trim(),
+    upi:document.getElementById("adminUpiId").value.trim(),
+    name:document.getElementById("adminPayeeName").value.trim(),
+    note:document.getElementById("adminPaymentNote").value.trim(),
+    show:document.getElementById("adminShowPayment").checked,
+    qr:paymentQRData
+  };
+  try{
+    localStorage.setItem("vr1PaymentSettings",JSON.stringify(settings));
+    renderPaymentSettings(settings);
+    alert("Payment settings saved in this browser.");
+  }catch(error){
+    alert("Save failed. QR image may be too large. Please upload a smaller QR image and try again.");
+  }
+}
+
+function renderPaymentSettings(settings){
+  document.getElementById("publicGpayNumber").textContent=settings.number||"Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല";
+  document.getElementById("publicUpiId").textContent=settings.upi||"Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല";
+  document.getElementById("publicPayeeName").textContent=settings.name||"Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല";
+  document.getElementById("publicPaymentNote").textContent=settings.note||"";
+  document.getElementById("publicPaymentSection").classList.toggle("hidden",settings.show===false);
+
+  const publicQR=document.getElementById("publicPaymentQR");
+  const qrCaption=document.getElementById("publicQrCaption");
+  if(settings.qr){
+    publicQR.src=settings.qr;
+    publicQR.classList.remove("hidden");
+    qrCaption.classList.remove("hidden");
+  }else{
+    publicQR.removeAttribute("src");
+    publicQR.classList.add("hidden");
+    qrCaption.classList.add("hidden");
+  }
+
+  document.getElementById("adminGpayNumber").value=settings.number||"";
+  document.getElementById("adminUpiId").value=settings.upi||"";
+  document.getElementById("adminPayeeName").value=settings.name||"";
+  document.getElementById("adminPaymentNote").value=settings.note||"";
+  document.getElementById("adminShowPayment").checked=settings.show!==false;
+
+  paymentQRData=settings.qr||"";
+  const preview=document.getElementById("adminPaymentQRPreview");
+  if(paymentQRData){preview.src=paymentQRData;preview.classList.remove("hidden");}
+  else{preview.removeAttribute("src");preview.classList.add("hidden");}
+}
+
+function copyPaymentValue(type){
+  const settings=getPaymentSettings();
+  const value=type==="number"?settings.number:settings.upi;
+  if(!value){alert(type==="number"?"Google Pay number not updated":"UPI ID not updated");return;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(value)
+      .then(()=>alert("Copied"))
+      .catch(()=>fallbackCopy(value));
+  }else fallbackCopy(value);
+}
+
+function fallbackCopy(value){
+  const field=document.createElement("textarea");
+  field.value=value;document.body.appendChild(field);
+  field.select();
+  try{document.execCommand("copy");alert("Copied");}
+  catch(error){alert("Please copy manually: "+value);}
+  field.remove();
+}
+
+function clearPaymentQR(){
+  paymentQRData="";
+  const preview=document.getElementById("adminPaymentQRPreview");
+  preview.removeAttribute("src");
+  preview.classList.add("hidden");
+  alert("QR removed. Click Save Google Pay Settings to apply.");
+}
+
+document.getElementById("adminPaymentQRUpload").addEventListener("change",function(event){
+  const file=event.target.files[0];
+  if(!file)return;
+  if(!file.type.startsWith("image/")){alert("Please select an image file");return;}
+  const reader=new FileReader();
+  reader.onload=function(){
+    const image=new Image();
+    image.onload=function(){
+      const canvas=document.createElement("canvas");
+      const maxSize=500;
+      const scale=Math.min(1,maxSize/Math.max(image.width,image.height));
+      canvas.width=Math.round(image.width*scale);
+      canvas.height=Math.round(image.height*scale);
+      const context=canvas.getContext("2d");
+      context.drawImage(image,0,0,canvas.width,canvas.height);
+      paymentQRData=canvas.toDataURL("image/jpeg",0.82);
+      const preview=document.getElementById("adminPaymentQRPreview");
+      preview.src=paymentQRData;
+      preview.classList.remove("hidden");
+    };
+    image.onerror=()=>alert("Could not read this image");
+    image.src=reader.result;
+  };
+  reader.onerror=()=>alert("Could not load selected image");
+  reader.readAsDataURL(file);
+});
+
+window.addEventListener("DOMContentLoaded",()=>{
+  renderPaymentSettings(getPaymentSettings());
+});
 </script>
 
 <!-- PWA SERVICE WORKER REGISTRATION -->
@@ -422,6 +390,5 @@ if("serviceWorker" in navigator){
   });
 }
 </script>
-
 </body>
 </html>
