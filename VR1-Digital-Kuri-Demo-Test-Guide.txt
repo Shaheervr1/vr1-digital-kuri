@@ -1,0 +1,61 @@
+VR1 DIGITAL KURI — INTEGRATED DEMO V1
+
+PURPOSE
+This is a local/browser demo for testing workflow and UI. It is NOT production-ready and must not be used for real member, personal, banking, or payment data.
+
+FILES REVIEWED
+1. Current index.html pasted in this conversation.
+2. manifest.json pasted in this conversation.
+3. service-worker.js pasted in this conversation.
+4. Saved project files found in the ChatGPT Library:
+   - VR1-work-03-full-update.html
+   - VR1-work-03-admin-access-updated.html
+   - vr1-digital-kuri-connected-admin-secure.html
+5. Earlier saved index.html code review notes.
+
+MAIN FINDINGS
+- Public index.html exposes the Admin preview panel without authentication.
+- The public index saves payment settings in localStorage only.
+- Uploaded video/poster previews are temporary object URLs and are not shared uploads.
+- Receipt preview marks a receipt PAID without verifying a saved payment transaction.
+- Dashboard values in the public page are hardcoded.
+- Work 03 contains useful demo flows (multiple Kuri, member registration, membership assignment, access number generation/recovery, payments, winners, announcements, reports, CSV/JSON backup), but stores data in localStorage and stores demo passwords in browser data.
+- The Firebase-connected HTML uses a client-side Admin UID check. Client-side visibility checks are not a replacement for Firestore Security Rules and trusted backend authorization.
+- manifest.json is valid JSON. The logo file must exist with exact matching path/case; standard 192x192 and 512x512 icons are recommended for installability.
+- service-worker.js deletes every cache on the same origin during activation, rather than only VR1 caches; its cache version and offline fallback should be improved.
+
+DEMO V1 ADDED
+- A public Kuri preview with Kuri amount, member capacity, duration, collection day range and draw day.
+- Custom duration and collection window fields when creating a Kuri.
+- Public preview of latest announcement and winner.
+- Demo public payment details saved locally.
+- Existing demo admin/member flows, member number VR1- plus six digits, recovery/regeneration, payments, winners, announcements, reports and backup/restore.
+- Separate localStorage key so it does not overwrite the older Work 03 demo data.
+
+DEMO LOGIN
+Admin 1 username: admin1
+Admin 1 password: vr1demo
+Admin 2 username: admin2
+Admin 2 password: vr1demo
+These are public demo credentials. Change them only for local testing; never use them for a real system.
+
+TEST SEQUENCE
+1. Open the demo file on a browser or upload it to GitHub as a separate file such as vr1-demo.html. Do not replace index.html yet.
+2. Admin Login -> admin1 / vr1demo.
+3. Create a Kuri with a different amount, member capacity, duration, collection window and draw day.
+4. Add a demo member. Record the generated VR1-###### access number.
+5. Assign that member to the new Kuri.
+6. Log out. On Member Access, select the Kuri and enter the access number, then the username/password set for that member.
+7. Record a demo payment in Admin and check the member payment history.
+8. Declare a demo winner and publish an announcement; check the public preview.
+9. Export a JSON backup and test restore only with demo data.
+
+KNOWN LIMITATIONS — NOT YET IMPLEMENTED/VERIFIED
+- Firebase Auth, Firestore, Firebase Storage and server-side/admin authorization are not connected to this integrated demo.
+- Member passwords are plaintext in local demo data.
+- Demo payment records are manually entered and are not proof of bank/UPI settlement.
+- QR image, persistent video/poster hosting, real receipt/certificate verification, cloud backups and cross-device sync are not implemented in this demo.
+- The code passed JavaScript syntax check and static feature checks. Full interactive browser testing was not completed in this environment.
+
+GO-LIVE REQUIREMENTS
+Do not move this demo to the live index.html or enter real data until Firebase Authentication, Firestore Rules, Storage Rules, trusted admin authorization, server-side member/access-number creation, payment validation, backup/restore and cross-device tests are completed.
