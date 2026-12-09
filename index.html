@@ -109,6 +109,25 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
   <p><button class="secondary" onclick="shareWinner()">WhatsApp Share</button></p>
 </section>
 
+<!-- ADMIN LOGIN -->
+<section class="panel hidden" id="adminPanel">
+  <h2>🔐 Admin Login</h2>
+
+  <label>Admin Email</label>
+  <input type="email" id="adminEmail"
+         placeholder="Admin email">
+
+  <label>Password</label>
+  <input type="password" id="adminPassword"
+         placeholder="Admin password">
+
+  <button onclick="adminLogin()">
+    Login
+  </button>
+
+  <p id="adminLoginMessage" class="notice"></p>
+</section>
+
 <!-- ADMIN DEMO -->
 <section class="panel" id="adminPanel">
   <h2>🔐 Admin Update Preview</h2>
