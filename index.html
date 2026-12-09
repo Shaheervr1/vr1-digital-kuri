@@ -8,7 +8,6 @@
 <meta name="theme-color" content="#052b19">
 <meta name="description" content="നമ്മളൊന്ന് – We are one">
 <link rel="manifest" href="./manifest.json">
-
 <style>
 :root{--green:#052b19;--green2:#0b5430;--gold:#e4b52f;--cream:#fff9e8}
 *{box-sizing:border-box}
@@ -27,7 +26,6 @@ button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:
 .secondary{background:#0b542b;border:1px solid var(--gold);color:white}
 input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #d5a923;margin:6px 0 12px;font-size:16px}
 label{display:block;color:#f1df9c}
-.row{display:flex;flex-wrap:wrap;gap:10px}.row>*{flex:1;min-width:140px}
 .notice{color:#f2df9a}
 .preview{width:100%;max-height:500px;object-fit:contain;border-radius:14px;border:1px solid var(--gold);margin-top:10px}
 .qr{display:block;width:220px;max-width:100%;margin:12px auto;background:white;padding:8px;border-radius:12px}
@@ -36,7 +34,13 @@ label{display:block;color:#f1df9c}
 .footer{text-align:center;padding:25px;color:#dfd4a8}
 hr{border:0;border-top:1px solid #b99730;margin:20px 0}
 @media(max-width:600px){.wrap{padding:10px}.panel{padding:14px}.logo{width:150px}}
-@media print{body{background:white;color:black}body *{visibility:hidden}#receipt,#receipt *{visibility:visible}#receipt{position:absolute;left:0;top:0;width:100%;background:white;color:black;border:2px solid #b99730}.no-print{display:none!important}}
+@media print{
+  body{background:white;color:black}
+  body *{visibility:hidden}
+  #receipt,#receipt *{visibility:visible}
+  #receipt{position:absolute;left:0;top:0;width:100%;background:white;color:black;border:2px solid #b99730}
+  .no-print{display:none!important}
+}
 </style>
 </head>
 <body>
@@ -47,9 +51,9 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
   <p>നമ്മളൊന്ന് – WE ARE ONE</p>
   <p>Premium Gold • Green Portal</p>
   <button class="secondary" onclick="toggleLanguage()">മലയാളം / English</button>
+  <button class="secondary" onclick="showAdminLogin()">🔐 Admin Login</button>
 </header>
 
-<!-- DASHBOARD -->
 <section class="panel">
   <h2 data-ml="പ്രധാന ഡാഷ്ബോർഡ്" data-en="Main Dashboard">പ്രധാന ഡാഷ്ബോർഡ്</h2>
   <div class="grid">
@@ -60,27 +64,22 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
   </div>
 </section>
 
-<!-- PUBLIC PAYMENT DETAILS -->
 <section class="panel" id="publicPaymentSection">
   <h2 data-ml="💳 പേയ്മെന്റ് വിവരങ്ങൾ" data-en="💳 Payment Details">💳 പേയ്മെന്റ് വിവരങ്ങൾ</h2>
   <div class="card">
-    <p>Google Pay / UPI Number</p>
-    <strong id="publicGpayNumber">Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</strong>
+    <p>Google Pay / UPI Number</p><strong id="publicGpayNumber">Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</strong>
     <button class="secondary" onclick="copyPaymentValue('number')">Copy Number</button>
     <hr>
-    <p>UPI ID</p>
-    <strong id="publicUpiId">Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</strong>
+    <p>UPI ID</p><strong id="publicUpiId">Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</strong>
     <button class="secondary" onclick="copyPaymentValue('upi')">Copy UPI ID</button>
     <hr>
-    <p>Payee Name</p>
-    <strong id="publicPayeeName">Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</strong>
+    <p>Payee Name</p><strong id="publicPayeeName">Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</strong>
     <p id="publicPaymentNote" class="notice">Payment Instructions</p>
     <img id="publicPaymentQR" class="qr hidden" alt="Google Pay / UPI QR Code">
     <p id="publicQrCaption" class="notice hidden" style="text-align:center">Scan QR code to pay</p>
   </div>
 </section>
 
-<!-- DATE AND TIME -->
 <section class="panel">
   <h2 data-ml="📅 അടുത്ത Kuri തീയതി" data-en="📅 Next Kuri Date">📅 അടുത്ത Kuri തീയതി</h2>
   <div class="card">
@@ -90,7 +89,6 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
   </div>
 </section>
 
-<!-- VIDEO -->
 <section class="panel">
   <h2 data-ml="🎬 Kuri Update Video" data-en="🎬 Kuri Update Video">🎬 Kuri Update Video</h2>
   <p class="notice">Kuri സംബന്ധിച്ച പുതിയ വീഡിയോ ഇവിടെ പ്രദർശിപ്പിക്കും.</p>
@@ -98,7 +96,6 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
   <p id="videoPlaceholder" class="notice">പുതിയ വീഡിയോ അപ്ഡേറ്റ് ചെയ്യുമ്പോൾ ഇവിടെ Preview കാണാം.</p>
 </section>
 
-<!-- WINNER -->
 <section class="panel" id="winnerSection">
   <h2 data-ml="🏆 വിജയിയുടെ പ്രഖ്യാപനം" data-en="🏆 Winner Announcement">🏆 വിജയിയുടെ പ്രഖ്യാപനം</h2>
   <div class="winner">
@@ -109,30 +106,20 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
   <p><button class="secondary" onclick="shareWinner()">WhatsApp Share</button></p>
 </section>
 
-<!-- ADMIN LOGIN -->
-<section class="panel hidden" id="adminPanel">
+<section class="panel hidden" id="adminLoginPanel">
   <h2>🔐 Admin Login</h2>
-
-  <label>Admin Email</label>
-  <input type="email" id="adminEmail"
-         placeholder="Admin email">
-
-  <label>Password</label>
-  <input type="password" id="adminPassword"
-         placeholder="Admin password">
-
-  <button onclick="adminLogin()">
-    Login
-  </button>
-
+  <p class="notice">ഇത് ഇപ്പോൾ local preview login മാത്രമാണ്. യഥാർത്ഥ സുരക്ഷയ്ക്കായി Firebase Authentication, Admin authorization എന്നിവ ബന്ധിപ്പിക്കണം.</p>
+  <label>Admin Email</label><input type="email" id="adminEmail" placeholder="Admin email" autocomplete="username">
+  <label>Password</label><input type="password" id="adminPassword" placeholder="Admin password" autocomplete="current-password">
+  <button onclick="adminLogin()">Continue to Preview</button>
+  <button class="secondary" onclick="hideAdminLogin()">Cancel</button>
   <p id="adminLoginMessage" class="notice"></p>
 </section>
 
-<!-- ADMIN DEMO -->
-<section class="panel" id="adminPanel">
+<section class="panel hidden" id="adminPanel">
   <h2>🔐 Admin Update Preview</h2>
-  <p class="notice">ഇത് ഇപ്പോൾ Preview Demo മാത്രമാണ്. ഈ വിഭാഗം പൊതുജനങ്ങൾക്ക് കാണാം; Firebase Authentication/Admin access ചേർക്കുന്നതുവരെ യഥാർത്ഥ സുരക്ഷയില്ല. Updates ഈ browser-ൽ മാത്രം save ചെയ്യും.</p>
-
+  <p class="notice">Preview / Demo മാത്രം. ഇവിടെ ചെയ്യുന്ന മാറ്റങ്ങൾ ഈ browser-ൽ മാത്രം save ചെയ്യും. ഇത് യഥാർത്ഥ secure Admin Panel അല്ല; എല്ലാ അംഗങ്ങൾക്കും updates കാണിക്കാൻ Firebase ബന്ധിപ്പിക്കണം.</p>
+  <button class="secondary" onclick="adminLogout()">Close Admin Preview</button>
   <label>Draw Date</label><input type="date" id="adminDate">
   <label>Draw Time</label><input type="time" id="adminTime">
   <label>Announcement</label><textarea id="adminNote" rows="3" placeholder="Announcement"></textarea>
@@ -140,27 +127,15 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
 
   <hr>
   <h3 style="color:var(--gold)">💳 Google Pay / UPI Payment Settings</h3>
-  <p class="notice">ഇവിടെ ചേർക്കുന്ന വിവരങ്ങൾ ഈ browser-ൽ save ചെയ്ത് Public Dashboard-ൽ കാണിക്കും. എല്ലാ അംഗങ്ങൾക്കും കാണിക്കാൻ പിന്നീട് Firebase ബന്ധിപ്പിക്കണം.</p>
-
-  <label>Google Pay / UPI Number</label>
-  <input type="tel" id="adminGpayNumber" placeholder="+91 XXXXX XXXXX">
-
-  <label>UPI ID</label>
-  <input type="text" id="adminUpiId" placeholder="yourname@upi">
-
-  <label>Payee Name</label>
-  <input type="text" id="adminPayeeName" placeholder="VR1 Digital Kuri">
-
-  <label>Payment Instructions</label>
-  <textarea id="adminPaymentNote" rows="3" placeholder="Payment ചെയ്യുമ്പോൾ Member Name നൽകുക"></textarea>
-
+  <label>Google Pay / UPI Number</label><input type="tel" id="adminGpayNumber" placeholder="+91 XXXXX XXXXX">
+  <label>UPI ID</label><input type="text" id="adminUpiId" placeholder="yourname@upi">
+  <label>Payee Name</label><input type="text" id="adminPayeeName" placeholder="VR1 Digital Kuri">
+  <label>Payment Instructions</label><textarea id="adminPaymentNote" rows="3" placeholder="Payment ചെയ്യുമ്പോൾ Member Name നൽകുക"></textarea>
   <label style="display:flex;align-items:center;gap:10px">
     <input type="checkbox" id="adminShowPayment" checked style="width:auto;margin:0">
     Public Dashboard-ൽ Payment Details കാണിക്കുക
   </label>
-
-  <label>Upload Google Pay / UPI QR Code</label>
-  <input type="file" id="adminPaymentQRUpload" accept="image/*">
+  <label>Upload Google Pay / UPI QR Code</label><input type="file" id="adminPaymentQRUpload" accept="image/*">
   <img id="adminPaymentQRPreview" class="qr hidden" alt="QR Preview">
   <button class="secondary" onclick="clearPaymentQR()">Remove QR Code</button>
   <button onclick="savePaymentSettings()">Save Google Pay Settings</button>
@@ -174,30 +149,25 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
   <h3 style="color:var(--gold)">Upload Winner Poster</h3>
   <input type="file" accept="image/*" id="posterUpload">
   <button onclick="previewPoster()">Preview Poster</button>
-
-  <hr>
   <label>Winner Title</label><input id="adminWinnerTitle" placeholder="Winner Announcement">
   <label>Winner Message</label><textarea id="adminWinnerMessage" rows="3" placeholder="Winner details"></textarea>
   <button onclick="updateWinner()">Update Winner Section</button>
 </section>
 
-<!-- RECEIPT -->
 <section class="panel">
   <h2>🧾 Payment Receipt Preview</h2>
   <p class="notice">Receipt വിവരങ്ങൾ പൂരിപ്പിച്ച് Print / Save PDF ഉപയോഗിക്കുക.</p>
   <label>Member Name</label><input id="rName" placeholder="Member name">
   <label>Member Number</label><input id="rNumber" placeholder="Member number">
   <label>Payment Month</label><input id="rMonth" placeholder="December 2026">
-  <label>Amount (₹)</label><input id="rAmount" type="number" value="1000">
+  <label>Amount (₹)</label><input id="rAmount" type="number" value="1000" min="1">
   <label>Payment Date</label><input id="rDate" type="date">
   <button onclick="generateReceipt()">Generate Receipt</button>
-
   <div id="receipt" class="panel hidden">
     <div style="text-align:center">
       <img src="./vr1-logo-official-transparent.png" style="width:120px;max-width:40%" alt="VR1 Logo">
       <h2 style="color:#b38a1c">VR1 DIGITAL KURI</h2>
-      <p>നമ്മളൊന്ന് – WE ARE ONE</p>
-      <h3>PAYMENT RECEIPT</h3>
+      <p>നമ്മളൊന്ന് – WE ARE ONE</p><h3>PAYMENT RECEIPT</h3>
     </div>
     <hr>
     <p><strong>Receipt No:</strong> <span id="receiptNo"></span></p>
@@ -206,8 +176,7 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
     <p><strong>Payment Month:</strong> <span id="receiptMonth"></span></p>
     <p><strong>Amount:</strong> ₹<span id="receiptAmount"></span></p>
     <p><strong>Payment Date:</strong> <span id="receiptDate"></span></p>
-    <p><strong>Status:</strong> PAID ✓</p>
-    <hr>
+    <p><strong>Status:</strong> PAID ✓</p><hr>
     <p style="text-align:center">Thank you for your payment!</p>
     <button class="no-print" onclick="window.print()">Print / Save PDF</button>
   </div>
@@ -217,80 +186,103 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
 </main>
 
 <script>
+"use strict";
 let currentLanguage="ml";
 let paymentQRData="";
 
 function toggleLanguage(){
   currentLanguage=currentLanguage==="ml"?"en":"ml";
   document.querySelectorAll("[data-ml]").forEach(el=>{
-    el.textContent=el.getAttribute(currentLanguage==="ml"?"data-ml":"data-en");
+    const translation=el.getAttribute(currentLanguage==="ml"?"data-ml":"data-en");
+    if(translation) el.textContent=translation;
   });
   document.documentElement.lang=currentLanguage==="ml"?"ml":"en";
 }
-
+function showAdminLogin(){document.getElementById("adminLoginPanel").classList.remove("hidden");document.getElementById("adminLoginPanel").scrollIntoView({behavior:"smooth"});}
+function hideAdminLogin(){document.getElementById("adminLoginPanel").classList.add("hidden");}
+function adminLogin(){
+  const email=document.getElementById("adminEmail").value.trim();
+  const password=document.getElementById("adminPassword").value;
+  const message=document.getElementById("adminLoginMessage");
+  if(!email||!password){message.textContent="Please enter email and password.";return;}
+  message.textContent="Preview access opened. This is NOT secure authentication.";
+  document.getElementById("adminPanel").classList.remove("hidden");
+  hideAdminLogin();
+  document.getElementById("adminPassword").value="";
+  document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
+}
+function adminLogout(){document.getElementById("adminPanel").classList.add("hidden");document.getElementById("adminEmail").value="";document.getElementById("adminPassword").value="";}
 function updateDraw(){
   const date=document.getElementById("adminDate").value;
   const time=document.getElementById("adminTime").value;
-  const note=document.getElementById("adminNote").value;
+  const note=document.getElementById("adminNote").value.trim();
   if(date) document.getElementById("drawDateDisplay").textContent=date;
   if(time) document.getElementById("drawTimeDisplay").textContent=time;
   document.getElementById("drawNoteDisplay").textContent=note||"അറിയിപ്പ്";
+  const data={date,time,note};
+  try{localStorage.setItem("vr1DrawSettings",JSON.stringify(data));}catch(e){}
 }
-
+function loadDrawSettings(){
+  try{
+    const d=JSON.parse(localStorage.getItem("vr1DrawSettings")||"{}");
+    if(d.date) document.getElementById("drawDateDisplay").textContent=d.date;
+    if(d.time) document.getElementById("drawTimeDisplay").textContent=d.time;
+    if(d.note) document.getElementById("drawNoteDisplay").textContent=d.note;
+    document.getElementById("adminDate").value=d.date||"";
+    document.getElementById("adminTime").value=d.time||"";
+    document.getElementById("adminNote").value=d.note||"";
+  }catch(e){}
+}
 function previewVideo(){
   const file=document.getElementById("videoUpload").files[0];
   if(!file)return alert("Please select a video");
   const video=document.getElementById("videoPreview");
-  video.src=URL.createObjectURL(file);
-  video.classList.remove("hidden");
-  document.getElementById("videoPlaceholder").classList.add("hidden");
+  if(video.dataset.objectUrl) URL.revokeObjectURL(video.dataset.objectUrl);
+  const url=URL.createObjectURL(file);video.dataset.objectUrl=url;video.src=url;
+  video.classList.remove("hidden");document.getElementById("videoPlaceholder").classList.add("hidden");
 }
-
 function previewPoster(){
   const file=document.getElementById("posterUpload").files[0];
   if(!file)return alert("Please select a poster");
   const poster=document.getElementById("winnerPoster");
-  poster.src=URL.createObjectURL(file);
-  poster.classList.remove("hidden");
+  if(poster.dataset.objectUrl) URL.revokeObjectURL(poster.dataset.objectUrl);
+  const url=URL.createObjectURL(file);poster.dataset.objectUrl=url;poster.src=url;poster.classList.remove("hidden");
 }
-
 function updateWinner(){
-  const title=document.getElementById("adminWinnerTitle").value;
-  const message=document.getElementById("adminWinnerMessage").value;
+  const title=document.getElementById("adminWinnerTitle").value.trim();
+  const message=document.getElementById("adminWinnerMessage").value.trim();
   if(title) document.getElementById("winnerTitle").textContent=title;
   if(message) document.getElementById("winnerText").textContent=message;
+  try{localStorage.setItem("vr1WinnerSettings",JSON.stringify({title,message}));}catch(e){}
 }
-
+function loadWinnerSettings(){
+  try{
+    const d=JSON.parse(localStorage.getItem("vr1WinnerSettings")||"{}");
+    if(d.title){document.getElementById("winnerTitle").textContent=d.title;document.getElementById("adminWinnerTitle").value=d.title;}
+    if(d.message){document.getElementById("winnerText").textContent=d.message;document.getElementById("adminWinnerMessage").value=d.message;}
+  }catch(e){}
+}
 function generateReceipt(){
   const name=document.getElementById("rName").value.trim();
   const member=document.getElementById("rNumber").value.trim();
   const month=document.getElementById("rMonth").value.trim();
   const amount=document.getElementById("rAmount").value;
   const date=document.getElementById("rDate").value;
-  if(!name||!member||!month||!date||!amount){
-    alert("Please fill all receipt details");return;
-  }
+  if(!name||!member||!month||!date||!amount||Number(amount)<=0){alert("Please fill all receipt details with a valid amount");return;}
   const receiptId="VR1-"+Date.now().toString().slice(-8);
   document.getElementById("receiptNo").textContent=receiptId;
   document.getElementById("receiptName").textContent=name;
   document.getElementById("receiptMember").textContent=member;
   document.getElementById("receiptMonth").textContent=month;
-  document.getElementById("receiptAmount").textContent=amount;
+  document.getElementById("receiptAmount").textContent=Number(amount).toLocaleString("en-IN");
   document.getElementById("receiptDate").textContent=date;
   document.getElementById("receipt").classList.remove("hidden");
 }
-
 function shareWinner(){
   const text="VR1 Digital Kuri – നമ്മളൊന്ന്\\nWinner announcement will be updated on our portal.";
-  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+  window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank","noopener");
 }
-
-/* PAYMENT SETTINGS - LOCAL DEMO STORAGE */
-function getPaymentSettings(){
-  try{return JSON.parse(localStorage.getItem("vr1PaymentSettings")||"{}");}
-  catch(error){return {};}
-}
-
+function getPaymentSettings(){try{return JSON.parse(localStorage.getItem("vr1PaymentSettings")||"{}");}catch(e){return {};}}
 function savePaymentSettings(){
   const settings={
     number:document.getElementById("adminGpayNumber").value.trim(),
@@ -300,112 +292,71 @@ function savePaymentSettings(){
     show:document.getElementById("adminShowPayment").checked,
     qr:paymentQRData
   };
-  try{
-    localStorage.setItem("vr1PaymentSettings",JSON.stringify(settings));
-    renderPaymentSettings(settings);
-    alert("Payment settings saved in this browser.");
-  }catch(error){
-    alert("Save failed. QR image may be too large. Please upload a smaller QR image and try again.");
-  }
+  try{localStorage.setItem("vr1PaymentSettings",JSON.stringify(settings));renderPaymentSettings(settings);alert("Payment settings saved in this browser only.");}
+  catch(e){alert("Save failed. Try a smaller QR image.");}
 }
-
 function renderPaymentSettings(settings){
   document.getElementById("publicGpayNumber").textContent=settings.number||"Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല";
   document.getElementById("publicUpiId").textContent=settings.upi||"Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല";
   document.getElementById("publicPayeeName").textContent=settings.name||"Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല";
   document.getElementById("publicPaymentNote").textContent=settings.note||"";
   document.getElementById("publicPaymentSection").classList.toggle("hidden",settings.show===false);
-
-  const publicQR=document.getElementById("publicPaymentQR");
-  const qrCaption=document.getElementById("publicQrCaption");
-  if(settings.qr){
-    publicQR.src=settings.qr;
-    publicQR.classList.remove("hidden");
-    qrCaption.classList.remove("hidden");
-  }else{
-    publicQR.removeAttribute("src");
-    publicQR.classList.add("hidden");
-    qrCaption.classList.add("hidden");
-  }
-
+  const publicQR=document.getElementById("publicPaymentQR"),caption=document.getElementById("publicQrCaption");
+  if(settings.qr){publicQR.src=settings.qr;publicQR.classList.remove("hidden");caption.classList.remove("hidden");}
+  else{publicQR.removeAttribute("src");publicQR.classList.add("hidden");caption.classList.add("hidden");}
   document.getElementById("adminGpayNumber").value=settings.number||"";
   document.getElementById("adminUpiId").value=settings.upi||"";
   document.getElementById("adminPayeeName").value=settings.name||"";
   document.getElementById("adminPaymentNote").value=settings.note||"";
   document.getElementById("adminShowPayment").checked=settings.show!==false;
-
   paymentQRData=settings.qr||"";
   const preview=document.getElementById("adminPaymentQRPreview");
   if(paymentQRData){preview.src=paymentQRData;preview.classList.remove("hidden");}
   else{preview.removeAttribute("src");preview.classList.add("hidden");}
 }
-
 function copyPaymentValue(type){
-  const settings=getPaymentSettings();
-  const value=type==="number"?settings.number:settings.upi;
+  const settings=getPaymentSettings(),value=type==="number"?settings.number:settings.upi;
   if(!value){alert(type==="number"?"Google Pay number not updated":"UPI ID not updated");return;}
   if(navigator.clipboard&&navigator.clipboard.writeText){
-    navigator.clipboard.writeText(value)
-      .then(()=>alert("Copied"))
-      .catch(()=>fallbackCopy(value));
+    navigator.clipboard.writeText(value).then(()=>alert("Copied")).catch(()=>fallbackCopy(value));
   }else fallbackCopy(value);
 }
-
 function fallbackCopy(value){
-  const field=document.createElement("textarea");
-  field.value=value;document.body.appendChild(field);
-  field.select();
-  try{document.execCommand("copy");alert("Copied");}
-  catch(error){alert("Please copy manually: "+value);}
-  field.remove();
+  const field=document.createElement("textarea");field.value=value;document.body.appendChild(field);field.select();
+  try{document.execCommand("copy");alert("Copied");}catch(e){alert("Please copy manually: "+value);}field.remove();
 }
-
 function clearPaymentQR(){
-  paymentQRData="";
-  const preview=document.getElementById("adminPaymentQRPreview");
-  preview.removeAttribute("src");
-  preview.classList.add("hidden");
+  paymentQRData="";const preview=document.getElementById("adminPaymentQRPreview");
+  preview.removeAttribute("src");preview.classList.add("hidden");
+  document.getElementById("adminPaymentQRUpload").value="";
   alert("QR removed. Click Save Google Pay Settings to apply.");
 }
-
 document.getElementById("adminPaymentQRUpload").addEventListener("change",function(event){
-  const file=event.target.files[0];
-  if(!file)return;
+  const file=event.target.files[0];if(!file)return;
   if(!file.type.startsWith("image/")){alert("Please select an image file");return;}
   const reader=new FileReader();
   reader.onload=function(){
     const image=new Image();
     image.onload=function(){
-      const canvas=document.createElement("canvas");
-      const maxSize=500;
+      const canvas=document.createElement("canvas"),maxSize=500;
       const scale=Math.min(1,maxSize/Math.max(image.width,image.height));
-      canvas.width=Math.round(image.width*scale);
-      canvas.height=Math.round(image.height*scale);
-      const context=canvas.getContext("2d");
-      context.drawImage(image,0,0,canvas.width,canvas.height);
+      canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));
+      const context=canvas.getContext("2d");context.drawImage(image,0,0,canvas.width,canvas.height);
       paymentQRData=canvas.toDataURL("image/jpeg",0.82);
-      const preview=document.getElementById("adminPaymentQRPreview");
-      preview.src=paymentQRData;
-      preview.classList.remove("hidden");
+      const preview=document.getElementById("adminPaymentQRPreview");preview.src=paymentQRData;preview.classList.remove("hidden");
     };
-    image.onerror=()=>alert("Could not read this image");
-    image.src=reader.result;
+    image.onerror=()=>alert("Could not read this image");image.src=reader.result;
   };
-  reader.onerror=()=>alert("Could not load selected image");
-  reader.readAsDataURL(file);
+  reader.onerror=()=>alert("Could not load selected image");reader.readAsDataURL(file);
 });
-
 window.addEventListener("DOMContentLoaded",()=>{
-  renderPaymentSettings(getPaymentSettings());
+  renderPaymentSettings(getPaymentSettings());loadDrawSettings();loadWinnerSettings();
 });
 </script>
-
-<!-- PWA SERVICE WORKER REGISTRATION -->
 <script>
 if("serviceWorker" in navigator){
   window.addEventListener("load",()=>{
-    navigator.serviceWorker.register("./service-worker.js")
-      .catch(error=>console.log("Service Worker error:",error));
+    navigator.serviceWorker.register("./service-worker.js").catch(error=>console.log("Service Worker error:",error));
   });
 }
 </script>
