@@ -9,15 +9,17 @@
 :root{--g:#052b19;--g2:#0b5430;--gold:#e4b52f;--cream:#fff9e8}
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(145deg,#03190f,#0b542b,#03190f);color:var(--cream);font-family:system-ui,sans-serif}
-.wrap{max-width:1000px;margin:auto;padding:14px}
-header,.panel{background:#031d12;border:1px solid var(--gold);border-radius:20px;padding:18px;margin:14px 0}
+.wrap{max-width:1100px;margin:auto;padding:12px}
+header,.panel{background:#031d12;border:1px solid var(--gold);border-radius:20px;padding:16px;margin:12px 0}
 header{text-align:center}
 h1,h2,h3{color:var(--gold)}
+h2{margin-top:8px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
-.card{background:linear-gradient(145deg,#0b5430,#031d12);border:1px solid #bd941f;border-radius:15px;padding:14px}
+.card{background:linear-gradient(145deg,#0b5430,#031d12);border:1px solid #bd941f;border-radius:15px;padding:14px;min-width:0}
 .card strong{display:block;color:var(--gold);font-size:1.4rem;overflow-wrap:anywhere}
 button{background:linear-gradient(135deg,#f8d75c,#c78a09);color:#17331f;border:0;border-radius:10px;padding:11px 14px;font-weight:800;margin:4px;cursor:pointer}
-.secondary{background:#0b5430;border:1px solid var(--gold);color:white}
+.secondary,.back-button{background:#0b5430;border:1px solid var(--gold);color:white}
+.danger{background:#9b2e25;color:white}
 input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #d5a923;margin:5px 0 12px;font-size:16px}
 label{display:block;color:#f1df9c}
 table{width:100%;border-collapse:collapse;min-width:600px}
@@ -27,15 +29,18 @@ small,.notice{color:#f2df9a}
 .hidden{display:none!important}
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1;min-width:130px}
-.danger{background:#9b2e25;color:white}
-.status{color:#f2df9a;font-weight:bold}
 #authMsg,#appMessage{overflow-wrap:anywhere}
+.menu-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.menu-grid button{margin:0;min-height:48px}
+.back-button{display:block;width:100%;text-align:left;margin:0 0 16px}
+hr{border:0;border-top:1px solid #866c23;margin:20px 0}
+.module-note{border:1px dashed #bd941f;border-radius:12px;padding:14px;color:#f2df9a;background:#062719}
+@media(min-width:700px){.menu-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:600px){.wrap{padding:8px}header,.panel{padding:13px}}
 </style>
 </head>
 <body>
 <main class="wrap">
-
 <header>
 <h1>VR1 DIGITAL KURI</h1>
 <p>നമ്മളൊന്ന് – WE ARE ONE</p>
@@ -44,7 +49,7 @@ small,.notice{color:#f2df9a}
 
 <section class="panel" id="configPanel">
 <h2>Firebase Setup</h2>
-<p class="notice">Firebase configuration. ഈ വിവരങ്ങൾ നിങ്ങളുടെ browser-ൽ സൂക്ഷിക്കും.</p>
+<p class="notice">Firebase configuration ഈ browser-ൽ മാത്രം സൂക്ഷിക്കും.</p>
 <label>apiKey</label><input id="apiKey">
 <label>authDomain</label><input id="authDomain">
 <label>projectId</label><input id="projectId">
@@ -64,150 +69,149 @@ small,.notice{color:#f2df9a}
 </section>
 
 <section class="panel hidden" id="appPanel">
-<div class="row">
+<nav class="menu-grid" aria-label="Admin menu">
 <button onclick="showTab('dashboard')">Dashboard</button>
 <button onclick="showTab('members')">Members</button>
 <button onclick="showTab('payments')">Payment Records</button>
-<button onclick="showTab('settings')">Settings</button>
-</div>
+<button onclick="showTab('receipts')">Receipts</button>
+<button onclick="showTab('idcards')">Member ID Cards</button>
+<button onclick="showTab('draw')">Lottery / Draw</button>
+<button onclick="showTab('winners')">Winner Management</button>
+<button onclick="showTab('media')">Poster & Video</button>
+<button onclick="showTab('reports')">Reports</button>
+<button onclick="showTab('reminders')">Reminders</button>
+<button onclick="showTab('paymentSettings')">Payment Settings</button>
+<button onclick="showTab('settings')">Kuri Settings</button>
+</nav>
 
-<p id="appMessage" class="notice"></p>
+<p id="appMessage" class="notice" aria-live="polite"></p>
 
-<div id="dashboard">
-<h2>Dashboard</h2>
+<section id="dashboard" class="tab">
+<h2>Main Dashboard</h2>
 <div class="grid">
-<div class="card"><small>Members</small><strong id="statMembers">0</strong></div>
+<div class="card"><small>Members Joined</small><strong id="statMembers">0</strong></div>
 <div class="card"><small>Monthly Amount</small><strong id="statAmount">₹0</strong></div>
-<div class="card"><small>Monthly Pool</small><strong id="statPool">₹0</strong></div>
+<div class="card"><small>Full Monthly Pool</small><strong id="statPool">₹0</strong></div>
 <div class="card"><small>Duration</small><strong id="statDuration">0</strong></div>
 </div>
-</div>
+<p class="notice">Monthly Pool നിലവിലെ Member Limit × Monthly Amount അടിസ്ഥാനമാക്കിയാണ് കാണിക്കുന്നത്.</p>
+</section>
 
-<div id="members" class="hidden">
+<section id="members" class="tab hidden">
+<button class="back-button" onclick="showTab('dashboard')">← Back to Dashboard</button>
 <h2>Member Management</h2>
 <label>Member Name</label><input id="mName">
 <label>Phone</label><input id="mPhone" type="tel">
 <label>Member ID (VR1 + 6 digits)</label><input id="mNo" placeholder="VR1000123">
 <button onclick="addMember()">Add Member</button>
 <div id="memberList" class="table-wrap"></div>
-</div>
+</section>
 
-<div id="payments" class="hidden">
+<section id="payments" class="tab hidden">
+<button class="back-button" onclick="showTab('dashboard')">← Back to Dashboard</button>
 <h2>Member Payment Records</h2>
-<p class="notice">ഒരു Member തിരഞ്ഞെടുക്കുമ്പോൾ ആ Member-ന്റെ സ്വന്തം payments collection കാണിക്കും.</p>
+<p class="notice">ഒരു Member തിരഞ്ഞെടുക്കുമ്പോൾ ആ Member-ന്റെ സ്വന്തം payments subcollection വായിക്കും. നിലവിലുള്ള records മാറ്റില്ല.</p>
 <label>Select Member</label>
-<select id="payMember" onchange="loadPayments()">
-<option value="">Select Member</option>
-</select>
-
-<div class="card" id="selectedMemberInfo">
-Select a member to view payment records.
-</div>
-
+<select id="payMember" onchange="loadPayments()"><option value="">Select Member</option></select>
+<div class="card" id="selectedMemberInfo">Select a member to view payment records.</div>
 <h3>Existing Payment Records</h3>
 <div id="paymentList" class="table-wrap"></div>
-
 <hr>
 <h3>Record New Payment</h3>
-<p class="notice">Admin ആവശ്യപ്പെടുമ്പോൾ മാത്രം പുതിയ Payment സൃഷ്ടിക്കാൻ ഈ ഭാഗം ഉപയോഗിക്കുക. നിലവിലുള്ള രേഖകൾ മാറ്റില്ല.</p>
+<p class="notice">Admin സ്ഥിരീകരിച്ചാൽ മാത്രം പുതിയ Payment record സൃഷ്ടിക്കും.</p>
 <label>Payment Month</label><input id="payMonth" placeholder="December 2026">
 <label>Amount (₹)</label><input id="payAmount" type="number" min="1">
 <label>Payment Date</label><input id="payDate" type="date">
 <label>Payment Method</label>
-<select id="payMethod">
-<option value="UPI">UPI</option>
-<option value="Cash">Cash</option>
-<option value="Bank Transfer">Bank Transfer</option>
-</select>
+<select id="payMethod"><option value="UPI">UPI</option><option value="Cash">Cash</option><option value="Bank Transfer">Bank Transfer</option></select>
 <label>Receipt Number (optional)</label><input id="payReceipt" placeholder="Receipt number">
 <label>Description (optional)</label><textarea id="payDescription" rows="2"></textarea>
 <button onclick="addPayment()">Record Payment</button>
-</div>
-
-<div id="settings" class="hidden">
-<h2>Admin Settings</h2>
-<label>Group Name</label><input id="sGroup">
-<label>Member Limit</label><input id="sCount" type="number">
-<label>Monthly Amount (₹)</label><input id="sAmount" type="number">
-<label>Duration (months)</label><input id="sDuration" type="number">
-<label>Draw Day</label><input id="sDrawDay" type="number">
-<button onclick="saveSettings()">Save Settings</button>
-<p class="notice">Settings save ചെയ്യുന്നത് ഈ ബട്ടൺ അമർത്തുമ്പോൾ മാത്രം.</p>
-</div>
 </section>
 
-<footer class="panel" style="text-align:center">
-VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE
-</footer>
+<section id="receipts" class="tab hidden">
+<button class="back-button" onclick="showTab('dashboard')">← Back to Dashboard</button>
+<h2>Receipts</h2>
+<div class="module-note">Receipt generation ഇപ്പോൾ ഈ menu-യിൽ ഉൾപ്പെടുത്തിയിട്ടില്ല. Payment record schema സ്ഥിരീകരിച്ച ശേഷം receipt preview, print, PDF download എന്നിവ ബന്ധിപ്പിക്കും.</div>
+</section>
 
+<section id="idcards" class="tab hidden">
+<button class="back-button" onclick="showTab('dashboard')">← Back to Dashboard</button>
+<h2>Member ID Cards</h2>
+<div class="module-note">Member ID Card design, front/back preview, QR code, PDF download എന്നിവ അടുത്ത ഘട്ടത്തിൽ ചേർക്കും. Member ID format VR1 + 6 digits ആയിരിക്കും.</div>
+</section>
+
+<section id="draw" class="tab hidden">
+<button class="back-button" onclick="showTab('dashboard')">← Back to Dashboard</button>
+<h2>Lottery / Draw Management</h2>
+<div class="module-note">Draw schedule, eligible members, draw result എന്നിവയുടെ പ്രവർത്തനം നിലവിലെ Kuri rules സ്ഥിരീകരിച്ചശേഷം ബന്ധിപ്പിക്കും. ഇപ്പോൾ ഇവിടെ നിന്ന് draw പ്രവർത്തിപ്പിക്കില്ല.</div>
+</section>
+
+<section id="winners" class="tab hidden">
+<button class="back-button" onclick="showTab('dashboard')">← Back to Dashboard</button>
+<h2>Winner Management</h2>
+<div class="module-note">Winner details, certificate, winner history എന്നിവ അടുത്ത ഘട്ടത്തിൽ ചേർക്കും.</div>
+</section>
+
+<section id="media" class="tab hidden">
+<button class="back-button" onclick="showTab('dashboard')">← Back to Dashboard</button>
+<h2>Poster & Video</h2>
+<div class="module-note">Winner poster/video upload, preview, share എന്നിവയ്ക്കുള്ള interface അടുത്ത ഘട്ടത്തിൽ ചേർക്കും. Firebase Storage upload ഇപ്പോൾ പ്രവർത്തനക്ഷമമാക്കിയിട്ടില്ല.</div>
+</section>
+
+<section id="reports" class="tab hidden">
+<button class="back-button" onclick="showTab('dashboard')">← Back to Dashboard</button>
+<h2>Reports</h2>
+<div class="module-note">Monthly collection, pending payments, member-wise statement, overall reports എന്നിവയുടെ കണക്കുകൾ payment data schema സ്ഥിരീകരിച്ചശേഷം ബന്ധിപ്പിക്കും.</div>
+</section>
+
+<section id="reminders" class="tab hidden">
+<button class="back-button" onclick="showTab('dashboard')">← Back to Dashboard</button>
+<h2>Payment Reminders</h2>
+<div class="module-note">WhatsApp reminder message തയ്യാറാക്കാനുള്ള സൗകര്യം അടുത്ത ഘട്ടത്തിൽ ചേർക്കും. ഈ പതിപ്പിൽ സ്വയം WhatsApp message അയക്കില്ല.</div>
+</section>
+
+<section id="paymentSettings" class="tab hidden">
+<button class="back-button" onclick="showTab('dashboard')">← Back to Dashboard</button>
+<h2>Payment Settings</h2>
+<div class="module-note">UPI number, UPI ID, payee name, payment note, QR code എന്നിവയ്ക്കുള്ള public/admin settings അടുത്ത ഘട്ടത്തിൽ ബന്ധിപ്പിക്കും. ഇപ്പോൾ settings save ചെയ്യുന്നില്ല.</div>
+</section>
+
+<section id="settings" class="tab hidden">
+<button class="back-button" onclick="showTab('dashboard')">← Back to Dashboard</button>
+<h2>Kuri Settings</h2>
+<label>Group Name</label><input id="sGroup">
+<label>Member Limit</label><input id="sCount" type="number" min="1">
+<label>Monthly Amount (₹)</label><input id="sAmount" type="number" min="1">
+<label>Duration (months)</label><input id="sDuration" type="number" min="1">
+<label>Draw Day</label><input id="sDrawDay" type="number" min="1" max="31">
+<button onclick="saveSettings()">Save Settings</button>
+<p class="notice">Settings save ചെയ്യുന്നത് Save Settings അമർത്തുമ്പോൾ മാത്രം.</p>
+</section>
+</section>
+
+<footer class="panel" style="text-align:center">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE</footer>
 </main>
 
 <script type="module">
-import {
- initializeApp,
- getApps
-} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
-
-import {
- getAuth,
- signInWithEmailAndPassword,
- signOut,
- onAuthStateChanged
-} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-
-import {
- getFirestore,
- doc,
- getDoc,
- setDoc,
- collection,
- addDoc,
- getDocs
-} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import {getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 "use strict";
-
 let app,auth,db,config;
 let members=[];
-let settings={
- groupName:'നമ്മളൊന്ന് – WE ARE ONE',
- memberCount:50,
- monthlyAmount:1000,
- duration:30,
- drawDay:15
-};
-
+let settings={groupName:'നമ്മളൊന്ന് – WE ARE ONE',memberCount:50,monthlyAmount:1000,duration:30,drawDay:15};
 const $=id=>document.getElementById(id);
-
 const settingsRef=()=>doc(db,'kuri_settings','main');
-
 const membersRef=()=>collection(db,'kuri_settings','main','members');
-
 const memberRef=id=>doc(db,'kuri_settings','main','members',id);
+const paymentsRef=id=>collection(db,'kuri_settings','main','members',id,'payments');
 
-const paymentsRef=id=>collection(
- db,'kuri_settings','main','members',id,'payments'
-);
-
-function message(text){
- $('appMessage').textContent=text;
-}
-
-function readConfig(){
- try{
-  return JSON.parse(localStorage.getItem('vr1FirebaseConfig')||'{}');
- }catch(e){return {};}
-}
-
+function message(text){$('appMessage').textContent=text;}
 function populateConfig(c){
- for(const k of [
-  'apiKey','authDomain','projectId',
-  'storageBucket','messagingSenderId','appId'
- ]){
-  $(k).value=c[k]||'';
- }
+ for(const k of ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'])$(k).value=c[k]||'';
 }
-
 config={
  apiKey:"AIzaSyB3sol7J5rCiv1Vpczy45PHdRHSLIe4MEM",
  authDomain:"vr1-digital-kuri.firebaseapp.com",
@@ -216,105 +220,62 @@ config={
  messagingSenderId:"923916433238",
  appId:"1:923916433238:web:87627cdb251c1b929588f7"
 };
-
 populateConfig(config);
 localStorage.setItem('vr1FirebaseConfig',JSON.stringify(config));
 
 function startFirebase(){
  if(!config.apiKey||!config.projectId||!config.appId)return;
-
  try{
   app=getApps().length?getApps()[0]:initializeApp(config);
-  auth=getAuth(app);
-  db=getFirestore(app);
-
+  auth=getAuth(app);db=getFirestore(app);
   onAuthStateChanged(auth,async user=>{
    $('appPanel').classList.toggle('hidden',!user);
-   $('authMsg').textContent=user
-    ?'Logged in: '+user.email
-    :'Not logged in';
-
-   if(user){
-    await loadAll();
-   }
+   $('loginPanel').classList.toggle('hidden',!!user);
+   $('authMsg').textContent=user?'Logged in: '+user.email:'Not logged in';
+   if(user)await loadAll();
   });
-
- }catch(e){
-  $('authMsg').textContent=e.message;
- }
+ }catch(e){$('authMsg').textContent=e.message;}
 }
 
 window.saveConfig=()=>{
  config={
-  apiKey:$('apiKey').value.trim(),
-  authDomain:$('authDomain').value.trim(),
-  projectId:$('projectId').value.trim(),
-  storageBucket:$('storageBucket').value.trim(),
-  messagingSenderId:$('messagingSenderId').value.trim(),
-  appId:$('appId').value.trim()
+  apiKey:$('apiKey').value.trim(),authDomain:$('authDomain').value.trim(),
+  projectId:$('projectId').value.trim(),storageBucket:$('storageBucket').value.trim(),
+  messagingSenderId:$('messagingSenderId').value.trim(),appId:$('appId').value.trim()
  };
-
- if(!config.apiKey||!config.projectId||!config.appId){
-  alert('apiKey, projectId, appId എന്നിവ നൽകുക');
-  return;
- }
-
+ if(!config.apiKey||!config.projectId||!config.appId){alert('apiKey, projectId, appId എന്നിവ നൽകുക');return;}
  localStorage.setItem('vr1FirebaseConfig',JSON.stringify(config));
- alert('Firebase Config saved.');
+ alert('Firebase Config saved. Page reload ചെയ്യും.');
  location.reload();
 };
-
 startFirebase();
 
 window.login=async()=>{
- if(!auth){
-  alert('Firebase configuration unavailable');
-  return;
- }
-
+ if(!auth){alert('Firebase configuration unavailable');return;}
  try{
-  await signInWithEmailAndPassword(
-   auth,
-   $('email').value.trim(),
-   $('password').value
-  );
+  await signInWithEmailAndPassword(auth,$('email').value.trim(),$('password').value);
   $('password').value='';
- }catch(e){
-  $('authMsg').textContent=e.message;
- }
+ }catch(e){$('authMsg').textContent=e.message;}
 };
-
-window.logout=async()=>{
- if(auth)await signOut(auth);
-};
+window.logout=async()=>{if(auth)await signOut(auth);};
 
 window.showTab=id=>{
- for(const x of ['dashboard','members','payments','settings']){
-  $(x).classList.toggle('hidden',x!==id);
- }
+ document.querySelectorAll('.tab').forEach(section=>section.classList.add('hidden'));
+ const target=$(id);
+ if(target)target.classList.remove('hidden');
+ window.scrollTo({top:0,behavior:'smooth'});
 };
 
 async function loadAll(){
  try{
   message('Loading Firebase data...');
-
   const s=await getDoc(settingsRef());
-
-  if(s.exists()){
-   settings={...settings,...s.data()};
-  }
-
+  if(s.exists())settings={...settings,...s.data()};
   syncSettingsForm();
-
   await loadMembers();
-
   renderStats();
-
   message('Firebase data loaded successfully.');
-
- }catch(e){
-  message('Firestore read failed: '+e.message);
- }
+ }catch(e){message('Firestore read failed: '+e.message);}
 }
 
 function syncSettingsForm(){
@@ -328,257 +289,102 @@ function syncSettingsForm(){
 window.saveSettings=async()=>{
  try{
   const updated={
-   groupName:$('sGroup').value.trim(),
-   memberCount:Number($('sCount').value),
-   monthlyAmount:Number($('sAmount').value),
-   duration:Number($('sDuration').value),
+   groupName:$('sGroup').value.trim(),memberCount:Number($('sCount').value),
+   monthlyAmount:Number($('sAmount').value),duration:Number($('sDuration').value),
    drawDay:Number($('sDrawDay').value)
   };
-
-  if(!updated.groupName||updated.memberCount<1||
-     updated.monthlyAmount<1||updated.duration<1){
-   alert('Please check settings values');
-   return;
+  if(!updated.groupName||updated.memberCount<1||updated.monthlyAmount<1||
+     updated.duration<1||updated.drawDay<1||updated.drawDay>31){
+   alert('Please check settings values');return;
   }
-
   await setDoc(settingsRef(),updated,{merge:true});
-
-  settings={...settings,...updated};
-  renderStats();
-
+  settings={...settings,...updated};renderStats();
   message('Settings saved successfully.');
-
- }catch(e){
-  message('Settings save failed: '+e.message);
- }
+ }catch(e){message('Settings save failed: '+e.message);}
 };
 
 async function loadMembers(){
  members=[];
-
  const snap=await getDocs(membersRef());
-
- snap.forEach(d=>{
-  members.push({id:d.id,...d.data()});
- });
-
- renderMembers();
- renderStats();
+ snap.forEach(d=>members.push({id:d.id,...d.data()}));
+ renderMembers();renderStats();
 }
 
 function renderMembers(){
- $('memberList').innerHTML=
-  '<table><thead><tr>'+
-  '<th>Member ID</th><th>Name</th><th>Phone</th><th>Status</th>'+
-  '</tr></thead><tbody>'+
-  members.map(m=>
-   '<tr>'+
-   '<td>'+esc(m.memberId||m.memberNumber||m.id)+'</td>'+
-   '<td>'+esc(m.name||'')+'</td>'+
-   '<td>'+esc(m.phone||'')+'</td>'+
-   '<td>'+esc(m.status|| (m.active?'active':'inactive'))+'</td>'+
-   '</tr>'
-  ).join('')+
-  '</tbody></table>';
-
- const select=$('payMember');
- const previous=select.value;
-
- select.innerHTML='<option value="">Select Member</option>'+
-  members.map(m=>
-   '<option value="'+esc(m.id)+'">'+
-   esc(m.memberId||m.memberNumber||m.id)+' — '+
-   esc(m.name||'')+
-   '</option>'
-  ).join('');
-
- if(members.some(m=>m.id===previous)){
-  select.value=previous;
- }
+ $('memberList').innerHTML='<table><thead><tr><th>Member ID</th><th>Name</th><th>Phone</th><th>Status</th></tr></thead><tbody>'+
+ members.map(m=>'<tr><td>'+esc(m.memberId||m.memberNumber||m.id)+'</td><td>'+esc(m.name||'')+'</td><td>'+esc(m.phone||'')+'</td><td>'+esc(m.status||(m.active?'active':'inactive'))+'</td></tr>').join('')+
+ '</tbody></table>';
+ const select=$('payMember'),previous=select.value;
+ select.innerHTML='<option value="">Select Member</option>'+members.map(m=>
+ '<option value="'+esc(m.id)+'">'+esc(m.memberId||m.memberNumber||m.id)+' — '+esc(m.name||'')+'</option>').join('');
+ if(members.some(m=>m.id===previous))select.value=previous;
 }
 
 window.addMember=async()=>{
  try{
-  const name=$('mName').value.trim();
-  const phone=$('mPhone').value.trim();
-  const number=$('mNo').value.trim().toUpperCase();
-
-  if(!name||!number){
-   alert('Name and Member ID required');
-   return;
-  }
-
-  if(!/^VR1\d{6}$/.test(number)){
-   alert('Member ID format: VR1 + 6 digits');
-   return;
-  }
-
-  const ref=memberRef(number);
-  const existing=await getDoc(ref);
-
-  if(existing.exists()){
-   alert('This Member ID already exists.');
-   return;
-  }
-
-  await setDoc(ref,{
-   kuriId:'main',
-   memberId:number,
-   name,
-   phone,
-   status:'active'
-  });
-
-  $('mName').value='';
-  $('mPhone').value='';
-  $('mNo').value='';
-
-  await loadMembers();
-
-  message('Member added successfully.');
-
- }catch(e){
-  message('Member save failed: '+e.message);
- }
+  const name=$('mName').value.trim(),phone=$('mPhone').value.trim(),number=$('mNo').value.trim().toUpperCase();
+  if(!name||!number){alert('Name and Member ID required');return;}
+  if(!/^VR1\d{6}$/.test(number)){alert('Member ID format: VR1 + 6 digits');return;}
+  const ref=memberRef(number),existing=await getDoc(ref);
+  if(existing.exists()){alert('This Member ID already exists.');return;}
+  await setDoc(ref,{kuriId:'main',memberId:number,name,phone,status:'active'});
+  $('mName').value='';$('mPhone').value='';$('mNo').value='';
+  await loadMembers();message('Member added successfully.');
+ }catch(e){message('Member save failed: '+e.message);}
 };
 
-async function loadPayments(){
+window.loadPayments=async()=>{
  const memberId=$('payMember').value;
-
- if(!memberId){
-  $('paymentList').innerHTML='';
-  $('selectedMemberInfo').textContent='Select a member.';
-  return;
- }
-
+ if(!memberId){$('paymentList').innerHTML='';$('selectedMemberInfo').textContent='Select a member to view payment records.';return;}
  try{
   const member=members.find(m=>m.id===memberId);
-
-  $('selectedMemberInfo').innerHTML=
-   '<strong>'+esc(member?.name||'')+'</strong><br>'+
-   'Member ID: '+esc(member?.memberId||member?.memberNumber||memberId)+
-   '<br>Status: '+esc(member?.status||(member?.active?'active':'inactive'));
-
-  const snap=await getDocs(paymentsRef(memberId));
-
-  const payments=[];
-
-  snap.forEach(d=>{
-   payments.push({id:d.id,...d.data()});
-  });
-
-  payments.sort((a,b)=>
-   String(b.paymentDate||b.date||'').localeCompare(
-    String(a.paymentDate||a.date||'')
-   )
-  );
-
-  if(!payments.length){
-   $('paymentList').innerHTML=
-    '<p class="notice">No payment records found for this member.</p>';
-   return;
-  }
-
-  $('paymentList').innerHTML=
-   '<table><thead><tr>'+
-   '<th>Receipt No.</th><th>Month</th><th>Date</th>'+
-   '<th>Amount</th><th>Method</th><th>Status</th>'+
-   '</tr></thead><tbody>'+
-   payments.map(p=>
-    '<tr>'+
-    '<td>'+esc(p.receiptNumber||p.id)+'</td>'+
-    '<td>'+esc(p.month||'')+'</td>'+
-    '<td>'+esc(p.paymentDate||p.date||'')+'</td>'+
-    '<td>₹'+Number(p.amount||0).toLocaleString('en-IN')+'</td>'+
-    '<td>'+esc(p.paymentMethod||'')+'</td>'+
-    '<td>'+esc(p.status||'')+'</td>'+
-    '</tr>'
-   ).join('')+
+  $('selectedMemberInfo').innerHTML='<strong>'+esc(member?.name||'')+'</strong><br>Member ID: '+
+   esc(member?.memberId||member?.memberNumber||memberId)+'<br>Status: '+
+   esc(member?.status||(member?.active?'active':'inactive'));
+  const snap=await getDocs(paymentsRef(memberId)),payments=[];
+  snap.forEach(d=>payments.push({id:d.id,...d.data()}));
+  payments.sort((a,b)=>String(b.paymentDate||b.date||'').localeCompare(String(a.paymentDate||a.date||'')));
+  if(!payments.length){$('paymentList').innerHTML='<p class="notice">No payment records found for this member.</p>';message('No payment records found.');return;}
+  $('paymentList').innerHTML='<table><thead><tr><th>Receipt No.</th><th>Month</th><th>Date</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody>'+
+   payments.map(p=>'<tr><td>'+esc(p.receiptNumber||p.id)+'</td><td>'+esc(p.month||'')+'</td><td>'+esc(p.paymentDate||p.date||'')+'</td><td>₹'+Number(p.amount||0).toLocaleString('en-IN')+'</td><td>'+esc(p.paymentMethod||'')+'</td><td>'+esc(p.status||'')+'</td></tr>').join('')+
    '</tbody></table>';
-
   message('Payment records loaded. Existing records were not changed.');
-
- }catch(e){
-  $('paymentList').textContent='Payment read failed: '+e.message;
- }
-}
+ }catch(e){$('paymentList').textContent='Payment read failed: '+e.message;message('Payment read failed: '+e.message);}
+};
 
 window.addPayment=async()=>{
  try{
-  const memberId=$('payMember').value;
-  const month=$('payMonth').value.trim();
-  const amount=Number($('payAmount').value);
-  const date=$('payDate').value;
-  const method=$('payMethod').value;
-
-  if(!memberId||!month||!amount||amount<=0||!date){
-   alert('Complete all required payment details.');
-   return;
-  }
-
+  const memberId=$('payMember').value,month=$('payMonth').value.trim(),
+   amount=Number($('payAmount').value),date=$('payDate').value,method=$('payMethod').value;
+  if(!memberId||!month||!amount||amount<=0||!date){alert('Complete all required payment details.');return;}
   const member=members.find(m=>m.id===memberId);
-
-  if(!member){
-   alert('Member not found.');
-   return;
-  }
-
-  if(!confirm('Create a NEW payment record for this member?')){
-   return;
-  }
-
+  if(!member){alert('Member not found.');return;}
+  if(!confirm('Create a NEW payment record for this member?'))return;
   const payment={
-   kuriId:'main',
-   memberId:member.memberId||member.memberNumber||memberId,
-   amount,
-   month,
-   paymentDate:date,
-   paymentMethod:method,
+   kuriId:'main',memberId:member.memberId||member.memberNumber||memberId,
+   amount,month,paymentDate:date,paymentMethod:method,
    receiptNumber:$('payReceipt').value.trim(),
    description:$('payDescription').value.trim(),
-   status:'pending',
-   createdAt:new Date().toISOString()
+   status:'pending',createdAt:new Date().toISOString()
   };
-
   await addDoc(paymentsRef(memberId),payment);
-
-  $('payMonth').value='';
-  $('payAmount').value='';
-  $('payDate').value='';
-  $('payReceipt').value='';
-  $('payDescription').value='';
-
+  $('payMonth').value='';$('payAmount').value='';$('payDate').value='';
+  $('payReceipt').value='';$('payDescription').value='';
   await loadPayments();
-
   message('New payment record created with pending status.');
-
- }catch(e){
-  message('Payment save failed: '+e.message);
- }
+ }catch(e){message('Payment save failed: '+e.message);}
 };
 
 function renderStats(){
- const count=members.length;
- const limit=Number(settings.memberCount||50);
- const amount=Number(settings.monthlyAmount||1000);
-
+ const count=members.length,limit=Number(settings.memberCount||50),amount=Number(settings.monthlyAmount||1000);
  $('statMembers').textContent=count+' / '+limit;
  $('statAmount').textContent='₹'+amount.toLocaleString('en-IN');
- $('statPool').textContent='₹'+
-  (limit*amount).toLocaleString('en-IN');
+ $('statPool').textContent='₹'+(limit*amount).toLocaleString('en-IN');
  $('statDuration').textContent=(settings.duration||30)+' months';
 }
-
 function esc(value){
- return String(value??'').replace(/[&<>"']/g,c=>({
-  '&':'&amp;',
-  '<':'&lt;',
-  '>':'&gt;',
-  '"':'&quot;',
-  "'":'&#39;'
- }[c]));
+ return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
-
 </script>
 </body>
 </html>
