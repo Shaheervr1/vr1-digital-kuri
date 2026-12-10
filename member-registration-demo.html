@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR1 Digital Kuri — Member Registration Demo</title>
+<style>
+:root{--g:#063b27;--g2:#0b6040;--gold:#d7b45a;--cream:#fff8e7}
+*{box-sizing:border-box}body{margin:0;background:#edf1ed;color:#183528;font:15px system-ui,sans-serif}
+header{background:linear-gradient(120deg,#032719,#0b6040);color:white;padding:20px;text-align:center}
+header img{width:62px;height:62px;object-fit:contain;background:white;border-radius:10px;padding:4px}
+h1{color:#f0d58a;margin:7px 0;font-size:22px}main{max-width:1050px;margin:18px auto;padding:0 12px;display:grid;grid-template-columns:minmax(270px,390px) 1fr;gap:16px}
+.panel{background:white;border:1px solid #d7dfd8;border-radius:15px;padding:16px;box-shadow:0 5px 18px #102d1910}
+label{display:block;font-weight:650;margin:11px 0 5px}input,select{width:100%;padding:10px;border:1px solid #cbd5ce;border-radius:8px;font:inherit}
+button{border:0;border-radius:9px;padding:10px 13px;background:var(--g);color:white;font-weight:700;cursor:pointer;margin:4px 3px 4px 0}
+button.alt{background:#e8eee9;color:var(--g)}button.danger{background:#9b3028}
+small,.muted{color:#64766c}.notice{background:#f6f2e5;border-left:3px solid var(--gold);padding:10px;border-radius:7px;font-size:13px}
+.preview{display:grid;grid-template-columns:1fr 1fr;gap:12px}.idcard{aspect-ratio:1.586;border-radius:16px;padding:13px;background:linear-gradient(135deg,#063b27,#0b6040);border:2px solid var(--gold);color:var(--cream);position:relative;overflow:hidden}
+.idhead{display:flex;align-items:center;gap:8px;border-bottom:1px solid #d7b45a88;padding-bottom:7px}.idhead img{width:36px;height:36px;object-fit:contain;background:white;border-radius:6px;padding:2px}.idhead b{font-size:12px}.idhead small{display:block;color:#f0dca8;font-size:8px}
+.front{display:flex;gap:10px;margin-top:12px}.photo{width:31%;aspect-ratio:3/4;border:2px solid var(--gold);border-radius:7px;overflow:hidden;background:#e6e9e3;flex-shrink:0}.photo img{width:100%;height:100%;object-fit:cover}
+.details{font-size:9px;line-height:1.5;overflow-wrap:anywhere}.details span{display:block;color:#f2d68f;font-size:8px;margin-top:3px}.details strong{font-size:12px}.idnum{color:#f6d98d!important;font-size:13px!important}
+.foot{position:absolute;bottom:8px;left:13px;right:13px;border-top:1px solid #d7b45a88;padding-top:5px;font-size:7px;display:flex;justify-content:space-between;color:#f0dca8}
+.back{background:linear-gradient(135deg,#f8f3e4,#e8dfc6);color:#173326}.back .idhead{border-color:#b99a4b}.back .idhead b{color:#063b27}.back .idhead small{color:#52665a}
+.qr{width:62px;height:62px;margin:12px auto 5px;background:repeating-conic-gradient(#183b2b 0 25%,#fff 0 50%) 0/10px 10px;border:5px solid white}
+#memberRows{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{text-align:left;padding:8px;border-bottom:1px solid #e2e8e3}
+@media(max-width:760px){main{grid-template-columns:1fr}.preview{grid-template-columns:1fr}.idcard{max-width:430px;width:100%;margin:auto}}
+@media print{header,.form,.list,.notice{display:none!important}body{background:white}main{display:block;margin:0;padding:0}.panel{border:0;box-shadow:none}.preview{grid-template-columns:1fr 1fr}.idcard{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+</style></head>
+<body>
+<header><img src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="VR1 Official Logo"><h1>VR1 DIGITAL KURI</h1><div>Chapter 2.1 · Main Member Registration · Demo</div></header>
+<main>
+<section class="panel form">
+<h2>പുതിയ അംഗത്തെ രജിസ്റ്റർ ചെയ്യുക</h2>
+<label>Member Name / അംഗത്തിന്റെ പേര്</label><input id="name" placeholder="പേര് നൽകുക">
+<label>Mobile Number / ഫോൺ നമ്പർ</label><input id="phone" type="tel" placeholder="മൊബൈൽ നമ്പർ">
+<label>Member Photo / Gallery</label><input id="photo" type="file" accept="image/*">
+<label>Photo Zoom</label><input id="zoom" type="range" min="100" max="220" value="100">
+<label>Horizontal Position</label><input id="posX" type="range" min="0" max="100" value="50">
+<label>Vertical Position</label><input id="posY" type="range" min="0" max="100" value="35">
+<label>Portal Access — Admin Control</label><select id="portal"><option value="locked">LOCKED</option><option value="unlocked">UNLOCKED</option></select>
+<p class="notice">Registration ID സ്വയം സൃഷ്ടിക്കുന്ന demo ആണ്. ഈ പതിപ്പിൽ ഡാറ്റ ഈ browser-ൽ മാത്രം സൂക്ഷിക്കും; Firebase-ലേക്ക് ഒന്നും അയക്കില്ല.</p>
+<button id="save">Save Demo Member</button><button class="alt" id="clear">Clear Form</button>
+<p id="msg" aria-live="polite"></p>
+</section>
+<section class="panel">
+<h2>Digital Member ID · Preview</h2>
+<div class="preview">
+<article class="idcard">
+<div class="idhead"><img src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt=""><div><b>VR1 DIGITAL KURI</b><small>OFFICIAL MEMBER ID</small></div></div>
+<div class="front"><div class="photo"><img id="photoOut" alt="Member photo"></div><div class="details"><span>MEMBER NAME</span><strong id="nameOut">Member Name</strong><span>REGISTRATION ID</span><strong class="idnum" id="idOut">VR1000001</strong><span>MOBILE</span><strong id="phoneOut">—</strong><span>PORTAL ACCESS</span><strong id="portalOut">LOCKED</strong></div></div>
+<div class="foot"><span>VALID MEMBER IDENTIFICATION</span><span>VR1 · DIGITAL</span></div>
+</article>
+<article class="idcard back">
+<div class="idhead"><img src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt=""><div><b>VR1 DIGITAL KURI</b><small>MEMBER INFORMATION</small></div></div>
+<div class="qr" aria-label="QR placeholder"></div><div style="text-align:center;font-size:9px;line-height:1.5">Member verification QR<br>will be connected after secure portal setup.<br><br><b>Keep this card safe.</b></div>
+<div class="foot"><span>OFFICIAL DIGITAL ID</span><span>VR1</span></div>
+</article>
+</div>
+<div style="margin-top:12px"><button id="print">Print / Save ID PDF</button></div>
+</section>
+<section class="panel list" style="grid-column:1/-1">
+<h2>Demo Main Member Register</h2><div id="memberRows" class="muted">No demo members saved yet.</div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);let photoUrl='';let records=[];
+try{records=JSON.parse(localStorage.getItem('vr1MemberRegistrationDemo')||'[]')}catch(e){records=[]}
+function nextId(){let max=0;records.forEach(r=>{const n=Number(String(r.id||'').replace('VR1',''));if(Number.isFinite(n))max=Math.max(max,n)});return 'VR1'+String(max+1).padStart(6,'0')}
+function update(){ $('nameOut').textContent=$('name').value.trim()||'Member Name';$('phoneOut').textContent=$('phone').value.trim()||'—';$('portalOut').textContent=$('portal').value.toUpperCase();$('photoOut').style.transform='scale('+(Number($('zoom').value)/100)+')';$('photoOut').style.objectPosition=$('posX').value+'% '+$('posY').value+'%';}
+['name','phone','portal','zoom','posX','posY'].forEach(id=>$(id).addEventListener('input',update));
+$('photo').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Image file മാത്രം തിരഞ്ഞെടുക്കുക.');return}if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(f);$('photoOut').src=photoUrl});
+function render(){if(!records.length){$('memberRows').textContent='No demo members saved yet.';return} $('memberRows').innerHTML='<table><thead><tr><th>Registration ID</th><th>Name</th><th>Phone</th><th>Portal</th></tr></thead><tbody>'+records.map(r=>'<tr><td>'+r.id+'</td><td>'+r.name.replace(/[&<>]/g,'')+'</td><td>'+r.phone.replace(/[&<>]/g,'')+'</td><td>'+r.portal.toUpperCase()+'</td></tr>').join('')+'</tbody></table>'}
+$('save').addEventListener('click',()=>{const name=$('name').value.trim(),phone=$('phone').value.trim();if(!name||!phone){$('msg').textContent='പേരും ഫോൺ നമ്പറും നൽകണം.';return}const id=nextId();const record={id,name,phone,portal:$('portal').value,createdAt:new Date().toISOString()};records.push(record);localStorage.setItem('vr1MemberRegistrationDemo',JSON.stringify(records));$('idOut').textContent=id;$('msg').textContent='Demo member saved. Registration ID: '+id+' (ഈ browser-ൽ മാത്രം).';render()});
+$('clear').addEventListener('click',()=>{['name','phone'].forEach(id=>$(id).value='');$('portal').value='locked';$('photo').value='';$('photoOut').removeAttribute('src');if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl='';$('idOut').textContent=nextId();$('msg').textContent='Form cleared.';update()});
+$('print').addEventListener('click',()=>window.print());$('idOut').textContent=nextId();update();render();
+</script></body></html>
