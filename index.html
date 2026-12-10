@@ -240,7 +240,7 @@ function renderKuriDashboard(kuris){
   list.forEach(kuri=>{
     const card=document.createElement("article");card.className="card";
     const name=document.createElement("h3");name.style.color="var(--gold)";name.textContent=kuri.name||kuri.title||"Kuri";
-    const status=document.createElement("p");status.className="notice";status.textContent="Status: "+(kuri.status||"Upcoming");
+    const status=document.createElement("p");status.className="notice";status.textContent="Status: "+(kuri.status||"Not set");
     const stats=document.createElement("div");stats.className="grid";
     const fields=[
       ["Monthly Amount",formatINR(kuri.monthlyAmount)],
