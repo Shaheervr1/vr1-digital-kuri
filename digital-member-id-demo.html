@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR1 Digital Kuri — Digital Member ID Demo</title>
+<style>
+:root{--green:#063b27;--deep:#032719;--gold:#d7b45a;--cream:#f7f1df;--ink:#173326}
+*{box-sizing:border-box}body{margin:0;background:#eef1ed;color:var(--ink);font:15px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(120deg,var(--deep),#0b5438);color:white;padding:22px;text-align:center}
+header img{width:76px;height:76px;object-fit:contain;background:white;border-radius:12px;padding:5px}
+header h1{margin:8px 0 3px;color:#f0d58a;font-size:23px}header p{margin:0;color:#e8e2d0}
+main{max-width:980px;margin:22px auto;padding:0 14px;display:grid;grid-template-columns:minmax(260px,340px) 1fr;gap:20px}
+.panel{background:white;border:1px solid #d9dfd9;border-radius:16px;padding:18px;box-shadow:0 5px 20px #102d1910}
+label{display:block;font-weight:650;margin:12px 0 5px}input{width:100%;padding:10px;border:1px solid #cbd5ce;border-radius:8px}
+small{color:#607168}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}button{border:0;border-radius:9px;padding:11px 14px;background:var(--green);color:white;font-weight:650}button.secondary{background:#e9eee9;color:var(--green)}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.idcard{aspect-ratio:1.586;background:linear-gradient(135deg,#073b29,#0b6040);border:2px solid var(--gold);border-radius:18px;color:#fff8e7;padding:15px;position:relative;overflow:hidden;box-shadow:0 8px 24px #102d1926}
+.idhead{display:flex;align-items:center;gap:9px;border-bottom:1px solid #d7b45a88;padding-bottom:8px}
+.idhead img{width:42px;height:42px;object-fit:contain;background:white;border-radius:7px;padding:3px}
+.idhead strong{font-size:13px;letter-spacing:.5px}.idhead small{display:block;color:#f0dca8;font-size:9px}
+.frontbody{display:flex;gap:12px;margin-top:13px}.photo{width:31%;aspect-ratio:3/4;border:2px solid var(--gold);border-radius:8px;overflow:hidden;background:#e7e9e3;flex-shrink:0}
+.photo img{width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.details{min-width:0;font-size:10px;line-height:1.55}.details b{display:block;color:#f2d68f;font-size:8px;letter-spacing:.6px}.details strong{font-size:13px;overflow-wrap:anywhere}
+.idnumber{font-size:14px!important;letter-spacing:1px;color:#f6d98d!important}
+.cardfoot{position:absolute;bottom:10px;left:15px;right:15px;border-top:1px solid #d7b45a88;padding-top:6px;font-size:8px;display:flex;justify-content:space-between;color:#f0dca8}
+.back{background:linear-gradient(135deg,#f8f3e4,#e8dfc6);color:#173326}.back .idhead{border-color:#b99a4b}.back .idhead small{color:#52665a}.back .idhead strong{color:#063b27}
+.qr{width:70px;height:70px;background:repeating-conic-gradient(#183b2b 0 25%,#fff 0 50%) 0/10px 10px;border:6px solid white;margin:14px auto 6px}
+.backcopy{text-align:center;font-size:10px;line-height:1.5;margin-top:8px}
+.note{grid-column:1/-1;color:#52665a;font-size:12px}
+@media(max-width:720px){main{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.idcard{max-width:440px;width:100%;margin:auto}}
+@media print{body{background:white}header,.panel.controls,.note{display:none!important}main{display:block;margin:0;padding:0}.cards{display:grid;grid-template-columns:1fr 1fr;gap:10mm}.idcard{box-shadow:none;print-color-adjust:exact;-webkit-print-color-adjust:exact;width:100%}}
+</style></head>
+<body>
+<header><img src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="VR1 official logo"><h1>VR1 DIGITAL KURI</h1><p>Official Digital Member Identity Card · Demo Preview</p></header>
+<main>
+<section class="panel controls">
+<h2>Member ID Card Setup</h2>
+<label for="photoInput">Member Photo — Choose from Gallery</label><input id="photoInput" type="file" accept="image/*">
+<small>On a phone, this opens the photo library / gallery picker.</small>
+<label for="memberName">Member Name</label><input id="memberName" value="Member Name">
+<label for="memberId">Registration ID</label><input id="memberId" value="VR1000123">
+<label for="kuriName">Kuri / Group</label><input id="kuriName" value="Nammal Onnu">
+<label for="since">Member Since</label><input id="since" value="December 2026">
+<label for="photoZoom">Photo Zoom</label><input id="photoZoom" type="range" min="100" max="220" value="100">
+<label for="photoX">Photo Horizontal Position</label><input id="photoX" type="range" min="0" max="100" value="50">
+<label for="photoY">Photo Vertical Position</label><input id="photoY" type="range" min="0" max="100" value="35">
+<div class="actions"><button id="printBtn">Generate / Save PDF</button><button class="secondary" id="resetBtn">Reset Demo</button></div>
+<p><small>Demo only: changes stay in this browser preview. No Firebase records are created or changed.</small></p>
+</section>
+<section class="panel">
+<h2>ATM-style Card Preview</h2>
+<div class="cards">
+<article class="idcard">
+<div class="idhead"><img src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt=""><div><strong>VR1 DIGITAL KURI</strong><small>OFFICIAL MEMBER ID</small></div></div>
+<div class="frontbody"><div class="photo"><img id="photoPreview" alt="Member photo preview"></div><div class="details"><b>MEMBER NAME</b><strong id="nameOut">Member Name</strong><b>REGISTRATION ID</b><strong class="idnumber" id="idOut">VR1000123</strong><b>KURI / GROUP</b><strong id="kuriOut">Nammal Onnu</strong><b>MEMBER SINCE</b><strong id="sinceOut">December 2026</strong></div></div>
+<div class="cardfoot"><span>VALID MEMBER IDENTIFICATION</span><span>VR1 · DIGITAL</span></div>
+</article>
+<article class="idcard back">
+<div class="idhead"><img src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt=""><div><strong>VR1 DIGITAL KURI</strong><small>MEMBER INFORMATION</small></div></div>
+<div class="qr" aria-label="Decorative QR demo placeholder"></div>
+<div class="backcopy"><b>SCAN / VERIFY</b><br>QR integration will be connected to the secure Member Portal after authentication is implemented.<br><br><b>Keep this card safe.</b></div>
+<div class="cardfoot"><span>OFFICIAL DIGITAL ID</span><span>VR1</span></div>
+</article>
+</div>
+</section>
+<p class="note">Branding note: the preview loads the existing repository asset <code>https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png</code> unchanged. The QR pattern is a placeholder, not a scannable code. Print to PDF creates a layout preview; final production cards require secure member-data integration and a real verification QR.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);let photoUrl='';
+function sync(){ $('nameOut').textContent=$('memberName').value||'—';$('idOut').textContent=$('memberId').value||'—';$('kuriOut').textContent=$('kuriName').value||'—';$('sinceOut').textContent=$('since').value||'—';const z=+$('photoZoom').value;const x=+$('photoX').value;const y=+$('photoY').value;$('photoPreview').style.transform='scale('+z/100+')';$('photoPreview').style.objectPosition=x+'% '+y+'%';}
+['memberName','memberId','kuriName','since','photoZoom','photoX','photoY'].forEach(id=>$(id).addEventListener('input',sync));
+$('photoInput').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){alert('Please choose an image file.');return;}if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl=URL.createObjectURL(f);$('photoPreview').src=photoUrl;});
+$('printBtn').addEventListener('click',()=>window.print());
+$('resetBtn').addEventListener('click',()=>{['memberName','memberId','kuriName','since'].forEach((id,i)=>$(id).value=['Member Name','VR1000123','Nammal Onnu','December 2026'][i]);$('photoZoom').value=100;$('photoX').value=50;$('photoY').value=35;$('photoInput').value='';$('photoPreview').removeAttribute('src');if(photoUrl)URL.revokeObjectURL(photoUrl);photoUrl='';sync();});
+sync();
+</script></body></html>

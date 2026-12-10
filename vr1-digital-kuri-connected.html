@@ -81,6 +81,7 @@ hr{border:0;border-top:1px solid #866c23;margin:20px 0}
 <button onclick="showTab('reports')">Reports</button>
 <button onclick="showTab('reminders')">Reminders</button>
 <button onclick="showTab('paymentSettings')">Payment Settings</button>
+<button onclick="showTab('kuriManagement')">Multi-Kuri Management</button>
 <button onclick="showTab('settings')">Kuri Settings</button>
 </nav>
 
@@ -103,6 +104,9 @@ hr{border:0;border-top:1px solid #866c23;margin:20px 0}
 <label>Member Name</label><input id="mName">
 <label>Phone</label><input id="mPhone" type="tel">
 <label>Member ID (VR1 + 6 digits)</label><input id="mNo" placeholder="VR1000123">
+<label>Member Portal Access</label>
+<select id="mPortalAccess"><option value="locked">Locked</option><option value="unlocked">Unlocked</option></select>
+<p class="notice">Portal Access Admin നിയന്ത്രിക്കും. Locked ആണെങ്കിൽ അംഗത്തിന് Portal പ്രവേശനം അനുവദിക്കില്ല.</p>
 <button onclick="addMember()">Add Member</button>
 <div id="memberList" class="table-wrap"></div>
 </section>
@@ -177,6 +181,27 @@ hr{border:0;border-top:1px solid #866c23;margin:20px 0}
 <div class="module-note">UPI number, UPI ID, payee name, payment note, QR code എന്നിവയ്ക്കുള്ള public/admin settings അടുത്ത ഘട്ടത്തിൽ ബന്ധിപ്പിക്കും. ഇപ്പോൾ settings save ചെയ്യുന്നില്ല.</div>
 </section>
 
+<section id="kuriManagement" class="tab hidden">
+<button class="back-button" onclick="showTab('dashboard')">← Back to Dashboard</button>
+<h2>Multi-Kuri Management</h2>
+<p class="notice">പുതിയ Kuri-യുടെ പൊതുവിവരങ്ങൾ മാത്രം പ്രസിദ്ധീകരിക്കും. Member/Payment records ഇവിടെ മാറ്റില്ല.</p>
+<label>Kuri Name</label><input id="newKuriName" placeholder="ഉദാ: December 2026 Kuri">
+<label>Member Limit</label><input id="newKuriLimit" type="number" min="1" placeholder="15">
+<label>Monthly Amount (₹)</label><input id="newKuriAmount" type="number" min="1" placeholder="1000">
+<label>Duration (months)</label><input id="newKuriDuration" type="number" min="1" placeholder="15">
+<label>Status</label>
+<select id="newKuriStatus">
+<option value="Upcoming">Upcoming</option>
+<option value="Active">Active</option>
+<option value="Locked">Locked</option>
+<option value="Full">Full</option>
+<option value="Completed">Completed</option>
+<option value="Closed">Closed</option>
+</select>
+<button onclick="createPublicKuri()">Create Public Kuri</button>
+<div id="publicKuriAdminList" class="table-wrap"></div>
+</section>
+
 <section id="settings" class="tab hidden">
 <button class="back-button" onclick="showTab('dashboard')">← Back to Dashboard</button>
 <h2>Kuri Settings</h2>
@@ -196,7 +221,7 @@ hr{border:0;border-top:1px solid #866c23;margin:20px 0}
 <script type="module">
 import {initializeApp,getApps} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import {getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+import {getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs,query,where} from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
 "use strict";
 let app,auth,db,config;
@@ -263,6 +288,7 @@ window.showTab=id=>{
  document.querySelectorAll('.tab').forEach(section=>section.classList.add('hidden'));
  const target=$(id);
  if(target)target.classList.remove('hidden');
+ if(id==='kuriManagement'&&auth?.currentUser)loadPublicKuriAdminList();
  window.scrollTo({top:0,behavior:'smooth'});
 };
 
@@ -286,6 +312,45 @@ function syncSettingsForm(){
  $('sDrawDay').value=settings.drawDay??15;
 }
 
+async function loadPublicKuriAdminList(){
+ try{
+  const snap=await getDocs(collection(db,'public_kuris'));
+  const rows=[];
+  snap.forEach(d=>{
+   const k=d.data();
+   rows.push('<tr><td>'+esc(d.id)+'</td><td>'+esc(k.name||'')+'</td><td>'+esc(k.status||'Not set')+'</td><td>'+esc(k.memberLimit??'—')+'</td></tr>');
+  });
+  $('publicKuriAdminList').innerHTML='<table><thead><tr><th>Kuri ID</th><th>Name</th><th>Status</th><th>Limit</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>';
+ }catch(e){$('publicKuriAdminList').textContent='Kuri list read failed: '+e.message;}
+}
+window.createPublicKuri=async()=>{
+ try{
+  const name=$('newKuriName').value.trim();
+  const memberLimit=Number($('newKuriLimit').value);
+  const monthlyAmount=Number($('newKuriAmount').value);
+  const durationMonths=Number($('newKuriDuration').value);
+  const status=$('newKuriStatus').value;
+  if(!name||!Number.isInteger(memberLimit)||memberLimit<1||
+     !Number.isFinite(monthlyAmount)||monthlyAmount<1||
+     !Number.isInteger(durationMonths)||durationMonths<1){
+   alert('Kuri Name, valid Member Limit, Monthly Amount and Duration നൽകുക.');return;
+  }
+  const duplicate=await getDocs(query(collection(db,'public_kuris'),where('name','==',name)));
+  if(!duplicate.empty){alert('ഈ പേരിൽ Kuri ഇതിനകം ഉണ്ട്. വേറൊരു പേര് നൽകുക.');return;}
+  const record={
+   name,memberLimit,monthlyAmount,durationMonths,
+   joinedMembers:0,availableSeats:memberLimit,
+   status,publicVisible:true,createdAt:new Date().toISOString(),
+   updatedAt:new Date().toISOString()
+  };
+  await addDoc(collection(db,'public_kuris'),record);
+  $('newKuriName').value='';$('newKuriLimit').value='';
+  $('newKuriAmount').value='';$('newKuriDuration').value='';
+  await loadPublicKuriAdminList();
+  message('New public Kuri created.');
+ }catch(e){message('Kuri create failed: '+e.message);}
+};
+
 window.saveSettings=async()=>{
  try{
   const updated={
@@ -299,8 +364,23 @@ window.saveSettings=async()=>{
   }
   await setDoc(settingsRef(),updated,{merge:true});
   settings={...settings,...updated};renderStats();
-  message('Settings saved successfully.');
- }catch(e){message('Settings save failed: '+e.message);}
+
+  // Publish only the public summary; never copy member or payment details.
+  const joinedMembers=members.length;
+  const publicKuri={
+   name:updated.groupName,
+   monthlyAmount:updated.monthlyAmount,
+   memberLimit:updated.memberCount,
+   joinedMembers,
+   availableSeats:Math.max(0,updated.memberCount-joinedMembers),
+   durationMonths:updated.duration,
+   publicVisible:true,
+   updatedAt:new Date().toISOString()
+  };
+  if(settings.status)publicKuri.status=settings.status;
+  await setDoc(doc(db,'public_kuris','main'),publicKuri,{merge:true});
+  message('Kuri settings saved and public Dashboard summary published.');
+ }catch(e){message('Save / public publish failed: '+e.message);}
 };
 
 async function loadMembers(){
@@ -311,8 +391,8 @@ async function loadMembers(){
 }
 
 function renderMembers(){
- $('memberList').innerHTML='<table><thead><tr><th>Member ID</th><th>Name</th><th>Phone</th><th>Status</th></tr></thead><tbody>'+
- members.map(m=>'<tr><td>'+esc(m.memberId||m.memberNumber||m.id)+'</td><td>'+esc(m.name||'')+'</td><td>'+esc(m.phone||'')+'</td><td>'+esc(m.status||(m.active?'active':'inactive'))+'</td></tr>').join('')+
+ $('memberList').innerHTML='<table><thead><tr><th>Member ID</th><th>Name</th><th>Phone</th><th>Member Status</th><th>Portal Access</th><th>Action</th></tr></thead><tbody>'+
+ members.map(m=>{const unlocked=m.portalAccessEnabled===true;return '<tr><td>'+esc(m.memberId||m.memberNumber||m.id)+'</td><td>'+esc(m.name||'')+'</td><td>'+esc(m.phone||'')+'</td><td>'+esc(m.status||(m.active?'active':'inactive'))+'</td><td>'+(unlocked?'UNLOCKED':'LOCKED')+'</td><td><button class="secondary" onclick="togglePortalAccess(\''+esc(m.id)+'\','+(!unlocked)+')">'+(unlocked?'Lock Portal':'Unlock Portal')+'</button></td></tr>';}).join('')+
  '</tbody></table>';
  const select=$('payMember'),previous=select.value;
  select.innerHTML='<option value="">Select Member</option>'+members.map(m=>
@@ -327,10 +407,23 @@ window.addMember=async()=>{
   if(!/^VR1\d{6}$/.test(number)){alert('Member ID format: VR1 + 6 digits');return;}
   const ref=memberRef(number),existing=await getDoc(ref);
   if(existing.exists()){alert('This Member ID already exists.');return;}
-  await setDoc(ref,{kuriId:'main',memberId:number,name,phone,status:'active'});
-  $('mName').value='';$('mPhone').value='';$('mNo').value='';
+  const portalAccessEnabled=$('mPortalAccess').value==='unlocked';
+  await setDoc(ref,{kuriId:'main',memberId:number,name,phone,status:'active',portalAccessEnabled,portalAccessUpdatedAt:new Date().toISOString()});
+  $('mName').value='';$('mPhone').value='';$('mNo').value='';$('mPortalAccess').value='locked';
   await loadMembers();message('Member added successfully.');
  }catch(e){message('Member save failed: '+e.message);}
+};
+
+window.togglePortalAccess=async(memberDocId,enabled)=>{
+ try{
+  const member=members.find(m=>m.id===memberDocId);
+  if(!member){message('Member not found.');return;}
+  const action=enabled?'UNLOCK':'LOCK';
+  if(!confirm(action+' portal access for '+(member.name||memberDocId)+'?'))return;
+  await setDoc(memberRef(memberDocId),{portalAccessEnabled:enabled,portalAccessUpdatedAt:new Date().toISOString()},{merge:true});
+  await loadMembers();
+  message('Portal access '+(enabled?'UNLOCKED':'LOCKED')+'. Main Register and payment history were preserved.');
+ }catch(e){message('Portal access update failed: '+e.message);}
 };
 
 window.loadPayments=async()=>{
