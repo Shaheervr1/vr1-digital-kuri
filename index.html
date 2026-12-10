@@ -187,6 +187,57 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
 let currentLanguage="ml";
 let paymentQRData="";
 
+async function loadPublicKuris(){
+  const summary=document.getElementById("kuriDashboardSummary");
+  try{
+    summary.textContent="Firebase-ൽ നിന്ന് Kuri വിവരങ്ങൾ വായിക്കുന്നു…";
+    const [{initializeApp,getApps},{getFirestore,collection,getDocs,doc,getDoc}]=await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+    ]);
+    const firebaseConfig={
+      apiKey:"AIzaSyB3sol7J5rCiv1Vpczy45PHdRHSLIe4MEM",
+      authDomain:"vr1-digital-kuri.firebaseapp.com",
+      projectId:"vr1-digital-kuri",
+      storageBucket:"vr1-digital-kuri.firebasestorage.app",
+      messagingSenderId:"923916433238",
+      appId:"1:923916433238:web:87627cdb251c1b929588f7"
+    };
+    const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig);
+    const db=getFirestore(app);
+    // Public projection collection only; no member or payment records are read.
+    const publicSnapshot=await getDocs(collection(db,"public_kuris"));
+    const publicKuris=publicSnapshot.docs.map(item=>({id:item.id,...item.data()}))
+      .filter(item=>item.publicVisible!==false);
+    if(publicKuris.length){
+      renderKuriDashboard(publicKuris);
+      return;
+    }
+    // Read-only compatibility fallback for the existing single-Kuri settings document.
+    const legacy=await getDoc(doc(db,"kuri_settings","main"));
+    if(legacy.exists()){
+      const data=legacy.data();
+      renderKuriDashboard([{
+        id:"main",
+        name:data.groupName||"നമ്മളൊന്ന് – WE ARE ONE",
+        monthlyAmount:data.monthlyAmount,
+        memberLimit:data.memberCount,
+        joinedMembers:data.joinedMembers,
+        availableSeats:data.availableSeats,
+        monthlyCollection:data.monthlyCollection,
+        durationMonths:data.duration,
+        status:data.status||"Active"
+      }]);
+      summary.textContent="നിലവിലുള്ള പഴയ Kuri settings ആണ് കാണിക്കുന്നത്. പുതിയ Kuri-കൾ public_kuris collection-ൽ പ്രസിദ്ധീകരിക്കാം.";
+      return;
+    }
+    renderKuriDashboard([]);
+    summary.textContent="Firebase ബന്ധിപ്പിച്ചു; ഇപ്പോൾ public Kuri രേഖകൾ ലഭ്യമല്ല.";
+  }catch(error){
+    renderKuriDashboard([]);
+    summary.textContent="Dashboard data ലഭ്യമല്ല: "+(error.code==="permission-denied"?"Firestore public read permission അനുവദിച്ചിട്ടില്ല.":error.message);
+  }
+}
 function formatINR(value){
   const amount=Number(value);
   return Number.isFinite(amount)?new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(amount):"—";
@@ -214,9 +265,9 @@ function renderKuriDashboard(kuris){
     const fields=[
       ["Monthly Amount",formatINR(kuri.monthlyAmount)],
       ["Member Limit",kuri.memberLimit??"—"],
-      ["Joined Members",kuri.joinedMembers??0],
-      ["Available Seats",kuri.availableSeats??(Number.isFinite(Number(kuri.memberLimit))?Math.max(0,Number(kuri.memberLimit)-Number(kuri.joinedMembers||0)):"—")],
-      ["Monthly Collection",formatINR(kuri.monthlyCollection??(Number(kuri.monthlyAmount)*Number(kuri.joinedMembers||0)))],
+      ["Joined Members",kuri.joinedMembers??"—"],
+      ["Available Seats",kuri.availableSeats??(kuri.joinedMembers!==undefined&&kuri.memberLimit!==undefined?Math.max(0,Number(kuri.memberLimit)-Number(kuri.joinedMembers)):"—")],
+      ["Monthly Collection",kuri.monthlyCollection!==undefined?formatINR(kuri.monthlyCollection):(kuri.joinedMembers!==undefined?formatINR(Number(kuri.monthlyAmount)*Number(kuri.joinedMembers)):"—")],
       ["Duration",kuri.durationMonths?String(kuri.durationMonths)+" months":"—"]
     ];
     fields.forEach(([label,value])=>{
@@ -388,7 +439,7 @@ document.getElementById("adminPaymentQRUpload").addEventListener("change",functi
   reader.onerror=()=>alert("Could not load selected image");reader.readAsDataURL(file);
 });
 window.addEventListener("DOMContentLoaded",()=>{
-  renderPaymentSettings(getPaymentSettings());loadDrawSettings();loadWinnerSettings();
+  renderPaymentSettings(getPaymentSettings());loadDrawSettings();loadWinnerSettings();loadPublicKuris();
 });
 </script>
 <script>
