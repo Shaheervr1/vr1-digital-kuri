@@ -299,8 +299,23 @@ window.saveSettings=async()=>{
   }
   await setDoc(settingsRef(),updated,{merge:true});
   settings={...settings,...updated};renderStats();
-  message('Settings saved successfully.');
- }catch(e){message('Settings save failed: '+e.message);}
+
+  // Publish only the public summary; never copy member or payment details.
+  const joinedMembers=members.length;
+  const publicKuri={
+   name:updated.groupName,
+   monthlyAmount:updated.monthlyAmount,
+   memberLimit:updated.memberCount,
+   joinedMembers,
+   availableSeats:Math.max(0,updated.memberCount-joinedMembers),
+   durationMonths:updated.duration,
+   publicVisible:true,
+   updatedAt:new Date().toISOString()
+  };
+  if(settings.status)publicKuri.status=settings.status;
+  await setDoc(doc(db,'public_kuris','main'),publicKuri,{merge:true});
+  message('Kuri settings saved and public Dashboard summary published.');
+ }catch(e){message('Save / public publish failed: '+e.message);}
 };
 
 async function loadMembers(){
