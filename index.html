@@ -191,7 +191,7 @@ async function loadPublicKuris(){
   const summary=document.getElementById("kuriDashboardSummary");
   try{
     summary.textContent="Firebase-ൽ നിന്ന് Kuri വിവരങ്ങൾ വായിക്കുന്നു…";
-    const [{initializeApp,getApps},{getFirestore,collection,getDocs,doc,getDoc}]=await Promise.all([
+    const [{initializeApp,getApps},{getFirestore,collection,getDocs,query,where}]=await Promise.all([
       import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
       import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
     ]);
@@ -205,34 +205,14 @@ async function loadPublicKuris(){
     };
     const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig);
     const db=getFirestore(app);
-    // Public projection collection only; no member or payment records are read.
-    const publicSnapshot=await getDocs(collection(db,"public_kuris"));
-    const publicKuris=publicSnapshot.docs.map(item=>({id:item.id,...item.data()}))
-      .filter(item=>item.publicVisible!==false);
-    if(publicKuris.length){
-      renderKuriDashboard(publicKuris);
-      return;
+    // Public projection only. Firestore Rules require this query constraint.
+    const publicQuery=query(collection(db,"public_kuris"),where("publicVisible","==",true));
+    const publicSnapshot=await getDocs(publicQuery);
+    const publicKuris=publicSnapshot.docs.map(item=>({id:item.id,...item.data()}));
+    renderKuriDashboard(publicKuris);
+    if(!publicKuris.length){
+      summary.textContent="Firebase ബന്ധിപ്പിച്ചു; public_kuris collection-ൽ പ്രസിദ്ധീകരിച്ച Kuri വിവരങ്ങൾ ഇപ്പോൾ ലഭ്യമല്ല.";
     }
-    // Read-only compatibility fallback for the existing single-Kuri settings document.
-    const legacy=await getDoc(doc(db,"kuri_settings","main"));
-    if(legacy.exists()){
-      const data=legacy.data();
-      renderKuriDashboard([{
-        id:"main",
-        name:data.groupName||"നമ്മളൊന്ന് – WE ARE ONE",
-        monthlyAmount:data.monthlyAmount,
-        memberLimit:data.memberCount,
-        joinedMembers:data.joinedMembers,
-        availableSeats:data.availableSeats,
-        monthlyCollection:data.monthlyCollection,
-        durationMonths:data.duration,
-        status:data.status||"Active"
-      }]);
-      summary.textContent="നിലവിലുള്ള പഴയ Kuri settings ആണ് കാണിക്കുന്നത്. പുതിയ Kuri-കൾ public_kuris collection-ൽ പ്രസിദ്ധീകരിക്കാം.";
-      return;
-    }
-    renderKuriDashboard([]);
-    summary.textContent="Firebase ബന്ധിപ്പിച്ചു; ഇപ്പോൾ public Kuri രേഖകൾ ലഭ്യമല്ല.";
   }catch(error){
     renderKuriDashboard([]);
     summary.textContent="Dashboard data ലഭ്യമല്ല: "+(error.code==="permission-denied"?"Firestore public read permission അനുവദിച്ചിട്ടില്ല.":error.message);
