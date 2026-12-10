@@ -104,6 +104,9 @@ hr{border:0;border-top:1px solid #866c23;margin:20px 0}
 <label>Member Name</label><input id="mName">
 <label>Phone</label><input id="mPhone" type="tel">
 <label>Member ID (VR1 + 6 digits)</label><input id="mNo" placeholder="VR1000123">
+<label>Member Portal Access</label>
+<select id="mPortalAccess"><option value="locked">Locked</option><option value="unlocked">Unlocked</option></select>
+<p class="notice">Portal Access Admin നിയന്ത്രിക്കും. Locked ആണെങ്കിൽ അംഗത്തിന് Portal പ്രവേശനം അനുവദിക്കില്ല.</p>
 <button onclick="addMember()">Add Member</button>
 <div id="memberList" class="table-wrap"></div>
 </section>
@@ -388,8 +391,8 @@ async function loadMembers(){
 }
 
 function renderMembers(){
- $('memberList').innerHTML='<table><thead><tr><th>Member ID</th><th>Name</th><th>Phone</th><th>Status</th></tr></thead><tbody>'+
- members.map(m=>'<tr><td>'+esc(m.memberId||m.memberNumber||m.id)+'</td><td>'+esc(m.name||'')+'</td><td>'+esc(m.phone||'')+'</td><td>'+esc(m.status||(m.active?'active':'inactive'))+'</td></tr>').join('')+
+ $('memberList').innerHTML='<table><thead><tr><th>Member ID</th><th>Name</th><th>Phone</th><th>Member Status</th><th>Portal Access</th><th>Action</th></tr></thead><tbody>'+
+ members.map(m=>{const unlocked=m.portalAccessEnabled===true;return '<tr><td>'+esc(m.memberId||m.memberNumber||m.id)+'</td><td>'+esc(m.name||'')+'</td><td>'+esc(m.phone||'')+'</td><td>'+esc(m.status||(m.active?'active':'inactive'))+'</td><td>'+(unlocked?'UNLOCKED':'LOCKED')+'</td><td><button class="secondary" onclick="togglePortalAccess(\''+esc(m.id)+'\','+(!unlocked)+')">'+(unlocked?'Lock Portal':'Unlock Portal')+'</button></td></tr>';}).join('')+
  '</tbody></table>';
  const select=$('payMember'),previous=select.value;
  select.innerHTML='<option value="">Select Member</option>'+members.map(m=>
@@ -404,10 +407,23 @@ window.addMember=async()=>{
   if(!/^VR1\d{6}$/.test(number)){alert('Member ID format: VR1 + 6 digits');return;}
   const ref=memberRef(number),existing=await getDoc(ref);
   if(existing.exists()){alert('This Member ID already exists.');return;}
-  await setDoc(ref,{kuriId:'main',memberId:number,name,phone,status:'active'});
-  $('mName').value='';$('mPhone').value='';$('mNo').value='';
+  const portalAccessEnabled=$('mPortalAccess').value==='unlocked';
+  await setDoc(ref,{kuriId:'main',memberId:number,name,phone,status:'active',portalAccessEnabled,portalAccessUpdatedAt:new Date().toISOString()});
+  $('mName').value='';$('mPhone').value='';$('mNo').value='';$('mPortalAccess').value='locked';
   await loadMembers();message('Member added successfully.');
  }catch(e){message('Member save failed: '+e.message);}
+};
+
+window.togglePortalAccess=async(memberDocId,enabled)=>{
+ try{
+  const member=members.find(m=>m.id===memberDocId);
+  if(!member){message('Member not found.');return;}
+  const action=enabled?'UNLOCK':'LOCK';
+  if(!confirm(action+' portal access for '+(member.name||memberDocId)+'?'))return;
+  await setDoc(memberRef(memberDocId),{portalAccessEnabled:enabled,portalAccessUpdatedAt:new Date().toISOString()},{merge:true});
+  await loadMembers();
+  message('Portal access '+(enabled?'UNLOCKED':'LOCKED')+'. Main Register and payment history were preserved.');
+ }catch(e){message('Portal access update failed: '+e.message);}
 };
 
 window.loadPayments=async()=>{
