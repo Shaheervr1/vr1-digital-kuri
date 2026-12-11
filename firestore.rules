@@ -1,0 +1,24 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Admin verification
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == "hjbfVAxK1jd4G8krjJEaaFmgmFA2";
+    }
+
+    // Public Kuri Dashboard
+    match /public_kuris/{kuriId} {
+      allow read: if resource.data.publicVisible == true || isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
+    // All other database documents:
+    // Admin access only
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
