@@ -510,7 +510,20 @@ async function addMember(){
   const norm=phone.replace(/\s+/g,'');
   if(members.some(m=>(m.phone||'').replace(/\s+/g,'')===norm))throw new Error('ഈ Kuri-യിൽ ഈ Phone Number നിലവിലുണ്ട്.');
   const id=await generateMemberId();
-  await membersRef().doc(id).set({memberId:id,name,phone,address,status:$('mStatus').value,publicVisible:$('mPublic').checked,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  const rootRef=kuriRef(),memberRef=membersRef().doc(id);
+  await db.runTransaction(async tx=>{
+   const rootSnap=await tx.get(rootRef);
+   const memberSnap=await tx.get(memberRef);
+   if(memberSnap.exists)throw new Error('Generated Member ID already exists. Please retry.');
+   if(!rootSnap.exists)throw new Error('Selected Kuri record not found.');
+   const rootData=rootSnap.data()||{};
+   const nextCount=Number(rootData.memberCount||0)+1;
+   tx.set(memberRef,{memberId:id,name,phone,address,normalizedPhone:norm,status:$('mStatus').value,publicVisible:$('mPublic').checked,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   tx.set(rootRef,{memberCount:nextCount,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   if($('mPublic').checked && rootData.publicVisible===true){
+    tx.set(db.collection('public_kuris').doc(selectedKuri),{memberCount:nextCount,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   }
+  });
   ['mName','mPhone','mAddress'].forEach(x=>$(x).value='');
   $('mPublic').checked=false;
   msg('memberStatus','Member added: '+id,'success');
@@ -527,7 +540,7 @@ async function editMember(id){
   requireAdmin();
   const norm=phone.replace(/\s+/g,'');
   if(members.some(x=>x.id!==id&&(x.phone||'').replace(/\s+/g,'')===norm))throw new Error('Duplicate phone number.');
-  await membersRef().doc(id).update({name:name.trim(),phone:phone.trim(),status:status.trim(),publicVisible:publicChoice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await membersRef().doc(id).update({name:name.trim(),phone:phone.trim(),normalizedPhone:norm,status:status.trim(),publicVisible:publicChoice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   await refreshAll();
  }catch(e){alert('Update failed: '+e.message);}
 }
