@@ -53,13 +53,11 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
   <button class="secondary" onclick="showAdminLogin()">🔐 Admin Login</button>
 </header>
 
-<section class="panel">
-  <h2 data-ml="പ്രധാന ഡാഷ്ബോർഡ്" data-en="Main Dashboard">പ്രധാന ഡാഷ്ബോർഡ്</h2>
-  <div class="grid">
-    <div class="card"><small data-ml="അംഗങ്ങൾ" data-en="Members">അംഗങ്ങൾ</small><strong>30</strong></div>
-    <div class="card"><small data-ml="പ്രതിമാസ തുക" data-en="Monthly Contribution">പ്രതിമാസ തുക</small><strong>₹1,000</strong></div>
-    <div class="card"><small data-ml="മാസത്തെ മൊത്തം" data-en="Monthly Pool">മാസത്തെ മൊത്തം</small><strong>₹30,000</strong></div>
-    <div class="card"><small data-ml="കാലാവധി" data-en="Duration">കാലാവധി</small><strong>30 Months</strong></div>
+<section class="panel" id="kuriDashboard">
+  <h2 data-ml="📊 എല്ലാ Kuri-കളുടെയും ഡാഷ്ബോർഡ്" data-en="📊 Multi-Kuri Dashboard">📊 എല്ലാ Kuri-കളുടെയും ഡാഷ്ബോർഡ്</h2>
+  <p class="notice" id="kuriDashboardSummary">പ്രസിദ്ധീകരിച്ച Kuri വിവരങ്ങൾ ഇവിടെ കാണിക്കും.</p>
+  <div class="grid" id="kuriCards" aria-live="polite">
+    <div class="card"><small>Dashboard Status</small><strong>Ready</strong><p class="notice">Kuri വിവരങ്ങൾ ബന്ധിപ്പിച്ചിട്ടില്ല.</p></div>
   </div>
 </section>
 
@@ -189,6 +187,78 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
 let currentLanguage="ml";
 let paymentQRData="";
 
+async function loadPublicKuris(){
+  const summary=document.getElementById("kuriDashboardSummary");
+  try{
+    summary.textContent="Firebase-ൽ നിന്ന് Kuri വിവരങ്ങൾ വായിക്കുന്നു…";
+    const [{initializeApp,getApps},{getFirestore,collection,getDocs,query,where}]=await Promise.all([
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js"),
+      import("https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js")
+    ]);
+    const firebaseConfig={
+      apiKey:"AIzaSyB3sol7J5rCiv1Vpczy45PHdRHSLIe4MEM",
+      authDomain:"vr1-digital-kuri.firebaseapp.com",
+      projectId:"vr1-digital-kuri",
+      storageBucket:"vr1-digital-kuri.firebasestorage.app",
+      messagingSenderId:"923916433238",
+      appId:"1:923916433238:web:87627cdb251c1b929588f7"
+    };
+    const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig);
+    const db=getFirestore(app);
+    // Public projection only. Firestore Rules require this query constraint.
+    const publicQuery=query(collection(db,"public_kuris"),where("publicVisible","==",true));
+    const publicSnapshot=await getDocs(publicQuery);
+    const publicKuris=publicSnapshot.docs.map(item=>({id:item.id,...item.data()}));
+    renderKuriDashboard(publicKuris);
+    if(!publicKuris.length){
+      summary.textContent="Firebase ബന്ധിപ്പിച്ചു; public_kuris collection-ൽ പ്രസിദ്ധീകരിച്ച Kuri വിവരങ്ങൾ ഇപ്പോൾ ലഭ്യമല്ല.";
+    }
+  }catch(error){
+    renderKuriDashboard([]);
+    summary.textContent="Dashboard data ലഭ്യമല്ല: "+(error.code==="permission-denied"?"Firestore public read permission അനുവദിച്ചിട്ടില്ല.":error.message);
+  }
+}
+function formatINR(value){
+  const amount=Number(value);
+  return Number.isFinite(amount)?new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR",maximumFractionDigits:0}).format(amount):"—";
+}
+function renderKuriDashboard(kuris){
+  const container=document.getElementById("kuriCards");
+  const summary=document.getElementById("kuriDashboardSummary");
+  const list=Array.isArray(kuris)?kuris:[];
+  container.replaceChildren();
+  if(!list.length){
+    const empty=document.createElement("div");empty.className="card";
+    const title=document.createElement("strong");title.textContent="No Kuri published yet";
+    const note=document.createElement("p");note.className="notice";
+    note.textContent="Admin-ൽ നിന്ന് Kuri വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചാൽ ഇവിടെ ഓരോ Kuri-യും പ്രത്യേകം കാണാം.";
+    empty.append(title,note);container.appendChild(empty);
+    summary.textContent="Multi-Kuri Dashboard തയ്യാറാണ്. Live Kuri data ബന്ധിപ്പിക്കാനുള്ള അടുത്ത ഘട്ടം ബാക്കിയുണ്ട്.";
+    return;
+  }
+  summary.textContent=list.length+" Kuri"+(list.length===1?"":"s")+" available";
+  list.forEach(kuri=>{
+    const card=document.createElement("article");card.className="card";
+    const name=document.createElement("h3");name.style.color="var(--gold)";name.textContent=kuri.name||kuri.title||"Kuri";
+    const status=document.createElement("p");status.className="notice";status.textContent="Status: "+(kuri.status||"Not set");
+    const stats=document.createElement("div");stats.className="grid";
+    const fields=[
+      ["Monthly Amount",formatINR(kuri.monthlyAmount)],
+      ["Member Limit",kuri.memberLimit??"—"],
+      ["Joined Members",kuri.joinedMembers??"—"],
+      ["Available Seats",kuri.availableSeats??(kuri.joinedMembers!==undefined&&kuri.memberLimit!==undefined?Math.max(0,Number(kuri.memberLimit)-Number(kuri.joinedMembers)):"—")],
+      ["Monthly Collection",kuri.monthlyCollection!==undefined?formatINR(kuri.monthlyCollection):(kuri.joinedMembers!==undefined?formatINR(Number(kuri.monthlyAmount)*Number(kuri.joinedMembers)):"—")],
+      ["Duration",kuri.durationMonths?String(kuri.durationMonths)+" months":"—"]
+    ];
+    fields.forEach(([label,value])=>{
+      const item=document.createElement("div");item.className="card";
+      const small=document.createElement("small");small.textContent=label;
+      const strong=document.createElement("strong");strong.textContent=String(value);
+      item.append(small,strong);stats.appendChild(item);
+    });
+    card.append(name,status,stats);container.appendChild(card);
+  });
+}
 function toggleLanguage(){
   currentLanguage=currentLanguage==="ml"?"en":"ml";
   document.querySelectorAll("[data-ml]").forEach(el=>{
@@ -197,7 +267,7 @@ function toggleLanguage(){
   });
   document.documentElement.lang=currentLanguage==="ml"?"ml":"en";
 }
-function showAdminLogin(){document.getElementById("adminLoginPanel").classList.remove("hidden");document.getElementById("adminLoginPanel").scrollIntoView({behavior:"smooth"});}
+function showAdminLogin(){window.location.href="./vr1-digital-kuri-admin-panel.html";}
 function hideAdminLogin(){document.getElementById("adminLoginPanel").classList.add("hidden");}
 function adminLogin(){
   const email=document.getElementById("adminEmail").value.trim();
@@ -349,7 +419,7 @@ document.getElementById("adminPaymentQRUpload").addEventListener("change",functi
   reader.onerror=()=>alert("Could not load selected image");reader.readAsDataURL(file);
 });
 window.addEventListener("DOMContentLoaded",()=>{
-  renderPaymentSettings(getPaymentSettings());loadDrawSettings();loadWinnerSettings();
+  renderPaymentSettings(getPaymentSettings());loadDrawSettings();loadWinnerSettings();loadPublicKuris();
 });
 </script>
 <script>
