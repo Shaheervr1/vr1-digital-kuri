@@ -99,6 +99,10 @@ button.secondary{background:linear-gradient(135deg,#0c5a36,#06321f);border:1px s
 input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 .status{border-radius:13px}
 .footer{font-size:.95rem}
+.password-wrap{display:flex;align-items:stretch;gap:8px}
+.password-wrap input{flex:1;min-width:0}
+.password-toggle{flex:0 0 auto;min-width:76px;margin:6px 0 12px;padding:10px 12px}
+.password-wrap input{margin-bottom:12px}
 #publicKuri ~ .grid .card{min-height:142px;padding:22px 18px;display:flex;flex-direction:column;justify-content:center}
 #publicKuri ~ .grid .card small{font-size:1rem}
 #publicKuri ~ .grid .card .metric{font-size:clamp(1.55rem,4.8vw,2rem);line-height:1.25}
@@ -175,12 +179,13 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </section>
 
 <section class="panel hidden" id="loginPanel">
-<h2>🔐 Admin Login</h2>
-<label>Username / Email</label><input id="email" type="email" autocomplete="username" placeholder="Enter admin email address">
-<label>Password</label><input id="password" type="password" autocomplete="current-password">
+<h2 id="loginTitle">🔐 Admin Login</h2>
+<label id="emailLabel" for="email">Username / Email</label><input id="email" type="email" autocomplete="username" placeholder="Enter admin email address">
+<label id="passwordLabel" for="password">Password</label>
+<div class="password-wrap"><input id="password" type="password" autocomplete="current-password"><button class="secondary password-toggle" id="togglePasswordBtn" type="button" onclick="togglePasswordVisibility()" aria-label="Show password">Show</button></div>
 <button id="loginBtn" onclick="adminLogin()">Login</button>
-<button class="secondary" onclick="closeLogin()">Cancel</button>
-<p id="loginMessage"></p>
+<button class="secondary" id="cancelLoginBtn" onclick="closeLogin()">Cancel</button>
+<p id="loginMessage" role="status" aria-live="polite"></p>
 </section>
 
 <section class="panel hidden" id="adminPanel">
@@ -428,9 +433,54 @@ const settingsRef=()=>kuriRef().collection('settings');
 function money(n){const x=Number(n);return Number.isFinite(x)?'₹'+x.toLocaleString('en-IN'):'—';}
 function monthNow(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function msg(id,text,type='status'){if($(id)){$(id).textContent=text;$(id).className='status '+type;}}
-function setLang(lang){currentLang=lang;document.documentElement.lang=lang;const status=$('languageStatus');if(status)status.textContent=lang==='ml'?'മലയാളം തിരഞ്ഞെടുത്തു':'English selected';document.querySelectorAll('.admin-language button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent.trim()===(lang==='ml'?'മലയാളം':'English'))));}
+function msg(id,text,type='status'){if($(id)){$(id).textContent=text;$(id).className='status '+type;if(id==='pDraw'||id==='pWinner'||id==='pPayment')$(id).dataset.dynamicUpdated='true';}}
+function setLang(lang){
+ currentLang=lang==='en'?'en':'ml';
+ document.documentElement.lang=currentLang;
+ const en=currentLang==='en';
+ const translations=[
+  ['.panel h2','🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard','🏠 Main Dashboard'],
+  ['label[for="publicKuri"]','കുറി തിരഞ്ഞെടുക്കുക / Select Kuri','Select Kuri'],
+  ['#pDraw','വിവരങ്ങൾ ലഭ്യമല്ല.','Information not available.'],
+  ['#pWinner','വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.','Winner information has not been published.'],
+  ['#publicPaymentPanel h2','💳 Public Payment Details','💳 Public Payment Details'],
+  ['#pPayment','പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.','Payment details are not available.'],
+  ['#loginTitle','🔐 Admin Login','🔐 Admin Login'],
+  ['#emailLabel','Username / Email','Username / Email'],
+  ['#passwordLabel','Password','Password'],
+  ['#loginBtn','Login','Login'],
+  ['#cancelLoginBtn','Cancel','Cancel'],
+  ['.footer-brand','VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE','VR1 Digital Kuri • We Are One']
+ ];
+ translations.forEach(([selector,mlText,enText])=>{
+  const el=document.querySelector(selector);
+  if(el){
+   if(!el.dataset.mlText)el.dataset.mlText=mlText;
+   if(!el.dataset.enText)el.dataset.enText=enText;
+   if(selector==='#pDraw'||selector==='#pWinner'||selector==='#pPayment'){
+    if(!el.dataset.dynamicUpdated || el.textContent===el.dataset.mlText || el.textContent===el.dataset.enText)el.textContent=en?enText:mlText;
+   }else if(selector==='.footer-brand'){
+    const emblem=el.querySelector('.vr1-round');
+    el.childNodes[0].textContent=en?enText+' ':'VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE ';
+    if(emblem)el.appendChild(emblem);
+   }else el.textContent=en?enText:mlText;
+  }
+ });
+ const status=$('languageStatus');
+ if(status)status.textContent=en?'English selected':'മലയാളം തിരഞ്ഞെടുത്തു';
+ document.querySelectorAll('.admin-language button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent.trim()===(en?'English':'മലയാളം'))));
+ const langBtn=document.querySelector('.bottom-nav button.secondary');
+ if(langBtn)langBtn.textContent=en?'🌐 മലയാളം / English':'🌐 മലയാളം / English';
+}
 function toggleLanguage(){setLang(currentLang==='ml'?'en':'ml');}
+function togglePasswordVisibility(){
+ const field=$('password'),button=$('togglePasswordBtn');
+ if(!field||!button)return;
+ const reveal=field.type==='password';
+ field.type=reveal?'text':'password';
+ button.textContent=reveal?'Hide':'Show';
+ button.setAttribute('aria-label',reveal?'Hide password':'Show password');
+}
 function requireAdmin(){if(!isAdmin||!currentUser||currentUser.uid!==ADMIN_UID)throw new Error('Admin login ആവശ്യമാണ്.');}
 function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');$('adminPanel').scrollIntoView({behavior:'smooth'});}else{$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}}
 function closeLogin(){$('loginPanel').classList.add('hidden');}
@@ -441,9 +491,17 @@ async function adminLogin(){
  $('loginBtn').disabled=true;
  try{
   const cred=await auth.signInWithEmailAndPassword(email,password);
-  if(cred.user.uid!==ADMIN_UID){await auth.signOut();throw new Error('Admin access അനുവദിച്ചിട്ടില്ല.');}
+  if(cred.user.uid!==ADMIN_UID){await auth.signOut();throw new Error('Firebase login വിജയിച്ചു, പക്ഷേ ഈ അക്കൗണ്ടിന്റെ UID-ക്ക് Admin access നൽകിയിട്ടില്ല. Firebase Authentication-ലെ User UID-യും index.html-ലെ ADMIN_UID-യും പരിശോധിക്കണം.');}
   msg('loginMessage','Login successful','success');
- }catch(e){msg('loginMessage','Login failed: '+e.message,'error');}
+ }catch(e){
+  let reason=e.message||'Unknown error';
+  if(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential')reason='Email അല്ലെങ്കിൽ Password തെറ്റാണ് (Firebase: '+e.code+').';
+  else if(e.code==='auth/user-not-found')reason='ഈ Email Firebase Authentication-ൽ രജിസ്റ്റർ ചെയ്തിട്ടില്ല.';
+  else if(e.code==='auth/invalid-email')reason='Email address ശരിയായ ഫോർമാറ്റിലല്ല.';
+  else if(e.code==='auth/too-many-requests')reason='കൂടുതൽ ശ്രമങ്ങൾ നടത്തി. കുറച്ച് സമയം കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.';
+  else if(e.code==='auth/network-request-failed')reason='Internet connection പരിശോധിക്കുക.';
+  msg('loginMessage','Login failed: '+reason,'error');
+}
  finally{$('loginBtn').disabled=false;}
 }
 async function logout(){await auth.signOut();}
