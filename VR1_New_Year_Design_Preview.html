@@ -10,7 +10,7 @@
 :root{--bg:#06170f;--panel:#0b281b;--panel2:#103a27;--gold:#e8bf55;--gold2:#f7df9a;--cream:#fff9e9;--muted:#b9c6b9;--line:#725d2b;--green:#4fc58a;--red:#e98d7c}
 *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1d6842 0,var(--bg) 56%);color:var(--cream);font-family:system-ui,-apple-system,"Noto Sans Malayalam",sans-serif;line-height:1.5}
 a{color:inherit;text-decoration:none}.wrap{width:min(1120px,100% - 28px);margin:auto}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}.brand{display:flex;align-items:center;gap:12px}.brand img{width:66px;height:66px;object-fit:contain;background:#fff;border-radius:14px;padding:4px}.brand strong{display:block;color:var(--gold2);font-size:1.12rem}.brand small{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.top{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:22px 0 26px;text-align:center}.brand{display:flex;flex-direction:column;align-items:center;gap:8px}.brand img{width:116px;height:116px;object-fit:contain;background:transparent;border:0;border-radius:0;padding:0;filter:drop-shadow(0 8px 18px #0008)}.brand strong{display:block;color:var(--gold2);font-size:1.45rem;letter-spacing:.03em}.brand small{display:block;color:var(--muted);font-size:1rem}.actions{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
 .btn{border:1px solid var(--gold);border-radius:999px;padding:9px 15px;background:linear-gradient(135deg,#f4d779,#c28b29);color:#1a2a1c;font-weight:800;cursor:pointer}.btn.ghost{background:#0c2b1c;color:var(--gold2)}.btn:focus,input:focus,select:focus{outline:2px solid var(--gold);outline-offset:2px}
 .hero{border:1px solid #987a37;border-radius:28px;overflow:hidden;background:linear-gradient(120deg,#103c28ee,#061a12f2),url('vr1_header_banner.png') center/cover;box-shadow:0 18px 55px #0007;padding:clamp(24px,5vw,52px);display:grid;grid-template-columns:1.3fr .7fr;gap:24px;align-items:center}
 .kicker{color:var(--gold);font-weight:850;letter-spacing:.14em;font-size:.78rem}.hero h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.13;margin:10px 0;color:#fff5d6}.hero p{color:#d9e5d8;max-width:650px}.hero-art{display:flex;justify-content:center}.hero-art img{width:min(100%,260px);max-height:230px;object-fit:contain;filter:drop-shadow(0 12px 25px #0008)}
@@ -22,7 +22,7 @@ a{color:inherit;text-decoration:none}.wrap{width:min(1120px,100% - 28px);margin:
 .member-table{width:100%;border-collapse:collapse}.member-table th,.member-table td{text-align:left;padding:10px;border-bottom:1px solid #ffffff18}.member-table th{color:var(--gold2)}.poster{background:linear-gradient(145deg,#e8c65d,#f7efcc 55%,#c99a36);color:#17321f;border-radius:16px;padding:22px;text-align:center}.poster h3{color:#163722;font-size:1.45rem}.poster .winner-name{font-size:1.7rem;font-weight:900;margin:10px}.poster small{color:#36503a}
 .notice{border-left:3px solid var(--gold);padding:10px 13px;background:#ffffff09;border-radius:0 10px 10px 0;color:var(--muted);font-size:.9rem}
 .admin-tools{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.admin-tools label{display:block;color:var(--gold2);font-weight:700}.admin-tools input{width:100%}.footer{padding:30px 0 45px;text-align:center;color:var(--muted)}.hidden{display:none!important}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.hero-art{display:none}.stats{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.top{align-items:flex-start}.brand img{width:54px;height:54px}.payment-grid{grid-template-columns:1fr auto}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero-art{display:none}.stats{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.brand img{width:132px;height:132px}.brand strong{font-size:1.35rem}.payment-grid{grid-template-columns:1fr auto}}
 @media(max-width:430px){.wrap{width:min(100% - 18px,1120px)}.top{flex-direction:column}.actions{width:100%}.actions .btn{flex:1}.stat{padding:13px}.stat strong{font-size:1.18rem}}
 </style>
 </head>
@@ -105,10 +105,17 @@ async function loadDashboard(){
  try{
   const snap=await db.collection('public_kuris').where('visible','==',true).get();
   const items=snap.docs.map(d=>({id:d.id,name:d.data().name||d.id,legacy:d.data().legacy===true}));
-  if(!items.some(x=>x.id==='main'))items.unshift({id:'main',name:'Main Kuri'});
   const select=$('kuriSelect');select.innerHTML='';
+  if(!items.length){
+   const option=document.createElement('option');option.value='';option.textContent='No public Kuri available';select.appendChild(option);
+   select.disabled=true;
+   ['memberCount','monthlyAmount','collectionAmount','drawDate','drawMonth','winnerName','winnerMonth'].forEach(id=>setText(id,'—'));
+   setStatus('ഇപ്പോൾ Public Dashboard-ൽ പ്രസിദ്ധീകരിച്ച Kuri ലഭ്യമല്ല. Admin Panel-ൽ Public Visibility പരിശോധിക്കുക.');
+   return;
+  }
+  select.disabled=false;
   items.forEach(k=>{const o=document.createElement('option');o.value=k.id;o.textContent=k.name;select.appendChild(o);});
-  if(!items.some(x=>x.id===selected))selected=items[0]?.id||'main';select.value=selected;
+  if(!items.some(x=>x.id===selected))selected=items[0].id;select.value=selected;
   await loadSelected();
  }catch(e){setStatus('Dashboard ലഭ്യമല്ല: '+e.message);}
 }
