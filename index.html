@@ -347,7 +347,9 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <summary>🎬 12. Poster & Video Management</summary>
 <div class="sectionBody">
 <label>Upload Winner Poster</label><input type="file" id="posterFile" accept="image/*">
+<button type="button" class="btn-secondary" onclick="deleteWinnerMedia('poster')">Remove Poster</button>
 <label>Upload Winner Video</label><input type="file" id="videoFile" accept="video/*">
+<button type="button" class="btn-secondary" onclick="deleteWinnerMedia('video')">Remove Video</button>
 <button onclick="uploadWinnerMedia()">Upload Media</button>
 <div id="mediaStatus" class="status"></div>
 </div>
@@ -887,6 +889,34 @@ async function uploadWinnerMedia(){
   await settingsRef().doc('media').set(data,{merge:true});
   msg('mediaStatus','Media uploaded successfully.','success');await loadPublic();
  }catch(e){msg('mediaStatus','Upload failed: '+e.message,'error');}
+}
+
+/* Remove uploaded winner media without affecting the other media type. */
+async function deleteWinnerMedia(type){
+ try{
+  requireAdmin();
+  if(!['poster','video'].includes(type))throw new Error('Invalid media type.');
+  const label=type==='poster'?'Poster':'Video';
+  if(!confirm(label+' permanently delete ചെയ്യണോ?'))return;
+  const ref=settingsRef().doc('media');
+  const snap=await ref.get();
+  if(!snap.exists)throw new Error('ഈ Kuri-യിൽ അപ്‌ലോഡ് ചെയ്ത media ലഭ്യമല്ല.');
+  const data=snap.data()||{};
+  const url=data[type+'Url'];
+  if(!url)throw new Error(label+' നിലവിൽ അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.');
+  // Delete the actual Firebase Storage object first; retain Firestore metadata if this fails.
+  await storage.refFromURL(url).delete();
+  await ref.update({
+   [type+'Url']:firebase.firestore.FieldValue.delete(),
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+  if(type==='poster')$('posterFile').value='';
+  if(type==='video')$('videoFile').value='';
+  msg('mediaStatus',label+' successfully removed.','success');
+  await loadPublic();
+ }catch(e){
+  msg('mediaStatus','Remove failed: '+e.message,'error');
+ }
 }
 
 /* WhatsApp */
