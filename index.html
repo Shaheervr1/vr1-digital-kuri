@@ -59,6 +59,50 @@ body *{visibility:hidden}
 #printArea,#printArea *{visibility:visible}
 #printArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:20px}
 }
+/* VR1 refreshed dashboard UI */
+:root{--g:#03170f;--g2:#07502d;--gold:#f0c43f;--cream:#fff9e8;--muted:#d8d9bd;--line:#c49a25}
+body{background:radial-gradient(ellipse at 50% -10%,#17643c 0,#062b1a 42%,#02130c 100%);background-attachment:fixed}
+.wrap{max-width:1080px;padding:18px}
+header{position:relative;overflow:hidden;padding:30px 20px 26px;border:1px solid #d4ad3c;border-radius:26px;background:linear-gradient(145deg,#0b5834 0%,#032417 62%,#02170f 100%);box-shadow:0 18px 50px #0006}
+header:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,#f0c43f22,transparent 55%);pointer-events:none}
+header>*{position:relative}
+.logo{width:190px;max-height:150px;filter:drop-shadow(0 7px 14px #0008)}
+h1{font-size:clamp(1.65rem,5vw,2.5rem);letter-spacing:.035em}
+header .tag{font-size:1.15rem;font-weight:650}
+header .muted{font-size:.95rem}
+header .nav{margin-top:16px}
+header .nav button{min-width:145px;padding:13px 18px;border-radius:13px}
+.panel{padding:clamp(16px,3vw,26px);border:1px solid #c9a13a;border-radius:23px;background:linear-gradient(155deg,#052b1bfa,#031b12f5);box-shadow:0 14px 36px #0004}
+.panel>h2{font-size:clamp(1.15rem,3.5vw,1.55rem);margin:0 0 18px}
+.grid{gap:14px}
+.card{border:1px solid #b99534;border-radius:18px;padding:18px;background:linear-gradient(145deg,#0d5a36,#06331f 72%,#042316);box-shadow:inset 0 1px #ffffff12}
+.card small{font-size:.9rem;line-height:1.45;color:#e7dfb9}
+.metric{font-size:clamp(1.35rem,4vw,1.8rem);margin-top:10px}
+#publicStatus{border-color:#997b2b;background:#092d1c;padding:13px 15px}
+#publicKuri{max-width:100%;min-height:48px;border-radius:12px;font-weight:650}
+#publicPaymentPanel .card{margin:10px 0}
+#pWinnerMedia img{max-width:100%;border-radius:16px;border:1px solid var(--gold)}
+details{border:1px solid #a98a32;border-radius:16px;background:#041e13}
+summary{padding:17px 18px;font-size:1rem;background:linear-gradient(90deg,#0a5632,#052617)}
+details[open]{box-shadow:0 10px 28px #0004}
+.sectionBody{padding:clamp(14px,2.5vw,22px)}
+button{border-radius:12px;padding:12px 17px;transition:transform .15s ease,filter .15s ease}
+button:active{transform:scale(.98)}
+button.secondary{background:linear-gradient(135deg,#0c5a36,#06321f);border:1px solid #d0a833}
+input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
+.status{border-radius:13px}
+.footer{font-size:.95rem}
+@media(max-width:600px){
+ .wrap{padding:9px}
+ header{padding:23px 14px;border-radius:20px}
+ .logo{width:172px}
+ header .nav button{flex:1 1 100%}
+ .panel{padding:16px 13px;border-radius:19px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .card{padding:14px 12px;border-radius:15px}
+ .metric{font-size:1.3rem}
+ summary{font-size:.94rem;padding:15px 13px}
+}
 </style>
 </head>
 <body>
@@ -68,9 +112,9 @@ body *{visibility:hidden}
 <img class="logo" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="VR1 Logo" onerror="this.style.display='none'">
 <h1>VR1 DIGITAL KURI</h1>
 <p class="tag">നമ്മളൊന്ന് – WE ARE ONE ❤</p>
-<p class="muted">Premium Green & Gold Management Portal</p>
+<p class="muted">PREMIUM GREEN & GOLD • DIGITAL KURI PORTAL</p>
 <div class="nav">
-<button class="secondary" onclick="toggleLanguage()">മലയാളം / English</button>
+<button class="secondary" onclick="toggleLanguage()">🌐 മലയാളം / English</button>
 <button onclick="openLogin()">🔐 Admin Login</button>
 </div>
 </header>
