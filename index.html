@@ -568,10 +568,13 @@ async function addPayment(){
   const id=$('paymentMember').value,month=$('paymentMonth').value,amount=Number($('paymentAmount').value);
   if(!id||!month||!Number.isFinite(amount)||amount<=0)throw new Error('Member, Month, Amount പരിശോധിക്കുക.');
   const ref=paymentRef(id);
-  const existing=await ref.where('month','==',month).get();
-  if(!existing.empty)throw new Error('ഈ മാസത്തെ Payment നിലവിലുണ്ട്. Duplicate ഒഴിവാക്കി.');
-  const docId='PAY'+Date.now();
-  await ref.doc(docId).set({memberId:id,month,amount,method:$('paymentMethod').value,status:$('paymentStatus').value,note:$('paymentNote').value.trim(),paymentDate:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+  const duplicateQuery=ref.where('month','==',month);
+  const docId='PAY'+Date.now(),paymentDoc=ref.doc(docId);
+  await db.runTransaction(async tx=>{
+   const existing=await tx.get(duplicateQuery);
+   if(!existing.empty)throw new Error('ഈ മാസത്തെ Payment നിലവിലുണ്ട്. Duplicate ഒഴിവാക്കി.');
+   tx.set(paymentDoc,{memberId:id,month,amount,method:$('paymentMethod').value,status:$('paymentStatus').value,note:$('paymentNote').value.trim(),paymentDate:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+  });
   $('paymentAmount').value='';$('paymentNote').value='';
   msg('paymentMessage','Payment saved: '+docId,'success');
   await loadPaymentHistory(id);await loadReports();
