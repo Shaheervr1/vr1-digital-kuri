@@ -303,6 +303,8 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <div class="grid">
 <div class="card"><small>Members</small><strong id="rMembers" class="metric">—</strong></div>
 <div class="card"><small>Payments This Month</small><strong id="rPayments" class="metric">—</strong></div>
+<div class="card"><small>Paid Payments</small><strong id="rPaidCount" class="metric">—</strong></div>
+<div class="card"><small>Pending Payments</small><strong id="rPendingCount" class="metric">—</strong></div>
 <div class="card"><small>Paid Amount</small><strong id="rPaid" class="metric">—</strong></div>
 <div class="card"><small>Pending Amount</small><strong id="rPending" class="metric">—</strong></div>
 </div>
@@ -721,22 +723,27 @@ function printMemberCard(){
 /* Reports */
 async function loadReports(){
  requireAdmin();
- let paid=0,pending=0,count=0;
+ let paid=0,pending=0,count=0,paidCount=0,pendingCount=0;
  const month=monthNow();
  paymentCache=[];
  for(const m of members){
   const snap=await paymentRef(m.id).get();
   snap.forEach(d=>{
    const p=d.data()||{},item={...p,id:d.id,memberId:m.id,memberName:m.name||m.id};
-   paymentCache.push(item);count++;
-   if(p.month===month&&String(p.status||'').toLowerCase()==='paid')paid+=Number(p.amount||0);
-   if(p.month===month&&String(p.status||'').toLowerCase()==='pending')pending+=Number(p.amount||0);
+   paymentCache.push(item);
+   if(p.month===month){
+    count++;
+    const status=String(p.status||'').toLowerCase();
+    if(status==='paid'){paid+=Number(p.amount||0);paidCount++;}
+    if(status==='pending'){pending+=Number(p.amount||0);pendingCount++;}
+   }
   });
  }
  reportCache=paymentCache;
  $('aMembers').textContent=members.length;$('aPaid').textContent=money(paid);
  $('aPending').textContent=money(pending);$('aCollection').textContent=money(paid);
  $('rMembers').textContent=members.length;$('rPayments').textContent=count;
+ $('rPaidCount').textContent=paidCount;$('rPendingCount').textContent=pendingCount;
  $('rPaid').textContent=money(paid);$('rPending').textContent=money(pending);
  $('pCollection').textContent=money(paid);
  // Publish only aggregate figures to the public Kuri document; never expose payment/member records.
