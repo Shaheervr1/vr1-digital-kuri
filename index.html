@@ -50,7 +50,64 @@ function showAdminSection(name){document.querySelectorAll('.adminSection').forEa
 function money(v){return Number.isFinite(Number(v))?'₹'+Number(v).toLocaleString('en-IN'):'—';}
 async function refreshData(){if(!verifiedAdmin)return;const out=$('adminDataStatus');out.textContent='Firestore വായിക്കുന്നു…';try{const kuriRef=db.collection('kuri_settings').doc('main');const snap=await kuriRef.get();if(!snap.exists)throw new Error('kuri_settings/main document കണ്ടെത്തിയില്ല.');const kuri=snap.data();const ms=await kuriRef.collection('members').get();membersCache=ms.docs.map(d=>({id:d.id,...d.data()}));$('kuriNameMetric').textContent=kuri.groupName||'main';$('memberCountMetric').textContent=kuri.memberCount??'—';$('actualMembersMetric').textContent=ms.size;$('monthlyMetric').textContent=kuri.monthlyContribution?money(kuri.monthlyContribution):'Schema പരിശോധിക്കണം';$('publicStatus').textContent='Firestore connection വിജയിച്ചു. നിലവിലുള്ള Kuri, Member വിവരങ്ങൾ വായിച്ചു.';out.textContent='Kuri document വായിച്ചു. Member Documents: '+ms.size+'. No data changed.';renderMembers();}catch(e){console.error(e);out.textContent='Firestore read error: '+e.message;$('publicStatus').textContent='Firestore data load ആയില്ല: '+e.message;}}
 function renderMembers(){const body=$('memberRows'),picker=$('memberPicker');body.innerHTML='';picker.innerHTML='<option value="">Select member</option>';if(!membersCache.length){body.innerHTML='<tr><td colspan="4">Member documents ഒന്നും കണ്ടെത്തിയില്ല.</td></tr>';return;}membersCache.forEach(m=>{const tr=document.createElement('tr');[m.id,m.name||'—',m.phone||'—',m.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);const op=document.createElement('option');op.value=m.id;op.textContent=(m.name||m.id)+' ('+m.id+')';picker.appendChild(op);});}
-async function loadPayments(memberId){const body=$('paymentRows');body.innerHTML='';if(!memberId){body.innerHTML='<tr><td colspan="4">Member തിരഞ്ഞെടുക്കുക.</td></tr>';return;}try{const snap=await db.collection('kuri_settings').doc('main').collection('members').doc(memberId).collection('payments').get();if(snap.empty){body.innerHTML='<tr><td colspan="4">Payment രേഖകൾ ലഭ്യമല്ല.</td></tr>';return;}snap.forEach(d=>{const p=d.data(),tr=document.createElement('tr');[d.id,p.month||'—',p.amount==null?'—':money(p.amount),p.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);});}catch(e){body.innerHTML='<tr><td colspan="4">Read error: '+e.message+'</td></tr>';}}
+
+async function loadPayments(memberId){
+ const body=$('paymentRows');
+ body.innerHTML='';
+
+ if(!memberId){
+  body.innerHTML='<tr><td colspan="4">Member തിരഞ്ഞെടുക്കുക.</td></tr>';
+  return;
+ }
+
+ try{
+  const snap=await db.collection('kuri_settings')
+   .doc('main')
+   .collection('members')
+   .doc(memberId)
+   .collection('payments')
+   .get();
+
+  if(snap.empty){
+   body.innerHTML='<tr><td colspan="4">Payment രേഖകൾ ലഭ്യമല്ല.</td></tr>';
+   return;
+  }
+
+  snap.forEach(d=>{
+   const p=d.data();
+   const normalized={};
+
+   // Field പേരുകളിലെ അധിക spaces നീക്കുന്നു
+   Object.keys(p).forEach(key=>{
+    normalized[key.trim().toLowerCase()]=p[key];
+   });
+
+   const status=normalized.status ??
+                normalized.paymentstatus ??
+                '—';
+
+   const tr=document.createElement('tr');
+
+   [
+    d.id,
+    normalized.month || '—',
+    normalized.amount == null ? '—' : money(normalized.amount),
+    status
+   ].forEach(v=>{
+    const td=document.createElement('td');
+    td.textContent=String(v);
+    tr.appendChild(td);
+   });
+
+   body.appendChild(tr);
+  });
+
+ }catch(e){
+  console.error('Payment read error:',e);
+  body.innerHTML='<tr><td colspan="4">Payment read error: '+e.message+'</td></tr>';
+ }
+}
+{const body=$('paymentRows');body.innerHTML='';if(!memberId){body.innerHTML='<tr><td colspan="4">Member തിരഞ്ഞെടുക്കുക.</td></tr>';return;}try{const snap=await db.collection('kuri_settings').doc('main').collection('members').doc(memberId).collection('payments').get();if(snap.empty){body.innerHTML='<tr><td colspan="4">Payment രേഖകൾ ലഭ്യമല്ല.</td></tr>';return;}snap.forEach(d=>{const p=d.data(),tr=document.createElement('tr');[d.id,p.month||'—',p.amount==null?'—':money(p.amount),p.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);});}catch(e){body.innerHTML='<tr><td colspan="4">Read error: '+e.message+'</td></tr>';}}
 // Public view: read only. Existing rules may intentionally block this for unauthenticated visitors.
 (async()=>{try{const s=await db.collection('kuri_settings').doc('main').get();if(s.exists){const d=s.data();$('kuriNameMetric').textContent=d.groupName||'main';$('memberCountMetric').textContent=d.memberCount??'—';}else{$('publicStatus').textContent='Kuri information not found.';}}catch(e){$('publicStatus').textContent='Public read access നിലവിലെ Firestore Rules അനുവദിക്കുന്നില്ല. Admin login കഴിഞ്ഞ് പരിശോധിക്കാം.';}})();
 </script></body></html>
