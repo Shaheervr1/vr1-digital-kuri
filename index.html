@@ -72,6 +72,8 @@ header .tag{font-size:1.15rem;font-weight:650}
 header .muted{font-size:.95rem}
 .bottom-nav{display:flex;justify-content:center;align-items:center;gap:8px;margin:18px auto 8px;flex-wrap:nowrap}
 .bottom-nav button{flex:0 1 auto;min-width:0;padding:9px 14px;border-radius:11px;font-size:.9rem}
+.admin-language{display:flex;justify-content:flex-end;gap:7px;flex-wrap:wrap;margin:10px 0 16px}
+.admin-language button{padding:8px 12px;font-size:.85rem}
 .panel{padding:clamp(16px,3vw,26px);border:1px solid #c9a13a;border-radius:23px;background:linear-gradient(155deg,#052b1bfa,#031b12f5);box-shadow:0 14px 36px #0004}
 .panel>h2{font-size:clamp(1.15rem,3.5vw,1.55rem);margin:0 0 18px}
 .grid{gap:14px}
@@ -158,7 +160,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 
 <section class="panel hidden" id="loginPanel">
 <h2>🔐 Admin Login</h2>
-<label>Email</label><input id="email" type="email" autocomplete="username">
+<label>Username / Email</label><input id="email" type="email" autocomplete="username" placeholder="Enter admin email address">
 <label>Password</label><input id="password" type="password" autocomplete="current-password">
 <button id="loginBtn" onclick="adminLogin()">Login</button>
 <button class="secondary" onclick="closeLogin()">Cancel</button>
@@ -167,6 +169,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 
 <section class="panel hidden" id="adminPanel">
 <h2>🔐 VR1 Admin Control Center</h2>
+<div class="admin-language" aria-label="Admin language selection"><button class="secondary" type="button" onclick="setLang('ml')">മലയാളം</button><button class="secondary" type="button" onclick="setLang('en')">English</button></div>
 <p class="success">Admin authentication verified</p>
 <div class="status"><strong>Selected Kuri:</strong> <span id="selectedKuriLabel">Main Kuri</span></div>
 <label>Admin Kuri Selector</label>
@@ -364,15 +367,6 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </div>
 </details>
 
-<details>
-<summary>🌐 14. Language Settings</summary>
-<div class="sectionBody">
-<button onclick="setLang('ml')">മലയാളം</button>
-<button onclick="setLang('en')">English</button>
-<p id="languageStatus" class="notice">Language selection</p>
-<p class="notice">ഈ പതിപ്പിലെ സ്ഥിരമായ labels bilingual ആണ്. Language selector interface-ന്റെ language preference മാറ്റുന്നു; എല്ലാ labels-ന്റെയും പൂർണ്ണ വിവർത്തനം ഇതിൽ ഉൾപ്പെടുത്തിയിട്ടില്ല.</p>
-</div>
-</details>
 </section>
 
 <footer class="footer">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE ❤</footer>
@@ -419,7 +413,7 @@ function money(n){const x=Number(n);return Number.isFinite(x)?'₹'+x.toLocaleSt
 function monthNow(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function msg(id,text,type='status'){if($(id)){$(id).textContent=text;$(id).className='status '+type;}}
-function setLang(lang){currentLang=lang;document.documentElement.lang=lang;$('languageStatus').textContent=lang==='ml'?'മലയാളം തിരഞ്ഞെടുത്തു':'English selected. Labels are bilingual.';}
+function setLang(lang){currentLang=lang;document.documentElement.lang=lang;const status=$('languageStatus');if(status)status.textContent=lang==='ml'?'മലയാളം തിരഞ്ഞെടുത്തു':'English selected';document.querySelectorAll('.admin-language button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent.trim()===(lang==='ml'?'മലയാളം':'English'))));}
 function toggleLanguage(){setLang(currentLang==='ml'?'en':'ml');}
 function requireAdmin(){if(!isAdmin||!currentUser||currentUser.uid!==ADMIN_UID)throw new Error('Admin login ആവശ്യമാണ്.');}
 function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');$('adminPanel').scrollIntoView({behavior:'smooth'});}else{$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}}
