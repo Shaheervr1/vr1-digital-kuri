@@ -68,16 +68,6 @@ a{color:inherit;text-decoration:none}.wrap{width:min(1120px,100% - 28px);margin:
  <article class="panel"><h3>📢 Announcements</h3><p id="announcementText" class="muted">പുതിയ അറിയിപ്പുകൾ ഇവിടെ പ്രസിദ്ധീകരിക്കും.</p><div class="notice">Public Dashboard-ൽ സ്വകാര്യ ഫോൺ നമ്പറുകളോ Payment History-യോ പ്രദർശിപ്പിക്കില്ല.</div></article>
 </section>
 
-<section class="section panel" id="previewTools">
- <div class="section-head"><div><h2>Media Preview Tool</h2><div class="muted">ഈ പുതിയ ഡിസൈൻ പരിശോധിക്കാൻ മാത്രം. തിരഞ്ഞെടുത്ത ഫയൽ നിങ്ങളുടെ ബ്രൗസറിൽ താൽക്കാലികമായി കാണിക്കും.</div></div><span class="pill">LOCAL PREVIEW</span></div>
- <div class="admin-tools">
-  <div><label for="videoFile">Video തിരഞ്ഞെടുക്കുക</label><input id="videoFile" type="file" accept="video/*"></div>
-  <div><label for="posterFile">Poster / Image തിരഞ്ഞെടുക്കുക</label><input id="posterFile" type="file" accept="image/*"></div>
-  <div><label for="captionInput">Caption</label><input id="captionInput" placeholder="ഉദാ: December Kuri Update"></div>
-  <div style="display:flex;align-items:end;gap:8px"><button class="btn" id="showVideo">Show Video</button><button class="btn ghost" id="showPoster">Show Poster</button></div>
- </div>
- <p class="notice" style="margin-top:14px">ശ്രദ്ധിക്കുക: ഈ Preview Tool ഫയൽ Firebase-ലേക്ക് Upload ചെയ്യില്ല. യഥാർത്ഥ Public Video / Poster പ്രസിദ്ധീകരണം Admin Media Settings-നും Firestore Rules-നും ബന്ധിപ്പിച്ച ശേഷമേ പ്രവർത്തിക്കൂ.</p>
-</section>
 </main>
 <footer class="footer">© VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE ❤<br><small>New Year Design Preview • Public information only</small></footer>
 </div>
@@ -143,10 +133,6 @@ async function loadSelected(){
 $('kuriSelect').addEventListener('change',e=>{selected=e.target.value;loadSelected();});
 $('refreshBtn').addEventListener('click',loadDashboard);
 $('videoTab').addEventListener('click',()=>renderMedia('video'));$('posterTab').addEventListener('click',()=>renderMedia('poster'));
-$('videoFile').addEventListener('change',e=>{if(videoUrl)URL.revokeObjectURL(videoUrl);const f=e.target.files[0];videoUrl=f?URL.createObjectURL(f):'';});
-$('posterFile').addEventListener('change',e=>{if(posterUrl)URL.revokeObjectURL(posterUrl);const f=e.target.files[0];posterUrl=f?URL.createObjectURL(f):'';});
-$('showVideo').addEventListener('click',()=>{renderMedia('video');setText('mediaCaption',$('captionInput').value,'Latest video update');});
-$('showPoster').addEventListener('click',()=>{renderMedia('poster');setText('mediaCaption',$('captionInput').value,'Latest poster update');});
 $('langBtn').addEventListener('click',()=>{const b=$('langBtn');b.textContent=b.textContent==='English'?'മലയാളം':'English';alert('ഈ Preview-ൽ ഭാഷാ ബട്ടൺ ദൃശ്യമാത്രമാണ്. പൂർണ്ണ bilingual labels അടുത്ത ഘട്ടത്തിൽ ബന്ധിപ്പിക്കും.');});
 loadDashboard();
 </script>
