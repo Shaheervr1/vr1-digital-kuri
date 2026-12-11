@@ -70,8 +70,8 @@ header>*{position:relative}
 h1{font-size:clamp(1.65rem,5vw,2.5rem);letter-spacing:.035em}
 header .tag{font-size:1.15rem;font-weight:650}
 header .muted{font-size:.95rem}
-header .nav{margin-top:16px}
-header .nav button{min-width:145px;padding:13px 18px;border-radius:13px}
+.bottom-nav{display:flex;justify-content:center;align-items:center;gap:8px;margin:18px auto 8px;flex-wrap:nowrap}
+.bottom-nav button{flex:0 1 auto;min-width:0;padding:9px 14px;border-radius:11px;font-size:.9rem}
 .panel{padding:clamp(16px,3vw,26px);border:1px solid #c9a13a;border-radius:23px;background:linear-gradient(155deg,#052b1bfa,#031b12f5);box-shadow:0 14px 36px #0004}
 .panel>h2{font-size:clamp(1.15rem,3.5vw,1.55rem);margin:0 0 18px}
 .grid{gap:14px}
@@ -96,7 +96,8 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  .wrap{padding:9px}
  header{padding:23px 14px;border-radius:20px}
  .logo{width:172px}
- header .nav button{flex:1 1 100%}
+ .bottom-nav{gap:7px;margin-top:14px}
+ .bottom-nav button{flex:0 1 auto;padding:9px 11px;font-size:.82rem;white-space:nowrap}
  .panel{padding:16px 13px;border-radius:19px}
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
  .card{padding:14px 12px;border-radius:15px}
@@ -113,10 +114,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <h1>VR1 DIGITAL KURI</h1>
 <p class="tag">നമ്മളൊന്ന് – WE ARE ONE ❤</p>
 <p class="muted">PREMIUM GREEN & GOLD • DIGITAL KURI PORTAL</p>
-<div class="nav">
-<button class="secondary" onclick="toggleLanguage()">🌐 മലയാളം / English</button>
-<button onclick="openLogin()">🔐 Admin Login</button>
-</div>
+
 </header>
 
 <section class="panel">
@@ -378,6 +376,10 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </section>
 
 <footer class="footer">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE ❤</footer>
+<div class="bottom-nav">
+<button class="secondary" onclick="toggleLanguage()">🌐 മലയാളം / English</button>
+<button onclick="openLogin()">🔐 Admin Login</button>
+</div>
 </main>
 <div id="printArea" class="hidden"></div>
 
