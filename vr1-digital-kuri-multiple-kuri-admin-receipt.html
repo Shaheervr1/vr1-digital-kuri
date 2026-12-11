@@ -1,0 +1,404 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VR1 Digital Kuri | നമ്മളൊന്ന്</title>
+<meta name="theme-color" content="#052b19">
+<meta name="description" content="നമ്മളൊന്ന് – We are one">
+<link rel="manifest" href="./manifest.json">
+<style>
+:root{--green:#052b19;--green2:#0b5430;--gold:#e4b52f;--cream:#fff9e8}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#03190f,#0b542b,#03190f);color:var(--cream);font-family:system-ui,-apple-system,sans-serif}
+.wrap{max-width:1000px;margin:auto;padding:15px}
+header,.panel{background:#031d12ef;border:1px solid var(--gold);border-radius:20px;padding:18px}
+header{text-align:center;border-radius:22px}
+.logo{display:block;width:190px;max-width:70%;margin:0 auto 10px;object-fit:contain}
+header h1,h2,h3{color:var(--gold)}
+header h1{margin:8px 0}header p{margin:5px}
+.panel{margin-top:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:linear-gradient(145deg,#0b5430,#031d12);border:1px solid #bd941f;border-radius:16px;padding:17px}
+.card small{color:#e7d8a0}.card strong{display:block;color:var(--gold);font-size:1.35rem;margin-top:5px;overflow-wrap:anywhere}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:800;background:linear-gradient(135deg,#f8d75c,#c78a09);color:#17331f;margin:4px 0}
+button:disabled{opacity:.6;cursor:not-allowed}
+.secondary{background:#0b542b;border:1px solid var(--gold);color:white}
+input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #d5a923;margin:6px 0 12px;font-size:16px}
+input[type=checkbox]{width:auto}
+label{display:block;color:#f1df9c}
+.notice{color:#f2df9a}.error{color:#ff8585;font-weight:700}.success{color:#75e69b;font-weight:700}
+.password-wrap{display:flex;align-items:center;gap:8px;margin:6px 0 12px}
+.password-wrap input{flex:1;min-width:0;margin:0}
+.eye-btn{background:#0b542b;border:1px solid var(--gold);color:white;padding:12px 15px;margin:0}
+.preview{width:100%;max-height:500px;object-fit:contain;border-radius:14px;border:1px solid var(--gold);margin-top:10px}
+.qr{display:block;width:220px;max-width:100%;margin:12px auto;background:white;padding:8px;border-radius:12px}
+.hidden{display:none!important}
+.winner{border:2px solid var(--gold);border-radius:18px;padding:22px;text-align:center;background:radial-gradient(circle,#16552b,#031d12)}
+.footer{text-align:center;padding:25px;color:#dfd4a8}
+hr{border:0;border-top:1px solid #b99730;margin:20px 0}
+
+/* Premium printable/shareable receipt */
+.receipt-paper{background:#fff;color:#102d1b;border:5px double #c49a2e;border-radius:20px;padding:22px;margin-top:18px;font-family:Arial,sans-serif;max-width:760px;margin-left:auto;margin-right:auto}
+.receipt-logo{display:block;width:135px;max-width:45%;height:auto;object-fit:contain;margin:0 auto 12px}
+.receipt-brand{text-align:center;color:#07512b;font-size:25px;font-weight:900}
+.receipt-subtitle{text-align:center;color:#222;font-weight:700;margin:8px 0 18px}
+.receipt-heading{text-align:center;color:#fff;background:#07512b;border:2px solid #d5aa36;border-radius:12px;padding:13px;margin:18px 0;font-size:23px;font-weight:900}
+.receipt-number{text-align:center;background:#fff0bd;border:1px solid #c49a2e;border-radius:30px;padding:12px;font-weight:800;overflow-wrap:anywhere;color:#142b1c}
+.receipt-details{border:1px solid #07512b;border-radius:12px;padding:10px 14px;margin-top:16px}
+.receipt-row{display:flex;justify-content:space-between;gap:12px;padding:11px 4px;border-bottom:1px solid #ddd;color:#142b1c}
+.receipt-row:last-child{border-bottom:0}
+.receipt-row strong{text-align:right;overflow-wrap:anywhere}
+.receipt-amount{background:#07512b;color:#f8d75c;border:3px solid #d5aa36;border-radius:45px;text-align:center;padding:16px;margin:20px auto;font-size:32px;font-weight:900}
+.receipt-status{text-align:center;border:2px solid #c87524;border-radius:12px;padding:14px;color:#a32c18;font-weight:900;background:#fff8ed}
+.receipt-footer{text-align:center;color:#07512b;font-weight:700;margin-top:20px}
+.receipt-actions{text-align:center}
+@media(max-width:600px){.wrap{padding:10px}.panel{padding:14px}.logo{width:150px}.receipt-paper{padding:14px}.receipt-row{font-size:14px}.receipt-amount{font-size:28px}}
+@media print{
+ @page{size:auto;margin:10mm}
+ body{background:#fff!important}
+ body *{visibility:hidden!important}
+ #receipt,#receipt *{visibility:visible!important}
+ #receipt{position:absolute;left:0;top:0;width:100%;max-width:none;margin:0;background:#fff!important}
+ .no-print{display:none!important}
+}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header>
+<img class="logo" src="./vr1-logo-official-transparent.png" alt="VR1 Official Logo" onerror="this.style.display='none'">
+<h1>VR1 DIGITAL KURI</h1><p>നമ്മളൊന്ന് – WE ARE ONE</p><p>Premium Gold • Green Portal</p>
+<button class="secondary" onclick="toggleLanguage()">മലയാളം / English</button>
+<button class="secondary" id="adminLoginOpen" onclick="showAdminLogin()">🔐 Admin Login</button>
+</header>
+
+<section class="panel">
+<h2>പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard</h2>
+<div class="grid">
+<div class="card"><small>അംഗങ്ങൾ / Members</small><strong id="dashMembers">15</strong></div>
+<div class="card"><small>പ്രതിമാസ തുക / Monthly Contribution</small><strong id="dashAmount">₹1,000</strong></div>
+<div class="card"><small>മാസത്തെ മൊത്തം / Monthly Pool</small><strong id="dashPool">₹15,000</strong></div>
+<div class="card"><small>കാലാവധി / Duration</small><strong id="dashDuration">15 Months</strong></div>
+</div>
+</section>
+
+<section class="panel" id="publicPaymentSection">
+<h2>💳 പേയ്മെന്റ് വിവരങ്ങൾ / Payment Details</h2><div class="card">
+<p>Google Pay / UPI Number</p><strong id="publicGpayNumber">Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</strong><button class="secondary" onclick="copyPaymentValue('number')">Copy Number</button>
+<hr><p>UPI ID</p><strong id="publicUpiId">Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</strong><button class="secondary" onclick="copyPaymentValue('upi')">Copy UPI ID</button>
+<hr><p>Payee Name</p><strong id="publicPayeeName">Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</strong><p id="publicPaymentNote" class="notice">Payment Instructions</p>
+<img id="publicPaymentQR" class="qr hidden" alt="UPI QR"><p id="publicQrCaption" class="notice hidden" style="text-align:center">Scan QR code to pay</p>
+</div></section>
+
+<section class="panel"><h2>📅 അടുത്ത Kuri തീയതി / Next Kuri Date</h2><div class="card">
+<h3 id="drawDateDisplay">തീയതി അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</h3><p id="drawTimeDisplay">സമയം അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല</p><p id="drawNoteDisplay">അറിയിപ്പ്</p>
+</div></section>
+
+<section class="panel"><h2>🎬 Kuri Update Video</h2><p class="notice">Kuri സംബന്ധിച്ച പുതിയ വീഡിയോ ഇവിടെ പ്രദർശിപ്പിക്കും.</p>
+<video id="videoPreview" class="preview hidden" controls playsinline></video><p id="videoPlaceholder" class="notice">പുതിയ വീഡിയോ അപ്ഡേറ്റ് ചെയ്യുമ്പോൾ ഇവിടെ Preview കാണാം.</p>
+</section>
+
+<section class="panel" id="winnerSection"><h2>🏆 വിജയിയുടെ പ്രഖ്യാപനം / Winner Announcement</h2><div class="winner">
+<img id="winnerPoster" class="preview hidden" alt="Winner Poster"><h2 id="winnerTitle">WINNER ANNOUNCEMENT</h2><p id="winnerText">വിജയിയുടെ പോസ്റ്റർ ഇവിടെ പ്രസിദ്ധീകരിക്കും.</p>
+</div><p><button class="secondary" onclick="shareWinner()">WhatsApp Share</button></p></section>
+
+<section class="panel hidden" id="adminLoginPanel">
+<h2>🔐 Admin Login</h2><p class="notice">Secure Firebase Admin Login</p>
+<label>Admin Email</label><input type="email" id="adminEmail" placeholder="Enter Admin Email" autocomplete="username">
+<label>Password</label><div class="password-wrap">
+<input type="password" id="adminPassword" placeholder="Enter Password" autocomplete="current-password">
+<button type="button" class="eye-btn" id="togglePassword" onclick="togglePasswordVisibility()" aria-label="Show password" aria-pressed="false">👁</button>
+</div>
+<button id="loginButton" onclick="adminLogin()">🔐 Login</button><button class="secondary" onclick="hideAdminLogin()">Cancel</button>
+<p id="adminLoginMessage" class="notice" role="alert"></p>
+</section>
+
+<section class="panel hidden" id="adminPanel">
+<h2>🔐 Admin Panel</h2>
+<p class="notice">Draw, Payment, Winner, Receipt എന്നിവയുടെ Preview ഈ browser-ൽ മാത്രം Save ചെയ്യും. എല്ലാവർക്കും കാണിക്കുന്ന live updates-ന് Firestore integration വേണം.</p>
+<button class="secondary" onclick="adminLogout()">Logout</button>
+
+<hr><h3>🗂️ Multiple Kuri Management</h3>
+<p class="notice">ഓരോ Kuri-ക്കും വേറിട്ട പേര്, അംഗസംഖ്യ, മാസതുക, കാലാവധി എന്നിവ ക്രമീകരിക്കാം. ഈ പതിപ്പിൽ ഈ ക്രമീകരണങ്ങൾ ഈ browser-ൽ മാത്രം save ചെയ്യും.</p>
+<label>Select Kuri</label>
+<select id="kuriSelect" onchange="selectKuri(this.value)"></select>
+<div class="grid">
+  <div><label>Kuri Name</label><input id="kuriName" placeholder="Kuri Name"></div>
+  <div><label>Members Count</label><input id="kuriMembers" type="number" min="1" value="15"></div>
+  <div><label>Monthly Contribution (₹)</label><input id="kuriContribution" type="number" min="1" value="1000"></div>
+  <div><label>Duration (Months)</label><input id="kuriDuration" type="number" min="1" value="15"></div>
+</div>
+<button onclick="saveCurrentKuri()">Save Kuri Details</button>
+<button class="secondary" onclick="addNewKuri()">＋ Add New Kuri</button>
+<button class="secondary" onclick="deleteCurrentKuri()">Delete Selected Kuri</button>
+<p id="kuriMessage" class="notice" role="status"></p>
+
+<hr><h3>📅 Draw Settings</h3>
+<label>Draw Date</label><input type="date" id="adminDate"><label>Draw Time</label><input type="time" id="adminTime">
+<label>Announcement</label><textarea id="adminNote" rows="3" placeholder="Announcement"></textarea><button onclick="updateDraw()">Update Date & Announcement</button>
+
+<hr><h3>💳 Google Pay / UPI Payment Settings</h3>
+<label>Google Pay / UPI Number</label><input type="tel" id="adminGpayNumber" placeholder="+91 XXXXX XXXXX">
+<label>UPI ID</label><input id="adminUpiId" placeholder="yourname@upi"><label>Payee Name</label><input id="adminPayeeName" placeholder="VR1 Digital Kuri">
+<label>Payment Instructions</label><textarea id="adminPaymentNote" rows="3"></textarea>
+<label><input type="checkbox" id="adminShowPayment" checked> Public Dashboard-ൽ Payment Details കാണിക്കുക</label>
+<label>Upload Google Pay / UPI QR Code</label><input type="file" id="adminPaymentQRUpload" accept="image/*">
+<img id="adminPaymentQRPreview" class="qr hidden" alt="QR Preview">
+<button class="secondary" onclick="clearPaymentQR()">Remove QR Code</button><button onclick="savePaymentSettings()">Save Google Pay Settings</button>
+
+<hr><h3>🎬 Upload Kuri Video</h3><input type="file" accept="video/*" id="videoUpload"><button onclick="previewVideo()">Preview Video</button>
+<hr><h3>🏆 Upload Winner Poster</h3><input type="file" accept="image/*" id="posterUpload"><button onclick="previewPoster()">Preview Poster</button>
+<label>Winner Title</label><input id="adminWinnerTitle" placeholder="Winner Announcement"><label>Winner Message</label><textarea id="adminWinnerMessage" rows="3"></textarea><button onclick="updateWinner()">Update Winner Section</button>
+
+<hr><h3>🧾 VR1 Premium Payment Receipt Generator</h3>
+<p class="notice">Receipt Generator Admin Panel-ൽ മാത്രം ലഭ്യമാണ്. ഈ പതിപ്പ് Preview Receipt മാത്രമാണ്.</p>
+<label>Kuri Name</label><select id="rKuri"></select>
+<label>Member Name</label><input id="rName" placeholder="Member name">
+<label>Member Number</label><input id="rNumber" placeholder="Member number">
+<label>Payment Month</label><input id="rMonth" placeholder="December 2026">
+<label>Amount (₹)</label><input id="rAmount" type="number" value="1000" min="1">
+<label>Payment Date</label><input id="rDate" type="date">
+<button onclick="generateReceipt()">Generate Receipt</button>
+
+<div id="receipt" class="receipt-paper hidden">
+<img class="receipt-logo" src="./vr1-logo-official-transparent.png" alt="VR1 Official Logo">
+<div class="receipt-brand">VR1 DIGITAL KURI</div>
+<p class="receipt-subtitle">നമ്മളൊന്ന് – WE ARE ONE</p>
+<div class="receipt-heading">🧾 PAYMENT RECEIPT</div>
+<div class="receipt-number">Receipt No: <span id="receiptNo"></span></div>
+<div class="receipt-details">
+<div class="receipt-row"><span>Kuri Name</span><strong id="receiptKuri"></strong></div>
+<div class="receipt-row"><span>Member Name</span><strong id="receiptName"></strong></div>
+<div class="receipt-row"><span>Member Number</span><strong id="receiptMember"></strong></div>
+<div class="receipt-row"><span>Payment Month</span><strong id="receiptMonth"></strong></div>
+<div class="receipt-row"><span>Payment Date</span><strong id="receiptDate"></strong></div>
+</div>
+<div class="receipt-amount">₹<span id="receiptAmount"></span></div>
+<div class="receipt-status">NOT VERIFIED – PREVIEW ONLY<p style="font-weight:normal;margin:7px 0 0">Payment confirmation pending.</p></div>
+<div class="receipt-footer">Thank you for being part of നമ്മളൊന്ന് ❤️<p>VR1 DIGITAL KURI • WE ARE ONE</p></div>
+<div class="receipt-actions no-print">
+<button onclick="shareReceiptImage()">WhatsApp Share Image</button>
+<button class="secondary" onclick="window.print()">Print / Save PDF</button>
+</div>
+</div>
+</section>
+
+<footer class="footer">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE</footer>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+"use strict";
+let currentLanguage="ml", paymentQRData="", isVerifiedAdmin=false;
+const firebaseConfig={
+ apiKey:"AIzaSyB3sol7J5rCiv1Vpczy45PHdRHSLIe4MEM",
+ authDomain:"vr1-digital-kuri.firebaseapp.com",
+ projectId:"vr1-digital-kuri",
+ storageBucket:"vr1-digital-kuri.firebasestorage.app",
+ messagingSenderId:"923916433238",
+ appId:"1:923916433238:web:87627cdb251c1b929588f7"
+};
+const ADMIN_UID="hjbfVAxK1jd4G8krjJEaaFmgmFA2";
+if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore();
+
+function toggleLanguage(){
+ currentLanguage=currentLanguage==="ml"?"en":"ml";
+ document.querySelectorAll("[data-ml]").forEach(el=>{const t=el.getAttribute(currentLanguage==="ml"?"data-ml":"data-en");if(t)el.textContent=t;});
+ document.documentElement.lang=currentLanguage;
+}
+function showAdminLogin(){
+ if(isVerifiedAdmin){document.getElementById("adminPanel").classList.remove("hidden");document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});return;}
+ document.getElementById("adminLoginPanel").classList.remove("hidden");
+ document.getElementById("adminLoginPanel").scrollIntoView({behavior:"smooth"});
+}
+function hideAdminLogin(){document.getElementById("adminLoginPanel").classList.add("hidden");}
+function togglePasswordVisibility(){
+ const p=document.getElementById("adminPassword"),b=document.getElementById("togglePassword"),v=p.type==="password";
+ p.type=v?"text":"password";b.textContent=v?"🙈":"👁";b.setAttribute("aria-label",v?"Hide password":"Show password");b.setAttribute("aria-pressed",String(v));
+}
+async function adminLogin(){
+ const email=document.getElementById("adminEmail").value.trim(),password=document.getElementById("adminPassword").value;
+ const msg=document.getElementById("adminLoginMessage"),btn=document.getElementById("loginButton");
+ if(!email||!password){msg.className="error";msg.textContent="Email, Password നൽകുക.";return;}
+ btn.disabled=true;btn.textContent="Checking...";msg.textContent="";
+ try{
+  const result=await auth.signInWithEmailAndPassword(email,password);
+  if(result.user.uid!==ADMIN_UID){await auth.signOut();msg.className="error";msg.textContent="തെറ്റായ Admin Login.";return;}
+  isVerifiedAdmin=true;msg.className="success";msg.textContent="Admin Login Successful!";
+  hideAdminLogin();document.getElementById("adminPanel").classList.remove("hidden");
+  document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
+ }catch(e){console.error("Login error",e);msg.className="error";msg.textContent="Login പരാജയപ്പെട്ടു. Email/Password പരിശോധിക്കുക.";}
+ finally{btn.disabled=false;btn.textContent="🔐 Login";}
+}
+async function adminLogout(){
+ try{await auth.signOut();isVerifiedAdmin=false;document.getElementById("adminPanel").classList.add("hidden");document.getElementById("adminEmail").value="";document.getElementById("adminPassword").value="";document.getElementById("adminPassword").type="password";document.getElementById("togglePassword").textContent="👁";alert("Logout successful");}
+ catch(e){console.error(e);alert("Logout failed");}
+}
+auth.onAuthStateChanged(async user=>{
+ if(user&&user.uid===ADMIN_UID){isVerifiedAdmin=true;hideAdminLogin();document.getElementById("adminPanel").classList.remove("hidden");}
+ else{isVerifiedAdmin=false;document.getElementById("adminPanel").classList.add("hidden");if(user){try{await auth.signOut();}catch(e){console.error(e);}}}
+});
+
+// MULTIPLE KURI MANAGEMENT (browser-local demo)
+const DEFAULT_KURIS = [
+ {id:"kuri15",name:"Kuri 1 - 15 Members",members:15,contribution:1000,duration:15},
+ {id:"kuri30",name:"Kuri 2 - 30 Members",members:30,contribution:1000,duration:30}
+];
+let kuriList = [];
+let activeKuriId = "kuri15";
+
+function loadKuris(){
+ try{
+  const saved=JSON.parse(localStorage.getItem("vr1KuriList")||"null");
+  kuriList=Array.isArray(saved)&&saved.length?saved:DEFAULT_KURIS.map(x=>({...x}));
+ }catch(e){kuriList=DEFAULT_KURIS.map(x=>({...x}));}
+ if(!kuriList.some(k=>k.id===activeKuriId))activeKuriId=kuriList[0].id;
+ renderKuriOptions();
+ selectKuri(activeKuriId);
+}
+function saveKuriList(){
+ try{localStorage.setItem("vr1KuriList",JSON.stringify(kuriList));return true;}
+ catch(e){alert("Kuri details save ചെയ്യാൻ കഴിഞ്ഞില്ല.");return false;}
+}
+function renderKuriOptions(){
+ const sel=document.getElementById("kuriSelect");
+ const receiptSel=document.getElementById("rKuri");
+ sel.innerHTML="";receiptSel.innerHTML="";
+ kuriList.forEach(k=>{
+  const o=document.createElement("option");o.value=k.id;o.textContent=k.name;sel.appendChild(o);
+  const ro=document.createElement("option");ro.value=k.id;ro.textContent=k.name;receiptSel.appendChild(ro);
+ });
+ sel.value=activeKuriId;
+ receiptSel.value=activeKuriId;
+}
+function selectKuri(id){
+ const k=kuriList.find(x=>x.id===id);if(!k)return;
+ activeKuriId=id;
+ document.getElementById("kuriSelect").value=id;
+ document.getElementById("rKuri").value=id;
+ document.getElementById("kuriName").value=k.name;
+ document.getElementById("kuriMembers").value=k.members;
+ document.getElementById("kuriContribution").value=k.contribution;
+ document.getElementById("kuriDuration").value=k.duration;
+ document.getElementById("dashMembers").textContent=k.members;
+ document.getElementById("dashAmount").textContent="₹"+Number(k.contribution).toLocaleString("en-IN");
+ document.getElementById("dashPool").textContent="₹"+(Number(k.members)*Number(k.contribution)).toLocaleString("en-IN");
+ document.getElementById("dashDuration").textContent=k.duration+" Months";
+}
+function saveCurrentKuri(){
+ if(!isVerifiedAdmin)return alert("Admin login required");
+ const k=kuriList.find(x=>x.id===activeKuriId);if(!k)return;
+ const name=document.getElementById("kuriName").value.trim();
+ const members=Number(document.getElementById("kuriMembers").value);
+ const contribution=Number(document.getElementById("kuriContribution").value);
+ const duration=Number(document.getElementById("kuriDuration").value);
+ if(!name||!Number.isInteger(members)||members<1||!Number.isFinite(contribution)||contribution<=0||!Number.isInteger(duration)||duration<1)
+  return alert("Kuri വിവരങ്ങൾ ശരിയായി നൽകുക.");
+ Object.assign(k,{name,members,contribution,duration});
+ if(saveKuriList()){renderKuriOptions();selectKuri(k.id);document.getElementById("kuriMessage").textContent="Kuri details saved in this browser.";}
+}
+function addNewKuri(){
+ if(!isVerifiedAdmin)return alert("Admin login required");
+ const id="kuri_"+Date.now();
+ kuriList.push({id,name:"New Kuri",members:15,contribution:1000,duration:15});
+ if(saveKuriList()){renderKuriOptions();selectKuri(id);document.getElementById("kuriMessage").textContent="New Kuri added. Edit details and Save.";}
+}
+function deleteCurrentKuri(){
+ if(!isVerifiedAdmin)return alert("Admin login required");
+ if(kuriList.length<=1)return alert("കുറഞ്ഞത് ഒരു Kuri നിലനിർത്തണം.");
+ const k=kuriList.find(x=>x.id===activeKuriId);
+ if(!confirm("ഈ Kuri option delete ചെയ്യണോ?"))return;
+ kuriList=kuriList.filter(x=>x.id!==activeKuriId);
+ activeKuriId=kuriList[0].id;
+ if(saveKuriList()){renderKuriOptions();selectKuri(activeKuriId);document.getElementById("kuriMessage").textContent="Kuri option deleted from this browser.";}
+}
+
+function updateDraw(){
+ if(!isVerifiedAdmin)return alert("Admin login required");
+ const d={date:document.getElementById("adminDate").value,time:document.getElementById("adminTime").value,note:document.getElementById("adminNote").value.trim()};
+ if(d.date)document.getElementById("drawDateDisplay").textContent=d.date;
+ if(d.time)document.getElementById("drawTimeDisplay").textContent=d.time;
+ document.getElementById("drawNoteDisplay").textContent=d.note||"അറിയിപ്പ്";
+ try{localStorage.setItem("vr1DrawSettings",JSON.stringify(d));alert("Saved in this browser only.");}catch(e){alert("Save failed");}
+}
+function loadDrawSettings(){try{const d=JSON.parse(localStorage.getItem("vr1DrawSettings")||"{}");if(d.date)document.getElementById("drawDateDisplay").textContent=d.date;if(d.time)document.getElementById("drawTimeDisplay").textContent=d.time;if(d.note)document.getElementById("drawNoteDisplay").textContent=d.note;document.getElementById("adminDate").value=d.date||"";document.getElementById("adminTime").value=d.time||"";document.getElementById("adminNote").value=d.note||"";}catch(e){}}
+function previewVideo(){if(!isVerifiedAdmin)return alert("Admin login required");const f=document.getElementById("videoUpload").files[0];if(!f)return alert("Select a video");const v=document.getElementById("videoPreview");if(v.dataset.url)URL.revokeObjectURL(v.dataset.url);v.dataset.url=URL.createObjectURL(f);v.src=v.dataset.url;v.classList.remove("hidden");document.getElementById("videoPlaceholder").classList.add("hidden");}
+function previewPoster(){if(!isVerifiedAdmin)return alert("Admin login required");const f=document.getElementById("posterUpload").files[0];if(!f)return alert("Select a poster");const p=document.getElementById("winnerPoster");if(p.dataset.url)URL.revokeObjectURL(p.dataset.url);p.dataset.url=URL.createObjectURL(f);p.src=p.dataset.url;p.classList.remove("hidden");}
+function updateWinner(){if(!isVerifiedAdmin)return alert("Admin login required");const t=document.getElementById("adminWinnerTitle").value.trim(),m=document.getElementById("adminWinnerMessage").value.trim();if(t)document.getElementById("winnerTitle").textContent=t;if(m)document.getElementById("winnerText").textContent=m;try{localStorage.setItem("vr1WinnerSettings",JSON.stringify({title:t,message:m}));alert("Saved in this browser only.");}catch(e){}}
+function loadWinnerSettings(){try{const d=JSON.parse(localStorage.getItem("vr1WinnerSettings")||"{}");if(d.title){document.getElementById("winnerTitle").textContent=d.title;document.getElementById("adminWinnerTitle").value=d.title;}if(d.message){document.getElementById("winnerText").textContent=d.message;document.getElementById("adminWinnerMessage").value=d.message;}}catch(e){}}
+
+function generateReceipt(){
+ if(!isVerifiedAdmin)return alert("Admin login required");
+ const n=document.getElementById("rName").value.trim(),m=document.getElementById("rNumber").value.trim(),mo=document.getElementById("rMonth").value.trim(),a=Number(document.getElementById("rAmount").value),dt=document.getElementById("rDate").value,k=(kuriList.find(x=>x.id===document.getElementById("rKuri").value)||{}).name||"";
+ if(!n||!m||!mo||!dt||!k||!Number.isFinite(a)||a<=0)return alert("എല്ലാ വിവരങ്ങളും ശരിയായി നൽകുക.");
+ document.getElementById("receiptNo").textContent="PREVIEW-"+Date.now().toString().slice(-8);
+ document.getElementById("receiptKuri").textContent=k;
+ document.getElementById("receiptName").textContent=n;
+ document.getElementById("receiptMember").textContent=m;
+ document.getElementById("receiptMonth").textContent=mo;
+ document.getElementById("receiptDate").textContent=dt;
+ document.getElementById("receiptAmount").textContent=a.toLocaleString("en-IN");
+ const receipt=document.getElementById("receipt");receipt.classList.remove("hidden");receipt.scrollIntoView({behavior:"smooth",block:"start"});
+}
+async function shareReceiptImage(){
+ if(!isVerifiedAdmin)return alert("Admin login required");
+ const receipt=document.getElementById("receipt");
+ if(receipt.classList.contains("hidden"))return alert("Generate Receipt first");
+ if(typeof html2canvas==="undefined")return alert("Image tool load ആയില്ല. Internet പരിശോധിക്കുക.");
+ try{
+  const canvas=await html2canvas(receipt,{scale:2,backgroundColor:"#ffffff",useCORS:true,logging:false});
+  const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+  if(!blob)throw new Error("Image creation failed");
+  const file=new File([blob],"VR1-Payment-Receipt.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:"VR1 Digital Kuri Payment Receipt"});
+  }else{
+   const url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="VR1-Payment-Receipt.png";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+   alert("Receipt Image download ചെയ്തു. WhatsApp-ൽ attach ചെയ്ത് അയക്കാം.");
+  }
+ }catch(e){console.error("Receipt share error",e);alert("Receipt Image തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.");}
+}
+function shareWinner(){const t="VR1 Digital Kuri – നമ്മളൊന്ന്\nWinner announcement will be updated on our portal.";window.open("https://wa.me/?text="+encodeURIComponent(t),"_blank","noopener");}
+function getPaymentSettings(){try{return JSON.parse(localStorage.getItem("vr1PaymentSettings")||"{}");}catch(e){return {};}}
+function savePaymentSettings(){
+ if(!isVerifiedAdmin)return alert("Admin login required");
+ const s={number:document.getElementById("adminGpayNumber").value.trim(),upi:document.getElementById("adminUpiId").value.trim(),name:document.getElementById("adminPayeeName").value.trim(),note:document.getElementById("adminPaymentNote").value.trim(),show:document.getElementById("adminShowPayment").checked,qr:paymentQRData};
+ try{localStorage.setItem("vr1PaymentSettings",JSON.stringify(s));renderPaymentSettings(s);alert("Saved in this browser only.");}catch(e){alert("Save failed. QR image may be too large.");}
+}
+function renderPaymentSettings(s){
+ document.getElementById("publicGpayNumber").textContent=s.number||"Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല";
+ document.getElementById("publicUpiId").textContent=s.upi||"Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല";
+ document.getElementById("publicPayeeName").textContent=s.name||"Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല";
+ document.getElementById("publicPaymentNote").textContent=s.note||"";
+ document.getElementById("publicPaymentSection").classList.toggle("hidden",s.show===false);
+ const q=document.getElementById("publicPaymentQR"),cap=document.getElementById("publicQrCaption");
+ if(s.qr){q.src=s.qr;q.classList.remove("hidden");cap.classList.remove("hidden");}else{q.removeAttribute("src");q.classList.add("hidden");cap.classList.add("hidden");}
+ document.getElementById("adminGpayNumber").value=s.number||"";
+ document.getElementById("adminUpiId").value=s.upi||"";
+ document.getElementById("adminPayeeName").value=s.name||"";
+ document.getElementById("adminPaymentNote").value=s.note||"";
+ document.getElementById("adminShowPayment").checked=s.show!==false;
+ paymentQRData=s.qr||"";
+ const p=document.getElementById("adminPaymentQRPreview");
+ if(paymentQRData){p.src=paymentQRData;p.classList.remove("hidden");}else{p.removeAttribute("src");p.classList.add("hidden");}
+}
+function copyPaymentValue(type){const s=getPaymentSettings(),v=type==="number"?s.number:s.upi;if(!v)return alert("Payment detail not updated");if(navigator.clipboard?.writeText)navigator.clipboard.writeText(v).then(()=>alert("Copied")).catch(()=>fallbackCopy(v));else fallbackCopy(v);}
+function fallbackCopy(v){const x=document.createElement("textarea");x.value=v;document.body.appendChild(x);x.select();try{document.execCommand("copy");alert("Copied");}catch(e){alert("Copy manually: "+v);}x.remove();}
+function clearPaymentQR(){if(!isVerifiedAdmin)return alert("Admin login required");paymentQRData="";document.getElementById("adminPaymentQRPreview").removeAttribute("src");document.getElementById("adminPaymentQRPreview").classList.add("hidden");document.getElementById("adminPaymentQRUpload").value="";}
+document.getElementById("adminPaymentQRUpload").addEventListener("change",e=>{
+ if(!isVerifiedAdmin){e.target.value="";return alert("Admin login required");}
+ const f=e.target.files[0];if(!f)return;if(!f.type.startsWith("image/"))return alert("Select an image");
+ const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement("canvas"),mx=500,sc=Math.min(1,mx/Math.max(im.width,im.height));c.width=Math.max(1,Math.round(im.width*sc));c.height=Math.max(1,Math.round(im.height*sc));c.getContext("2d").drawImage(im,0,0,c.width,c.height);paymentQRData=c.toDataURL("image/jpeg",.82);const p=document.getElementById("adminPaymentQRPreview");p.src=paymentQRData;p.classList.remove("hidden");};im.onerror=()=>alert("Image വായിക്കാൻ കഴിഞ്ഞില്ല");im.src=r.result;};r.onerror=()=>alert("Image load failed");r.readAsDataURL(f);
+});
+window.addEventListener("DOMContentLoaded",()=>{renderPaymentSettings(getPaymentSettings());loadDrawSettings();loadWinnerSettings();loadKuris();});
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./service-worker.js").catch(e=>console.log("Service Worker:",e)));}
+</script>
+</body>
+</html>
