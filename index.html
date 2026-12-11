@@ -839,8 +839,8 @@ async function loadPublic(){
   $('pCollection').textContent='—';
   $('pDraw').textContent=k.drawDate?'Draw Date: '+k.drawDate+' | Month: '+(k.drawMonth||'—'):'നറുക്കെടുപ്പ് വിവരങ്ങൾ ലഭ്യമല്ല.';
   $('pWinner').textContent=k.winnerName?(k.winnerName+' – '+(k.winnerMonth||'')):'വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.';
-  if(k.winnerPhotoUrl){const winnerImg=document.createElement('img');winnerImg.src=k.winnerPhotoUrl;winnerImg.className='preview';winnerImg.alt='Winner';$('pWinnerMedia').appendChild(winnerImg);}
   $('pWinnerMedia').innerHTML='';
+  if(k.winnerPhotoUrl){const winnerImg=document.createElement('img');winnerImg.src=k.winnerPhotoUrl;winnerImg.className='preview';winnerImg.alt='Winner';$('pWinnerMedia').appendChild(winnerImg);}
   $('pPayment').textContent='പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.';
   $('publicMembersPanel').classList.add('hidden');
 
