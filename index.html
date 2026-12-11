@@ -402,8 +402,8 @@ auth.onAuthStateChanged(async user=>{
 async function loadPublicKuriList(){
  const list=[{id:'main',type:'legacy',name:'Main Kuri'}];
  try{
-  const snap=await db.collection('public_kuris').get();
-  snap.forEach(d=>{const x=d.data()||{};if(x.visible===true)list.push({id:d.id,type:x.legacy===true?'legacy':'new',name:x.name||d.id});});
+  const snap=await db.collection('public_kuris').where('visible','==',true).get();
+  snap.forEach(d=>{const x=d.data()||{};list.push({id:d.id,type:x.legacy===true?'legacy':'new',name:x.name||d.id});});
  }catch(e){console.warn('Public Kuri directory unavailable:',e.message);}
  renderKuriSelects(list);
 }
