@@ -672,9 +672,15 @@ async function saveDraw(){
   requireAdmin();
   const month=$('drawMonth').value,date=$('drawDate').value,memberId=$('drawMember').value;
   if(!month||!date||!memberId)throw new Error('Draw വിവരങ്ങൾ പൂരിപ്പിക്കുക.');
+  if(!members.some(m=>m.id===memberId&&String(m.status||'active').toLowerCase()==='active'))throw new Error('Active Member തിരഞ്ഞെടുക്കുക.');
   const old=await drawsRef().where('month','==',month).get();
   if(!old.empty)throw new Error('ഈ മാസത്തെ Draw ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട്.');
-  await drawsRef().add({month,date,eligibleMemberId:memberId,status:'scheduled',createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+  const drawDoc=drawsRef().doc('DRAW'+month.replace(/[^0-9A-Za-z]/g,''));
+  await db.runTransaction(async tx=>{
+   const current=await tx.get(drawDoc);
+   if(current.exists)throw new Error('ഈ മാസത്തെ Draw ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട്.');
+   tx.set(drawDoc,{month,date,eligibleMemberId:memberId,status:'scheduled',createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+  });
   await db.collection('public_kuris').doc(selectedKuri).set({drawDate:date,drawMonth:month,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   msg('drawStatus','Monthly Draw schedule saved.','success');await loadPublic();
  }catch(e){msg('drawStatus','Draw save failed: '+e.message,'error');}
@@ -684,11 +690,16 @@ async function saveWinner(){
   requireAdmin();
   const memberId=$('winnerMember').value,month=$('winnerMonth').value,note=$('winnerNote').value.trim(),photo=$('winnerPhoto').value.trim();
   if(!memberId||!month)throw new Error('Winner and Month ആവശ്യമാണ്.');
+  const m=members.find(x=>x.id===memberId&&String(x.status||'active').toLowerCase()==='active');if(!m)throw new Error('Active Member തിരഞ്ഞെടുക്കുക.');
   const old=await winnersRef().where('month','==',month).get();
   if(!old.empty)throw new Error('ഈ മാസത്തെ Winner നിലവിലുണ്ട്. Duplicate അനുവദിക്കില്ല.');
-  const m=members.find(x=>x.id===memberId);if(!m)throw new Error('Member not found.');
   if(!confirm('Winner ആയി പ്രസിദ്ധീകരിക്കണോ? '+(m.name||memberId)))return;
-  await winnersRef().add({memberId,memberName:m.name||memberId,month,note,photoUrl:photo,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+  const winnerDoc=winnersRef().doc('WIN'+month.replace(/[^0-9A-Za-z]/g,''));
+  await db.runTransaction(async tx=>{
+   const current=await tx.get(winnerDoc);
+   if(current.exists)throw new Error('ഈ മാസത്തെ Winner നിലവിലുണ്ട്. Duplicate അനുവദിക്കില്ല.');
+   tx.set(winnerDoc,{memberId,memberName:m.name||memberId,month,note,photoUrl:photo,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+  });
   await db.collection('public_kuris').doc(selectedKuri).set({winnerName:m.name||memberId,winnerMonth:month,winnerNote:note,winnerPhotoUrl:photo,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   msg('winnerStatus','Winner published.','success');await loadPublic();
  }catch(e){msg('winnerStatus','Winner save failed: '+e.message,'error');}
