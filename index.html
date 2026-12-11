@@ -673,7 +673,7 @@ async function saveKuriSettings(){
   await kuriRef().set(data,{merge:true});
   if($('sPublic').checked){
    await db.collection('public_kuris').doc(selectedKuri).set({name,visible:true,legacy:kuriType==='legacy',monthlyContribution:amount,memberCount:count,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  }else if(kuriType==='new'){
+  }else{
    await db.collection('public_kuris').doc(selectedKuri).set({visible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }
   msg('settingsStatus','Settings saved.','success');await refreshAll();
@@ -711,6 +711,13 @@ async function savePaymentSettings(){
   if(qrUrl)data.qrUrl=qrUrl;
   if($('sQrUpload').value===''&&$('sQrPreview').classList.contains('hidden'))data.qrUrl=firebase.firestore.FieldValue.delete();
   await settingsRef().doc('payment').set(data,{merge:true});
+  // Publish only the explicitly enabled payment fields to the public projection.
+  const publicPaymentRef=db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment');
+  const publicData={show:data.show,payee:data.payee,gpay:data.gpay,upi:data.upi,note:data.note,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  if(qrUrl)publicData.qrUrl=qrUrl;
+  else if(data.qrUrl && data.qrUrl!==firebase.firestore.FieldValue.delete)publicData.qrUrl=data.qrUrl;
+  if(!data.show){publicData.show=false;}
+  await publicPaymentRef.set(publicData,{merge:true});
   msg('paymentSettingsStatus','Payment settings saved.','success');await loadPublic();
  }catch(e){msg('paymentSettingsStatus','Save failed: '+e.message,'error');}
 }
