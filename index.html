@@ -24,6 +24,33 @@ h2{color:var(--gold);margin-top:0}
 button{cursor:pointer;border:0;border-radius:12px;padding:12px 16px;font-weight:800;background:linear-gradient(135deg,#f8d75c,#c78a09);color:#17331f;margin:4px 0}
 .secondary{background:#0b542b;border:1px solid var(--gold);color:white}
 input,textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #d5a923;margin:6px 0 12px;font-size:16px}
+.password-wrap{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin:6px 0 12px;
+}
+.password-wrap input{
+  flex:1;
+  min-width:0;
+  margin:0;
+}
+.eye-btn{
+  background:#0b542b;
+  border:1px solid var(--gold);
+  color:white;
+  padding:12px 15px;
+  margin:0;
+}
+.login-error{
+  color:#ff7777;
+  font-weight:700;
+  margin-top:10px;
+}
+.login-success{
+  color:#75e69b;
+  font-weight:700;
+}
 label{display:block;color:#f1df9c}
 .notice{color:#f2df9a}
 .preview{width:100%;max-height:500px;object-fit:contain;border-radius:14px;border:1px solid var(--gold);margin-top:10px}
@@ -107,12 +134,48 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
 
 <section class="panel hidden" id="adminLoginPanel">
   <h2>🔐 Admin Login</h2>
-  <p class="notice">ഇത് ഇപ്പോൾ local preview login മാത്രമാണ്. യഥാർത്ഥ സുരക്ഷയ്ക്കായി Firebase Authentication, Admin authorization എന്നിവ ബന്ധിപ്പിക്കണം.</p>
-  <label>Admin Email</label><input type="email" id="adminEmail" placeholder="Admin email" autocomplete="username">
-  <label>Password</label><input type="password" id="adminPassword" placeholder="Admin password" autocomplete="current-password">
-  <button onclick="adminLogin()">Continue to Preview</button>
-  <button class="secondary" onclick="hideAdminLogin()">Cancel</button>
-  <p id="adminLoginMessage" class="notice"></p>
+
+  <p class="notice">
+    Secure Firebase Admin Login
+  </p>
+
+  <label>Admin Email / Username</label>
+  <input
+    type="email"
+    id="adminEmail"
+    placeholder="Enter Admin Email"
+    autocomplete="username"
+  >
+
+  <label>Password</label>
+
+  <div class="password-wrap">
+    <input
+      type="password"
+      id="adminPassword"
+      placeholder="Enter Password"
+      autocomplete="current-password"
+    >
+
+    <button
+      type="button"
+      class="eye-btn"
+      id="togglePassword"
+      onclick="togglePasswordVisibility()"
+      aria-label="Show password"
+      aria-pressed="false"
+    >👁</button>
+  </div>
+
+  <button id="loginButton" onclick="adminLogin()">
+    🔐 Login
+  </button>
+
+  <button class="secondary" onclick="hideAdminLogin()">
+    Cancel
+  </button>
+
+  <p id="adminLoginMessage" class="notice" role="alert"></p>
 </section>
 
 <section class="panel hidden" id="adminPanel">
@@ -183,12 +246,31 @@ hr{border:0;border-top:1px solid #b99730;margin:20px 0}
 
 <footer class="footer">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE</footer>
 </main>
-
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 "use strict";
 let currentLanguage="ml";
 let paymentQRData="";
+// FIREBASE INITIALIZATION
+const firebaseConfig = {
+  apiKey: "AIzaSyB3sol7J5rCiv1Vpczy45PHdRHSLIe4MEM",
+  authDomain: "vr1-digital-kuri.firebaseapp.com",
+  projectId: "vr1-digital-kuri",
+  storageBucket: "vr1-digital-kuri.firebasestorage.app",
+  messagingSenderId: "923916433238",
+  appId: "1:923916433238:web:87627cdb251c1b929588f7"
+};
 
+const ADMIN_UID = "hjbfVAxK1jd4G8krjJEaaFmgmFA2";
+
+firebase.initializeApp(firebaseConfig);
+
+const auth = firebase.auth();
+const db = firebase.firestore();
+
+let isVerifiedAdmin = false;
 function toggleLanguage(){
   currentLanguage=currentLanguage==="ml"?"en":"ml";
   document.querySelectorAll("[data-ml]").forEach(el=>{
@@ -197,20 +279,105 @@ function toggleLanguage(){
   });
   document.documentElement.lang=currentLanguage==="ml"?"ml":"en";
 }
-function showAdminLogin(){document.getElementById("adminLoginPanel").classList.remove("hidden");document.getElementById("adminLoginPanel").scrollIntoView({behavior:"smooth"});}
-function hideAdminLogin(){document.getElementById("adminLoginPanel").classList.add("hidden");}
-function adminLogin(){
-  const email=document.getElementById("adminEmail").value.trim();
-  const password=document.getElementById("adminPassword").value;
-  const message=document.getElementById("adminLoginMessage");
-  if(!email||!password){message.textContent="Please enter email and password.";return;}
-  message.textContent="Preview access opened. This is NOT secure authentication.";
-  document.getElementById("adminPanel").classList.remove("hidden");
-  hideAdminLogin();
-  document.getElementById("adminPassword").value="";
-  document.getElementById("adminPanel").scrollIntoView({behavior:"smooth"});
+// PASSWORD SHOW / HIDE
+function togglePasswordVisibility() {
+  const password = document.getElementById("adminPassword");
+  const button = document.getElementById("togglePassword");
+
+  const visible = password.type === "password";
+  password.type = visible ? "text" : "password";
+
+  button.textContent = visible ? "🙈" : "👁";
+  button.setAttribute("aria-label", visible ? "Hide password" : "Show password");
+  button.setAttribute("aria-pressed", String(visible));
 }
-function adminLogout(){document.getElementById("adminPanel").classList.add("hidden");document.getElementById("adminEmail").value="";document.getElementById("adminPassword").value="";}
+
+
+// FIREBASE ADMIN LOGIN
+async function adminLogin() {
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+  const message = document.getElementById("adminLoginMessage");
+  const button = document.getElementById("loginButton");
+
+  if (!email || !password) {
+    message.className = "login-error";
+    message.textContent = "❌ Username and Password നൽകുക.";
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "Checking...";
+  message.textContent = "";
+
+  try {
+    const result = await auth.signInWithEmailAndPassword(email, password);
+
+    if (result.user.uid !== ADMIN_UID) {
+      await auth.signOut();
+
+      message.className = "login-error";
+      message.textContent = "❌ തെറ്റായ Username അല്ലെങ്കിൽ Password.";
+      return;
+    }
+
+    isVerifiedAdmin = true;
+
+    message.className = "login-success";
+    message.textContent = "✅ Admin Login Successful!";
+
+    document.getElementById("adminPanel").classList.remove("hidden");
+    hideAdminLogin();
+
+    document.getElementById("adminPanel").scrollIntoView({
+      behavior: "smooth"
+    });
+
+  } catch (error) {
+    console.error("Firebase Login Error:", error);
+
+    message.className = "login-error";
+
+    if (
+      ["auth/invalid-credential",
+       "auth/wrong-password",
+       "auth/user-not-found",
+       "auth/invalid-email"].includes(error.code)
+    ) {
+      message.textContent =
+        "❌ തെറ്റായ Username അല്ലെങ്കിൽ Password. വീണ്ടും ശ്രമിക്കുക.";
+    } else {
+      message.textContent =
+        "❌ Login ചെയ്യാൻ കഴിഞ്ഞില്ല. Internet പരിശോധിക്കുക.";
+    }
+
+  } finally {
+    button.disabled = false;
+    button.textContent = "🔐 Login";
+  }
+}
+
+
+// FIREBASE ADMIN LOGOUT
+async function adminLogout() {
+  try {
+    await auth.signOut();
+    isVerifiedAdmin = false;
+
+    document.getElementById("adminPanel").classList.add("hidden");
+    document.getElementById("adminEmail").value = "";
+    document.getElementById("adminPassword").value = "";
+
+    document.getElementById("adminPassword").type = "password";
+    document.getElementById("togglePassword").textContent = "👁";
+
+    alert("Admin Logout Successful!");
+
+  } catch (error) {
+    console.error(error);
+    alert("Logout failed.");
+  }
+}
 function updateDraw(){
   const date=document.getElementById("adminDate").value;
   const time=document.getElementById("adminTime").value;
@@ -221,6 +388,27 @@ function updateDraw(){
   const data={date,time,note};
   try{localStorage.setItem("vr1DrawSettings",JSON.stringify(data));}catch(e){}
 }
+auth.onAuthStateChanged(async (user) => {
+  if (user && user.uid === ADMIN_UID) {
+    isVerifiedAdmin = true;
+
+    document.getElementById("adminPanel")
+      .classList.remove("hidden");
+
+    hideAdminLogin();
+
+  } else {
+    isVerifiedAdmin = false;
+
+    document.getElementById("adminPanel")
+      .classList.add("hidden");
+
+    if (user) {
+      await auth.signOut();
+    }
+  }
+});
+
 function loadDrawSettings(){
   try{
     const d=JSON.parse(localStorage.getItem("vr1DrawSettings")||"{}");
