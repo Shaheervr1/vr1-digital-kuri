@@ -580,7 +580,7 @@ async function addMember(){
   await refreshAll();
  }catch(e){msg('memberStatus','Member save failed: '+e.message,'error');}
 }
-async async function editMember(id){
+async function editMember(id){
  const m=members.find(x=>x.id===id);if(!m)return;
  const name=prompt('Member Name',m.name||'');if(name===null)return;
  const phone=prompt('Phone Number',m.phone||'');if(phone===null)return;
@@ -594,13 +594,46 @@ async async function editMember(id){
   await refreshAll();
  }catch(e){alert('Update failed: '+e.message);}
 }
+async function deleteMember(id){
+ const m=members.find(x=>x.id===id);if(!m)return;
+ if(!confirm('ഈ മെമ്പറെ നീക്കം ചെയ്യണോ?\n'+(m.name||id)+' ('+id+')'))return;
+ try{
+  requireAdmin();
+  const memberRef=membersRef().doc(id);
+  const paymentSnap=await memberRef.collection('payments').limit(1).get();
+  const drawSnap=await drawsRef().where('memberId','==',id).limit(1).get();
+  const winnerSnap=await winnersRef().where('memberId','==',id).limit(1).get();
+  if(!paymentSnap.empty||!drawSnap.empty||!winnerSnap.empty){
+   if(!confirm('ഈ മെമ്പറിന് Payment / Draw / Winner രേഖകളുണ്ട്. ഡാറ്റ നഷ്ടപ്പെടാതിരിക്കാൻ Delete ചെയ്യാതെ INACTIVE ആക്കട്ടേ?'))return;
+   await memberRef.update({status:'inactive',publicVisible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   msg('memberStatus','ചരിത്ര രേഖകൾ സംരക്ഷിച്ചു. Member Inactive ആക്കി.','success');
+  }else{
+   if(!confirm('ഈ മെമ്പറിന് ബന്ധപ്പെട്ട ചരിത്ര രേഖകളില്ല. സ്ഥിരമായി Delete ചെയ്യട്ടേ? ഈ നടപടി തിരിച്ചെടുക്കാൻ കഴിയില്ല.'))return;
+   await db.runTransaction(async tx=>{
+    const rootRef=kuriRef(),rootSnap=await tx.get(rootRef),memberSnap=await tx.get(memberRef);
+    if(!memberSnap.exists)throw new Error('Member already removed.');
+    const count=Math.max(0,Number((rootSnap.data()||{}).memberCount||0)-1);
+    tx.delete(memberRef);
+    tx.set(rootRef,{memberCount:count,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    if((rootSnap.data()||{}).publicVisible===true){
+     tx.set(db.collection('public_kuris').doc(selectedKuri),{memberCount:count,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    }
+   });
+   msg('memberStatus','Member permanently deleted.','success');
+  }
+  await refreshAll();
+ }catch(e){msg('memberStatus','Delete failed: '+e.message,'error');}
+}
 function renderMembers(){
  const body=$('memberRows');body.innerHTML='';
  if(!members.length){body.innerHTML='<tr><td colspan="5">Members not found.</td></tr>';return;}
  members.forEach(m=>{
   const tr=document.createElement('tr');
   [m.id,m.name||'—',m.phone||'—',m.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
-  const td=document.createElement('td'),b=document.createElement('button');b.textContent='Edit';b.onclick=()=>editMember(m.id);td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
+  const td=document.createElement('td');
+  const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>editMember(m.id);
+  const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.style.marginLeft='6px';del.onclick=()=>deleteMember(m.id);
+  td.appendChild(edit);td.appendChild(del);tr.appendChild(td);body.appendChild(tr);
  });
 }
 function renderMemberSelectors(){
@@ -793,6 +826,9 @@ async function saveKuriSettings(){
 /* Payment settings */
 async function loadPaymentSettings(){
  try{
+  // Clear previous Kuri's values first so they cannot be accidentally saved into another Kuri.
+  $('sGpay').value='';$('sUpi').value='';$('sPayee').value='';$('sPaymentNote').value='';$('sShowPayment').checked=false;
+  $('sQrUpload').value='';$('sQrPreview').removeAttribute('src');$('sQrPreview').classList.add('hidden');
   const snap=await settingsRef().doc('payment').get();
   if(!snap.exists)return;
   const p=snap.data()||{};
