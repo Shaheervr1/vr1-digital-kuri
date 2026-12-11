@@ -595,8 +595,13 @@ async function loadPaymentHistory(id){
 }
 function showReceipt(p){
  currentReceipt=p;const m=members.find(x=>x.id===p.memberId)||{};
- $('receiptArea').innerHTML='<h2>VR1 DIGITAL KURI</h2><h3>PAYMENT RECEIPT</h3><p>നമ്മളൊന്ന് – WE ARE ONE</p><hr>'+
- '<p><b>Receipt ID:</b> '+esc(p.id)+'</p><p><b>Member ID:</b> '+esc(p.memberId)+'</p>'+
+ const stamp=p.paymentDate&&typeof p.paymentDate.toDate==='function'?p.paymentDate.toDate():null;
+ const paymentDate=stamp?stamp.toLocaleDateString('en-GB'):(p.paymentDate||p.createdAt||null);
+ const dateText=paymentDate instanceof Date?paymentDate.toLocaleDateString('en-GB'):paymentDate?String(paymentDate):'—';
+ const kuriName=kuriList.find(k=>k.id===selectedKuri)?.name||$('selectedKuriLabel').textContent||'VR1 Digital Kuri';
+ $('receiptArea').innerHTML='<h2>VR1 DIGITAL KURI</h2><h3>PAYMENT RECEIPT</h3><p>നമ്മളൊന്ന് – WE ARE ONE</p><p><b>Kuri:</b> '+esc(kuriName)+'</p><hr>'+
+ '<p><b>Receipt ID:</b> '+esc(p.id)+'</p><p><b>Payment Date:</b> '+esc(dateText)+'</p>'+
+ '<p><b>Member ID:</b> '+esc(p.memberId)+'</p>'+
  '<p><b>Member Name:</b> '+esc(m.name||p.memberName||p.memberId)+'</p><p><b>Month:</b> '+esc(p.month)+'</p>'+
  '<p><b>Amount:</b> '+money(p.amount)+'</p><p><b>Method:</b> '+esc(p.method||'—')+'</p>'+
  '<p><b>Status:</b> '+esc(p.status||'—')+'</p><hr><p>Thank you for your payment.</p>';
