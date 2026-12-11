@@ -638,10 +638,12 @@ async function loadPaymentHistory(id){
  try{
   const snap=await paymentRef(id).get();
   if(snap.empty){body.innerHTML='<tr><td colspan="5">No payments found.</td></tr>';return;}
-  snap.forEach(doc=>{
-   const p=doc.data()||{},tr=document.createElement('tr');
-   [doc.id,p.month||'—',money(p.amount),p.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
-   const td=document.createElement('td'),b=document.createElement('button');b.textContent='Receipt';b.onclick=()=>showReceipt({...p,id:doc.id,memberId:id});td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
+  const rows=snap.docs.map(doc=>({id:doc.id,...(doc.data()||{}),memberId:id}));
+  rows.sort((a,b)=>String(b.month||'').localeCompare(String(a.month||''))||String(b.id).localeCompare(String(a.id)));
+  rows.forEach(p=>{
+   const tr=document.createElement('tr');
+   [p.id,p.month||'—',money(p.amount),p.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
+   const td=document.createElement('td'),b=document.createElement('button');b.textContent='Receipt';b.onclick=()=>showReceipt(p);td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
   });
  }catch(e){body.innerHTML='<tr><td colspan="5">Error: '+esc(e.message)+'</td></tr>';}
 }
