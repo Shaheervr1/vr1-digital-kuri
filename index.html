@@ -718,6 +718,21 @@ async function loadReports(){
  $('rMembers').textContent=members.length;$('rPayments').textContent=count;
  $('rPaid').textContent=money(paid);$('rPending').textContent=money(pending);
  $('pCollection').textContent=money(paid);
+ // Publish only aggregate figures to the public Kuri document; never expose payment/member records.
+ const rootSnap=await kuriRef().get();
+ const rootData=rootSnap.exists?(rootSnap.data()||{}):{};
+ const publicVisible=rootData.publicVisible===true;
+ const publicSummary={
+  visible:publicVisible,
+  name:rootData.groupName||'Main Kuri',
+  legacy:kuriType==='legacy',
+  memberCount:members.length,
+  monthlyContribution:rootData.monthlyContribution??null,
+  monthlyCollection:paid,
+  collectionMonth:month,
+  updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+ };
+ await db.collection('public_kuris').doc(selectedKuri).set(publicSummary,{merge:true});
 }
 function downloadCSV(name,rows){
  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
@@ -836,7 +851,7 @@ async function loadPublic(){
   $('pName').textContent=k.name||k.groupName||'Main Kuri';
   $('pMembers').textContent=k.memberCount??'—';
   $('pAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
-  $('pCollection').textContent='—';
+  $('pCollection').textContent=k.collectionMonth===monthNow()&&k.monthlyCollection!=null?money(k.monthlyCollection):money(0);
   $('pDraw').textContent=k.drawDate?'Draw Date: '+k.drawDate+' | Month: '+(k.drawMonth||'—'):'നറുക്കെടുപ്പ് വിവരങ്ങൾ ലഭ്യമല്ല.';
   $('pWinner').textContent=k.winnerName?(k.winnerName+' – '+(k.winnerMonth||'')):'വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.';
   $('pWinnerMedia').innerHTML='';
