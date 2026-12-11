@@ -1,113 +1,358 @@
 <!doctype html>
 <html lang="ml">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#052b19"><meta name="description" content="VR1 Digital Kuri – നമ്മളൊന്ന് | WE ARE ONE">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#052b19">
+<meta name="description" content="VR1 Digital Kuri – നമ്മളൊന്ന് | WE ARE ONE">
 <title>VR1 Digital Kuri | നമ്മളൊന്ന്</title>
 <style>
-:root{--g:#052b19;--g2:#0b5430;--gold:#e4b52f;--cream:#fff9e8;--panel:#082719;--muted:#d8d0ae;--line:#9b7922;--red:#ff9a91;--green:#85e5a2}*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#03190f,#0b542b,#03190f);color:var(--cream);font-family:system-ui,-apple-system,sans-serif;min-height:100vh}.wrap{max-width:1100px;margin:auto;padding:14px}header,.panel{background:#031d12f2;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 28px #0003}header{text-align:center}header h1,h2,h3{color:var(--gold)}header h1{margin:8px 0}.logo{width:140px;max-width:55%;max-height:110px;object-fit:contain}.tag{color:#f0dfa0;margin:5px}.panel{margin-top:16px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.card{background:linear-gradient(145deg,#0b5430,#031d12);border:1px solid #bd941f;border-radius:15px;padding:15px;min-width:0}.card small{color:#e7d8a0}.metric{display:block;color:var(--gold);font-size:1.45rem;font-weight:800;margin-top:7px;overflow-wrap:anywhere}button,input,select,textarea{font:inherit}button{cursor:pointer;border:0;border-radius:11px;padding:11px 15px;font-weight:800;background:linear-gradient(135deg,#f8d75c,#c78a09);color:#17331f;margin:4px 3px 4px 0}button.secondary{background:#0b542b;border:1px solid var(--gold);color:white}button:disabled{opacity:.55;cursor:not-allowed}input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #d5a923;margin:6px 0 12px;background:#fff;color:#18251c}label{display:block;color:#f1df9c;font-weight:600}.muted,.notice{color:var(--muted)}.error{color:var(--red);font-weight:700}.success{color:var(--green);font-weight:700}.hidden{display:none!important}.nav{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:12px}.nav button{font-size:.9rem}.status{padding:10px 12px;border:1px solid #80651e;border-radius:10px;background:#092d1c;margin-top:10px;overflow-wrap:anywhere}.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:480px}th,td{text-align:left;padding:10px;border-bottom:1px solid #796326}th{color:var(--gold)}.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#284d32;border:1px solid #b38e2d;font-size:.8rem}.footer{text-align:center;padding:25px;color:#dfd4a8}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}hr{border:0;border-top:1px solid #8d7128;margin:18px 0}.receipt{background:#fff;color:#142b1c;padding:22px;border:5px double #c49a2e;border-radius:15px;max-width:700px;margin:15px auto}.receipt h2{text-align:center;color:#07512b}.receipt .amount{text-align:center;background:#07512b;color:#f8d75c;padding:15px;border-radius:30px;font-size:28px;font-weight:900}.small{font-size:.9rem}@media(max-width:600px){.wrap{padding:9px}header,.panel{padding:14px}.nav button{flex:1 1 42%}}
+:root{--g:#052b19;--g2:#0b5430;--gold:#e4b52f;--cream:#fff9e8;--muted:#d8d0ae;--line:#9b7922;--red:#ff9a91;--green:#85e5a2}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(145deg,#03190f,#0b542b,#03190f);color:var(--cream);font-family:system-ui,-apple-system,sans-serif;min-height:100vh}
+.wrap{max-width:1100px;margin:auto;padding:14px}
+header,.panel{background:#031d12f2;border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 10px 28px #0003}
+header{text-align:center}header h1,h2,h3{color:var(--gold)}header h1{margin:8px 0}
+.logo{width:140px;max-width:55%;max-height:110px;object-fit:contain}
+.tag{color:#f0dfa0;margin:5px}.panel{margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.card{background:linear-gradient(145deg,#0b5430,#031d12);border:1px solid #bd941f;border-radius:15px;padding:15px;min-width:0}
+.card small{color:#e7d8a0}.metric{display:block;color:var(--gold);font-size:1.45rem;font-weight:800;margin-top:7px;overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0;border-radius:11px;padding:11px 15px;font-weight:800;background:linear-gradient(135deg,#f8d75c,#c78a09);color:#17331f;margin:4px 3px 4px 0}
+button.secondary{background:#0b542b;border:1px solid var(--gold);color:white}
+button:disabled{opacity:.55;cursor:not-allowed}
+input,select,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #d5a923;margin:6px 0 12px;background:#fff;color:#18251c}
+label{display:block;color:#f1df9c;font-weight:600}
+.muted,.notice{color:var(--muted)}.error{color:var(--red);font-weight:700}.success{color:var(--green);font-weight:700}
+.hidden{display:none!important}
+.nav{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-top:12px}.nav button{font-size:.9rem}
+.status{padding:10px 12px;border:1px solid #80651e;border-radius:10px;background:#092d1c;margin-top:10px;overflow-wrap:anywhere}
+.tablewrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:480px}
+th,td{text-align:left;padding:10px;border-bottom:1px solid #796326}th{color:var(--gold)}
+.footer{text-align:center;padding:25px;color:#dfd4a8}
+hr{border:0;border-top:1px solid #8d7128;margin:18px 0}
+@media(max-width:600px){.wrap{padding:9px}header,.panel{padding:14px}.nav button{flex:1 1 42%}}
 </style>
 </head>
-<body><main class="wrap">
+<body>
+<main class="wrap">
 <header>
 <img class="logo" src="./vr1-logo-official-transparent.png" alt="VR1 Logo" onerror="this.style.display='none'">
-<h1>VR1 DIGITAL KURI</h1><p class="tag">നമ്മളൊന്ന് – WE ARE ONE</p><p class="muted">Premium Green & Gold Portal</p>
-<div class="nav"><button class="secondary" onclick="setLanguage()">മലയാളം / English</button><button onclick="openLogin()">🔐 Admin Login</button></div>
+<h1>VR1 DIGITAL KURI</h1>
+<p class="tag">നമ്മളൊന്ന് – WE ARE ONE</p>
+<p class="muted">Premium Green & Gold Portal</p>
+<div class="nav">
+<button class="secondary" onclick="setLanguage()">മലയാളം / English</button>
+<button onclick="openLogin()">🔐 Admin Login</button>
+</div>
 </header>
-<section class="panel"><h2>പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard</h2><p class="notice small">ഈ ഡാഷ്ബോർഡിലെ കണക്കുകൾ Firestore-ൽ നിന്ന് ലഭിക്കുന്ന വിവരങ്ങൾ മാത്രം അടിസ്ഥാനമാക്കും. ലഭ്യമല്ലാത്ത കണക്കുകൾ ഊഹിച്ച് കാണിക്കില്ല.</p>
+
+<section class="panel">
+<h2>പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard</h2>
+<p class="notice">ഈ ഡാഷ്ബോർഡിലെ കണക്കുകൾ Firestore-ൽ നിന്ന് ലഭിക്കുന്ന വിവരങ്ങൾ മാത്രം അടിസ്ഥാനമാക്കും. ലഭ്യമല്ലാത്ത കണക്കുകൾ ഊഹിച്ച് കാണിക്കില്ല.</p>
 <div class="grid">
 <div class="card"><small>കുറി / Kuri</small><strong class="metric" id="kuriNameMetric">Loading…</strong></div>
 <div class="card"><small>രേഖപ്പെടുത്തിയ അംഗങ്ങൾ / Recorded Members</small><strong class="metric" id="memberCountMetric">—</strong></div>
 <div class="card"><small>അംഗങ്ങളുടെ Documents / Member Records</small><strong class="metric" id="actualMembersMetric">—</strong></div>
 <div class="card"><small>പ്രതിമാസ തുക / Monthly Contribution</small><strong class="metric" id="monthlyMetric">—</strong></div>
-</div><div id="publicStatus" class="status" role="status">Firestore വിവരങ്ങൾ പരിശോധിക്കുന്നു…</div></section>
+</div>
+<div id="publicStatus" class="status" role="status">Firestore വിവരങ്ങൾ പരിശോധിക്കുന്നു…</div>
+</section>
+
 <section class="panel"><h2>📅 നറുക്കെടുപ്പ് / Draw Information</h2><p id="drawInfo" class="notice">Admin അപ്ഡേറ്റ് ചെയ്തിട്ടില്ല.</p></section>
 <section class="panel"><h2>🏆 വിജയി / Winner Announcement</h2><p id="winnerInfo" class="notice">വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.</p></section>
 <section class="panel"><h2>💳 പേയ്മെന്റ് വിവരങ്ങൾ / Payment Details</h2><p id="paymentInfo" class="notice">പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.</p></section>
-<section class="panel hidden" id="loginPanel"><h2>Admin Login</h2><label for="email">Admin Email</label><input id="email" type="email" autocomplete="username" placeholder="Admin email"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button id="loginBtn" onclick="adminLogin()">Login</button><button class="secondary" onclick="closeLogin()">Cancel</button><p id="loginMessage" role="alert"></p></section>
-<section class="panel hidden" id="adminPanel"><h2>🔐 Admin Control Panel</h2><p class="success">Admin authentication verified.</p><div class="nav"><button class="secondary" onclick="showAdminSection('overview')">Overview</button><button class="secondary" onclick="showAdminSection('members')">Members</button><button class="secondary" onclick="showAdminSection('payments')">Payments</button><button class="secondary" onclick="showAdminSection('settings')">Settings</button><button class="secondary" onclick="logout()">Logout</button></div>
-<div id="adminOverview" class="adminSection"><h3>Firestore Overview</h3><p class="notice">നിലവിലുള്ള ഡാറ്റ Read-only ആയി പരിശോധിക്കുന്നു. ഈ ആദ്യ പതിപ്പ് Firestore-ൽ രേഖകൾ സൃഷ്ടിക്കുകയോ തിരുത്തുകയോ ഇല്ല.</p><button onclick="refreshData()">↻ Refresh Firestore Data</button><div id="adminDataStatus" class="status">Waiting…</div></div>
-<div id="adminMembers" class="adminSection hidden"><h3>Member Records</h3><p class="notice">നിലവിലെ `kuri_settings/main/members` Collection.</p><div class="tablewrap"><table><thead><tr><th>Member ID</th><th>Name</th><th>Phone</th><th>Status</th></tr></thead><tbody id="memberRows"><tr><td colspan="4">ഇതുവരെ Load ചെയ്തിട്ടില്ല.</td></tr></tbody></table></div></div>
-<div id="adminPayments" class="adminSection hidden"><h3>Payment Records</h3><p class="notice">തിരഞ്ഞെടുത്ത നിലവിലുള്ള Member-ന്റെ Payments മാത്രം കാണിക്കുന്നു.</p><label for="memberPicker">Member</label><select id="memberPicker" onchange="loadPayments(this.value)"><option value="">Select member</option></select><div class="tablewrap"><table><thead><tr><th>Payment ID</th><th>Month</th><th>Amount</th><th>Status</th></tr></thead><tbody id="paymentRows"><tr><td colspan="4">Member തിരഞ്ഞെടുക്കുക.</td></tr></tbody></table></div></div>
-<div id="adminSettings" class="adminSection hidden"><h3>System Information</h3><div class="status">Kuri document: <b>kuri_settings/main</b><br>Member collection: <b>kuri_settings/main/members</b><br>Verified sample member: <b>VR1000002</b><br><br>ഈ പതിപ്പിൽ existing data സുരക്ഷയ്ക്കായി Write/Delete പ്രവർത്തനങ്ങൾ ഉൾപ്പെടുത്തിയിട്ടില്ല.</div></div>
+
+<section class="panel hidden" id="loginPanel">
+<h2>Admin Login</h2>
+<label for="email">Admin Email</label><input id="email" type="email" autocomplete="username" placeholder="Admin email">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Password">
+<button id="loginBtn" onclick="adminLogin()">Login</button>
+<button class="secondary" onclick="closeLogin()">Cancel</button>
+<p id="loginMessage" role="alert"></p>
 </section>
-<footer class="footer">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE</footer></main>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<section class="panel hidden" id="adminPanel">
+<h2>🔐 Admin Control Panel</h2>
+<p class="success">Admin authentication verified.</p>
+<div class="nav">
+<button class="secondary" onclick="showAdminSection('overview')">Overview</button>
+<button class="secondary" onclick="showAdminSection('members')">Members</button>
+<button class="secondary" onclick="showAdminSection('payments')">Payments</button>
+<button class="secondary" onclick="showAdminSection('settings')">Settings</button>
+<button class="secondary" onclick="logout()">Logout</button>
+</div>
+
+<div id="adminOverview" class="adminSection">
+<h3>Firestore Overview</h3>
+<p class="notice">നിലവിലുള്ള ഡാറ്റ Read-only ആയി പരിശോധിക്കുന്നു. ഈ പതിപ്പ് Firestore-ൽ രേഖകൾ സൃഷ്ടിക്കുകയോ തിരുത്തുകയോ ഇല്ല.</p>
+<button onclick="refreshData()">↻ Refresh Firestore Data</button>
+<div id="adminDataStatus" class="status">Waiting…</div>
+</div>
+
+<div id="adminMembers" class="adminSection hidden">
+<h3>Member Records</h3>
+<p class="notice">നിലവിലെ <code>kuri_settings/main/members</code> Collection.</p>
+<div class="tablewrap">
+<table><thead><tr><th>Member ID</th><th>Name</th><th>Phone</th><th>Status</th></tr></thead>
+<tbody id="memberRows"><tr><td colspan="4">ഇതുവരെ Load ചെയ്തിട്ടില്ല.</td></tr></tbody></table>
+</div>
+</div>
+
+<div id="adminPayments" class="adminSection hidden">
+<h3>Payment Records</h3>
+<p class="notice">തിരഞ്ഞെടുത്ത നിലവിലുള്ള Member-ന്റെ Payments മാത്രം കാണിക്കുന്നു.</p>
+<label for="memberPicker">Member</label>
+<select id="memberPicker" onchange="loadPayments(this.value)"><option value="">Select member</option></select>
+<div class="tablewrap">
+<table><thead><tr><th>Payment ID</th><th>Month</th><th>Amount</th><th>Status</th></tr></thead>
+<tbody id="paymentRows"><tr><td colspan="4">Member തിരഞ്ഞെടുക്കുക.</td></tr></tbody></table>
+</div>
+</div>
+
+<div id="adminSettings" class="adminSection hidden">
+<h3>System Information</h3>
+<div class="status">
+Kuri document: <b>kuri_settings/main</b><br>
+Member collection: <b>kuri_settings/main/members</b><br>
+Verified sample member: <b>VR1000002</b><br><br>
+ഈ പതിപ്പിൽ existing data സുരക്ഷയ്ക്കായി Write/Delete പ്രവർത്തനങ്ങൾ ഉൾപ്പെടുത്തിയിട്ടില്ല.
+</div>
+</div>
+</section>
+
+<footer class="footer">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE</footer>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script>
 'use strict';
-const firebaseConfig={apiKey:'AIzaSyB3sol7J5rCiv1Vpczy45PHdRHSLIe4MEM',authDomain:'vr1-digital-kuri.firebaseapp.com',projectId:'vr1-digital-kuri',storageBucket:'vr1-digital-kuri.firebasestorage.app',messagingSenderId:'923916433238',appId:'1:923916433238:web:87627cdb251c1b929588f7'};
-const ADMIN_UID='hjbfVAxK1jd4G8krjJEaaFmgmFA2';
-if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore();let verifiedAdmin=false,membersCache=[];
-const $=id=>document.getElementById(id);
-function setLanguage(){document.documentElement.lang=document.documentElement.lang==='ml'?'en':'ml';alert(document.documentElement.lang==='en'?'English selected.':'മലയാളം തിരഞ്ഞെടുത്തു.');}
-function openLogin(){if(verifiedAdmin){$('adminPanel').classList.remove('hidden');$('adminPanel').scrollIntoView({behavior:'smooth'});return;}$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}
-function closeLogin(){$('loginPanel').classList.add('hidden');}
-async function adminLogin(){const email=$('email').value.trim(),password=$('password').value,msg=$('loginMessage'),btn=$('loginBtn');if(!email||!password){msg.className='error';msg.textContent='Email, Password നൽകുക.';return;}btn.disabled=true;try{const cred=await auth.signInWithEmailAndPassword(email,password);if(cred.user.uid!==ADMIN_UID){await auth.signOut();msg.className='error';msg.textContent='ഈ അക്കൗണ്ടിന് Admin access ഇല്ല.';return;}msg.className='success';msg.textContent='Login successful';}catch(e){msg.className='error';msg.textContent='Login പരാജയപ്പെട്ടു: '+e.message;}finally{btn.disabled=false;}}
-async function logout(){await auth.signOut();}
-auth.onAuthStateChanged(async user=>{verifiedAdmin=!!(user&&user.uid===ADMIN_UID);$('adminPanel').classList.toggle('hidden',!verifiedAdmin);if(user&&!verifiedAdmin){await auth.signOut();}if(verifiedAdmin){closeLogin();await refreshData();}});
-function showAdminSection(name){document.querySelectorAll('.adminSection').forEach(x=>x.classList.add('hidden'));$('admin'+name[0].toUpperCase()+name.slice(1)).classList.remove('hidden');}
-function money(v){return Number.isFinite(Number(v))?'₹'+Number(v).toLocaleString('en-IN'):'—';}
-async function refreshData(){if(!verifiedAdmin)return;const out=$('adminDataStatus');out.textContent='Firestore വായിക്കുന്നു…';try{const kuriRef=db.collection('kuri_settings').doc('main');const snap=await kuriRef.get();if(!snap.exists)throw new Error('kuri_settings/main document കണ്ടെത്തിയില്ല.');const kuri=snap.data();const ms=await kuriRef.collection('members').get();membersCache=ms.docs.map(d=>({id:d.id,...d.data()}));$('kuriNameMetric').textContent=kuri.groupName||'main';$('memberCountMetric').textContent=kuri.memberCount??'—';$('actualMembersMetric').textContent=ms.size;$('monthlyMetric').textContent=kuri.monthlyContribution?money(kuri.monthlyContribution):'Schema പരിശോധിക്കണം';$('publicStatus').textContent='Firestore connection വിജയിച്ചു. നിലവിലുള്ള Kuri, Member വിവരങ്ങൾ വായിച്ചു.';out.textContent='Kuri document വായിച്ചു. Member Documents: '+ms.size+'. No data changed.';renderMembers();}catch(e){console.error(e);out.textContent='Firestore read error: '+e.message;$('publicStatus').textContent='Firestore data load ആയില്ല: '+e.message;}}
-function renderMembers(){const body=$('memberRows'),picker=$('memberPicker');body.innerHTML='';picker.innerHTML='<option value="">Select member</option>';if(!membersCache.length){body.innerHTML='<tr><td colspan="4">Member documents ഒന്നും കണ്ടെത്തിയില്ല.</td></tr>';return;}membersCache.forEach(m=>{const tr=document.createElement('tr');[m.id,m.name||'—',m.phone||'—',m.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);const op=document.createElement('option');op.value=m.id;op.textContent=(m.name||m.id)+' ('+m.id+')';picker.appendChild(op);});}
 
-async function loadPayments(memberId){
- const body=$('paymentRows');
- body.innerHTML='';
+const firebaseConfig = {
+ apiKey: 'AIzaSyB3sol7J5rCiv1Vpczy45PHdRHSLIe4MEM',
+ authDomain: 'vr1-digital-kuri.firebaseapp.com',
+ projectId: 'vr1-digital-kuri',
+ storageBucket: 'vr1-digital-kuri.firebasestorage.app',
+ messagingSenderId: '923916433238',
+ appId: '1:923916433238:web:87627cdb251c1b929588f7'
+};
+const ADMIN_UID = 'hjbfVAxK1jd4G8krjJEaaFmgmFA2';
 
- if(!memberId){
-  body.innerHTML='<tr><td colspan="4">Member തിരഞ്ഞെടുക്കുക.</td></tr>';
+if (!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+const db = firebase.firestore();
+let verifiedAdmin = false;
+let membersCache = [];
+
+const $ = id => document.getElementById(id);
+
+function setLanguage() {
+ document.documentElement.lang = document.documentElement.lang === 'ml' ? 'en' : 'ml';
+ alert(document.documentElement.lang === 'en' ? 'English selected.' : 'മലയാളം തിരഞ്ഞെടുത്തു.');
+}
+function openLogin() {
+ if (verifiedAdmin) {
+  $('adminPanel').classList.remove('hidden');
+  $('adminPanel').scrollIntoView({behavior:'smooth'});
+  return;
+ }
+ $('loginPanel').classList.remove('hidden');
+ $('loginPanel').scrollIntoView({behavior:'smooth'});
+}
+function closeLogin() {$('loginPanel').classList.add('hidden');}
+
+async function adminLogin() {
+ const email = $('email').value.trim();
+ const password = $('password').value;
+ const msg = $('loginMessage');
+ const btn = $('loginBtn');
+ if (!email || !password) {
+  msg.className = 'error';
+  msg.textContent = 'Email, Password നൽകുക.';
+  return;
+ }
+ btn.disabled = true;
+ btn.textContent = 'Checking…';
+ try {
+  const cred = await auth.signInWithEmailAndPassword(email, password);
+  if (cred.user.uid !== ADMIN_UID) {
+   await auth.signOut();
+   msg.className = 'error';
+   msg.textContent = 'ഈ അക്കൗണ്ടിന് Admin access ഇല്ല.';
+   return;
+  }
+  msg.className = 'success';
+  msg.textContent = 'Login successful';
+ } catch (e) {
+  console.error('Admin login error:', e);
+  msg.className = 'error';
+  msg.textContent = 'Login പരാജയപ്പെട്ടു. Email/Password പരിശോധിക്കുക.';
+ } finally {
+  btn.disabled = false;
+  btn.textContent = 'Login';
+ }
+}
+
+async function logout() {
+ try { await auth.signOut(); }
+ catch (e) { console.error('Logout error:', e); alert('Logout failed. വീണ്ടും ശ്രമിക്കുക.'); }
+}
+
+auth.onAuthStateChanged(async user => {
+ verifiedAdmin = !!(user && user.uid === ADMIN_UID);
+ $('adminPanel').classList.toggle('hidden', !verifiedAdmin);
+ if (user && !verifiedAdmin) {
+  try { await auth.signOut(); } catch (e) { console.error(e); }
+  return;
+ }
+ if (verifiedAdmin) {
+  closeLogin();
+  await refreshData();
+ }
+});
+
+function showAdminSection(name) {
+ document.querySelectorAll('.adminSection').forEach(section => section.classList.add('hidden'));
+ $('admin' + name.charAt(0).toUpperCase() + name.slice(1)).classList.remove('hidden');
+}
+function money(value) {
+ const n = Number(value);
+ return Number.isFinite(n) ? '₹' + n.toLocaleString('en-IN') : '—';
+}
+
+async function refreshData() {
+ if (!verifiedAdmin) return;
+ const out = $('adminDataStatus');
+ out.textContent = 'Firestore വായിക്കുന്നു…';
+ try {
+  const kuriRef = db.collection('kuri_settings').doc('main');
+  const kuriSnap = await kuriRef.get();
+  if (!kuriSnap.exists) throw new Error('kuri_settings/main document കണ്ടെത്തിയില്ല.');
+  const kuri = kuriSnap.data() || {};
+  const membersSnap = await kuriRef.collection('members').get();
+  membersCache = membersSnap.docs.map(doc => ({id:doc.id, ...doc.data()}));
+
+  $('kuriNameMetric').textContent = kuri.groupName || 'main';
+  $('memberCountMetric').textContent = kuri.memberCount ?? '—';
+  $('actualMembersMetric').textContent = membersSnap.size;
+  $('monthlyMetric').textContent = kuri.monthlyContribution == null ? 'Schema പരിശോധിക്കണം' : money(kuri.monthlyContribution);
+  $('publicStatus').textContent = 'Firestore connection വിജയിച്ചു. നിലവിലുള്ള Kuri, Member വിവരങ്ങൾ വായിച്ചു.';
+  out.textContent = 'Kuri document വായിച്ചു. Member Documents: ' + membersSnap.size + '. No data changed.';
+  renderMembers();
+ } catch (e) {
+  console.error('Firestore refresh error:', e);
+  out.textContent = 'Firestore read error: ' + e.message;
+  $('publicStatus').textContent = 'Firestore data load ആയില്ല: ' + e.message;
+ }
+}
+
+function renderMembers() {
+ const body = $('memberRows');
+ const picker = $('memberPicker');
+ body.innerHTML = '';
+ picker.innerHTML = '<option value="">Select member</option>';
+
+ if (!membersCache.length) {
+  body.innerHTML = '<tr><td colspan="4">Member documents ഒന്നും കണ്ടെത്തിയില്ല.</td></tr>';
   return;
  }
 
- try{
-  const snap=await db.collection('kuri_settings')
+ membersCache.forEach(member => {
+  const tr = document.createElement('tr');
+  [member.id, member.name || '—', member.phone || '—', member.status || '—'].forEach(value => {
+   const td = document.createElement('td');
+   td.textContent = String(value);
+   tr.appendChild(td);
+  });
+  body.appendChild(tr);
+
+  const option = document.createElement('option');
+  option.value = member.id;
+  option.textContent = (member.name || member.id) + ' (' + member.id + ')';
+  picker.appendChild(option);
+ });
+}
+
+async function loadPayments(memberId) {
+ const body = $('paymentRows');
+ body.innerHTML = '';
+
+ if (!memberId) {
+  body.innerHTML = '<tr><td colspan="4">Member തിരഞ്ഞെടുക്കുക.</td></tr>';
+  return;
+ }
+
+ try {
+  const snap = await db.collection('kuri_settings')
    .doc('main')
    .collection('members')
    .doc(memberId)
    .collection('payments')
    .get();
 
-  if(snap.empty){
-   body.innerHTML='<tr><td colspan="4">Payment രേഖകൾ ലഭ്യമല്ല.</td></tr>';
+  if (snap.empty) {
+   body.innerHTML = '<tr><td colspan="4">Payment രേഖകൾ ലഭ്യമല്ല.</td></tr>';
    return;
   }
 
-  snap.forEach(d=>{
-   const p=d.data();
-   const normalized={};
+  snap.forEach(doc => {
+   const payment = doc.data() || {};
+   const fields = {};
 
-   // Field പേരുകളിലെ അധിക spaces നീക്കുന്നു
-   Object.keys(p).forEach(key=>{
-    normalized[key.trim().toLowerCase()]=p[key];
+   // Firestore field names-ൽ capital letters / അധിക spaces ഉണ്ടായാലും normalize ചെയ്യുന്നു.
+   Object.keys(payment).forEach(key => {
+    fields[key.trim().toLowerCase()] = payment[key];
    });
 
-   const status=normalized.status ??
-                normalized.paymentstatus ??
-                '—';
+   const statusValue =
+    fields.status ??
+    fields.paymentstatus ??
+    fields.payment_status ??
+    '—';
 
-   const tr=document.createElement('tr');
-
+   const row = document.createElement('tr');
    [
-    d.id,
-    normalized.month || '—',
-    normalized.amount == null ? '—' : money(normalized.amount),
-    status
-   ].forEach(v=>{
-    const td=document.createElement('td');
-    td.textContent=String(v);
-    tr.appendChild(td);
+    doc.id,
+    fields.month ?? fields.paymentmonth ?? '—',
+    fields.amount == null ? '—' : money(fields.amount),
+    String(statusValue)
+   ].forEach(value => {
+    const cell = document.createElement('td');
+    cell.textContent = String(value);
+    row.appendChild(cell);
    });
-
-   body.appendChild(tr);
+   body.appendChild(row);
   });
-
- }catch(e){
-  console.error('Payment read error:',e);
-  body.innerHTML='<tr><td colspan="4">Payment read error: '+e.message+'</td></tr>';
+ } catch (e) {
+  console.error('Payment read error:', e);
+  body.innerHTML = '';
+  const row = document.createElement('tr');
+  const cell = document.createElement('td');
+  cell.colSpan = 4;
+  cell.textContent = 'Payment read error: ' + e.message;
+  row.appendChild(cell);
+  body.appendChild(row);
  }
 }
-{const body=$('paymentRows');body.innerHTML='';if(!memberId){body.innerHTML='<tr><td colspan="4">Member തിരഞ്ഞെടുക്കുക.</td></tr>';return;}try{const snap=await db.collection('kuri_settings').doc('main').collection('members').doc(memberId).collection('payments').get();if(snap.empty){body.innerHTML='<tr><td colspan="4">Payment രേഖകൾ ലഭ്യമല്ല.</td></tr>';return;}snap.forEach(d=>{const p=d.data(),tr=document.createElement('tr');[d.id,p.month||'—',p.amount==null?'—':money(p.amount),p.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);});}catch(e){body.innerHTML='<tr><td colspan="4">Read error: '+e.message+'</td></tr>';}}
-// Public view: read only. Existing rules may intentionally block this for unauthenticated visitors.
-(async()=>{try{const s=await db.collection('kuri_settings').doc('main').get();if(s.exists){const d=s.data();$('kuriNameMetric').textContent=d.groupName||'main';$('memberCountMetric').textContent=d.memberCount??'—';}else{$('publicStatus').textContent='Kuri information not found.';}}catch(e){$('publicStatus').textContent='Public read access നിലവിലെ Firestore Rules അനുവദിക്കുന്നില്ല. Admin login കഴിഞ്ഞ് പരിശോധിക്കാം.';}})();
-</script></body></html>
+
+// Public view: read-only. Current Firestore Rules may block public reads.
+(async function loadPublicKuri() {
+ try {
+  const snap = await db.collection('kuri_settings').doc('main').get();
+  if (snap.exists) {
+   const data = snap.data() || {};
+   $('kuriNameMetric').textContent = data.groupName || 'main';
+   $('memberCountMetric').textContent = data.memberCount ?? '—';
+  } else {
+   $('publicStatus').textContent = 'Kuri information not found.';
+  }
+ } catch (e) {
+  $('publicStatus').textContent = 'Public read access നിലവിലെ Firestore Rules അനുവദിക്കുന്നില്ല. Admin login കഴിഞ്ഞ് പരിശോധിക്കാം.';
+ }
+})();
+</script>
+</body>
+</html>
