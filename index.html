@@ -580,7 +580,7 @@ async function addMember(){
   await refreshAll();
  }catch(e){msg('memberStatus','Member save failed: '+e.message,'error');}
 }
-async function editMember(id){
+async async function editMember(id){
  const m=members.find(x=>x.id===id);if(!m)return;
  const name=prompt('Member Name',m.name||'');if(name===null)return;
  const phone=prompt('Phone Number',m.phone||'');if(phone===null)return;
