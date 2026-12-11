@@ -957,7 +957,10 @@ async function uploadWinnerMedia(){
    const result=await ref.put(file);data[key+'Url']=await result.ref.getDownloadURL();
   }
   await settingsRef().doc('media').set(data,{merge:true});
-  msg('mediaStatus','Media uploaded successfully.','success');await loadPublic();
+  // Publish only the uploaded winner poster/video URLs for public display.
+  await db.collection('public_kuris').doc(selectedKuri)
+   .collection('public_settings').doc('media').set(data,{merge:true});
+  msg('mediaStatus','Media uploaded and published to Public Dashboard.','success');await loadPublic();
  }catch(e){msg('mediaStatus','Upload failed: '+e.message,'error');}
 }
 
@@ -980,6 +983,11 @@ async function deleteWinnerMedia(type){
    [type+'Url']:firebase.firestore.FieldValue.delete(),
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   });
+  await db.collection('public_kuris').doc(selectedKuri)
+   .collection('public_settings').doc('media').set({
+    [type+'Url']:firebase.firestore.FieldValue.delete(),
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+   },{merge:true});
   if(type==='poster')$('posterFile').value='';
   if(type==='video')$('videoFile').value='';
   msg('mediaStatus',label+' successfully removed.','success');
@@ -1054,11 +1062,18 @@ async function loadPublic(){
     if(p.qrUrl){const img=document.createElement('img');img.src=p.qrUrl;img.className='qr';img.alt='Payment QR';$('pPayment').appendChild(document.createElement('br'));$('pPayment').appendChild(img);}
    }
   }
-  const mediaSnap=await publicPath.collection('settings').doc('media').get().catch(()=>null);
-  if(isAdmin&&mediaSnap&&mediaSnap.exists){
+  const mediaSnap=await db.collection('public_kuris').doc(selectedKuri)
+   .collection('public_settings').doc('media').get().catch(()=>null);
+  if(mediaSnap&&mediaSnap.exists){
    const m=mediaSnap.data()||{};
-   if(m.posterUrl){const img=document.createElement('img');img.src=m.posterUrl;img.className='preview';img.alt='Winner poster';$('pWinnerMedia').appendChild(img);}
-   if(m.videoUrl){const v=document.createElement('video');v.src=m.videoUrl;v.controls=true;v.className='preview';$('pWinnerMedia').appendChild(v);}
+   if(m.posterUrl){
+    const img=document.createElement('img');img.src=m.posterUrl;img.className='preview';img.alt='Winner announcement poster';
+    $('pWinnerMedia').appendChild(img);
+   }
+   if(m.videoUrl){
+    const v=document.createElement('video');v.src=m.videoUrl;v.controls=true;v.autoplay=true;v.muted=true;v.loop=true;v.playsInline=true;
+    v.className='preview';v.setAttribute('aria-label','Winner announcement video');$('pWinnerMedia').appendChild(v);
+   }
   }
   msg('publicStatus','Kuri information loaded.','success');
  }catch(e){
