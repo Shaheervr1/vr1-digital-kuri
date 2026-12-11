@@ -819,13 +819,15 @@ async function savePaymentSettings(){
   }
   const data={gpay:$('sGpay').value.trim(),upi:$('sUpi').value.trim(),payee:$('sPayee').value.trim(),note:$('sPaymentNote').value.trim(),show:$('sShowPayment').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   if(qrUrl)data.qrUrl=qrUrl;
-  if($('sQrUpload').value===''&&$('sQrPreview').classList.contains('hidden'))data.qrUrl=firebase.firestore.FieldValue.delete();
+  const qrCleared=$('sQrUpload').value===''&&$('sQrPreview').classList.contains('hidden');
+  if(qrCleared)data.qrUrl=firebase.firestore.FieldValue.delete();
   await settingsRef().doc('payment').set(data,{merge:true});
   // Publish only the explicitly enabled payment fields to the public projection.
   const publicPaymentRef=db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment');
   const publicData={show:data.show,payee:data.payee,gpay:data.gpay,upi:data.upi,note:data.note,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   if(qrUrl)publicData.qrUrl=qrUrl;
-  else if(data.qrUrl && data.qrUrl!==firebase.firestore.FieldValue.delete)publicData.qrUrl=data.qrUrl;
+  else if(qrCleared)publicData.qrUrl=firebase.firestore.FieldValue.delete();
+  else if(data.qrUrl)publicData.qrUrl=data.qrUrl;
   if(!data.show){publicData.show=false;}
   await publicPaymentRef.set(publicData,{merge:true});
   msg('paymentSettingsStatus','Payment settings saved.','success');await loadPublic();
