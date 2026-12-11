@@ -200,7 +200,7 @@ import {getFirestore,doc,getDoc,setDoc,collection,addDoc,getDocs} from 'https://
 "use strict";
 let app,auth,db,config;
 let members=[];
-let settings={groupName:'നമ്മളൊന്ന് – WE ARE ONE',memberCount:50,monthlyAmount:1000,duration:30,drawDay:15};
+let settings={groupName:'നമ്മളൊന്ന് – WE ARE ONE',memberCount:15,monthlyAmount:1000,duration:15,drawDay:15};
 const $=id=>document.getElementById(id);
 const settingsRef=()=>doc(db,'kuri_settings','main');
 const membersRef=()=>collection(db,'kuri_settings','main','members');
@@ -220,7 +220,7 @@ config={
  appId:"1:923916433238:web:87627cdb251c1b929588f7"
 };
 populateConfig(config);
-localStorage.setItem('vr1FirebaseConfig',JSON.stringify(config));
+// Firebase configuration is defined here; do not write credentials or settings to storage on page load.
 
 function startFirebase(){
  if(!config.apiKey||!config.projectId||!config.appId)return;
@@ -279,9 +279,9 @@ async function loadAll(){
 
 function syncSettingsForm(){
  $('sGroup').value=settings.groupName||'';
- $('sCount').value=settings.memberCount??50;
+ $('sCount').value=settings.memberCount??15;
  $('sAmount').value=settings.monthlyAmount??1000;
- $('sDuration').value=settings.duration??30;
+ $('sDuration').value=settings.duration??15;
  $('sDrawDay').value=settings.drawDay??15;
 }
 
