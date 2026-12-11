@@ -69,10 +69,10 @@ header>*{position:relative}
 .logo{width:190px;max-height:150px;filter:drop-shadow(0 7px 14px #0008)}
 h1{font-size:clamp(1.65rem,5vw,2.5rem);letter-spacing:.035em}
 header .tag{font-size:1.15rem;font-weight:650;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
-.vr1-round{width:42px;height:42px;display:inline-grid;place-items:center;border-radius:50%;position:relative;flex:0 0 auto;background:radial-gradient(circle at 32% 25%,#fff4b6 0,#f4d36a 18%,#d49a22 52%,#754706 100%);border:2px solid #ffe9a0;box-shadow:0 0 0 2px #8b6417,0 3px 12px #0009,inset 0 1px 4px #fff8}
-.vr1-round:before{content:"";position:absolute;inset:4px;border:1px solid #fff0b2;border-radius:50%;box-shadow:inset 0 0 5px #714600}
-.vr1-round span{position:relative;color:#3a2600;font-size:11px;font-weight:1000;letter-spacing:-.8px;text-shadow:0 1px 0 #fff0ad}
-header .tag .vr1-round{width:38px;height:38px}
+.vr1-love{width:48px;height:44px;display:inline-grid;place-items:center;position:relative;flex:0 0 auto;filter:drop-shadow(0 3px 5px #0009);vertical-align:middle}
+.vr1-love svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.vr1-love span{position:relative;z-index:1;color:#503300;font-size:10px;font-weight:1000;letter-spacing:-.7px;text-shadow:0 1px 0 #fff2b5}
+header .tag .vr1-love{width:43px;height:40px}
 
 header .muted{font-size:.95rem}
 .bottom-nav{display:flex;justify-content:center;align-items:center;gap:8px;margin:18px auto 8px;flex-wrap:nowrap}
@@ -112,7 +112,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #publicKuri ~ .grid .card{min-height:158px;padding:20px 14px}
  #publicKuri ~ .grid .card small{font-size:.98rem}
  #publicKuri ~ .grid .card .metric{font-size:1.55rem}
- .footer .vr1-round{width:40px;height:40px}
+ .footer .vr1-love{width:48px;height:44px}
 }
 @media(max-width:600px){
  .wrap{padding:9px}
@@ -134,7 +134,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <header>
 <img class="logo" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="VR1 Logo" onerror="this.style.display='none'">
 <h1>VR1 DIGITAL KURI</h1>
-<p class="tag">നമ്മളൊന്ന് – WE ARE ONE <span class="vr1-round" role="img" aria-label="VR1 gold round emblem"><span>VR1</span></span></p>
+<p class="tag">നമ്മളൊന്ന് – WE ARE ONE <span class="vr1-love" role="img" aria-label="VR1 gold heart emblem"><svg viewBox="0 0 64 58" aria-hidden="true"><defs><linearGradient id="vr1HeartGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".3" stop-color="#f6d45e"/><stop offset=".68" stop-color="#c58a16"/><stop offset="1" stop-color="#ffe99a"/></linearGradient></defs><path d="M32 55S3 36 3 18C3 2 23 -3 32 12 41 -3 61 2 61 18 61 36 32 55 32 55Z" fill="url(#vr1HeartGold)" stroke="#fff0a0" stroke-width="2.2"/><path d="M32 49S9 33 9 19C9 8 22 4 32 18 42 4 55 8 55 19 55 33 32 49 32 49Z" fill="none" stroke="#80560c" stroke-width="1.2"/></svg><span>VR1</span></span></p>
 <p class="muted">PREMIUM GREEN & GOLD • DIGITAL KURI PORTAL</p>
 
 </header>
@@ -390,7 +390,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 
 </section>
 
-<footer class="footer"><span class="footer-brand">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE <span class="vr1-round" role="img" aria-label="VR1 gold round emblem"><span>VR1</span></span></span></footer>
+<footer class="footer"><span class="footer-brand">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE <span class="vr1-love" role="img" aria-label="VR1 gold heart emblem"><svg viewBox="0 0 64 58" aria-hidden="true"><defs><linearGradient id="vr1HeartGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".3" stop-color="#f6d45e"/><stop offset=".68" stop-color="#c58a16"/><stop offset="1" stop-color="#ffe99a"/></linearGradient></defs><path d="M32 55S3 36 3 18C3 2 23 -3 32 12 41 -3 61 2 61 18 61 36 32 55 32 55Z" fill="url(#vr1HeartGold)" stroke="#fff0a0" stroke-width="2.2"/><path d="M32 49S9 33 9 19C9 8 22 4 32 18 42 4 55 8 55 19 55 33 32 49 32 49Z" fill="none" stroke="#80560c" stroke-width="1.2"/></svg><span>VR1</span></span></span></footer>
 <div class="bottom-nav">
 <button class="secondary" onclick="toggleLanguage()">🌐 മലയാളം / English</button>
 <button onclick="openLogin()">🔐 Admin Login</button>
@@ -460,7 +460,7 @@ function setLang(lang){
    if(selector==='#pDraw'||selector==='#pWinner'||selector==='#pPayment'){
     if(!el.dataset.dynamicUpdated || el.textContent===el.dataset.mlText || el.textContent===el.dataset.enText)el.textContent=en?enText:mlText;
    }else if(selector==='.footer-brand'){
-    const emblem=el.querySelector('.vr1-round');
+    const emblem=el.querySelector('.vr1-love');
     el.childNodes[0].textContent=en?enText+' ':'VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE ';
     if(emblem)el.appendChild(emblem);
    }else el.textContent=en?enText:mlText;
