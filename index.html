@@ -600,6 +600,7 @@ async function saveDraw(){
   const old=await drawsRef().where('month','==',month).get();
   if(!old.empty)throw new Error('ഈ മാസത്തെ Draw ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട്.');
   await drawsRef().add({month,date,eligibleMemberId:memberId,status:'scheduled',createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+  await db.collection('public_kuris').doc(selectedKuri).set({drawDate:date,drawMonth:month,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   msg('drawStatus','Monthly Draw schedule saved.','success');await loadPublic();
  }catch(e){msg('drawStatus','Draw save failed: '+e.message,'error');}
 }
@@ -613,6 +614,7 @@ async function saveWinner(){
   const m=members.find(x=>x.id===memberId);if(!m)throw new Error('Member not found.');
   if(!confirm('Winner ആയി പ്രസിദ്ധീകരിക്കണോ? '+(m.name||memberId)))return;
   await winnersRef().add({memberId,memberName:m.name||memberId,month,note,photoUrl:photo,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+  await db.collection('public_kuris').doc(selectedKuri).set({winnerName:m.name||memberId,winnerMonth:month,winnerNote:note,winnerPhotoUrl:photo,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   msg('winnerStatus','Winner published.','success');await loadPublic();
  }catch(e){msg('winnerStatus','Winner save failed: '+e.message,'error');}
 }
@@ -770,8 +772,9 @@ async function loadPublic(){
   $('pMembers').textContent=k.memberCount??'—';
   $('pAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
   $('pCollection').textContent='—';
-  $('pDraw').textContent='നറുക്കെടുപ്പ് വിവരങ്ങൾ ലഭ്യമല്ല.';
-  $('pWinner').textContent='വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.';
+  $('pDraw').textContent=k.drawDate?'Draw Date: '+k.drawDate+' | Month: '+(k.drawMonth||'—'):'നറുക്കെടുപ്പ് വിവരങ്ങൾ ലഭ്യമല്ല.';
+  $('pWinner').textContent=k.winnerName?(k.winnerName+' – '+(k.winnerMonth||'')):'വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.';
+  if(k.winnerPhotoUrl){const winnerImg=document.createElement('img');winnerImg.src=k.winnerPhotoUrl;winnerImg.className='preview';winnerImg.alt='Winner';$('pWinnerMedia').appendChild(winnerImg);}
   $('pWinnerMedia').innerHTML='';
   $('pPayment').textContent='പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.';
   $('publicMembersPanel').classList.add('hidden');
