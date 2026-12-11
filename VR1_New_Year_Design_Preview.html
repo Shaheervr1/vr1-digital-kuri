@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071d14">
+<meta name="description" content="VR1 Digital Kuri – നമ്മളൊന്ന് | New Year website design preview">
+<title>VR1 Digital Kuri | New Design Preview</title>
+<style>
+:root{--bg:#06170f;--panel:#0b281b;--panel2:#103a27;--gold:#e8bf55;--gold2:#f7df9a;--cream:#fff9e9;--muted:#b9c6b9;--line:#725d2b;--green:#4fc58a;--red:#e98d7c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#1d6842 0,var(--bg) 56%);color:var(--cream);font-family:system-ui,-apple-system,"Noto Sans Malayalam",sans-serif;line-height:1.5}
+a{color:inherit;text-decoration:none}.wrap{width:min(1120px,100% - 28px);margin:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0}.brand{display:flex;align-items:center;gap:12px}.brand img{width:66px;height:66px;object-fit:contain;background:#fff;border-radius:14px;padding:4px}.brand strong{display:block;color:var(--gold2);font-size:1.12rem}.brand small{color:var(--muted)}.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--gold);border-radius:999px;padding:9px 15px;background:linear-gradient(135deg,#f4d779,#c28b29);color:#1a2a1c;font-weight:800;cursor:pointer}.btn.ghost{background:#0c2b1c;color:var(--gold2)}.btn:focus,input:focus,select:focus{outline:2px solid var(--gold);outline-offset:2px}
+.hero{border:1px solid #987a37;border-radius:28px;overflow:hidden;background:linear-gradient(120deg,#103c28ee,#061a12f2),url('vr1_header_banner.png') center/cover;box-shadow:0 18px 55px #0007;padding:clamp(24px,5vw,52px);display:grid;grid-template-columns:1.3fr .7fr;gap:24px;align-items:center}
+.kicker{color:var(--gold);font-weight:850;letter-spacing:.14em;font-size:.78rem}.hero h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.13;margin:10px 0;color:#fff5d6}.hero p{color:#d9e5d8;max-width:650px}.hero-art{display:flex;justify-content:center}.hero-art img{width:min(100%,260px);max-height:230px;object-fit:contain;filter:drop-shadow(0 12px 25px #0008)}
+.section{margin:24px 0}.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:12px}.section h2{font-size:1.35rem;color:var(--gold2);margin:0}.muted{color:var(--muted);font-size:.92rem}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0a2418;border:1px solid var(--line);padding:12px;border-radius:16px}.toolbar label{font-weight:700;color:var(--gold2)}select,input{font:inherit;border:1px solid #a88a43;border-radius:10px;padding:10px;background:#fff;color:#142319;max-width:100%}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.stat,.panel{background:linear-gradient(145deg,#103a27,#081c13);border:1px solid #705d31;border-radius:18px;padding:17px;box-shadow:0 10px 25px #0003}.stat span{color:var(--muted);font-size:.86rem}.stat strong{display:block;font-size:1.45rem;color:var(--gold);margin-top:5px}.stat small{color:#a9bcae}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.panel h3{margin:0 0 10px;color:var(--gold2)}.info-line{padding:9px 0;border-bottom:1px solid #ffffff17;display:flex;justify-content:space-between;gap:10px}.info-line:last-child{border:0}.pill{display:inline-block;border:1px solid #7b683a;border-radius:99px;padding:4px 10px;color:var(--gold2);font-size:.8rem}
+.media-stage{min-height:250px;background:#020d08;border:1px dashed #8d7438;border-radius:15px;display:grid;place-items:center;overflow:hidden;position:relative}.media-stage img,.media-stage video{display:block;width:100%;max-height:420px;object-fit:contain}.empty-media{text-align:center;padding:25px;color:var(--muted)}.empty-media b{display:block;color:var(--gold2);font-size:1.05rem;margin-bottom:6px}.media-tabs{display:flex;gap:8px;margin:12px 0}.media-tabs button.active{background:var(--gold);color:#142319}.payment-grid{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center}.qr-placeholder{width:120px;height:120px;border-radius:12px;background:repeating-linear-gradient(45deg,#fff 0 6px,#e6e6e6 6px 12px);display:grid;place-items:center;color:#142319;font-weight:900;border:7px solid white}
+.member-table{width:100%;border-collapse:collapse}.member-table th,.member-table td{text-align:left;padding:10px;border-bottom:1px solid #ffffff18}.member-table th{color:var(--gold2)}.poster{background:linear-gradient(145deg,#e8c65d,#f7efcc 55%,#c99a36);color:#17321f;border-radius:16px;padding:22px;text-align:center}.poster h3{color:#163722;font-size:1.45rem}.poster .winner-name{font-size:1.7rem;font-weight:900;margin:10px}.poster small{color:#36503a}
+.notice{border-left:3px solid var(--gold);padding:10px 13px;background:#ffffff09;border-radius:0 10px 10px 0;color:var(--muted);font-size:.9rem}
+.admin-tools{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.admin-tools label{display:block;color:var(--gold2);font-weight:700}.admin-tools input{width:100%}.footer{padding:30px 0 45px;text-align:center;color:var(--muted)}.hidden{display:none!important}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero-art{display:none}.stats{grid-template-columns:repeat(2,1fr)}.cols{grid-template-columns:1fr}.top{align-items:flex-start}.brand img{width:54px;height:54px}.payment-grid{grid-template-columns:1fr auto}}
+@media(max-width:430px){.wrap{width:min(100% - 18px,1120px)}.top{flex-direction:column}.actions{width:100%}.actions .btn{flex:1}.stat{padding:13px}.stat strong{font-size:1.18rem}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+ <a class="brand" href="#home"><img src="vr1-logo-official.jpeg" alt="VR1 Logo"><span><strong>VR1 DIGITAL KURI</strong><small>നമ്മളൊന്ന് – WE ARE ONE ❤</small></span></a>
+ <nav class="actions"><button class="btn ghost" id="langBtn">English</button><a class="btn ghost" href="index.html">Admin Login ↗</a><a class="btn" href="#updates">Latest Updates</a></nav>
+</header>
+<main id="home">
+<section class="hero">
+ <div><div class="kicker">TRUST • UNITY • TRANSPARENCY</div><h1 id="heroTitle">നമ്മളൊന്ന്<br>ഒരുമയുടെ ഡിജിറ്റൽ കൂട്ടായ്മ</h1><p id="heroText">VR1 Digital Kuri-യിലേക്ക് സ്വാഗതം. Kuri വിവരങ്ങൾ, മാസപ്പിരിവ്, നറുക്കെടുപ്പ് അറിയിപ്പുകൾ, വിജയികളുടെ വിശേഷങ്ങൾ എന്നിവ ഒരിടത്ത്.</p><div class="actions"><a class="btn" href="#dashboard">ഡാഷ്ബോർഡ് കാണുക</a><a class="btn ghost" href="#updates">വീഡിയോ & പോസ്റ്റർ</a></div></div>
+ <div class="hero-art"><img src="vr1-logo-official.jpeg" alt="VR1 Digital Kuri"></div>
+</section>
+
+<section class="section" id="dashboard">
+ <div class="section-head"><div><h2>Public Kuri Dashboard</h2><div class="muted">പൊതുജനങ്ങൾക്ക് കാണാൻ അനുവദിച്ച വിവരങ്ങൾ മാത്രം</div></div><span class="pill">PUBLIC VIEW</span></div>
+ <div class="toolbar"><label for="kuriSelect">Kuri തിരഞ്ഞെടുക്കുക</label><select id="kuriSelect"><option value="main">Main Kuri</option></select><button class="btn ghost" id="refreshBtn">Refresh ↻</button><span class="muted" id="loadStatus">Dashboard loading…</span></div>
+ <div class="stats" style="margin-top:12px">
+  <article class="stat"><span>അംഗങ്ങൾ / Members</span><strong id="memberCount">—</strong><small>പ്രസിദ്ധീകരിച്ച എണ്ണം</small></article>
+  <article class="stat"><span>മാസ വിഹിതം / Monthly</span><strong id="monthlyAmount">—</strong><small>ഓരോ അംഗത്തിനും</small></article>
+  <article class="stat"><span>ഈ മാസത്തെ കളക്ഷൻ</span><strong id="collectionAmount">—</strong><small id="collectionMonth">—</small></article>
+  <article class="stat"><span>അടുത്ത നറുക്കെടുപ്പ്</span><strong id="drawDate">—</strong><small id="drawMonth">—</small></article>
+ </div>
+</section>
+
+<section class="section cols">
+ <article class="panel"><h3>🏆 Latest Winner</h3><div class="poster"><small>VR1 DIGITAL KURI • WINNER</small><h3 id="winnerTitle">വിജയിയുടെ പേര് ഇവിടെ</h3><div class="winner-name" id="winnerName">ഇനിയും പ്രസിദ്ധീകരിച്ചിട്ടില്ല</div><small id="winnerMonth">—</small></div><div class="muted" style="margin-top:10px" id="winnerNote">വിജയിയുടെ വിവരങ്ങൾ Admin പ്രസിദ്ധീകരിക്കുമ്പോൾ ഇവിടെ കാണാം.</div></article>
+ <article class="panel"><h3>📅 Draw Announcement</h3><div class="info-line"><span>നറുക്കെടുപ്പ് തീയതി</span><b id="drawDateDetail">—</b></div><div class="info-line"><span>മാസം</span><b id="drawMonthDetail">—</b></div><p class="notice">അന്തിമ നറുക്കെടുപ്പ് / വിജയി വിവരങ്ങൾ Admin പ്രസിദ്ധീകരിച്ചതിന് ശേഷം മാത്രമേ ഇവിടെ കാണിക്കൂ.</p></article>
+</section>
+
+<section class="section" id="updates">
+ <div class="section-head"><div><h2>🎬 VR1 Updates – Video & Poster</h2><div class="muted">വീഡിയോ ലഭ്യമെങ്കിൽ പ്ലേ ചെയ്യാം; വീഡിയോ ഇല്ലെങ്കിൽ പോസ്റ്റർ കാണാം.</div></div><span class="pill">MEDIA</span></div>
+ <article class="panel">
+  <div class="media-tabs"><button class="btn active" id="videoTab">▶ Video</button><button class="btn ghost" id="posterTab">▧ Poster</button></div>
+  <div class="media-stage" id="mediaStage"><div class="empty-media"><b>VR1 Updates</b>Admin വീഡിയോ അല്ലെങ്കിൽ പോസ്റ്റർ പ്രസിദ്ധീകരിക്കുമ്പോൾ ഇവിടെ കാണാം.</div></div>
+  <p class="muted" id="mediaCaption">Latest announcement / monthly update</p>
+ </article>
+</section>
+
+<section class="section cols">
+ <article class="panel"><h3>💳 Payment Details</h3><div class="payment-grid"><div><div class="info-line"><span>Payee</span><b id="payee">—</b></div><div class="info-line"><span>Google Pay</span><b id="gpay">—</b></div><div class="info-line"><span>UPI ID</span><b id="upi">—</b></div><p class="muted" id="paymentNote">Admin Payment Settings-ൽ പ്രസിദ്ധീകരിച്ചാൽ വിവരങ്ങൾ ഇവിടെ കാണാം.</p></div><div id="qrArea" class="qr-placeholder">QR</div></div></article>
+ <article class="panel"><h3>📢 Announcements</h3><p id="announcementText" class="muted">പുതിയ അറിയിപ്പുകൾ ഇവിടെ പ്രസിദ്ധീകരിക്കും.</p><div class="notice">Public Dashboard-ൽ സ്വകാര്യ ഫോൺ നമ്പറുകളോ Payment History-യോ പ്രദർശിപ്പിക്കില്ല.</div></article>
+</section>
+
+<section class="section panel" id="previewTools">
+ <div class="section-head"><div><h2>Media Preview Tool</h2><div class="muted">ഈ പുതിയ ഡിസൈൻ പരിശോധിക്കാൻ മാത്രം. തിരഞ്ഞെടുത്ത ഫയൽ നിങ്ങളുടെ ബ്രൗസറിൽ താൽക്കാലികമായി കാണിക്കും.</div></div><span class="pill">LOCAL PREVIEW</span></div>
+ <div class="admin-tools">
+  <div><label for="videoFile">Video തിരഞ്ഞെടുക്കുക</label><input id="videoFile" type="file" accept="video/*"></div>
+  <div><label for="posterFile">Poster / Image തിരഞ്ഞെടുക്കുക</label><input id="posterFile" type="file" accept="image/*"></div>
+  <div><label for="captionInput">Caption</label><input id="captionInput" placeholder="ഉദാ: December Kuri Update"></div>
+  <div style="display:flex;align-items:end;gap:8px"><button class="btn" id="showVideo">Show Video</button><button class="btn ghost" id="showPoster">Show Poster</button></div>
+ </div>
+ <p class="notice" style="margin-top:14px">ശ്രദ്ധിക്കുക: ഈ Preview Tool ഫയൽ Firebase-ലേക്ക് Upload ചെയ്യില്ല. യഥാർത്ഥ Public Video / Poster പ്രസിദ്ധീകരണം Admin Media Settings-നും Firestore Rules-നും ബന്ധിപ്പിച്ച ശേഷമേ പ്രവർത്തിക്കൂ.</p>
+</section>
+</main>
+<footer class="footer">© VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE ❤<br><small>New Year Design Preview • Public information only</small></footer>
+</div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig={apiKey:'AIzaSyB3sol7J5rCiv1Vpczy45PHdRHSLIe4MEM',authDomain:'vr1-digital-kuri.firebaseapp.com',projectId:'vr1-digital-kuri',storageBucket:'vr1-digital-kuri.firebasestorage.app',messagingSenderId:'923916433238',appId:'1:923916433238:web:87627cdb251c1b929588f7'};
+let db=null,selected='main',activeMedia='video',videoUrl='',posterUrl='';
+const $=id=>document.getElementById(id),money=n=>Number(n||0).toLocaleString('en-IN',{style:'currency',currency:'INR',maximumFractionDigits:0});
+if(window.firebase){try{firebase.initializeApp(firebaseConfig);db=firebase.firestore();}catch(e){console.warn(e);}}
+function setStatus(t){$('loadStatus').textContent=t;}
+function setText(id,v,def='—'){$(id).textContent=(v===undefined||v===null||v==='')?def:String(v);}
+function monthNow(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function renderMedia(kind){
+ activeMedia=kind;const stage=$('mediaStage');stage.innerHTML='';
+ $('videoTab').classList.toggle('active',kind==='video');$('posterTab').classList.toggle('active',kind==='poster');
+ if(kind==='video'&&videoUrl){const v=document.createElement('video');v.src=videoUrl;v.controls=true;v.playsInline=true;stage.appendChild(v);}
+ else if(kind==='poster'&&posterUrl){const im=document.createElement('img');im.src=posterUrl;im.alt='VR1 announcement poster';stage.appendChild(im);}
+ else if(kind==='video'&&posterUrl){const im=document.createElement('img');im.src=posterUrl;im.alt='Poster fallback';stage.appendChild(im);const note=document.createElement('div');note.className='empty-media';note.textContent='വീഡിയോ ലഭ്യമല്ല. പോസ്റ്റർ കാണിക്കുന്നു.';stage.appendChild(note);}
+ else{const e=document.createElement('div');e.className='empty-media';e.innerHTML='<b>VR1 Updates</b>വീഡിയോ / പോസ്റ്റർ ഇതുവരെ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.';stage.appendChild(e);}
+}
+async function loadDashboard(){
+ if(!db){setStatus('Firebase SDK ലഭ്യമല്ല. Internet പരിശോധിക്കുക.');return;}
+ setStatus('Loading public Kuri list…');
+ try{
+  const snap=await db.collection('public_kuris').where('visible','==',true).get();
+  const items=snap.docs.map(d=>({id:d.id,name:d.data().name||d.id,legacy:d.data().legacy===true}));
+  if(!items.some(x=>x.id==='main'))items.unshift({id:'main',name:'Main Kuri'});
+  const select=$('kuriSelect');select.innerHTML='';
+  items.forEach(k=>{const o=document.createElement('option');o.value=k.id;o.textContent=k.name;select.appendChild(o);});
+  if(!items.some(x=>x.id===selected))selected=items[0]?.id||'main';select.value=selected;
+  await loadSelected();
+ }catch(e){setStatus('Dashboard ലഭ്യമല്ല: '+e.message);}
+}
+async function loadSelected(){
+ if(!db)return;setStatus('Kuri വിവരങ്ങൾ ലഭ്യമാക്കുന്നു…');
+ try{
+  const ref=db.collection('public_kuris').doc(selected),snap=await ref.get();
+  if(!snap.exists||snap.data().visible!==true)throw new Error('ഈ Kuri Public Dashboard-ൽ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.');
+  const k=snap.data()||{};
+  setText('memberCount',k.memberCount);setText('monthlyAmount',k.monthlyContribution==null?'—':money(k.monthlyContribution));
+  setText('collectionAmount',k.collectionMonth===monthNow()&&k.monthlyCollection!=null?money(k.monthlyCollection):money(0));
+  setText('collectionMonth',k.collectionMonth||monthNow());setText('drawDate',k.drawDate||'—');setText('drawMonth',k.drawMonth||'—');
+  setText('drawDateDetail',k.drawDate||'—');setText('drawMonthDetail',k.drawMonth||'—');
+  setText('winnerName',k.winnerName||'ഇനിയും പ്രസിദ്ധീകരിച്ചിട്ടില്ല');setText('winnerMonth',k.winnerMonth||'—');setText('winnerNote',k.winnerNote||'വിജയിയുടെ വിവരങ്ങൾ Admin പ്രസിദ്ധീകരിക്കുമ്പോൾ ഇവിടെ കാണാം.');
+  if(k.winnerPhotoUrl){$('winnerTitle').textContent='ഈ മാസത്തെ വിജയി';$('winnerName').style.backgroundImage='url("'+k.winnerPhotoUrl+'")';$('winnerName').style.backgroundSize='cover';}
+  else{$('winnerTitle').textContent='Latest Winner';$('winnerName').style.backgroundImage='none';}
+  const ps=await ref.collection('public_settings').doc('payment').get().catch(()=>null);
+  if(ps&&ps.exists&&ps.data().show===true){const p=ps.data();setText('payee',p.payee);setText('gpay',p.gpay);setText('upi',p.upi);setText('paymentNote',p.note,'');$('qrArea').innerHTML='QR';if(p.qrUrl){const im=document.createElement('img');im.src=p.qrUrl;im.alt='Payment QR';im.style.cssText='width:100%;height:100%;object-fit:contain';$('qrArea').replaceChildren(im);}}
+  else{['payee','gpay','upi'].forEach(id=>setText(id,'—'));setText('paymentNote','Payment details not published.');$('qrArea').textContent='QR';}
+  // Media is intentionally not read from private Admin settings. Public media projection will be enabled after Firestore Rules are updated.
+  videoUrl='';posterUrl='';renderMedia('video');
+  setStatus('Live public data loaded.'); 
+ }catch(e){setStatus(e.message);['memberCount','monthlyAmount','collectionAmount','drawDate','drawMonth','winnerName','winnerMonth'].forEach(id=>setText(id,'—'));}
+}
+$('kuriSelect').addEventListener('change',e=>{selected=e.target.value;loadSelected();});
+$('refreshBtn').addEventListener('click',loadDashboard);
+$('videoTab').addEventListener('click',()=>renderMedia('video'));$('posterTab').addEventListener('click',()=>renderMedia('poster'));
+$('videoFile').addEventListener('change',e=>{if(videoUrl)URL.revokeObjectURL(videoUrl);const f=e.target.files[0];videoUrl=f?URL.createObjectURL(f):'';});
+$('posterFile').addEventListener('change',e=>{if(posterUrl)URL.revokeObjectURL(posterUrl);const f=e.target.files[0];posterUrl=f?URL.createObjectURL(f):'';});
+$('showVideo').addEventListener('click',()=>{renderMedia('video');setText('mediaCaption',$('captionInput').value,'Latest video update');});
+$('showPoster').addEventListener('click',()=>{renderMedia('poster');setText('mediaCaption',$('captionInput').value,'Latest poster update');});
+$('langBtn').addEventListener('click',()=>{const b=$('langBtn');b.textContent=b.textContent==='English'?'മലയാളം':'English';alert('ഈ Preview-ൽ ഭാഷാ ബട്ടൺ ദൃശ്യമാത്രമാണ്. പൂർണ്ണ bilingual labels അടുത്ത ഘട്ടത്തിൽ ബന്ധിപ്പിക്കും.');});
+loadDashboard();
+</script>
+</body></html>
