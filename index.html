@@ -395,7 +395,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <p class="notice">ഓരോ ആഘോഷത്തിനും അനുയോജ്യമായ English + മലയാളം ആശംസകൾ തിരഞ്ഞെടുക്കാം. സ്വന്തം സന്ദേശവും എഴുതാം.</p>
 <label>Occasion / ആഘോഷം</label>
 <select id="wishCategory" onchange="suggestWish()">
-<option value="birthday">Birthday Wishes</option><option value="marriage">Marriage Anniversary</option><option value="wedding">Wedding Wishes</option><option value="anniversary">Wedding Anniversary</option><option value="newbaby">New Baby Born</option><option value="babygirl">Baby Girl Born</option><option value="babyboy">Baby Boy Born</option><option value="school">First Day at School</option><option value="admission">School / College Admission</option><option value="exam">Exam Result / Success</option><option value="graduation">Graduation</option><option value="rank">Rank / Merit Achievement</option><option value="scholarship">Scholarship Achievement</option><option value="competition">Competition Winner</option><option value="job">New Job</option><option value="promotion">Job Promotion</option><option value="award">Achievement / Award</option><option value="retirement">Retirement</option><option value="house">Housewarming</option><option value="business">New Business</option><option value="eidfitr">Eid al-Fitr</option><option value="eidadha">Eid al-Adha</option><option value="ramadan">Ramadan Kareem</option><option value="hajj">Hajj Mubarak</option><option value="umrah">Umrah Mubarak</option><option value="islamicnewyear">Islamic New Year</option><option value="newyear">Happy New Year</option><option value="onam">Onam</option><option value="vishu">Vishu</option><option value="kerala">Kerala Piravi</option><option value="saudi">Saudi National Day</option><option value="india">India Independence Day</option><option value="thanks">Thank You</option><option value="getwell">Get Well Soon</option><option value="custom">Custom Wishes</option>
+<option value="birthday">Birthday Wishes</option><option value="marriage">Marriage Anniversary</option><option value="marriageday">Marriage Day</option><option value="wedding">Wedding Wishes</option><option value="anniversary">Wedding Anniversary</option><option value="newbaby">New Baby Born</option><option value="babygirl">Baby Girl Born</option><option value="babyboy">Baby Boy Born</option><option value="school">First Day at School</option><option value="admission">School / College Admission</option><option value="exam">Exam Result / Success</option><option value="graduation">Graduation</option><option value="rank">Rank / Merit Achievement</option><option value="scholarship">Scholarship Achievement</option><option value="competition">Competition Winner</option><option value="job">New Job</option><option value="promotion">Job Promotion</option><option value="award">Achievement / Award</option><option value="retirement">Retirement</option><option value="house">Housewarming</option><option value="business">New Business</option><option value="eidfitr">Eid al-Fitr</option><option value="eidadha">Eid al-Adha</option><option value="ramadan">Ramadan Kareem</option><option value="hajj">Hajj Mubarak</option><option value="umrah">Umrah Mubarak</option><option value="islamicnewyear">Islamic New Year</option><option value="newyear">Happy New Year</option><option value="onam">Onam</option><option value="vishu">Vishu</option><option value="kerala">Kerala Piravi</option><option value="saudi">Saudi National Day</option><option value="india">India Independence Day</option><option value="thanks">Thank You</option><option value="getwell">Get Well Soon</option><option value="custom">Custom Wishes</option>
 </select>
 <div id="wishCustomWrap" class="hidden"><label>Custom Occasion</label><input id="wishCustomOccasion" placeholder="Type your occasion" oninput="renderWish()"></div>
 <div class="row">
@@ -547,9 +547,6 @@ function setLang(lang){
   '#winnerHeading':['🏆 വിജയി / Winner Announcement','🏆 Winner Announcement'],
   '#publicPaymentHeading':['💳 പബ്ലിക് പേയ്മെന്റ് വിവരങ്ങൾ','💳 Public Payment Details'],
   '#publicMembersHeading':['👥 അംഗങ്ങളുടെ വിവരങ്ങൾ','👥 Members'],
-  '#pDraw':['വിവരങ്ങൾ ലഭ്യമല്ല.','Information not available.'],
-  '#pWinner':['വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.','Winner information has not been published.'],
-  '#pPayment':['പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.','Payment details are not available.'],
   '#loginTitle':['🔐 Admin Login','🔐 Admin Login'],
   '#emailLabel':['Username / Email','Username / Email'],
   '#passwordLabel':['Password','Password'],
@@ -572,7 +569,7 @@ function setLang(lang){
  const status=$('languageStatus');
  if(status)status.textContent=en?'English selected':'മലയാളം തിരഞ്ഞെടുത്തു';
  document.querySelectorAll('.admin-language button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent.trim()===(en?'English':'മലയാളം'))));
-}function toggleLanguage(){setLang(currentLang==='ml'?'en':'ml');}
+}function toggleLanguage(){setLang(currentLang==='ml'?'en':'ml');if(typeof loadPublic==='function')loadPublic();}
 function togglePasswordVisibility(){
  const field=$('password'),button=$('togglePasswordBtn');
  if(!field||!button)return;
@@ -916,6 +913,7 @@ async function saveWinner(){
 const wishTemplates={
  birthday:{en:'HAPPY BIRTHDAY',ml:'ഹൃദയം നിറഞ്ഞ ജന്മദിനാശംസകൾ',enMsg:'Wishing you a wonderful year filled with happiness, good health, success and beautiful memories!',mlMsg:'സന്തോഷവും ആരോഗ്യവും വിജയവും മനോഹരമായ ഓർമ്മകളും നിറഞ്ഞ ഒരു വർഷം ആശംസിക്കുന്നു!'},
  marriage:{en:'HAPPY MARRIAGE ANNIVERSARY',ml:'വിവാഹ വാർഷിക ആശംസകൾ',enMsg:'May your life together continue to be filled with love, understanding and endless happiness.',mlMsg:'സ്നേഹവും പരസ്പര മനസ്സിലാക്കലും സന്തോഷവും നിറഞ്ഞ ദാമ്പത്യജീവിതം എന്നും തുടരട്ടെ.'},
+ marriageday:{en:'HAPPY MARRIAGE DAY',ml:'വിവാഹ ദിനാശംസകൾ',enMsg:'Wishing you both a beautiful life together, filled with love, trust, laughter and countless blessings.',mlMsg:'സ്നേഹവും വിശ്വാസവും സന്തോഷവും അനുഗ്രഹങ്ങളും നിറഞ്ഞ മനോഹരമായ ദാമ്പത്യജീവിതം ആശംസിക്കുന്നു.'},
  wedding:{en:'HAPPY WEDDING',ml:'വിവാഹ മംഗളാശംസകൾ',enMsg:'Congratulations on your wedding! Wishing you a lifetime of love, joy and togetherness.',mlMsg:'വിവാഹ ജീവിതത്തിലേക്ക് കടക്കുന്ന നിങ്ങൾക്ക് സ്നേഹവും സന്തോഷവും നിറഞ്ഞ ആശംസകൾ.'},
  anniversary:{en:'HAPPY WEDDING ANNIVERSARY',ml:'സന്തോഷകരമായ വിവാഹ വാർഷികം',enMsg:'Celebrating your beautiful journey together. May every year bring more love and happiness.',mlMsg:'ഒരുമിച്ചുള്ള മനോഹരമായ യാത്രയിൽ ഓരോ വർഷവും കൂടുതൽ സ്നേഹവും സന്തോഷവും നിറയട്ടെ.'},
  newbaby:{en:'CONGRATULATIONS ON YOUR NEW BABY',ml:'പുതിയ അതിഥിക്ക് ഹൃദയം നിറഞ്ഞ സ്വാഗതം',enMsg:'A tiny new blessing has arrived! Wishing the baby and family a lifetime of love, health and happiness.',mlMsg:'കുടുംബത്തിലേക്ക് എത്തിയ ഈ കുഞ്ഞുമാലാഖയ്ക്ക് സ്നേഹപൂർവ്വം സ്വാഗതം. കുഞ്ഞിനും കുടുംബത്തിനും ആരോഗ്യവും സന്തോഷവും നേരുന്നു.'},
@@ -980,7 +978,7 @@ function renderWish(){
  $('wishPreviewName').textContent=$('wishPerson').value.trim();
  $('wishPreviewMessage').textContent=message;
  $('wishPreviewFrom').textContent=$('wishFrom').value.trim();
- $('wishPreviewPhoto').classList.toggle('hidden',!wishPhotoUrl&&!$('wishPreviewPhoto').src);
+ $('wishPreviewPhoto').classList.toggle('hidden',!wishPhotoUrl&&!$('wishPreviewPhoto').getAttribute('src'));
  msg('wishStatus','Greeting card preview updated.','success');
 }
 function printWishCard(){
@@ -1241,10 +1239,10 @@ async function loadPublic(){
   $('pAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
   $('pCollection').textContent=k.collectionMonth===monthNow()&&k.monthlyCollection!=null?money(k.monthlyCollection):money(0);
   $('pDraw').textContent=k.drawDate?(currentLang==='en'?'Draw Date: ':'നറുക്കെടുപ്പ് തീയതി: ')+k.drawDate+' | '+(currentLang==='en'?'Month: ':'മാസം: ')+(k.drawMonth||'—'):(currentLang==='en'?'Draw information is not available.':'നറുക്കെടുപ്പ് വിവരങ്ങൾ ലഭ്യമല്ല.');
-  $('pWinner').textContent=k.winnerName?(k.winnerName+' – '+(k.winnerMonth||'')):'വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.';
+  $('pWinner').textContent=k.winnerName?(k.winnerName+' – '+(k.winnerMonth||'')):(currentLang==='en'?'Winner information has not been published.':'വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.');
   $('pWinnerMedia').innerHTML='';
   if(k.winnerPhotoUrl){const winnerImg=document.createElement('img');winnerImg.src=k.winnerPhotoUrl;winnerImg.className='preview';winnerImg.alt='Winner';$('pWinnerMedia').appendChild(winnerImg);}
-  $('pPayment').textContent='പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.';
+  $('pPayment').textContent=currentLang==='en'?'Payment details are not available.':'പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.';
   $('publicMembersPanel').classList.add('hidden');
 
   const publicPath=selectedKuri==='main'?legacyRef():db.collection('kuris').doc(selectedKuri);
