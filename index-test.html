@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#052b19">
+<title>VR1 Digital Kuri | Login Test</title>
+<style>
+:root{color-scheme:dark;--g:#052b19;--g2:#0b5430;--gold:#e4b52f;--cream:#fff9e8}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:18px;font-family:system-ui,-apple-system,sans-serif;color:var(--cream);background:linear-gradient(145deg,#03190f,#0b542b,#03190f)}
+main{max-width:520px;margin:5vh auto;background:#031d12;border:1px solid #bd941f;border-radius:20px;padding:22px;box-shadow:0 10px 32px #0005}
+h1,h2{color:var(--gold);text-align:center}p{line-height:1.55}.note{color:#e7d8a0;font-size:.93rem}
+label{display:block;margin-top:14px;color:#f1df9c;font-weight:700}
+input{width:100%;padding:13px;border:1px solid #d5a923;border-radius:9px;margin-top:6px;color:#17251c;background:white;font:inherit}
+button{padding:12px 15px;margin:8px 4px 0 0;border:0;border-radius:9px;font:inherit;font-weight:750;cursor:pointer;background:linear-gradient(135deg,#f8d75c,#c78a09);color:#17331f}
+button.secondary{background:#0b542b;border:1px solid var(--gold);color:white}button:disabled{opacity:.55}
+.row{display:flex;gap:8px;align-items:center}.row input{flex:1;min-width:0}.row button{white-space:nowrap}
+#result{padding:13px;border-radius:10px;background:#092d1c;border:1px solid #80651e;overflow-wrap:anywhere;white-space:pre-wrap;margin-top:15px}
+.ok{color:#85e5a2}.bad{color:#ff9a91}.muted{color:#d8d0ae;font-size:.88rem}
+</style>
+</head>
+<body>
+<main>
+<h1>VR1 Digital Kuri</h1>
+<h2>Admin Login Test</h2>
+<p class="note">ഇത് നിലവിലെ വെബ്സൈറ്റിനെ മാറ്റില്ല. Firebase Email/Password Login മാത്രം പരിശോധിക്കുന്ന പ്രത്യേക ടെസ്റ്റ് പേജാണ്.</p>
+<label for="email">Username / Email</label>
+<input id="email" type="email" autocomplete="username" placeholder="Firebase-ൽ രജിസ്റ്റർ ചെയ്ത Email">
+<label for="password">Password</label>
+<div class="row"><input id="password" type="password" autocomplete="current-password" placeholder="Password"><button class="secondary" type="button" id="showBtn">Show</button></div>
+<div>
+<button type="button" id="loginBtn">Test Login</button>
+<button type="button" class="secondary" id="resetBtn">Send Password Reset</button>
+<button type="button" class="secondary" id="logoutBtn" hidden>Sign out</button>
+</div>
+<div id="result" role="status" aria-live="polite">പരിശോധനയ്ക്ക് Email, Password നൽകുക.</div>
+<p class="muted">ഈ പേജ് Firestore ഡാറ്റ വായിക്കുകയോ മാറ്റുകയോ ചെയ്യുന്നില്ല. Password സ്ക്രീനിൽ മാത്രം നൽകുക; ആരുമായും പങ്കിടരുത്.</p>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script>
+'use strict';
+const firebaseConfig={
+ apiKey:'AIzaSyB3sol7J5rCiv1Vpczy45PHdRHSLIe4MEM',
+ authDomain:'vr1-digital-kuri.firebaseapp.com',
+ projectId:'vr1-digital-kuri',
+ storageBucket:'vr1-digital-kuri.firebasestorage.app',
+ messagingSenderId:'923916433238',
+ appId:'1:923916433238:web:87627cdb251c1b929588f7'
+};
+const ADMIN_UID='hjbfVAxK1jd4G8krjJEaaFmgmFA2';
+if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth();
+const $=id=>document.getElementById(id);
+function show(message,kind=''){ $('result').className=kind; $('result').textContent=message; }
+function explain(e){
+ const map={
+ 'auth/invalid-credential':'Firebase credentials പരിശോധിച്ചപ്പോൾ Email അല്ലെങ്കിൽ Password അംഗീകരിച്ചില്ല.',
+ 'auth/wrong-password':'Password തെറ്റാണെന്ന് Firebase അറിയിച്ചു.',
+ 'auth/user-not-found':'ഈ Email Firebase Authentication-ൽ കണ്ടെത്തിയില്ല.',
+ 'auth/invalid-email':'Email format ശരിയല്ല.',
+ 'auth/too-many-requests':'വളരെ അധികം ശ്രമങ്ങൾ. കുറച്ച് സമയം കാത്തിരിക്കുക.',
+ 'auth/network-request-failed':'Network connection പ്രശ്നം. Internet പരിശോധിക്കുക.',
+ 'auth/user-disabled':'Firebase അക്കൗണ്ട് Disable ചെയ്തിരിക്കുന്നു.',
+ 'auth/operation-not-allowed':'ഈ Firebase project-ൽ Email/Password sign-in അനുവദിച്ചിട്ടില്ല.',
+ 'auth/invalid-api-key':'Firebase API key അംഗീകരിച്ചില്ല.'
+ };
+ return (map[e.code]||e.message||'അറിയാത്ത പിശക്')+'\nFirebase error code: '+(e.code||'not available');
+}
+$('showBtn').addEventListener('click',()=>{const p=$('password');p.type=p.type==='password'?'text':'password';$('showBtn').textContent=p.type==='password'?'Show':'Hide';});
+$('loginBtn').addEventListener('click',async()=>{
+ const email=$('email').value.trim(),password=$('password').value;
+ if(!email||!password){show('Email, Password രണ്ടും നൽകുക.','bad');return;}
+ $('loginBtn').disabled=true;show('Firebase login പരിശോധിക്കുന്നു…');
+ try{
+  const credential=await auth.signInWithEmailAndPassword(email,password);
+  const uid=credential.user.uid;
+  if(uid===ADMIN_UID){
+   show('SUCCESS: Firebase Email/Password Login വിജയിച്ചു.\nAdmin UID match: YES\nഇപ്പോൾ credentials ശരിയാണ്.','ok');
+   $('logoutBtn').hidden=false;
+  }else{
+   await auth.signOut();
+   show('Firebase login വിജയിച്ചു; പക്ഷേ Admin UID match ആയില്ല.\nAdmin UID match: NO\nവെബ്സൈറ്റിന്റെ Admin പ്രവേശനം അനുവദിക്കില്ല.','bad');
+  }
+ }catch(e){show('LOGIN FAILED\n'+explain(e),'bad');}
+ finally{$('loginBtn').disabled=false;}
+});
+$('resetBtn').addEventListener('click',async()=>{
+ const email=$('email').value.trim();
+ if(!email){show('ആദ്യം Email നൽകുക.','bad');return;}
+ $('resetBtn').disabled=true;
+ try{await auth.sendPasswordResetEmail(email);show('Firebase Password Reset Email അയയ്ക്കാനുള്ള അഭ്യർത്ഥന സ്വീകരിച്ചു. Inbox, Spam പരിശോധിക്കുക.','ok');}
+ catch(e){show('RESET REQUEST FAILED\n'+explain(e),'bad');}
+ finally{$('resetBtn').disabled=false;}
+});
+$('logoutBtn').addEventListener('click',async()=>{await auth.signOut();$('logoutBtn').hidden=true;show('Sign out ചെയ്തു. വീണ്ടും പരിശോധിക്കാം.');});
+</script>
+</body>
+</html>
