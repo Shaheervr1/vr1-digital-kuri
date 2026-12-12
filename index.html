@@ -59,6 +59,62 @@ body *{visibility:hidden}
 #printArea,#printArea *{visibility:visible}
 #printArea{display:block!important;position:absolute;left:0;top:0;width:100%;padding:20px}
 }
+
+@page wishPage { size: A4 portrait; margin: 10mm; }
+@page memberCardPage { size: 85.6mm 54mm; margin: 0; }
+.wish-card{position:relative;overflow:hidden;max-width:620px;min-height:620px;margin:14px auto;padding:34px 26px;border:3px solid #d5ad38;border-radius:24px;background:radial-gradient(circle at top,#17613b,#052b19 62%,#03180f);color:#fff9e8;text-align:center;box-shadow:0 12px 30px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}
+.wish-card-logo{width:112px;height:74px;object-fit:contain}
+.wish-card-photo{width:130px;height:130px;object-fit:cover;border-radius:50%;border:4px solid #e4bd4c;box-shadow:0 4px 15px #0006}
+.wish-card-name{font-size:clamp(22px,4vw,32px);font-weight:900;color:#ffe28a;overflow-wrap:anywhere}
+.wish-card-title{font-size:clamp(25px,5vw,38px);font-weight:950;line-height:1.2;color:#ffdf75}
+.wish-card-message{font-size:clamp(16px,2.8vw,21px);line-height:1.65;white-space:pre-line;max-width:95%}
+.wish-card-from{margin-top:8px;font-size:15px;color:#f4dfa0}
+.wish-card-brand{font-size:12px;letter-spacing:1.2px;color:#e9ce79}
+.id-card-preview{display:grid;gap:14px;justify-items:start;margin:14px 0}
+.id-card-page{width:min(100%,360px);aspect-ratio:1.586/1;position:relative;overflow:hidden;border:2px solid #d3aa37;border-radius:15px;background:linear-gradient(135deg,#0a5835,#031c11 70%);color:#fff8dd;padding:13px;box-shadow:0 7px 18px #0005}
+.id-card-front{display:grid;grid-template-columns:90px 1fr;grid-template-rows:auto 1fr;gap:8px 12px}
+.id-card-brand{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c9a13a;padding-bottom:5px;font-weight:900;color:#ffe07b;font-size:12px}
+.id-card-brand img{width:62px;height:28px;object-fit:contain}
+.id-card-photo{width:82px;height:98px;object-fit:cover;border:2px solid #e6c04d;border-radius:8px;background:#eee}
+.id-card-info{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px}
+.id-card-info h3{margin:0;color:#ffe07b;font-size:15px;overflow-wrap:anywhere}
+.id-card-info p{margin:0;font-size:11px;overflow-wrap:anywhere}
+.id-card-id{font-weight:900;letter-spacing:.5px;color:#fff}
+.id-card-footer{position:absolute;left:12px;right:12px;bottom:8px;text-align:center;font-size:9px;color:#e9d28e;letter-spacing:.6px}
+.id-card-back{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.id-card-back-copy{font-size:11px;line-height:1.55;max-width:58%}
+.id-card-back-copy h3{font-size:15px;color:#ffe07b;margin:0 0 8px}
+.id-card-qr{width:94px;height:94px;object-fit:contain;background:white;padding:5px;border-radius:5px}
+.id-card-back-brand{position:absolute;bottom:8px;left:12px;right:12px;text-align:center;font-size:9px;color:#e9d28e;letter-spacing:.7px}
+@media print{
+ body{background:#fff!important;color:#111!important}
+ body *{visibility:hidden!important}
+ #printArea,#printArea *{visibility:visible!important}
+ #printArea{display:block!important;position:static!important;left:auto!important;top:auto!important;width:auto!important;max-width:none!important;padding:0!important;margin:0!important;background:#fff!important}
+ #printArea.print-wish{page:wishPage}
+ #printArea.print-member{page:memberCardPage}
+ #printArea.print-wish .wish-card{width:190mm;height:277mm;max-width:none;min-height:0;margin:0;padding:18mm 14mm;border-radius:0;box-shadow:none;gap:8mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #printArea.print-wish .wish-card-logo{width:38mm;height:25mm}
+ #printArea.print-wish .wish-card-photo{width:42mm;height:42mm}
+ #printArea.print-wish .wish-card-name{font-size:25pt}
+ #printArea.print-wish .wish-card-title{font-size:30pt}
+ #printArea.print-wish .wish-card-message{font-size:16pt}
+ #printArea.print-member .id-card-preview{display:block;margin:0}
+ #printArea.print-member .id-card-page{width:85.6mm;height:54mm;aspect-ratio:auto;margin:0;border-radius:3mm;box-shadow:none;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #printArea.print-member .id-card-page:last-child{break-after:auto;page-break-after:auto}
+ #printArea.print-member .id-card-front{grid-template-columns:22mm 1fr;gap:2mm 3mm;padding:2.5mm}
+ #printArea.print-member .id-card-brand{font-size:7pt;padding-bottom:1mm}
+ #printArea.print-member .id-card-brand img{width:16mm;height:7mm}
+ #printArea.print-member .id-card-photo{width:20mm;height:25mm}
+ #printArea.print-member .id-card-info{gap:1mm}
+ #printArea.print-member .id-card-info h3{font-size:9pt}
+ #printArea.print-member .id-card-info p{font-size:6.5pt}
+ #printArea.print-member .id-card-footer,#printArea.print-member .id-card-back-brand{font-size:5.5pt;bottom:1.5mm;left:2mm;right:2mm}
+ #printArea.print-member .id-card-back{padding:3mm}
+ #printArea.print-member .id-card-back-copy{font-size:6.5pt}
+ #printArea.print-member .id-card-back-copy h3{font-size:9pt}
+ #printArea.print-member .id-card-qr{width:25mm;height:25mm}
+}
 /* VR1 refreshed dashboard UI */
 :root{--g:#03170f;--g2:#07502d;--gold:#f0c43f;--cream:#fff9e8;--muted:#d8d9bd;--line:#c49a25}
 body{background:radial-gradient(ellipse at 50% -10%,#17643c 0,#062b1a 42%,#02130c 100%);background-attachment:fixed}
@@ -140,38 +196,38 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </header>
 
 <section class="panel">
-<h2>🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard</h2>
-<label for="publicKuri">കുറി തിരഞ്ഞെടുക്കുക / Select Kuri</label>
+<h2 id="publicDashboardHeading">🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard</h2>
+<label id="publicKuriLabel" for="publicKuri">കുറി തിരഞ്ഞെടുക്കുക / Select Kuri</label>
 <select id="publicKuri" onchange="selectPublicKuri(this.value)">
 <option value="main">Main Kuri</option>
 </select>
 <div class="grid">
-<div class="card"><small>Kuri / കുറി</small><strong class="metric" id="pName">Loading...</strong></div>
-<div class="card"><small>Total Members / അംഗങ്ങൾ</small><strong class="metric" id="pMembers">—</strong></div>
-<div class="card"><small>Monthly Amount / പ്രതിമാസ തുക</small><strong class="metric" id="pAmount">—</strong></div>
-<div class="card"><small>Monthly Collection / മാസത്തെ കളക്ഷൻ</small><strong class="metric" id="pCollection">—</strong></div>
+<div class="card"><small id="pNameLabel">കുറി / Kuri</small><strong class="metric" id="pName">Loading...</strong></div>
+<div class="card"><small id="pMembersLabel">ആകെ അംഗങ്ങൾ / Total Members</small><strong class="metric" id="pMembers">—</strong></div>
+<div class="card"><small id="pAmountLabel">പ്രതിമാസ തുക / Monthly Amount</small><strong class="metric" id="pAmount">—</strong></div>
+<div class="card"><small id="pCollectionLabel">മാസത്തെ കളക്ഷൻ / Monthly Collection</small><strong class="metric" id="pCollection">—</strong></div>
 </div>
 <div class="status" id="publicStatus">വിവരങ്ങൾ പരിശോധിക്കുന്നു...</div>
 </section>
 
 <section class="panel">
-<h2>📅 നറുക്കെടുപ്പ് / Draw Information</h2>
+<h2 id="drawHeading">📅 നറുക്കെടുപ്പ് / Draw Information</h2>
 <p id="pDraw" class="notice">വിവരങ്ങൾ ലഭ്യമല്ല.</p>
 </section>
 
 <section class="panel">
-<h2>🏆 വിജയി / Winner Announcement</h2>
+<h2 id="winnerHeading">🏆 വിജയി / Winner Announcement</h2>
 <p id="pWinner" class="notice">വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.</p>
 <div id="pWinnerMedia"></div>
 </section>
 
 <section class="panel" id="publicPaymentPanel">
-<h2>💳 Public Payment Details</h2>
+<h2 id="publicPaymentHeading">💳 പബ്ലിക് പേയ്മെന്റ് വിവരങ്ങൾ</h2>
 <div id="pPayment" class="notice">പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.</div>
 </section>
 
 <section class="panel hidden" id="publicMembersPanel">
-<h2>👥 അംഗങ്ങളുടെ വിവരങ്ങൾ / Members</h2>
+<h2 id="publicMembersHeading">👥 അംഗങ്ങളുടെ വിവരങ്ങൾ</h2>
 <div class="tablewrap">
 <table><thead><tr><th>Member ID</th><th>Name</th></tr></thead>
 <tbody id="publicMembers"><tr><td colspan="2">Loading...</td></tr></tbody></table>
@@ -308,19 +364,65 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </details>
 
 <details>
-<summary>🪪 8. QR ID Card Management</summary>
+<summary>🪪 8. QR ID Card & Digital Member Card</summary>
 <div class="sectionBody">
 <label>Select Member</label><select id="qrMember" onchange="generateMemberCard()"></select>
-<div id="memberCard" class="receipt">
-<h2>VR1 MEMBER ID</h2><p id="qrMemberName">Member Name</p><p id="qrMemberId">Member ID</p>
-<img id="memberQr" class="qr hidden" alt="Member QR">
+<label>Member Photo (upload and save to this member)</label><input id="memberCardPhoto" type="file" accept="image/*" onchange="previewMemberCardPhoto(event)">
+<button class="secondary" type="button" onclick="saveMemberCardPhoto()">Save Member Photo</button>
+<div id="memberPhotoStatus" class="status">Select a member to create their card.</div>
+<div id="memberCardPreview" class="id-card-preview">
+ <div id="memberCardFront" class="id-card-page id-card-front">
+  <div class="id-card-brand"><img src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="VR1 Logo"><span>VR1 DIGITAL KURI</span></div>
+  <img id="memberCardPhotoPreview" class="id-card-photo" alt="Member photo">
+  <div class="id-card-info"><h3 id="qrMemberName">MEMBER NAME</h3><p class="id-card-id" id="qrMemberId">VR1 MEMBER ID</p><p id="memberCardKuri">Kuri Member</p><p>Member • Active</p></div>
+  <div class="id-card-footer">നമ്മളൊന്ന് – WE ARE ONE</div>
+ </div>
+ <div id="memberCardBack" class="id-card-page id-card-back">
+  <div class="id-card-back-copy"><h3>MEMBERSHIP CARD</h3><p>This card identifies the holder as a member of VR1 Digital Kuri.</p><p>Keep this card safe and present the QR code when required.</p><b>നമ്മളൊന്ന് – WE ARE ONE</b></div>
+  <img id="memberQr" class="id-card-qr" alt="Member QR Code">
+  <div class="id-card-back-brand">VR1 DIGITAL KURI • PREMIUM GREEN & GOLD</div>
+ </div>
 </div>
-<button onclick="printMemberCard()">Print ID Card</button>
+<button onclick="printMemberCard()">Print Front + Back / Save PDF</button>
+<button class="secondary" onclick="printMemberCard()">Digital Wallet Card PDF</button>
+<p class="notice">PDF രണ്ട് പേജായിരിക്കും: ആദ്യ പേജ് Front, രണ്ടാം പേജ് Back. കാർഡ് wallet / ID-card വലുപ്പത്തിൽ തന്നെ വരും.</p>
 </div>
 </details>
 
 <details>
-<summary>📈 9. Reports & Analytics</summary>
+<summary>🎉 9. Special Day Wishes & Greeting Card Creator</summary>
+<div class="sectionBody">
+<p class="notice">ഓരോ ആഘോഷത്തിനും അനുയോജ്യമായ English + മലയാളം ആശംസകൾ തിരഞ്ഞെടുക്കാം. സ്വന്തം സന്ദേശവും എഴുതാം.</p>
+<label>Occasion / ആഘോഷം</label>
+<select id="wishCategory" onchange="suggestWish()">
+<option value="birthday">Birthday Wishes</option><option value="marriage">Marriage Anniversary</option><option value="wedding">Wedding Wishes</option><option value="anniversary">Wedding Anniversary</option><option value="newbaby">New Baby Born</option><option value="babygirl">Baby Girl Born</option><option value="babyboy">Baby Boy Born</option><option value="school">First Day at School</option><option value="admission">School / College Admission</option><option value="exam">Exam Result / Success</option><option value="graduation">Graduation</option><option value="rank">Rank / Merit Achievement</option><option value="scholarship">Scholarship Achievement</option><option value="competition">Competition Winner</option><option value="job">New Job</option><option value="promotion">Job Promotion</option><option value="award">Achievement / Award</option><option value="retirement">Retirement</option><option value="house">Housewarming</option><option value="business">New Business</option><option value="eidfitr">Eid al-Fitr</option><option value="eidadha">Eid al-Adha</option><option value="ramadan">Ramadan Kareem</option><option value="hajj">Hajj Mubarak</option><option value="umrah">Umrah Mubarak</option><option value="islamicnewyear">Islamic New Year</option><option value="newyear">Happy New Year</option><option value="onam">Onam</option><option value="vishu">Vishu</option><option value="kerala">Kerala Piravi</option><option value="saudi">Saudi National Day</option><option value="india">India Independence Day</option><option value="thanks">Thank You</option><option value="getwell">Get Well Soon</option><option value="custom">Custom Wishes</option>
+</select>
+<div id="wishCustomWrap" class="hidden"><label>Custom Occasion</label><input id="wishCustomOccasion" placeholder="Type your occasion" oninput="renderWish()"></div>
+<div class="row">
+ <div><label>Language</label><select id="wishLanguage" onchange="suggestWish()"><option value="both">മലയാളം + English</option><option value="ml">മലയാളം</option><option value="en">English</option></select></div>
+ <div><label>Person / Child Name</label><input id="wishPerson" placeholder="Name" oninput="renderWish()"></div>
+</div>
+<label>Photo (optional)</label><input id="wishPhoto" type="file" accept="image/*" onchange="loadWishPhoto(event)">
+<label>Greeting Heading (editable)</label><input id="wishHeadline" oninput="renderWish()">
+<label>Greeting Message (editable)</label><textarea id="wishMessage" rows="4" oninput="renderWish()"></textarea>
+<label>From / Sender</label><input id="wishFrom" value="നമ്മളൊന്ന് – WE ARE ONE" oninput="renderWish()">
+<div class="card wish-card" id="wishCardPreview">
+ <img class="wish-card-logo" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="VR1 Logo">
+ <img id="wishPreviewPhoto" class="wish-card-photo hidden" alt="Greeting photo">
+ <div class="wish-card-brand">VR1 • WE ARE ONE</div>
+ <div id="wishPreviewTitle" class="wish-card-title">HAPPY BIRTHDAY</div>
+ <div id="wishPreviewName" class="wish-card-name"></div>
+ <div id="wishPreviewMessage" class="wish-card-message">Wishing you happiness, good health and beautiful memories!</div>
+ <div id="wishPreviewFrom" class="wish-card-from">നമ്മളൊന്ന് – WE ARE ONE</div>
+</div>
+<button type="button" onclick="renderWish()">Create / Update Preview</button>
+<button type="button" onclick="printWishCard()">Print / Save Greeting Card PDF</button>
+<div id="wishStatus" class="status">Greeting card preview is ready.</div>
+<p class="notice">Print / Save PDF അമർത്തുമ്പോൾ മുകളിലെ Greeting Card മാത്രം ഒരു A4 പേജായി വരും. Dashboard, form, buttons എന്നിവ PDF-ൽ വരില്ല.</p>
+</div>
+</details>
+<details>
+<summary>📈 10. Reports & Analytics</summary>
 <div class="sectionBody">
 <div class="grid">
 <div class="card"><small>Members</small><strong id="rMembers" class="metric">—</strong></div>
@@ -336,7 +438,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </details>
 
 <details>
-<summary>⚙️ 10. Kuri & System Settings</summary>
+<summary>⚙️ 11. Kuri & System Settings</summary>
 <div class="sectionBody">
 <label>Kuri Display Name</label><input id="sName">
 <label>Monthly Amount (₹)</label><input id="sAmount" type="number" min="1">
@@ -350,7 +452,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </details>
 
 <details>
-<summary>🏦 11. Public Payment Settings</summary>
+<summary>🏦 12. Public Payment Settings</summary>
 <div class="sectionBody">
 <label>GPay Number</label><input id="sGpay">
 <label>UPI ID</label><input id="sUpi">
@@ -366,7 +468,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </details>
 
 <details>
-<summary>🎬 12. Poster & Video Management</summary>
+<summary>🎬 13. Poster & Video Management</summary>
 <div class="sectionBody">
 <label>Upload Winner Poster</label><input type="file" id="posterFile" accept="image/*">
 <button type="button" class="btn-secondary" onclick="deleteWinnerMedia('poster')">Remove Poster</button>
@@ -378,7 +480,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </details>
 
 <details>
-<summary>📱 13. WhatsApp Reminders</summary>
+<summary>📱 14. WhatsApp Reminders</summary>
 <div class="sectionBody">
 <label>Reminder Message</label>
 <textarea id="waMessage">Dear Member, your VR1 Digital Kuri monthly payment is pending. Kindly complete your payment. Thank you.</textarea>
@@ -390,7 +492,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 
 </section>
 
-<footer class="footer"><span class="footer-brand">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE <span class="vr1-love" role="img" aria-label="VR1 gold heart emblem"><svg viewBox="0 0 64 58" aria-hidden="true"><defs><linearGradient id="vr1HeartGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".3" stop-color="#f6d45e"/><stop offset=".68" stop-color="#c58a16"/><stop offset="1" stop-color="#ffe99a"/></linearGradient></defs><path d="M32 55S3 36 3 18C3 2 23 -3 32 12 41 -3 61 2 61 18 61 36 32 55 32 55Z" fill="url(#vr1HeartGold)" stroke="#fff0a0" stroke-width="2.2"/><path d="M32 49S9 33 9 19C9 8 22 4 32 18 42 4 55 8 55 19 55 33 32 49 32 49Z" fill="none" stroke="#80560c" stroke-width="1.2"/></svg><span>VR1</span></span></span></footer>
+<footer class="footer"><span id="footerBrand" class="footer-brand">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE <span class="vr1-love" role="img" aria-label="VR1 gold heart emblem"><svg viewBox="0 0 64 58" aria-hidden="true"><defs><linearGradient id="vr1HeartGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".3" stop-color="#f6d45e"/><stop offset=".68" stop-color="#c58a16"/><stop offset="1" stop-color="#ffe99a"/></linearGradient></defs><path d="M32 55S3 36 3 18C3 2 23 -3 32 12 41 -3 61 2 61 18 61 36 32 55 32 55Z" fill="url(#vr1HeartGold)" stroke="#fff0a0" stroke-width="2.2"/><path d="M32 49S9 33 9 19C9 8 22 4 32 18 42 4 55 8 55 19 55 33 32 49 32 49Z" fill="none" stroke="#80560c" stroke-width="1.2"/></svg><span>VR1</span></span></span></footer>
 <div class="bottom-nav">
 <button class="secondary" onclick="toggleLanguage()">🌐 മലയാളം / English</button>
 <button onclick="openLogin()">🔐 Admin Login</button>
@@ -438,41 +540,39 @@ function setLang(lang){
  currentLang=lang==='en'?'en':'ml';
  document.documentElement.lang=currentLang;
  const en=currentLang==='en';
- const translations=[
-  ['.panel h2','🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard','🏠 Main Dashboard'],
-  ['label[for="publicKuri"]','കുറി തിരഞ്ഞെടുക്കുക / Select Kuri','Select Kuri'],
-  ['#pDraw','വിവരങ്ങൾ ലഭ്യമല്ല.','Information not available.'],
-  ['#pWinner','വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.','Winner information has not been published.'],
-  ['#publicPaymentPanel h2','💳 Public Payment Details','💳 Public Payment Details'],
-  ['#pPayment','പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.','Payment details are not available.'],
-  ['#loginTitle','🔐 Admin Login','🔐 Admin Login'],
-  ['#emailLabel','Username / Email','Username / Email'],
-  ['#passwordLabel','Password','Password'],
-  ['#loginBtn','Login','Login'],
-  ['#cancelLoginBtn','Cancel','Cancel'],
-  ['.footer-brand','VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE','VR1 Digital Kuri • We Are One']
- ];
- translations.forEach(([selector,mlText,enText])=>{
-  const el=document.querySelector(selector);
-  if(el){
-   if(!el.dataset.mlText)el.dataset.mlText=mlText;
-   if(!el.dataset.enText)el.dataset.enText=enText;
-   if(selector==='#pDraw'||selector==='#pWinner'||selector==='#pPayment'){
-    if(!el.dataset.dynamicUpdated || el.textContent===el.dataset.mlText || el.textContent===el.dataset.enText)el.textContent=en?enText:mlText;
-   }else if(selector==='.footer-brand'){
-    const emblem=el.querySelector('.vr1-love');
-    el.childNodes[0].textContent=en?enText+' ':'VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE ';
-    if(emblem)el.appendChild(emblem);
-   }else el.textContent=en?enText:mlText;
-  }
+ const textMap={
+  '#publicDashboardHeading':['🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard','🏠 Main Dashboard'],
+  '#publicKuriLabel':['കുറി തിരഞ്ഞെടുക്കുക / Select Kuri','Select Kuri'],
+  '#drawHeading':['📅 നറുക്കെടുപ്പ് / Draw Information','📅 Draw Information'],
+  '#winnerHeading':['🏆 വിജയി / Winner Announcement','🏆 Winner Announcement'],
+  '#publicPaymentHeading':['💳 പബ്ലിക് പേയ്മെന്റ് വിവരങ്ങൾ','💳 Public Payment Details'],
+  '#publicMembersHeading':['👥 അംഗങ്ങളുടെ വിവരങ്ങൾ','👥 Members'],
+  '#pDraw':['വിവരങ്ങൾ ലഭ്യമല്ല.','Information not available.'],
+  '#pWinner':['വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.','Winner information has not been published.'],
+  '#pPayment':['പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.','Payment details are not available.'],
+  '#loginTitle':['🔐 Admin Login','🔐 Admin Login'],
+  '#emailLabel':['Username / Email','Username / Email'],
+  '#passwordLabel':['Password','Password'],
+  '#loginBtn':['Login','Login'],
+  '#cancelLoginBtn':['Cancel','Cancel'],
+  '#pNameLabel':['കുറി / Kuri','Kuri'],
+  '#pMembersLabel':['ആകെ അംഗങ്ങൾ / Total Members','Total Members'],
+  '#pAmountLabel':['പ്രതിമാസ തുക / Monthly Amount','Monthly Amount'],
+  '#pCollectionLabel':['മാസത്തെ കളക്ഷൻ / Monthly Collection','Monthly Collection']
+ };
+ Object.entries(textMap).forEach(([selector,values])=>{
+  const el=document.querySelector(selector);if(!el)return;
+  const ml=values[0],enText=values[1];
+  if(selector==='#pDraw'||selector==='#pWinner'||selector==='#pPayment'){
+   if(!el.dataset.dynamicUpdated||el.textContent===ml||el.textContent===enText)el.textContent=en?enText:ml;
+  }else el.textContent=en?enText:ml;
  });
+ const footer=$('footerBrand');
+ if(footer)footer.textContent=en?'VR1 Digital Kuri • We Are One':'VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE';
  const status=$('languageStatus');
  if(status)status.textContent=en?'English selected':'മലയാളം തിരഞ്ഞെടുത്തു';
  document.querySelectorAll('.admin-language button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent.trim()===(en?'English':'മലയാളം'))));
- const langBtn=document.querySelector('.bottom-nav button.secondary');
- if(langBtn)langBtn.textContent=en?'🌐 മലയാളം / English':'🌐 മലയാളം / English';
-}
-function toggleLanguage(){setLang(currentLang==='ml'?'en':'ml');}
+}function toggleLanguage(){setLang(currentLang==='ml'?'en':'ml');}
 function togglePasswordVisibility(){
  const field=$('password'),button=$('togglePasswordBtn');
  if(!field||!button)return;
@@ -812,17 +912,131 @@ async function saveWinner(){
  }catch(e){msg('winnerStatus','Winner save failed: '+e.message,'error');}
 }
 
-/* QR ID card */
+/* Special Day Wishes Creator – bilingual templates and isolated one-page PDF */
+const wishTemplates={
+ birthday:{en:'HAPPY BIRTHDAY',ml:'ഹൃദയം നിറഞ്ഞ ജന്മദിനാശംസകൾ',enMsg:'Wishing you a wonderful year filled with happiness, good health, success and beautiful memories!',mlMsg:'സന്തോഷവും ആരോഗ്യവും വിജയവും മനോഹരമായ ഓർമ്മകളും നിറഞ്ഞ ഒരു വർഷം ആശംസിക്കുന്നു!'},
+ marriage:{en:'HAPPY MARRIAGE ANNIVERSARY',ml:'വിവാഹ വാർഷിക ആശംസകൾ',enMsg:'May your life together continue to be filled with love, understanding and endless happiness.',mlMsg:'സ്നേഹവും പരസ്പര മനസ്സിലാക്കലും സന്തോഷവും നിറഞ്ഞ ദാമ്പത്യജീവിതം എന്നും തുടരട്ടെ.'},
+ wedding:{en:'HAPPY WEDDING',ml:'വിവാഹ മംഗളാശംസകൾ',enMsg:'Congratulations on your wedding! Wishing you a lifetime of love, joy and togetherness.',mlMsg:'വിവാഹ ജീവിതത്തിലേക്ക് കടക്കുന്ന നിങ്ങൾക്ക് സ്നേഹവും സന്തോഷവും നിറഞ്ഞ ആശംസകൾ.'},
+ anniversary:{en:'HAPPY WEDDING ANNIVERSARY',ml:'സന്തോഷകരമായ വിവാഹ വാർഷികം',enMsg:'Celebrating your beautiful journey together. May every year bring more love and happiness.',mlMsg:'ഒരുമിച്ചുള്ള മനോഹരമായ യാത്രയിൽ ഓരോ വർഷവും കൂടുതൽ സ്നേഹവും സന്തോഷവും നിറയട്ടെ.'},
+ newbaby:{en:'CONGRATULATIONS ON YOUR NEW BABY',ml:'പുതിയ അതിഥിക്ക് ഹൃദയം നിറഞ്ഞ സ്വാഗതം',enMsg:'A tiny new blessing has arrived! Wishing the baby and family a lifetime of love, health and happiness.',mlMsg:'കുടുംബത്തിലേക്ക് എത്തിയ ഈ കുഞ്ഞുമാലാഖയ്ക്ക് സ്നേഹപൂർവ്വം സ്വാഗതം. കുഞ്ഞിനും കുടുംബത്തിനും ആരോഗ്യവും സന്തോഷവും നേരുന്നു.'},
+ babygirl:{en:'IT’S A BABY GIRL!',ml:'പെൺകുഞ്ഞിന്റെ ജനനത്തിന് ആശംസകൾ',enMsg:'Congratulations on your precious little princess. May her life be filled with love and blessings.',mlMsg:'നിങ്ങളുടെ കൊച്ചു രാജകുമാരിയുടെ വരവിന് ഹൃദയം നിറഞ്ഞ ആശംസകൾ. അവളുടെ ജീവിതം അനുഗ്രഹപൂർണ്ണമാകട്ടെ.'},
+ babyboy:{en:'IT’S A BABY BOY!',ml:'ആൺകുഞ്ഞിന്റെ ജനനത്തിന് ആശംസകൾ',enMsg:'Congratulations on your adorable baby boy. Wishing him a healthy, joyful and blessed life.',mlMsg:'കുഞ്ഞുമോന്റെ വരവിന് ഹൃദയം നിറഞ്ഞ ആശംസകൾ. ആരോഗ്യവും സന്തോഷവും അനുഗ്രഹവും നിറഞ്ഞ ജീവിതമാകട്ടെ.'},
+ school:{en:'HAPPY FIRST DAY AT SCHOOL',ml:'ആദ്യ സ്കൂൾ ദിനത്തിന് ആശംസകൾ',enMsg:'A new journey of learning begins today. Be curious, be confident and enjoy every moment!',mlMsg:'അറിവിന്റെ പുതിയ യാത്രയ്ക്ക് ഇന്ന് തുടക്കമാകുന്നു. ആത്മവിശ്വാസത്തോടെ മുന്നേറൂ, എല്ലാ വിജയങ്ങളും നേരുന്നു!'},
+ admission:{en:'BEST WISHES FOR YOUR ADMISSION',ml:'പ്രവേശനത്തിന് ഹൃദയം നിറഞ്ഞ ആശംസകൾ',enMsg:'Congratulations on your school / college admission. May this new chapter open doors to great opportunities.',mlMsg:'സ്കൂൾ / കോളേജ് പ്രവേശനത്തിന് അഭിനന്ദനങ്ങൾ. പുതിയ പഠനകാലം അറിവും അവസരങ്ങളും വിജയവും നിറഞ്ഞതാകട്ടെ.'},
+ exam:{en:'CONGRATULATIONS ON YOUR SUCCESS',ml:'പരീക്ഷാ വിജയത്തിന് അഭിനന്ദനങ്ങൾ',enMsg:'Your hard work has paid off. Keep believing in yourself and reaching for new heights!',mlMsg:'നിങ്ങളുടെ പരിശ്രമത്തിന് ലഭിച്ച മനോഹരമായ വിജയത്തിന് അഭിനന്ദനങ്ങൾ. ഇനിയും ഉയരങ്ങൾ കീഴടക്കട്ടെ!'},
+ graduation:{en:'HAPPY GRADUATION',ml:'ബിരുദദാന ആശംസകൾ',enMsg:'Congratulations, graduate! May your knowledge and determination lead you to a bright future.',mlMsg:'ബിരുദം നേടിയതിന് അഭിനന്ദനങ്ങൾ. അറിവും ആത്മവിശ്വാസവും നിങ്ങളുടെ ഭാവിയെ പ്രകാശമാക്കട്ടെ.'},
+ rank:{en:'CONGRATULATIONS ON YOUR ACHIEVEMENT',ml:'മികച്ച നേട്ടത്തിന് അഭിനന്ദനങ്ങൾ',enMsg:'Your dedication and hard work have brought you this achievement. Keep shining!',mlMsg:'നിങ്ങളുടെ സമർപ്പണവും കഠിനാധ്വാനവും നേടിയ ഈ നേട്ടത്തിന് അഭിനന്ദനങ്ങൾ. ഇനിയും തിളങ്ങട്ടെ!'},
+ scholarship:{en:'CONGRATULATIONS ON YOUR SCHOLARSHIP',ml:'സ്കോളർഷിപ്പ് നേട്ടത്തിന് അഭിനന്ദനങ്ങൾ',enMsg:'Wishing you continued success as you pursue your dreams through learning.',mlMsg:'പഠനത്തിലൂടെ സ്വപ്നങ്ങളിലേക്ക് മുന്നേറുന്ന നിങ്ങൾക്ക് ഹൃദയം നിറഞ്ഞ ആശംസകൾ.'},
+ competition:{en:'CONGRATULATIONS, CHAMPION!',ml:'വിജയിക്ക് അഭിനന്ദനങ്ങൾ',enMsg:'Your talent and effort made this achievement possible. Keep up the great work!',mlMsg:'നിങ്ങളുടെ കഴിവിനും പരിശ്രമത്തിനും ലഭിച്ച വിജയത്തിന് അഭിനന്ദനങ്ങൾ. ഇനിയും മുന്നേറുക!'},
+ job:{en:'CONGRATULATIONS ON YOUR NEW JOB',ml:'പുതിയ ജോലിക്ക് ആശംസകൾ',enMsg:'Wishing you confidence, growth and success as you begin this exciting new chapter.',mlMsg:'പുതിയ ജോലിയിൽ ആത്മവിശ്വാസവും വളർച്ചയും വിജയവും കൈവരിക്കട്ടെ.'},
+ promotion:{en:'CONGRATULATIONS ON YOUR PROMOTION',ml:'സ്ഥാനക്കയറ്റത്തിന് അഭിനന്ദനങ്ങൾ',enMsg:'Your hard work and commitment are inspiring. Wishing you even greater success ahead.',mlMsg:'നിങ്ങളുടെ കഠിനാധ്വാനത്തിനും ആത്മാർത്ഥതയ്ക്കും ലഭിച്ച അംഗീകാരത്തിന് അഭിനന്ദനങ്ങൾ.'},
+ award:{en:'CONGRATULATIONS ON YOUR AWARD',ml:'പുരസ്കാര നേട്ടത്തിന് അഭിനന്ദനങ്ങൾ',enMsg:'A well-deserved recognition! May this achievement inspire many more milestones.',mlMsg:'അർഹിച്ച അംഗീകാരത്തിന് ഹൃദയം നിറഞ്ഞ അഭിനന്ദനങ്ങൾ. ഇനിയും നിരവധി നേട്ടങ്ങൾ കൈവരിക്കട്ടെ.'},
+ retirement:{en:'HAPPY RETIREMENT',ml:'വിരമിക്കൽ ആശംസകൾ',enMsg:'Wishing you a peaceful and joyful new chapter filled with health, family and happiness.',mlMsg:'ആരോഗ്യവും കുടുംബസ്നേഹവും സന്തോഷവും നിറഞ്ഞ പുതിയ ജീവിതഘട്ടം ആശംസിക്കുന്നു.'},
+ house:{en:'HAPPY HOUSEWARMING',ml:'ഗൃഹപ്രവേശന ആശംസകൾ',enMsg:'May your new home be filled with peace, love, laughter and countless happy memories.',mlMsg:'നിങ്ങളുടെ പുതിയ ഭവനം സമാധാനവും സ്നേഹവും സന്തോഷവും നിറഞ്ഞതാകട്ടെ.'},
+ business:{en:'BEST WISHES FOR YOUR NEW BUSINESS',ml:'പുതിയ സംരംഭത്തിന് ആശംസകൾ',enMsg:'Wishing your new venture great success, steady growth and prosperity.',mlMsg:'പുതിയ സംരംഭം വലിയ വിജയവും വളർച്ചയും സമൃദ്ധിയും കൈവരിക്കട്ടെ.'},
+ eidfitr:{en:'EID MUBARAK',ml:'ഈദുൽ ഫിത്തർ ആശംസകൾ',enMsg:'May Allah accept your good deeds and bless you and your family with peace and happiness.',mlMsg:'നിങ്ങളുടെ സൽകർമ്മങ്ങൾ അല്ലാഹു സ്വീകരിക്കട്ടെ. നിങ്ങൾക്കും കുടുംബത്തിനും സമാധാനവും സന്തോഷവും നേരുന്നു.'},
+ eidadha:{en:'EID AL-ADHA MUBARAK',ml:'ബലിപെരുന്നാൾ ആശംസകൾ',enMsg:'May the spirit of sacrifice, faith and kindness bring peace and blessings to your home.',mlMsg:'ത്യാഗത്തിന്റെയും വിശ്വാസത്തിന്റെയും കാരുണ്യത്തിന്റെയും സന്ദേശം നിങ്ങളുടെ ജീവിതത്തിൽ അനുഗ്രഹമാകട്ടെ.'},
+ ramadan:{en:'RAMADAN KAREEM',ml:'റമദാൻ കരീം',enMsg:'May this blessed month bring forgiveness, mercy, peace and countless blessings.',mlMsg:'ഈ പുണ്യമാസം പാപമോചനവും കാരുണ്യവും സമാധാനവും അനുഗ്രഹങ്ങളും നിറഞ്ഞതാകട്ടെ.'},
+ hajj:{en:'HAJJ MUBARAK',ml:'ഹജ്ജ് മുബാറക്',enMsg:'May your Hajj be accepted and your journey bring lasting faith, peace and blessings.',mlMsg:'നിങ്ങളുടെ ഹജ്ജ് അല്ലാഹു സ്വീകരിക്കട്ടെ. ജീവിതം മുഴുവൻ അനുഗ്രഹവും സമാധാനവും നിറയട്ടെ.'},
+ umrah:{en:'UMRAH MUBARAK',ml:'ഉംറ മുബാറക്',enMsg:'May Allah accept your Umrah and fill your heart and home with blessings.',mlMsg:'നിങ്ങളുടെ ഉംറ അല്ലാഹു സ്വീകരിക്കട്ടെ. ഹൃദയവും കുടുംബവും അനുഗ്രഹപൂർണ്ണമാകട്ടെ.'},
+ islamicnewyear:{en:'HAPPY ISLAMIC NEW YEAR',ml:'ഹിജ്റ പുതുവത്സരാശംസകൾ',enMsg:'May the new Hijri year bring renewed faith, peace and goodness to you and your family.',mlMsg:'പുതിയ ഹിജ്റ വർഷം വിശ്വാസവും സമാധാനവും നന്മകളും നിറഞ്ഞതാകട്ടെ.'},
+ newyear:{en:'HAPPY NEW YEAR',ml:'പുതുവത്സരാശംസകൾ',enMsg:'May the year ahead bring new hopes, good health, success and happiness.',mlMsg:'പുതിയ വർഷം പുതിയ പ്രതീക്ഷകളും ആരോഗ്യവും വിജയവും സന്തോഷവും സമ്മാനിക്കട്ടെ.'},
+ onam:{en:'HAPPY ONAM',ml:'ഹൃദയം നിറഞ്ഞ ഓണാശംസകൾ',enMsg:'Wishing you and your family a joyful Onam filled with prosperity and togetherness.',mlMsg:'ഐശ്വര്യവും സമൃദ്ധിയും കുടുംബസ്നേഹവും നിറഞ്ഞ ഓണം ആശംസിക്കുന്നു.'},
+ vishu:{en:'HAPPY VISHU',ml:'വിഷു ആശംസകൾ',enMsg:'May this Vishu bring prosperity, happiness and a bright beginning to your life.',mlMsg:'സമൃദ്ധിയും സന്തോഷവും നല്ല തുടക്കങ്ങളും നിറഞ്ഞ വിഷു ആശംസിക്കുന്നു.'},
+ kerala:{en:'HAPPY KERALA PIRAVI',ml:'കേരളപ്പിറവി ആശംസകൾ',enMsg:'Celebrating the beauty, culture and spirit of Kerala. Happy Kerala Piravi!',mlMsg:'കേരളത്തിന്റെ സംസ്കാരത്തിനും പൈതൃകത്തിനും അഭിമാനത്തോടെ കേരളപ്പിറവി ആശംസകൾ.'},
+ saudi:{en:'HAPPY SAUDI NATIONAL DAY',ml:'സൗദി ദേശീയ ദിനാശംസകൾ',enMsg:'Wishing the Kingdom of Saudi Arabia continued peace, prosperity and progress.',mlMsg:'സൗദി അറേബ്യയ്ക്ക് സമാധാനവും സമൃദ്ധിയും പുരോഗതിയും നേരുന്നു.'},
+ india:{en:'HAPPY INDEPENDENCE DAY',ml:'സ്വാതന്ത്ര്യദിനാശംസകൾ',enMsg:'Celebrating freedom, unity and the spirit of our nation. Happy Independence Day!',mlMsg:'സ്വാതന്ത്ര്യത്തിന്റെയും ഐക്യത്തിന്റെയും അഭിമാനത്തിന്റെയും ദിനാശംസകൾ.'},
+ thanks:{en:'THANK YOU',ml:'ഹൃദയം നിറഞ്ഞ നന്ദി',enMsg:'Your kindness and support mean so much. Thank you from the bottom of our hearts.',mlMsg:'നിങ്ങളുടെ സ്നേഹത്തിനും പിന്തുണയ്ക്കും ഹൃദയം നിറഞ്ഞ നന്ദി.'},
+ getwell:{en:'GET WELL SOON',ml:'വേഗം സുഖം പ്രാപിക്കട്ടെ',enMsg:'Wishing you strength, comfort and a speedy recovery. Take good care!',mlMsg:'വേഗത്തിൽ സുഖം പ്രാപിച്ച് ആരോഗ്യത്തോടെ തിരിച്ചെത്തട്ടെ. പ്രാർത്ഥനകളും ആശംസകളും.'}
+};
+let wishPhotoUrl='';
+function suggestWish(){
+ const key=$('wishCategory').value,lang=$('wishLanguage').value,t=wishTemplates[key];
+ $('wishCustomWrap').classList.toggle('hidden',key!=='custom');
+ if(key==='custom'){
+  const custom=$('wishCustomOccasion').value.trim();
+  $('wishHeadline').value=custom?custom.toUpperCase():'';
+  $('wishMessage').value='';
+ }else if(t){
+  $('wishHeadline').value=lang==='ml'?t.ml:t.en;
+  $('wishMessage').value=lang==='ml'?t.mlMsg:lang==='en'?t.enMsg:t.enMsg+'\n\n'+t.mlMsg;
+ }
+ renderWish();
+}
+function loadWishPhoto(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Image file മാത്രം തിരഞ്ഞെടുക്കുക.');event.target.value='';return;}
+ if(file.size>5*1024*1024){alert('Photo 5 MB-ൽ താഴെയാക്കുക.');event.target.value='';return;}
+ if(wishPhotoUrl)URL.revokeObjectURL(wishPhotoUrl);
+ wishPhotoUrl=URL.createObjectURL(file);
+ $('wishPreviewPhoto').src=wishPhotoUrl;$('wishPreviewPhoto').classList.remove('hidden');
+ renderWish();
+}
+function renderWish(){
+ const key=$('wishCategory').value,lang=$('wishLanguage').value,t=wishTemplates[key];
+ const headline=$('wishHeadline').value.trim()||(key==='custom'?$('wishCustomOccasion').value.trim().toUpperCase():t?(lang==='ml'?t.ml:t.en):'SPECIAL WISHES');
+ const message=$('wishMessage').value.trim();
+ $('wishPreviewTitle').textContent=headline;
+ $('wishPreviewName').textContent=$('wishPerson').value.trim();
+ $('wishPreviewMessage').textContent=message;
+ $('wishPreviewFrom').textContent=$('wishFrom').value.trim();
+ $('wishPreviewPhoto').classList.toggle('hidden',!wishPhotoUrl&&!$('wishPreviewPhoto').src);
+ msg('wishStatus','Greeting card preview updated.','success');
+}
+function printWishCard(){
+ renderWish();
+ $('printArea').innerHTML=$('wishCardPreview').outerHTML;
+ $('printArea').className='print-wish';
+ window.print();
+ $('printArea').className='hidden';
+}
+
+/* QR ID card + wallet-size digital membership card */
+let memberPhotoPreviewUrl='';
 function generateMemberCard(){
- const id=$('qrMember').value,m=members.find(x=>x.id===id);if(!m)return;
- $('qrMemberName').textContent=m.name||'';$('qrMemberId').textContent=m.id;
+ const id=$('qrMember').value,m=members.find(x=>x.id===id);
+ if(!m)return;
+ $('qrMemberName').textContent=m.name||'MEMBER NAME';
+ $('qrMemberId').textContent=m.id||id;
+ $('memberCardKuri').textContent=kuriList.find(k=>k.id===selectedKuri)?.name||'VR1 Digital Kuri';
+ const photo=$('memberCardPhotoPreview');
+ if(m.photoUrl){photo.src=m.photoUrl;photo.classList.remove('hidden');}
+ else{photo.removeAttribute('src');photo.classList.add('hidden');}
  const qr=$('memberQr');
- qr.src='https://api.qrserver.com/v1/create-qr-code/?size=180x180&data='+encodeURIComponent('VR1|'+selectedKuri+'|'+m.id);
- qr.classList.remove('hidden');
+ qr.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent('VR1|'+selectedKuri+'|'+m.id);
+ msg('memberPhotoStatus',m.photoUrl?'Member photo is saved.':'Upload and save a member photo to show it on the card.','status');
+}
+function previewMemberCardPhoto(event){
+ const file=event.target.files&&event.target.files[0];if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Image file മാത്രം തിരഞ്ഞെടുക്കുക.');event.target.value='';return;}
+ if(file.size>5*1024*1024){alert('Photo 5 MB-ൽ താഴെയാക്കുക.');event.target.value='';return;}
+ if(memberPhotoPreviewUrl)URL.revokeObjectURL(memberPhotoPreviewUrl);
+ memberPhotoPreviewUrl=URL.createObjectURL(file);
+ $('memberCardPhotoPreview').src=memberPhotoPreviewUrl;
+ $('memberCardPhotoPreview').classList.remove('hidden');
+}
+async function saveMemberCardPhoto(){
+ try{
+  requireAdmin();
+  const id=$('qrMember').value,file=$('memberCardPhoto').files[0];
+  if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
+  if(!file)throw new Error('Member Photo തിരഞ്ഞെടുക്കുക.');
+  const ref=storage.ref('member-photos/'+selectedKuri+'/'+id+'/profile-'+Date.now()+'.'+(file.name.split('.').pop()||'jpg'));
+  const uploaded=await ref.put(file);
+  const photoUrl=await uploaded.ref.getDownloadURL();
+  await membersRef().doc(id).update({photoUrl,photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  msg('memberPhotoStatus','Member photo saved successfully.','success');
+  await refreshAll();
+  $('qrMember').value=id;generateMemberCard();
+ }catch(e){msg('memberPhotoStatus','Photo save failed: '+e.message,'error');}
 }
 function printMemberCard(){
  if(!$('qrMember').value){alert('Member തിരഞ്ഞെടുക്കുക.');return;}
- $('printArea').innerHTML=$('memberCard').innerHTML;$('printArea').classList.remove('hidden');window.print();$('printArea').classList.add('hidden');
+ if(!$('memberCardPhotoPreview').src){if(!confirm('ഈ അംഗത്തിന് Photo ചേർത്തിട്ടില്ല. Photo ഇല്ലാതെ Card PDF സൃഷ്ടിക്കണോ?'))return;}
+ $('printArea').innerHTML=$('memberCardPreview').innerHTML;
+ $('printArea').className='print-member';
+ window.print();
+ $('printArea').className='hidden';
 }
 
 /* Reports */
@@ -1026,7 +1240,7 @@ async function loadPublic(){
   $('pMembers').textContent=k.memberCount??'—';
   $('pAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
   $('pCollection').textContent=k.collectionMonth===monthNow()&&k.monthlyCollection!=null?money(k.monthlyCollection):money(0);
-  $('pDraw').textContent=k.drawDate?'Draw Date: '+k.drawDate+' | Month: '+(k.drawMonth||'—'):'നറുക്കെടുപ്പ് വിവരങ്ങൾ ലഭ്യമല്ല.';
+  $('pDraw').textContent=k.drawDate?(currentLang==='en'?'Draw Date: ':'നറുക്കെടുപ്പ് തീയതി: ')+k.drawDate+' | '+(currentLang==='en'?'Month: ':'മാസം: ')+(k.drawMonth||'—'):(currentLang==='en'?'Draw information is not available.':'നറുക്കെടുപ്പ് വിവരങ്ങൾ ലഭ്യമല്ല.');
   $('pWinner').textContent=k.winnerName?(k.winnerName+' – '+(k.winnerMonth||'')):'വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.';
   $('pWinnerMedia').innerHTML='';
   if(k.winnerPhotoUrl){const winnerImg=document.createElement('img');winnerImg.src=k.winnerPhotoUrl;winnerImg.className='preview';winnerImg.alt='Winner';$('pWinnerMedia').appendChild(winnerImg);}
