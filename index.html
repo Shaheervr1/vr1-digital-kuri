@@ -617,12 +617,21 @@ auth.onAuthStateChanged(async user=>{
    Public pages read only public_kuris. Admin publishes safe summary documents there.
    Private member and payment collections are never queried by public visitors. */
 async function loadPublicKuriList(){
- const list=[{id:'main',type:'legacy',name:'Main Kuri'}];
+ const list=[];
  try{
   const snap=await db.collection('public_kuris').where('visible','==',true).get();
-  snap.forEach(d=>{const x=d.data()||{};list.push({id:d.id,type:x.legacy===true?'legacy':'new',name:x.name||d.id});});
+  snap.forEach(d=>{
+   const x=d.data()||{};
+   list.push({id:d.id,type:x.legacy===true?'legacy':'new',name:x.name||d.id});
+  });
  }catch(e){console.warn('Public Kuri directory unavailable:',e.message);}
+ // Keep a fallback option only when no Kuri is publicly published.
+ if(!list.length)list.push({id:'main',type:'legacy',name:'Main Kuri'});
+ kuriList=list;
+ // Select an actually published Kuri by default, rather than an unpublished legacy record.
+ if(!list.some(k=>k.id===selectedKuri))selectedKuri=list[0].id;
  renderKuriSelects(list);
+ $('publicKuri').value=selectedKuri;
 }
 async function loadKuris(){
  requireAdmin();
