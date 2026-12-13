@@ -885,7 +885,7 @@ async function shareReceiptPDF(){
  const subheading=pdfPage.querySelector('h3');
  if(subheading){subheading.style.color='#174c30';subheading.style.textAlign='center';}
  const holder=document.createElement('div');
- holder.style.cssText='position:fixed;left:0;top:0;width:700px;opacity:0.01;pointer-events:none;z-index:-1;background:#fff;';
+ holder.style.cssText='position:fixed;left:0;top:0;width:700px;opacity:1;pointer-events:none;z-index:-1;background:#fff;';
  holder.appendChild(pdfPage);document.body.appendChild(holder);
  button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';
  try{
