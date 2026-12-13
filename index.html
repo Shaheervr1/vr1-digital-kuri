@@ -505,7 +505,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 'use strict';
 
@@ -885,7 +885,7 @@ async function shareReceiptPDF(){
  const subheading=pdfPage.querySelector('h3');
  if(subheading){subheading.style.color='#174c30';subheading.style.textAlign='center';}
  const holder=document.createElement('div');
- holder.style.cssText='position:fixed;left:-10000px;top:0;width:700px;z-index:-1;background:#fff;';
+ holder.style.cssText='position:fixed;left:0;top:0;width:700px;opacity:0.01;pointer-events:none;z-index:-1;background:#fff;';
  holder.appendChild(pdfPage);document.body.appendChild(holder);
  button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';
  try{
@@ -899,14 +899,25 @@ async function shareReceiptPDF(){
   }).from(pdfPage).outputPdf('blob');
   if(!blob||blob.size<1000)throw new Error('PDF സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.');
   const file=new File([blob],fileName,{type:'application/pdf'});
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'VR1 Digital Kuri Payment Receipt',text:memberName+' - VR1 Digital Kuri Payment Receipt'});
-   msg('receiptShareStatus','PDF Share Sheet തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കി അയയ്ക്കാം.','success');
+  let fileShareSupported=false;
+  try{fileShareSupported=!!(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]}));}catch(_){}
+  if(fileShareSupported){
+   try{
+    await navigator.share({files:[file],title:'VR1 Digital Kuri Payment Receipt',text:memberName+' - VR1 Digital Kuri Payment Receipt'});
+    msg('receiptShareStatus','PDF Share Sheet തുറന്നു. WhatsApp അല്ലെങ്കിൽ ലഭ്യമായ App തിരഞ്ഞെടുക്കാം.','success');
+   }catch(shareError){
+    if(shareError&&shareError.name==='AbortError')throw shareError;
+    console.warn('Native file sharing unavailable; downloading PDF instead:',shareError);
+    const url=URL.createObjectURL(blob),a=document.createElement('a');
+    a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),60000);
+    msg('receiptShareStatus','ഈ Browser-ൽ നേരിട്ടുള്ള File Share ലഭ്യമല്ല. PDF Download ചെയ്തു; Downloads / Files-ൽ നിന്ന് Share ചെയ്യാം.','success');
+   }
   }else{
    const url=URL.createObjectURL(blob),a=document.createElement('a');
    a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),60000);
-   msg('receiptShareStatus','PDF തയ്യാറാക്കി Download ചെയ്തു. ഫോണിലെ Downloads / Files-ൽ നിന്ന് WhatsApp വഴി അയയ്ക്കാം.','success');
+   msg('receiptShareStatus','PDF Download ചെയ്തു. Downloads / Files-ൽ നിന്ന് WhatsApp അല്ലെങ്കിൽ മറ്റൊരു App വഴി Share ചെയ്യാം.','success');
   }
  }catch(e){
   if(e&&e.name==='AbortError'){
