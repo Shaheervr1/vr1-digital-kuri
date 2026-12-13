@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="ml">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#062719">
+<title>VR1 Digital Kuri | Premium Public Portal Demo</title>
+<style>
+:root{--bg:#03170f;--panel:#082b1d;--panel2:#0d3c29;--gold:#e8c45c;--gold2:#bd8b27;--cream:#fff8e6;--muted:#c8c3a9;--line:#9b792d;--green:#8ce0a2}
+*{box-sizing:border-box}body{margin:0;color:var(--cream);font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(ellipse at 50% -15%,#1b6940 0,#082c1c 45%,#02130c 100%);min-height:100vh}
+button,input,textarea{font:inherit}button{cursor:pointer;border:1px solid var(--gold2);border-radius:12px;padding:12px 17px;font-weight:800;color:#19331f;background:linear-gradient(135deg,#ffe58a,#c38d20);box-shadow:0 5px 16px #0003}button.secondary{background:#0b3a27;color:var(--cream);border:1px solid var(--line);box-shadow:none}button:disabled{opacity:.5;cursor:not-allowed}
+input,textarea{width:100%;padding:13px;border:1px solid #c5a64d;border-radius:11px;background:#fff;color:#15251c;margin:7px 0 13px}label{display:block;color:#f3dda0;font-weight:700;font-size:.9rem}
+.wrap{max-width:1120px;margin:auto;padding:15px}.brand{border:1px solid var(--gold);border-radius:22px;background:linear-gradient(120deg,#061b11,#0b3b25);padding:10px;margin:0 auto 14px;box-shadow:0 14px 35px #0005}.brand img{display:block;width:100%;max-height:190px;object-fit:contain;border-radius:14px}
+.panel{background:linear-gradient(145deg,#082d1eF5,#041c12F5);border:1px solid var(--line);border-radius:20px;padding:19px;margin:14px 0;box-shadow:0 12px 30px #0003}.hidden{display:none!important}.muted{color:var(--muted)}.gold{color:var(--gold)}.center{text-align:center}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3{color:var(--gold);margin-top:0}h1{font-size:clamp(1.6rem,5vw,2.5rem);letter-spacing:.04em}h2{font-size:1.25rem}p{line-height:1.6}
+.access{max-width:560px;margin:25px auto;padding:clamp(22px,5vw,42px);text-align:center}.access-logo{width:120px;height:120px;object-fit:contain;filter:drop-shadow(0 5px 16px #0008);margin:4px auto 12px}.access input{text-align:center;letter-spacing:.14em;font-size:1.1rem}.access button{width:100%}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:6px 11px;color:#f5dfa0;font-size:.78rem;font-weight:800}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:13px}.stat,.kuri,.feature{background:linear-gradient(145deg,#10462f,#062719);border:1px solid #a88731;border-radius:16px;padding:16px}.stat strong{display:block;color:var(--gold);font-size:1.7rem;margin-top:6px}.kuri h3{margin:8px 0}.kuri p{margin:7px 0}.kuri button{margin-top:8px}
+.screen{border:2px solid #c9a13a;border-radius:19px;padding:12px;background:#010806;box-shadow:0 0 0 5px #d0ac3a18,0 14px 32px #0008}.screen-inner{min-height:220px;border-radius:11px;background:radial-gradient(circle at 50% 0,#19583a,#04180f 72%);display:grid;place-items:center;text-align:center;overflow:hidden;padding:15px}.screen-inner img,.screen-inner video{max-width:100%;max-height:340px;border-radius:9px}.screen-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.screen-tabs button{padding:9px 12px}
+.member-card{max-width:570px;background:linear-gradient(120deg,#0c4b30,#031b11);border:2px solid #d8b64c;border-radius:18px;padding:17px;box-shadow:0 12px 25px #0005}.member-card .avatar{width:65px;height:65px;border-radius:14px;background:#f2d77b;color:#173820;display:grid;place-items:center;font-size:1.8rem;font-weight:900}.member-id{font-size:1.2rem;font-weight:900;color:#ffdf7c;letter-spacing:.08em}.details{background:#061e14;border:1px solid #836b2d;border-radius:14px;padding:15px;margin-top:12px}.status{font-weight:900;font-size:.75rem;border-radius:999px;padding:5px 9px}.active{background:#123f27;color:#a7f0b7;border:1px solid #3a9b5c}.locked{background:#452e13;color:#ffdc8b;border:1px solid #b88731}.full{background:#4a1f1b;color:#ffc0b8;border:1px solid #b34e42}
+.notice{border-left:3px solid var(--gold);padding:8px 12px;background:#ffffff08;color:var(--muted)}.footer{text-align:center;color:var(--muted);padding:22px 10px;font-size:.85rem}
+@media(max-width:600px){.wrap{padding:9px}.panel{padding:14px;border-radius:16px}.brand{padding:6px}.brand img{max-height:130px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.stat,.kuri{padding:12px}.stat strong{font-size:1.35rem}.screen-inner{min-height:180px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<section class="brand"><img src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1_header_banner.png" alt="VR1 Digital Kuri official banner"></section>
+
+<section id="entrance" class="panel access">
+<img class="access-logo" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="VR1 official logo">
+<div class="pill">✦ PREMIUM COMMUNITY PORTAL ✦</div>
+<h1>VR1 DIGITAL KURI</h1>
+<p class="gold">നമ്മളൊന്ന് – WE ARE ONE</p>
+<p class="muted" data-ml="അംഗങ്ങളുടെ സുരക്ഷിത പ്രവേശനത്തിനായി നിങ്ങളുടെ Access Code നൽകുക." data-en="Enter your access code to continue to the member portal.">അംഗങ്ങളുടെ സുരക്ഷിത പ്രവേശനത്തിനായി നിങ്ങളുടെ Access Code നൽകുക.</p>
+<label for="accessCode">MEMBER ACCESS CODE</label>
+<input id="accessCode" value="" placeholder="ENTER ACCESS CODE" autocomplete="off">
+<button onclick="enterPortal()">പ്രവേശിക്കുക / ENTER PORTAL</button>
+<p id="accessError" class="muted" role="status">Demo Access Code: VR1-DEMO15</p>
+<div class="row center" style="justify-content:center;margin-top:12px"><button class="secondary" onclick="setLang('ml')">മലയാളം</button><button class="secondary" onclick="setLang('en')">English</button></div>
+</section>
+
+<section id="portal" class="hidden">
+<div class="between panel"><div><span class="pill">PUBLIC MEMBER DASHBOARD</span><h1 style="margin:10px 0 2px">നമ്മളൊന്ന് – WE ARE ONE</h1><p class="muted" style="margin:0">VR1 Digital Kuri Community Portal</p></div><button class="secondary" onclick="logout()">Logout</button></div>
+
+<section class="panel">
+<div class="between"><h2>📺 VR1 Digital TV / Media Wall</h2><span class="pill">WINNER & COMMUNITY UPDATES</span></div>
+<div class="screen"><div class="screen-inner" id="mediaStage"><div><div style="font-size:3rem">🏆</div><h2>VR1 WINNER ANNOUNCEMENT</h2><p class="muted">Winner poster / video will appear here</p></div></div></div>
+<div class="screen-tabs"><button onclick="showMedia('poster')">Winner Poster</button><button class="secondary" onclick="showMedia('video')">Winner Video</button><button class="secondary" onclick="showMedia('announcement')">Community Updates</button></div>
+<p class="notice">Demo preview: media shown here is sample content. Admin uploads and publishing controls will be connected in the next integration step.</p>
+</section>
+
+<section class="panel">
+<h2>🏆 Winner Announcement / വിജയി പ്രഖ്യാപനം</h2>
+<div class="grid"><div class="feature"><span class="muted">LATEST WINNER</span><h2 class="gold">Winner details pending</h2><p class="muted">Winner name, Kuri name, draw month and date will appear here after admin publication.</p></div><div class="feature"><span class="muted">DRAW UPDATE</span><h2 class="gold">Next Draw – 15th</h2><p class="muted">Sample schedule only. Refer to the selected Kuri details for confirmed draw information.</p></div></div>
+</section>
+
+<section class="panel">
+<div class="between"><h2>🪪 Universal Member Card</h2><span class="pill">ONE MEMBER · ONE CARD</span></div>
+<div class="member-card"><div class="between"><strong class="gold">VR1 DIGITAL KURI</strong><span class="status active">ACTIVE</span></div><div class="row" style="margin-top:15px"><div class="avatar">VR1</div><div><div style="font-weight:900;font-size:1.1rem">DEMO MEMBER</div><div class="member-id">VR1-M001</div><div class="muted">Nammal Onnu – WE ARE ONE</div></div></div><div class="between" style="margin-top:16px"><span class="muted">UNIVERSAL MEMBERSHIP · ALL ELIGIBLE KURIS</span><strong class="gold">▦ QR</strong></div></div>
+<p class="muted">ഒരു അംഗത്തിന് ഒരു കാർഡ് മാത്രം. ഈ ഒരേ Member Card ഉപയോഗിച്ച് അംഗത്വമുള്ള എല്ലാ Kuri-കളിലേക്കും പ്രവേശിക്കാം.</p>
+</section>
+
+<section class="panel">
+<div class="between"><h2>🗂️ All Kuris / എല്ലാ കുറികളും</h2><span class="pill">MULTI-KURI ACCESS</span></div>
+<div class="grid" id="kuriGrid"></div>
+<div id="kuriDetails" class="details hidden"></div>
+</section>
+
+<section class="panel">
+<h2>💬 Contact Admin / Admin-ന് സന്ദേശം</h2>
+<p class="muted">ചോദ്യങ്ങൾ, സഹായം, പരാതികൾ എന്നിവ Admin-ന് അയയ്ക്കാം.</p>
+<label for="memberMessage">Your Message</label><textarea id="memberMessage" rows="3" placeholder="Type your message..."></textarea>
+<label for="memberContact">Contact (optional)</label><input id="memberContact" placeholder="Phone / Email">
+<button onclick="sendMessage()">Send Message</button><p id="messageStatus" class="muted" role="status">Demo only: message stays in this browser preview.</p>
+</section>
+<section class="panel"><h2>📣 Community Notice Board</h2><p>നമ്മളൊന്ന് കുടുംബത്തിന്റെ അറിയിപ്പുകൾ, draw updates, important notices എന്നിവ ഇവിടെ കാണാം.</p><p class="muted">Sample demo content.</p></section>
+</section>
+<div class="footer">VR1 Digital Kuri · നമ്മളൊന്ന് – WE ARE ONE · Premium Demo Preview</div>
+</main>
+<script>
+const DEMO_CODE='VR1-DEMO15';
+const kuries=[
+{id:'K01',name:'Nammal Onnu – Main Kuri',members:15,amount:1000,total:15000,duration:'15 Months',start:'December 2026',draw:'15th',state:'active',joined:true,desc:'Main community Kuri. Demo membership access enabled.'},
+{id:'K02',name:'Sample Kuri 02',members:10,amount:1000,total:10000,duration:'10 Months',start:'January 2027',draw:'10th',state:'locked',joined:false,desc:'This Kuri is locked in the demo. Admin approval and Kuri-specific eligibility are required.'},
+{id:'K03',name:'Community Kuri 03',members:30,amount:1000,total:30000,duration:'30 Months',start:'February 2027',draw:'15th',state:'full',joined:false,desc:'This Kuri has reached its sample member limit.'}
+];
+let language='ml';
+function setLang(lang){language=lang;document.documentElement.lang=lang;document.querySelectorAll('[data-ml]').forEach(el=>el.textContent=el.dataset[lang]);}
+function enterPortal(){const v=document.getElementById('accessCode').value.trim();if(v!==DEMO_CODE){document.getElementById('accessError').textContent='Access Code ശരിയല്ല. Demo Code: VR1-DEMO15';return;}document.getElementById('entrance').classList.add('hidden');document.getElementById('portal').classList.remove('hidden');renderKuris();window.scrollTo(0,0);}
+function logout(){document.getElementById('portal').classList.add('hidden');document.getElementById('entrance').classList.remove('hidden');document.getElementById('accessCode').value='';window.scrollTo(0,0);}
+function renderKuris(){document.getElementById('kuriGrid').innerHTML=kuries.map(k=>{const st=k.state==='active'?'<span class="status active">● ACTIVE</span>':k.state==='locked'?'<span class="status locked">🔒 LOCKED</span>':'<span class="status full">FULL</span>';return '<article class="kuri">'+st+'<h3>'+k.name+'</h3><p>Members: '+k.members+'</p><p>Monthly Amount: ₹'+k.amount.toLocaleString('en-IN')+'</p><p>Duration: '+k.duration+'</p><p>Start: '+k.start+'</p><button '+(k.state!=='active'?'class="secondary"':'')+' onclick="openKuri(\''+k.id+'\')">'+(k.state==='locked'?'🔒 View Access':k.state==='full'?'View Details':'View Full Details')+'</button></article>';}).join('');}
+function openKuri(id){const k=kuries.find(x=>x.id===id),box=document.getElementById('kuriDetails');box.classList.remove('hidden');if(k.state==='locked'){box.innerHTML='<h3>🔒 Kuri Locked</h3><p>This Kuri is protected. Please contact Admin to request eligibility or access.</p><button onclick="document.getElementById(\'memberMessage\').scrollIntoView({behavior:\'smooth\'})">Contact Admin</button>';return;}box.innerHTML='<div class="between"><h3>'+k.name+'</h3><span class="status '+(k.state==='active'?'active':'full')+'">'+k.state.toUpperCase()+'</span></div><p>'+k.desc+'</p><div class="grid"><div class="stat">Total Members<strong>'+k.members+'</strong></div><div class="stat">Monthly Amount<strong>₹'+k.amount+'</strong></div><div class="stat">Total Kuri Amount<strong>₹'+k.total.toLocaleString('en-IN')+'</strong></div><div class="stat">Duration<strong>'+k.duration+'</strong></div></div><p>Start: '+k.start+' · Draw: '+k.draw+'</p><p class="muted">Membership access is linked to one universal member card, not separate cards for each Kuri.</p>';box.scrollIntoView({behavior:'smooth',block:'start'});}
+function showMedia(type){const s=document.getElementById('mediaStage');if(type==='poster'){s.innerHTML='<div><div style="font-size:3rem">🏆</div><h2>VR1 WINNER POSTER</h2><p class="gold">Winner Name · Kuri · Draw Month</p><p class="muted">Admin-published poster preview area</p></div>';}else if(type==='video'){s.innerHTML='<div><div style="font-size:3rem">▶</div><h2>WINNER VIDEO SCREEN</h2><p class="muted">Admin-published video will play here</p></div>';}else{s.innerHTML='<div><div style="font-size:3rem">📣</div><h2>COMMUNITY UPDATE</h2><p class="muted">Official VR1 community announcement area</p></div>';}}
+function sendMessage(){const v=document.getElementById('memberMessage').value.trim();if(!v){document.getElementById('messageStatus').textContent='ദയവായി സന്ദേശം എഴുതുക.';return;}const arr=JSON.parse(localStorage.getItem('vr1DemoMessages')||'[]');arr.push({message:v,contact:document.getElementById('memberContact').value.trim(),date:new Date().toISOString()});localStorage.setItem('vr1DemoMessages',JSON.stringify(arr));document.getElementById('memberMessage').value='';document.getElementById('messageStatus').textContent='Demo message saved in this browser only. Live Admin delivery is not connected yet.';}
+document.getElementById('accessCode').addEventListener('keydown',e=>{if(e.key==='Enter')enterPortal();});
+</script>
+</body></html>
