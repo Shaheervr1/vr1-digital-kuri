@@ -755,6 +755,7 @@ async function addMember(){
     tx.set(db.collection('public_kuris').doc(selectedKuri),{memberCount:nextCount,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
    }
   });
+  await syncPublicMemberDirectory();
   ['mName','mPhone','mAddress'].forEach(x=>$(x).value='');
   $('mPublic').checked=false;
   msg('memberStatus','Member added: '+id,'success');
@@ -772,6 +773,7 @@ async function editMember(id){
   const norm=phone.replace(/\s+/g,'');
   if(members.some(x=>x.id!==id&&(x.phone||'').replace(/\s+/g,'')===norm))throw new Error('Duplicate phone number.');
   await membersRef().doc(id).update({name:name.trim(),phone:phone.trim(),normalizedPhone:norm,status:status.trim(),publicVisible:publicChoice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await syncPublicMemberDirectory();
   await refreshAll();
  }catch(e){alert('Update failed: '+e.message);}
 }
@@ -787,6 +789,7 @@ async function deleteMember(id){
   if(!paymentSnap.empty||!drawSnap.empty||!winnerSnap.empty){
    if(!confirm('ഈ മെമ്പറിന് Payment / Draw / Winner രേഖകളുണ്ട്. ഡാറ്റ നഷ്ടപ്പെടാതിരിക്കാൻ Delete ചെയ്യാതെ INACTIVE ആക്കട്ടേ?'))return;
    await memberRef.update({status:'inactive',publicVisible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+   await syncPublicMemberDirectory();
    msg('memberStatus','ചരിത്ര രേഖകൾ സംരക്ഷിച്ചു. Member Inactive ആക്കി.','success');
   }else{
    if(!confirm('ഈ മെമ്പറിന് ബന്ധപ്പെട്ട ചരിത്ര രേഖകളില്ല. സ്ഥിരമായി Delete ചെയ്യട്ടേ? ഈ നടപടി തിരിച്ചെടുക്കാൻ കഴിയില്ല.'))return;
@@ -800,6 +803,7 @@ async function deleteMember(id){
      tx.set(db.collection('public_kuris').doc(selectedKuri),{memberCount:count,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     }
    });
+   await syncPublicMemberDirectory();
    msg('memberStatus','Member permanently deleted.','success');
   }
   await refreshAll();
@@ -1171,6 +1175,27 @@ async function exportPaymentsCSV(){
  catch(e){alert('Export failed: '+e.message);}
 }
 
+/* Public projection: only opted-in Member ID and name are copied.
+   Private member fields and payment history remain admin-only. */
+async function syncPublicMemberDirectory(){
+ requireAdmin();
+ const rootSnap=await kuriRef().get();
+ const root=rootSnap.exists?(rootSnap.data()||{}):{};
+ const publicRef=db.collection('public_kuris').doc(selectedKuri);
+ const enabled=root.publicVisible===true&&root.publicMembersVisible===true;
+ const snap=await membersRef().get(),docs=snap.docs;
+ for(let i=0;i<docs.length;i+=400){
+  const batch=db.batch();
+  docs.slice(i,i+400).forEach(doc=>{
+   const m=doc.data()||{},ref=publicRef.collection('public_members').doc(doc.id);
+   if(enabled&&m.publicVisible===true&&m.status!=='inactive'){
+    batch.set(ref,{memberId:doc.id,name:String(m.name||'').slice(0,120)});
+   }else batch.delete(ref);
+  });
+  await batch.commit();
+ }
+}
+
 /* Settings */
 async function saveKuriSettings(){
  try{
@@ -1182,8 +1207,9 @@ async function saveKuriSettings(){
   if($('sPublic').checked){
    await db.collection('public_kuris').doc(selectedKuri).set({name,visible:true,legacy:kuriType==='legacy',monthlyContribution:amount,memberCount:count,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }else{
-   await db.collection('public_kuris').doc(selectedKuri).set({visible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   await db.collection('public_kuris').doc(selectedKuri).set({visible:false,publicMembersVisible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }
+  await syncPublicMemberDirectory();
   msg('settingsStatus','Settings saved.','success');await refreshAll();
  }catch(e){msg('settingsStatus','Settings update failed: '+e.message,'error');}
 }
@@ -1339,13 +1365,19 @@ async function loadPublic(){
      $('pWinner').textContent=(w.memberName||w.memberId||'Winner')+' – '+(w.month||'');
      if(w.photoUrl){const img=document.createElement('img');img.src=w.photoUrl;img.className='preview';img.alt='Winner';$('pWinnerMedia').appendChild(img);}
     }
-    if(data.publicMembersVisible===true){
-     const ms=await publicPath.collection('members').where('publicVisible','==',true).get();
-     const body=$('publicMembers');body.innerHTML='';
-     ms.forEach(doc=>{const m=doc.data()||{},tr=document.createElement('tr');[doc.id,m.name||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});body.appendChild(tr);});
-     $('publicMembersPanel').classList.remove('hidden');
-    }
+
    }
+  }
+  if(k.publicMembersVisible===true){
+   const memberSnap=await db.collection('public_kuris').doc(selectedKuri)
+    .collection('public_members').orderBy('memberId').get();
+   const body=$('publicMembers');body.innerHTML='';
+   memberSnap.forEach(doc=>{
+    const m=doc.data()||{},tr=document.createElement('tr');
+    [m.memberId||doc.id,m.name||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
+    body.appendChild(tr);
+   });
+   if(!memberSnap.empty)$('publicMembersPanel').classList.remove('hidden');
   }
   const paymentSnap=await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment').get().catch(()=>null);
   if(paymentSnap&&paymentSnap.exists){
