@@ -1066,12 +1066,32 @@ function renderWish(){
  $('wishPreviewPhoto').classList.toggle('hidden',!wishPhotoUrl&&!$('wishPreviewPhoto').getAttribute('src'));
  msg('wishStatus','Greeting card preview updated.','success');
 }
-function printWishCard(){
+async function printWishCard(){
  renderWish();
- $('printArea').innerHTML=$('wishCardPreview').outerHTML;
- $('printArea').className='print-wish';
+ await printIsolatedArea($('wishCardPreview').outerHTML,'print-wish');
+}
+
+/* Keep the isolated print content available until the iOS print preview has finished. */
+async function printIsolatedArea(html,printClass){
+ const area=$('printArea');
+ area.innerHTML=html;
+ area.className=printClass;
+ const images=[...area.querySelectorAll('img')];
+ await Promise.all(images.map(img=>{
+  if(img.complete&&img.naturalWidth>0)return Promise.resolve();
+  if(typeof img.decode==='function')return img.decode().catch(()=>{});
+  return new Promise(resolve=>{
+   img.addEventListener('load',resolve,{once:true});
+   img.addEventListener('error',resolve,{once:true});
+  });
+ }));
+ const cleanup=()=>{
+  area.className='hidden';
+  area.innerHTML='';
+  window.removeEventListener('afterprint',cleanup);
+ };
+ window.addEventListener('afterprint',cleanup);
  window.print();
- $('printArea').className='hidden';
 }
 
 /* QR ID card + wallet-size digital membership card */
@@ -1113,13 +1133,10 @@ async function saveMemberCardPhoto(){
   $('qrMember').value=id;generateMemberCard();
  }catch(e){msg('memberPhotoStatus','Photo save failed: '+e.message,'error');}
 }
-function printMemberCard(){
+async function printMemberCard(){
  if(!$('qrMember').value){alert('Member തിരഞ്ഞെടുക്കുക.');return;}
  if(!$('memberCardPhotoPreview').src){if(!confirm('ഈ അംഗത്തിന് Photo ചേർത്തിട്ടില്ല. Photo ഇല്ലാതെ Card PDF സൃഷ്ടിക്കണോ?'))return;}
- $('printArea').innerHTML=$('memberCardPreview').innerHTML;
- $('printArea').className='print-member';
- window.print();
- $('printArea').className='hidden';
+ await printIsolatedArea($('memberCardPreview').innerHTML,'print-member');
 }
 
 /* Reports */
