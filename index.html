@@ -335,7 +335,8 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <h2>VR1 DIGITAL KURI</h2><p>നമ്മളൊന്ന് – WE ARE ONE</p><hr>
 <p>Receipt Details ഇവിടെ കാണിക്കും.</p>
 </div>
-<button onclick="printReceipt()">🖨 Print / Save PDF</button>
+<button id="shareReceiptButton" onclick="shareReceiptPDF()">📄 Share Receipt PDF / WhatsApp</button>
+<div id="receiptShareStatus" class="status" aria-live="polite">Receipt തിരഞ്ഞെടുക്കുക, ശേഷം Share PDF അമർത്തുക. WhatsApp ഉൾപ്പെടെയുള്ള ലഭ്യമായ Share Apps കാണിക്കും.</div>
 </div>
 </details>
 
@@ -504,6 +505,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2pdf.js@0.10.2/dist/html2pdf.bundle.min.js"></script>
 <script>
 'use strict';
 
@@ -865,9 +867,57 @@ function showReceipt(p){
  '<p><b>Status:</b> '+esc(p.status||'—')+'</p><hr><p>Thank you for your payment.</p>';
  $('receiptArea').scrollIntoView({behavior:'smooth'});
 }
-function printReceipt(){
- if(!currentReceipt){alert('ആദ്യം Payment History-ൽ നിന്ന് Receipt തിരഞ്ഞെടുക്കുക.');return;}
- $('printArea').innerHTML=$('receiptArea').innerHTML;$('printArea').classList.remove('hidden');window.print();$('printArea').classList.add('hidden');
+async function shareReceiptPDF(){
+ const button=$('shareReceiptButton'),status=$('receiptShareStatus');
+ if(!currentReceipt){msg('receiptShareStatus','ആദ്യം Payment History-ൽ നിന്ന് ഒരു അംഗത്തിന്റെ Receipt തിരഞ്ഞെടുക്കുക.','error');return;}
+ if(typeof html2pdf!=='function'){msg('receiptShareStatus','PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് പേജ് വീണ്ടും തുറക്കുക.','error');return;}
+ const member=members.find(x=>x.id===currentReceipt.memberId)||{};
+ const memberName=String(member.name||currentReceipt.memberName||currentReceipt.memberId||'Member');
+ const safeName=memberName.normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'')||'Member';
+ const receiptId=String(currentReceipt.id||'Receipt').replace(/[^a-zA-Z0-9_-]+/g,'_');
+ const fileName='VR1_Receipt_'+safeName+'_'+receiptId+'.pdf';
+ const pdfPage=document.createElement('div');
+ pdfPage.className='receipt';
+ pdfPage.style.cssText='width:700px;max-width:none;background:#ffffff;color:#17331f;padding:32px;font-family:Arial,sans-serif;font-size:16px;line-height:1.55;border:1px solid #d8c98c;';
+ pdfPage.innerHTML=$('receiptArea').innerHTML;
+ const heading=pdfPage.querySelector('h2');
+ if(heading){heading.style.color='#174c30';heading.style.textAlign='center';}
+ const subheading=pdfPage.querySelector('h3');
+ if(subheading){subheading.style.color='#174c30';subheading.style.textAlign='center';}
+ const holder=document.createElement('div');
+ holder.style.cssText='position:fixed;left:-10000px;top:0;width:700px;z-index:-1;background:#fff;';
+ holder.appendChild(pdfPage);document.body.appendChild(holder);
+ button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';
+ try{
+  const blob=await html2pdf().set({
+   margin:[12,12,12,12],
+   filename:fileName,
+   image:{type:'jpeg',quality:0.98},
+   html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false},
+   jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
+   pagebreak:{mode:['css','legacy']}
+  }).from(pdfPage).outputPdf('blob');
+  if(!blob||blob.size<1000)throw new Error('PDF സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.');
+  const file=new File([blob],fileName,{type:'application/pdf'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'VR1 Digital Kuri Payment Receipt',text:memberName+' - VR1 Digital Kuri Payment Receipt'});
+   msg('receiptShareStatus','PDF Share Sheet തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കി അയയ്ക്കാം.','success');
+  }else{
+   const url=URL.createObjectURL(blob),a=document.createElement('a');
+   a.href=url;a.download=fileName;document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+   msg('receiptShareStatus','PDF തയ്യാറാക്കി Download ചെയ്തു. ഫോണിലെ Downloads / Files-ൽ നിന്ന് WhatsApp വഴി അയയ്ക്കാം.','success');
+  }
+ }catch(e){
+  if(e&&e.name==='AbortError'){
+   msg('receiptShareStatus','Share റദ്ദാക്കി. ആവശ്യമെങ്കിൽ വീണ്ടും Share PDF അമർത്താം.','status');
+  }else{
+   console.error('Receipt PDF share failed:',e);
+   msg('receiptShareStatus','PDF Share ചെയ്യാൻ കഴിഞ്ഞില്ല: '+(e&&e.message?e.message:'Unknown error'),'error');
+  }
+ }finally{
+  holder.remove();button.disabled=false;button.textContent='📄 Share Receipt PDF / WhatsApp';
+ }
 }
 
 /* Draw schedule */
