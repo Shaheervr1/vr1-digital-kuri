@@ -495,6 +495,63 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #printArea.print-member .id-card-back-brand{width:58%!important;font-size:11pt!important}
 }
 
+
+/* === VR1 BACK CARD: approved emerald-and-gold reference layout === */
+#memberCardPreview #memberCardBack{
+ position:relative!important;isolation:isolate!important;overflow:hidden!important;
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:space-between!important;
+ gap:0!important;padding:3.5% 4%!important;aspect-ratio:2.2/1!important;
+ border:3px solid #f4d15b!important;border-radius:22px!important;
+ background:radial-gradient(ellipse at 50% 48%,#075c34 0%,#034126 48%,#002719 100%)!important;
+ box-shadow:0 8px 22px #0008,inset 0 0 0 3px #9b6c17,inset 0 0 0 7px #f6dc78!important;
+}
+#memberCardPreview #memberCardBack:before{
+ content:""!important;position:absolute!important;z-index:0!important;inset:9px!important;
+ border:2px solid #e8c14b!important;border-radius:14px!important;
+ background:radial-gradient(ellipse at center,#0a754122 0%,transparent 72%)!important;
+ box-shadow:inset 0 0 20px #e6bd4b22!important;pointer-events:none!important;
+}
+#memberCardPreview #memberCardBack:after{content:none!important;display:none!important}
+#memberCardPreview #memberCardBack .id-card-back-title{
+ position:relative!important;z-index:3!important;flex:0 0 auto!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:54%!important;min-height:22%!important;margin:0!important;padding:1.1% 3%!important;
+ border:2px solid #fff0a0!important;border-radius:48% 48% 12px 12px!important;
+ background:linear-gradient(180deg,#fff3a8 0%,#f1cc4e 27%,#c18417 76%,#ffe78c 100%)!important;
+ color:#082919!important;font-size:clamp(13px,2.25vw,28px)!important;font-weight:1000!important;
+ line-height:1.12!important;white-space:nowrap!important;text-shadow:0 1px 1px #fff9!important;
+ box-shadow:0 4px 10px #0009,inset 0 2px 3px #fff9!important;
+}
+#memberCardPreview #memberCardBack .id-card-unity-mark{
+ position:relative!important;z-index:1!important;display:block!important;flex:1 1 auto!important;
+ width:88%!important;height:62%!important;max-width:none!important;max-height:none!important;min-height:0!important;
+ margin:-1% auto -1%!important;transform:none!important;
+ filter:drop-shadow(0 4px 6px #000b)!important;
+}
+#memberCardPreview #memberCardBack .id-card-back-brand{
+ position:relative!important;z-index:3!important;flex:0 0 auto!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:43%!important;min-height:16%!important;margin:0 auto 0!important;padding:1% 3%!important;
+ border:1.5px solid #ffe89a!important;border-radius:3px 3px 20px 20px!important;
+ background:linear-gradient(180deg,#fff0a0 0%,#efc846 38%,#ad7110 100%)!important;
+ color:#082719!important;font-family:Georgia,serif!important;font-size:clamp(10px,1.65vw,19px)!important;
+ font-weight:1000!important;letter-spacing:2px!important;text-shadow:0 1px 0 #fff8!important;
+ box-shadow:0 4px 9px #0008,inset 0 1px 2px #fff9!important;
+}
+#memberCardPreview #memberCardBack .id-card-back-brand span{color:#c92721!important;margin-left:5px!important;font-size:1.15em!important}
+@media(max-width:520px){
+ #memberCardPreview #memberCardBack{padding:3.5% 4%!important;border-radius:13px!important}
+ #memberCardPreview #memberCardBack .id-card-back-title{width:57%!important;min-height:22%!important;font-size:clamp(11px,3.2vw,17px)!important;padding:1% 2%!important}
+ #memberCardPreview #memberCardBack .id-card-unity-mark{width:92%!important;height:62%!important}
+ #memberCardPreview #memberCardBack .id-card-back-brand{width:47%!important;min-height:16%!important;font-size:clamp(9px,2.45vw,13px)!important;letter-spacing:1.3px!important}
+}
+@media print{
+ #printArea.print-member #memberCardBack{width:190mm!important;height:86.36mm!important;aspect-ratio:auto!important;padding:3mm 4mm!important}
+ #printArea.print-member #memberCardBack .id-card-back-title{width:54%!important;min-height:22%!important;font-size:16pt!important}
+ #printArea.print-member #memberCardBack .id-card-unity-mark{width:88%!important;height:62%!important}
+ #printArea.print-member #memberCardBack .id-card-back-brand{width:43%!important;min-height:16%!important;font-size:11pt!important}
+}
+
 </style>
 </head>
 <body>
@@ -707,27 +764,41 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  </div>
  <div id="memberCardBack" class="id-card-page id-card-back">
   <div class="id-card-back-title">നമ്മളൊന്ന് കുടുംബം</div>
-  <svg class="id-card-unity-mark" viewBox="0 0 420 250" role="img" aria-label="VR1 gold family emblem held in caring hands with laurel">
+  <svg class="id-card-unity-mark" viewBox="0 0 900 360" role="img" aria-label="Premium VR1 family emblem with gold laurel, ornamental corners and caring hands">
    <defs>
-    <linearGradient id="vr1BackGold" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#fff8c8"/><stop offset=".28" stop-color="#f8dc70"/><stop offset=".62" stop-color="#c18419"/><stop offset="1" stop-color="#fff0a0"/></linearGradient>
+    <linearGradient id="vr1BackGold" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#fff9c9"/><stop offset=".22" stop-color="#f9df72"/><stop offset=".52" stop-color="#d49a24"/><stop offset=".78" stop-color="#f5cf51"/><stop offset="1" stop-color="#fff1a5"/></linearGradient>
+    <linearGradient id="vr1BackRibbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".3" stop-color="#f1c642"/><stop offset=".72" stop-color="#bd7d12"/><stop offset="1" stop-color="#ffe78a"/></linearGradient>
+    <radialGradient id="vr1BackGlow"><stop offset="0" stop-color="#0c7a42" stop-opacity=".68"/><stop offset="1" stop-color="#002719" stop-opacity="0"/></radialGradient>
+    <pattern id="vr1BackOrnament" width="42" height="42" patternUnits="userSpaceOnUse">
+     <path d="M21 2C8 9 8 19 21 24C34 19 34 9 21 2ZM21 24C8 29 8 37 21 41M21 24C34 29 34 37 21 41M2 21C9 8 19 8 24 21C19 34 9 34 2 21Z" fill="none" stroke="#e7bd4b" stroke-width="1.15" opacity=".55"/>
+     <circle cx="21" cy="21" r="2" fill="#f8dc77" opacity=".6"/>
+    </pattern>
    </defs>
-   <g fill="none" stroke="url(#vr1BackGold)" stroke-width="4" stroke-linecap="round">
-    <path d="M75 220C24 178 31 91 92 45M345 220C396 178 389 91 328 45"/>
-    <path d="M78 192l-25-2 9-21M342 192l25-2-9-21"/>
+   <ellipse cx="450" cy="182" rx="340" ry="158" fill="url(#vr1BackGlow)"/>
+   <path d="M18 130V38Q18 18 38 18H862Q882 18 882 38V130M18 230V322Q18 342 38 342H862Q882 342 882 322V230" fill="none" stroke="#d9aa37" stroke-width="2" opacity=".65"/>
+   <path d="M28 28H210V120H28ZM690 28H872V120H690ZM28 240H210V332H28ZM690 240H872V332H690Z" fill="url(#vr1BackOrnament)" opacity=".92"/>
+   <path d="M32 142Q105 180 32 218M868 142Q795 180 868 218" fill="none" stroke="#d5a638" stroke-width="2" opacity=".5"/>
+   <g fill="none" stroke="url(#vr1BackGold)" stroke-width="8" stroke-linecap="round">
+    <path d="M260 276C178 235 160 142 226 78M640 276C722 235 740 142 674 78"/>
+    <path d="M265 260l-43-3 15-34M635 260l43-3-15-34"/>
    </g>
-   <g fill="url(#vr1BackGold)" stroke="#ffe9a0" stroke-width="1.4">
-    <path d="M86 194c-28-4-41-21-40-43 23 3 39 18 40 43ZM72 157c-24-9-32-27-25-47 21 8 32 25 25 47ZM76 117c-18-14-21-33-10-49 17 13 22 31 10 49ZM334 194c28-4 41-21 40-43-23 3-39 18-40 43ZM348 157c24-9 32-27 25-47-21 8-32 25-25 47ZM344 117c18-14 21-33 10-49-17 13-22 31-10 49Z"/>
+   <g fill="url(#vr1BackGold)" stroke="#fff0a5" stroke-width="2">
+    <path d="M225 248c-43-5-64-31-61-65 36 5 62 27 61 65ZM197 204c-38-14-51-43-39-75 34 13 51 40 39 75ZM191 151c-29-22-34-53-16-79 28 21 36 50 16 79ZM210 104c-18-27-13-54 11-72 18 27 14 54-11 72Z"/>
+    <path d="M675 248c43-5 64-31 61-65-36 5-62 27-61 65ZM703 204c38-14 51-43 39-75-34 13-51 40-39 75ZM709 151c29-22 34-53 16-79-28 21-36 50-16 79ZM690 104c18-27 13-54-11-72-18 27-14 54 11 72Z"/>
    </g>
-   <text x="210" y="112" text-anchor="middle" font-family="Georgia,serif" font-size="76" font-weight="bold" letter-spacing="1" fill="url(#vr1BackGold)" stroke="#80520c" stroke-width="2" paint-order="stroke fill">VR1</text>
-   <g fill="url(#vr1BackGold)" stroke="#fff0a4" stroke-width="1.5">
-    <circle cx="210" cy="139" r="14"/><circle cx="177" cy="153" r="11"/><circle cx="243" cy="153" r="11"/>
-    <path d="M188 180v-12c0-13 9-22 22-22s22 9 22 22v12zM155 184v-9c0-11 8-19 19-19 6 0 11 2 15 6-5 6-8 13-8 22zM239 162c4-4 9-6 15-6 11 0 19 8 19 19v9h-26c0-9-3-16-8-22z"/>
+   <text x="450" y="169" text-anchor="middle" font-family="Georgia,serif" font-size="116" font-weight="bold" letter-spacing="2" fill="url(#vr1BackGold)" stroke="#81550d" stroke-width="3" paint-order="stroke fill">VR1</text>
+   <g fill="url(#vr1BackGold)" stroke="#fff1a8" stroke-width="2.2">
+    <circle cx="450" cy="204" r="24"/><circle cx="395" cy="226" r="19"/><circle cx="505" cy="226" r="19"/>
+    <path d="M411 278v-22c0-22 16-38 39-38s39 16 39 38v22zM360 281v-17c0-19 14-33 33-33 12 0 22 5 29 14-10 11-15 24-15 36zM483 245c7-9 17-14 29-14 19 0 33 14 33 33v17h-47c0-13-5-25-15-36z"/>
    </g>
-   <g fill="none" stroke="url(#vr1BackGold)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M91 193c20-17 40-19 60-7l43 27c10 6 22 6 32 0l43-27c20-12 40-10 60 7l-25 24c-12-7-23-7-35 1l-35 22c-15 9-33 9-48 0l-35-22c-12-8-23-8-35-1z"/>
+   <g fill="none" stroke="url(#vr1BackGold)" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M255 270c43-34 80-37 121-12l51 32c15 9 31 9 46 0l51-32c41-25 78-22 121 12l-40 38c-23-12-43-12-65 3l-47 29c-30 18-65 18-95 0l-47-29c-22-15-42-15-65-3z"/>
    </g>
+   <path d="M324 319H576" stroke="#f6d45f" stroke-width="2" opacity=".7"/>
+   <text x="450" y="340" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="900" letter-spacing="5" fill="#ffe27b">DIGITAL KURI</text>
   </svg>
-  <div class="id-card-back-brand">WE ARE ONE</div>
+  <div class="id-card-back-brand">WE ARE ONE <span aria-hidden="true">♥</span></div>
+ </div>
  </div>
 </div>
 <div class="row member-card-actions">
