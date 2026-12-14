@@ -863,11 +863,15 @@ async function loadPaymentHistory(id){
   rows.forEach(p=>{
    const tr=document.createElement('tr');
    [p.id,p.month||'—',money(p.amount),p.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
-   const td=document.createElement('td'),b=document.createElement('button');b.textContent='Receipt';b.onclick=()=>showReceipt(p);td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
+   const td=document.createElement('td'),b=document.createElement('button');
+   if(String(p.status||'').toLowerCase()==='paid'){b.textContent='Receipt';b.onclick=()=>showReceipt(p);}
+   else{b.textContent='Paid only';b.disabled=true;}
+   td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
   });
  }catch(e){body.innerHTML='<tr><td colspan="5">Error: '+esc(e.message)+'</td></tr>';}
 }
 function showReceipt(p){
+ if(String(p.status||'').toLowerCase()!=='paid'){msg('receiptShareStatus','Paid Payment-ന് മാത്രം Receipt ലഭിക്കും.','error');return;}
  currentReceipt=p;const m=members.find(x=>x.id===p.memberId)||{};
  const stamp=p.paymentDate&&typeof p.paymentDate.toDate==='function'?p.paymentDate.toDate():null;
  const paymentDate=stamp?stamp.toLocaleDateString('en-GB'):(p.paymentDate||p.createdAt||null);
@@ -886,6 +890,7 @@ let preparedReceiptFile=null;
 async function shareReceiptPDF(){
  const button=$('shareReceiptButton'),shareButton=$('sendReceiptButton');
  if(!currentReceipt){msg('receiptShareStatus','ആദ്യം Payment History-ൽ നിന്ന് ഒരു അംഗത്തിന്റെ Receipt തിരഞ്ഞെടുക്കുക.','error');return;}
+ if(String(currentReceipt.status||'').toLowerCase()!=='paid'){msg('receiptShareStatus','Paid Payment-ന് മാത്രം PDF തയ്യാറാക്കാം.','error');return;}
  if(typeof html2pdf!=='function'){msg('receiptShareStatus','PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് പേജ് വീണ്ടും തുറക്കുക.','error');return;}
  const member=members.find(x=>x.id===currentReceipt.memberId)||{};
  const memberName=String(member.name||currentReceipt.memberName||currentReceipt.memberId||'Member');
@@ -901,7 +906,7 @@ async function shareReceiptPDF(){
  const subheading=pdfPage.querySelector('h3');
  if(subheading){subheading.style.color='#174c30';subheading.style.textAlign='center';}
  const holder=document.createElement('div');
- holder.style.cssText='position:fixed;left:-10000px;top:0;width:700px;opacity:1;pointer-events:none;z-index:9999;background:#fff;';
+ holder.style.cssText='position:fixed;left:0;top:0;width:700px;opacity:1;pointer-events:none;z-index:2147483647;background:#fff;';
  holder.appendChild(pdfPage);document.body.appendChild(holder);
  button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';
  shareButton.classList.add('hidden');preparedReceiptFile=null;
