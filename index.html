@@ -420,6 +420,81 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #printArea.print-member .id-card-back-brand{font-size:11pt!important}
 }
 
+
+/* === VR1 BACK CARD: premium gold-ribbon edition === */
+#memberCardPreview .id-card-back{
+  isolation:isolate;
+  border:3px solid #f6d66a!important;
+  box-shadow:0 10px 28px #0009,inset 0 0 0 3px #9c7019,inset 0 0 0 7px #f6d66a55,inset 0 0 34px #e7b83c22!important;
+  background:
+    radial-gradient(ellipse at 50% 48%,#0c7040 0%,#06472c 44%,#022416 100%),
+    linear-gradient(135deg,#052b1b,#02170f)!important;
+}
+#memberCardPreview .id-card-back:before{
+  content:"";position:absolute;z-index:0;inset:9px!important;
+  left:9px!important;right:9px!important;top:9px!important;bottom:9px!important;
+  width:auto!important;height:auto!important;border:1.5px solid #f4d66c;border-radius:17px!important;
+  background:
+    radial-gradient(circle at 8% 12%,#e9c34a33 0 1.5px,transparent 2px),
+    radial-gradient(circle at 92% 12%,#e9c34a33 0 1.5px,transparent 2px),
+    radial-gradient(circle at 8% 88%,#e9c34a33 0 1.5px,transparent 2px),
+    radial-gradient(circle at 92% 88%,#e9c34a33 0 1.5px,transparent 2px),
+    repeating-radial-gradient(ellipse at 0% 0%,#d9ad3b14 0 1px,transparent 2px 8px),
+    repeating-radial-gradient(ellipse at 100% 100%,#d9ad3b12 0 1px,transparent 2px 8px),
+    radial-gradient(ellipse at center,#0b784322 0%,transparent 70%);
+  box-shadow:inset 0 0 18px #e8bf4a22,0 0 0 1px #9c741f;
+  pointer-events:none;
+}
+#memberCardPreview .id-card-back-title{
+  width:66%!important;min-height:21%!important;
+  padding:8px 16px 11px!important;
+  border:2px solid #fff1ad!important;
+  border-radius:48% 48% 13px 13px!important;
+  background:linear-gradient(180deg,#fff5b9 0%,#f6d65c 26%,#c98a17 70%,#ffe99a 100%)!important;
+  color:#062719!important;
+  text-shadow:0 1px 0 #fff9,0 2px 2px #8a5a0b55!important;
+  box-shadow:0 6px 14px #0009,inset 0 2px 3px #fff!important;
+  letter-spacing:.2px!important;
+}
+#memberCardPreview .id-card-unity-mark{
+  width:88%!important;height:69%!important;max-height:225px!important;
+  transform:scale(1.08)!important;
+  filter:drop-shadow(0 6px 8px #000c) drop-shadow(0 0 7px #e6bd4b44)!important;
+}
+#memberCardPreview .id-card-back-brand{
+  position:relative!important;z-index:3!important;
+  width:58%!important;margin:0 auto 1px!important;padding:7px 12px 8px!important;
+  border:1.5px solid #fff0a0;border-radius:4px 4px 18px 18px;
+  background:linear-gradient(180deg,#fff0a0 0%,#edc548 35%,#a96d10 100%);
+  color:#082819!important;font-family:Georgia,serif!important;
+  font-size:clamp(12px,1.8vw,18px)!important;letter-spacing:2px!important;
+  text-shadow:0 1px 0 #fff8!important;
+  box-shadow:0 4px 10px #0008,inset 0 1px 2px #fff9;
+}
+#memberCardPreview .id-card-back-brand:before,
+#memberCardPreview .id-card-back-brand:after{
+  content:"";position:absolute;z-index:-1;top:3px;width:25%;height:88%;
+  background:linear-gradient(135deg,#a56b12,#f3d15c 48%,#a56b12);
+  border:1px solid #ffe99a;
+}
+#memberCardPreview .id-card-back-brand:before{
+  left:-19%;clip-path:polygon(0 0,100% 0,78% 55%,100% 100%,10% 80%);
+}
+#memberCardPreview .id-card-back-brand:after{
+  right:-19%;clip-path:polygon(0 0,100% 0,90% 80%,0 100%,22% 55%);
+}
+@media(max-width:520px){
+ #memberCardPreview .id-card-back-title{width:68%!important;font-size:clamp(13px,3.6vw,19px)!important;min-height:21%!important}
+ #memberCardPreview .id-card-unity-mark{width:91%!important;height:68%!important;max-height:175px!important;transform:scale(1.04)!important}
+ #memberCardPreview .id-card-back-brand{width:62%!important;font-size:clamp(10px,2.8vw,14px)!important;letter-spacing:1.4px!important;padding:5px 8px!important}
+}
+@media print{
+ #printArea.print-member .id-card-back{border:3px solid #f6d66a!important;box-shadow:inset 0 0 0 3px #9c7019,inset 0 0 0 7px #f6d66a55!important}
+ #printArea.print-member .id-card-back-title{width:66%!important;min-height:21%!important;font-size:16pt!important}
+ #printArea.print-member .id-card-unity-mark{width:88%!important;height:69%!important;max-height:65mm!important}
+ #printArea.print-member .id-card-back-brand{width:58%!important;font-size:11pt!important}
+}
+
 </style>
 </head>
 <body>
