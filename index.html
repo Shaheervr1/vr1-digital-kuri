@@ -94,7 +94,11 @@ button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
 .id-card-info p{margin:0;font-size:11px;overflow-wrap:anywhere}
 .id-card-id{font-weight:900;letter-spacing:.5px;color:#fff}
 .id-card-footer{position:absolute;left:12px;right:12px;bottom:8px;text-align:center;font-size:9px;color:#e9d28e;letter-spacing:.6px}
-.id-card-back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;padding:12px 18px 30px}\n.id-card-back-logo{width:116px;height:54px;object-fit:contain;filter:drop-shadow(0 2px 3px #0009)}\n.id-card-back-vr1{font-size:clamp(34px,8vw,48px);font-weight:1000;line-height:1;color:#ffd95c;letter-spacing:3px;text-shadow:0 2px 2px #563d00}\n.id-card-back-message{font-size:clamp(11px,2.5vw,15px);line-height:1.5;max-width:88%;color:#fff8dd;margin:2px auto}\n.id-card-back-message strong{color:#ffe07b}
+.id-card-back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;padding:12px 18px 30px}\n.id-card-gold-coin{width:112px;height:112px;flex:0 0 112px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle at 32% 25%,#fff2a8 0,#f5d45b 18%,#c58a16 48%,#8b5b08 72%,#f6d96a 100%);border:5px double #ffe58a;box-shadow:0 0 0 3px #8c650e,0 5px 12px #0008,inset 0 0 0 3px #fff0a8,inset 0 -5px 9px #704300;color:#5b3900;text-align:center}
+.id-card-gold-coin:before{content:"";position:absolute;inset:7px;border:1px solid #fff0a8;border-radius:50%;box-shadow:inset 0 0 0 1px #9a6b0b}
+.id-card-gold-coin strong{position:relative;font-size:39px;font-weight:1000;line-height:1;letter-spacing:1px;color:#704600;text-shadow:0 1px 0 #fff0a8,0 -1px 0 #9b6b0b}
+.id-card-gold-coin span{position:relative;margin-top:5px;font-size:8px;font-weight:900;letter-spacing:1.4px;color:#684300}
+.id-card-back-message strong{color:#ffe07b}
 .id-card-back-copy{font-size:11px;line-height:1.55;max-width:58%}
 .id-card-back-copy h3{font-size:15px;color:#ffe07b;margin:0 0 8px}
 .id-card-qr{width:94px;height:94px;object-fit:contain;background:white;padding:5px;border-radius:5px}
@@ -403,8 +407,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
   <div class="id-card-footer">നമ്മളൊന്ന് – WE ARE ONE</div>
  </div>
  <div id="memberCardBack" class="id-card-page id-card-back">
-  <img class="id-card-back-logo" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="VR1 Official Logo">
-  <div class="id-card-back-vr1">VR1</div>
+  <div class="id-card-gold-coin" aria-label="VR1 gold coin emblem"><strong>VR1</strong><span>WE ARE ONE</span></div>
   <div class="id-card-back-message"><strong>MEMBERSHIP CARD</strong><br>സ്നേഹവും ഐക്യവും വിശ്വാസവും ചേർന്ന നമ്മുടെ കൂട്ടായ്മയ്ക്ക് ഹൃദയം നിറഞ്ഞ സ്വാഗതം.</div>
   <img id="memberQr" class="id-card-qr" alt="Member QR Code">
   <div class="id-card-back-brand">നമ്മളൊന്ന് – WE ARE ONE</div>
