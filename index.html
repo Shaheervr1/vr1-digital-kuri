@@ -74,14 +74,16 @@ body *{visibility:hidden}
 .member-card-actions{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:12px 0}
 button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
 #memberCardShareStatus{min-height:24px}
-#memberCardPreview .id-card-page{width:min(100%,520px);aspect-ratio:1.586/1;position:relative;overflow:hidden;border:2px solid #d3aa37;border-radius:15px;background:linear-gradient(135deg,#0a5835,#031c11 70%);color:#fff8dd;padding:16px;box-shadow:0 7px 18px #0005}
+#memberCardPreview .id-card-page{width:min(100%,520px);aspect-ratio:1.586/1;position:relative;isolation:isolate;overflow:hidden;border:2px solid #f0c84b;border-radius:17px;background:radial-gradient(ellipse at 12% 8%,#0b6840 0%,transparent 48%),linear-gradient(135deg,#063d27 0%,#021b12 72%,#06452b 100%);color:#fff8dd;padding:16px;box-shadow:0 8px 22px #0006,inset 0 0 0 2px #8e671b,inset 0 0 18px #d6a82b33}
+#memberCardPreview .id-card-page:before{content:"";position:absolute;z-index:-1;inset:6px;border:1px solid #e8c34c;border-radius:12px;pointer-events:none}
+#memberCardPreview .id-card-page:after{content:"";position:absolute;z-index:-1;left:-4%;right:-4%;bottom:-19px;height:42px;border-top:2px solid #f5d66c;background:linear-gradient(165deg,transparent 0 35%,#b77a12 36%,#ffe78b 47%,#0a6c42 58%,transparent 75%);transform:skewY(-2deg);pointer-events:none}
 .id-card-front{display:grid;grid-template-columns:104px minmax(0,1fr) 82px;grid-template-rows:auto 1fr;gap:8px 12px;align-items:center}
-.id-card-brand{grid-column:1/-1;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #c9a13a;padding-bottom:6px;font-weight:900;color:#ffe07b;font-size:17px;letter-spacing:1px}
+.id-card-brand{grid-column:1/-1;display:flex;align-items:center;justify-content:center;border-bottom:2px solid #c9a13a;padding-bottom:7px;font-weight:1000;color:#ffe07b;font-size:18px;letter-spacing:1.2px;text-shadow:0 2px 5px #9a640c}
 .id-card-brand img{display:none}
-.id-card-identity{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0}
-.id-card-official-logo{width:72px;height:56px;object-fit:contain;filter:drop-shadow(0 1px 2px #0009)}
+.id-card-identity{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
+.id-card-official-logo{width:82px;height:62px;object-fit:contain;filter:drop-shadow(0 2px 4px #000b)}
 .id-card-photo-wrap{width:82px;height:98px;position:relative;align-self:center;display:grid;place-items:center}
-.id-card-photo{display:block;width:82px;height:98px;object-fit:cover;border:2px solid #e6c04d;border-radius:8px;background:#eee}
+.id-card-photo{display:block;width:82px;height:98px;object-fit:cover;border:2px solid #f0ce58;border-radius:9px;background:#eee;box-shadow:0 3px 9px #0007}
 .id-card-photo-placeholder{position:absolute;inset:0;display:grid;place-items:center;border:2px dashed #c9a13a;border-radius:8px;color:#e9d28e;font-size:10px;letter-spacing:1px}
 .id-card-photo-wrap:has(.id-card-photo:not(.hidden)) .id-card-photo-placeholder{display:none}
 .member-photo-file-row{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:8px;align-items:center}
@@ -89,16 +91,16 @@ button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
 .photo-icon-button{width:38px;height:38px;min-width:38px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;background:#7b241c;color:#fff;border:1px solid var(--gold)}
 .member-photo-actions{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
 .member-photo-actions button{flex:1 1 180px}
-.id-card-info{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px}
-.id-card-info h3{margin:0;color:#ffe07b;font-size:15px;overflow-wrap:anywhere}
+.id-card-info{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:0 2px}
+.id-card-info h3{margin:0;color:#ffe07b;font-size:16px;overflow-wrap:anywhere;text-shadow:0 1px 4px #0008}
 .id-card-info p{margin:0;font-size:11px;overflow-wrap:anywhere}
-.id-card-id{font-weight:900;letter-spacing:.5px;color:#fff}
-.id-card-front .id-card-qr{width:78px;height:78px;align-self:center;justify-self:center}
-.id-card-back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:14px 18px}
-.id-card-back-title{color:#ffe07b;font-size:20px;font-weight:900;letter-spacing:.4px}
-.id-card-unity-mark{width:220px;height:140px;max-width:72%;display:block}
+.id-card-id{font-weight:900;letter-spacing:.7px;color:#fff}
+.id-card-front .id-card-qr{width:78px;height:78px;align-self:center;justify-self:center;border:3px solid #e9c64f;border-radius:8px;background:#fff;padding:3px;box-shadow:0 3px 8px #0008}
+.id-card-back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:14px 18px}
+.id-card-back-title{color:#062315;background:linear-gradient(90deg,#b77a12,#fff0a0,#d49a20);padding:5px 28px;border-radius:50% 50% 12px 12px;font-size:19px;font-weight:1000;letter-spacing:.4px;text-shadow:0 1px #fff4}
+.id-card-unity-mark{width:280px;height:170px;max-width:82%;display:block;filter:drop-shadow(0 4px 5px #0008)}
 .id-card-unity-mark .gold{fill:#e9bd48;stroke:#ffe9a0;stroke-width:2;stroke-linejoin:round}
-.id-card-back-brand{position:absolute;bottom:10px;left:12px;right:12px;text-align:center;font-size:11px;color:#e9d28e;letter-spacing:1px}
+.id-card-back-brand{position:absolute;bottom:12px;left:12px;right:12px;text-align:center;font-size:13px;font-weight:900;color:#f7d76c;letter-spacing:1.8px;text-shadow:0 2px 5px #0009}
 @media print{
  body{background:#fff!important;color:#111!important}
  body *{visibility:hidden!important}
@@ -407,13 +409,22 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  </div>
  <div id="memberCardBack" class="id-card-page id-card-back">
   <div class="id-card-back-title">നമ്മളൊന്ന് കുടുംബം</div>
-  <svg class="id-card-unity-mark" viewBox="0 0 320 190" role="img" aria-label="Unity hands supporting a family">
-   <g class="gold">
-    <circle cx="160" cy="43" r="19"/><circle cx="112" cy="61" r="14"/><circle cx="208" cy="61" r="14"/>
-    <path d="M126 100Q126 68 160 68Q194 68 194 100V112H126Z"/>
-    <path d="M82 108Q82 84 112 84Q142 84 142 108V119H82Z"/>
-    <path d="M178 108Q178 84 208 84Q238 84 238 108V119H178Z"/>
-    <path d="M25 125Q62 92 102 122L145 150Q160 160 175 150L218 122Q258 92 295 125L270 151Q245 137 220 159L181 181Q160 193 139 181L100 159Q75 137 50 151Z"/>
+  <svg class="id-card-unity-mark" viewBox="0 0 420 250" role="img" aria-label="VR1 gold emblem with family in caring hands">
+   <defs>
+    <linearGradient id="vr1BackGold" x1="0" y1="0" x2="0.2" y2="1"><stop offset="0" stop-color="#fff5b5"/><stop offset=".3" stop-color="#f6d45e"/><stop offset=".65" stop-color="#b97912"/><stop offset="1" stop-color="#ffe88a"/></linearGradient>
+   </defs>
+   <g fill="none" stroke="url(#vr1BackGold)" stroke-width="5" stroke-linecap="round">
+    <path d="M78 218C28 180 30 94 89 53M342 218C392 180 390 94 331 53"/>
+    <path d="M70 185l-23 -3 8 -22M350 185l23 -3 -8 -22"/>
+   </g>
+   <g fill="url(#vr1BackGold)" stroke="#ffe9a0" stroke-width="1.5">
+    <path d="M85 194c-30-3-42-20-43-42 24 2 42 15 43 42ZM72 157c-25-8-34-27-29-47 22 7 34 23 29 47ZM77 119c-20-13-24-33-14-50 18 12 25 30 14 50ZM335 194c30-3 42-20 43-42-24 2-42 15-43 42ZM348 157c25-8 34-27 29-47-22 7-34 23-29 47ZM343 119c20-13 24-33 14-50-18 12-25 30-14 50Z"/>
+    <circle cx="210" cy="39" r="20"/><circle cx="163" cy="61" r="15"/><circle cx="257" cy="61" r="15"/>
+    <path d="M178 111V94c0-19 14-31 32-31s32 12 32 31v17zM133 117v-13c0-16 12-27 29-27 9 0 16 3 21 9-8 8-12 19-12 33v8zM237 119c0-14-4-25-12-33 5-6 12-9 21-9 17 0 29 11 29 27v13z"/>
+   </g>
+   <text x="210" y="158" text-anchor="middle" font-family="Georgia,serif" font-size="62" font-weight="bold" letter-spacing="1" fill="url(#vr1BackGold)" stroke="#8e5b0a" stroke-width="1.5" paint-order="stroke fill">VR1</text>
+   <g fill="none" stroke="url(#vr1BackGold)" stroke-width="12" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M86 184c22-20 43-22 65-8l43 28c11 7 21 7 32 0l43-28c22-14 43-12 65 8l-28 27c-13-8-25-8-38 1l-34 23c-16 11-32 11-48 0l-34-23c-13-9-25-9-38-1z"/>
    </g>
   </svg>
   <div class="id-card-back-brand">WE ARE ONE</div>
@@ -423,8 +434,8 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  <button type="button" onclick="shareMemberCardImages()">🖼️ Share Front + Back Images / WhatsApp</button>
  <button class="secondary" type="button" onclick="createAndShareMemberCardPDF()">📄 Create & Share PDF / WhatsApp</button>
 </div>
-<div id="memberCardShareStatus" class="status" aria-live="polite">രണ്ട് കാർഡുകളും ചിത്രമായോ, ഒറ്റ PDF ആയോ WhatsApp-ൽ ഷെയർ ചെയ്യാം.</div>
-<p class="notice">PDF-ൽ Front, Back എന്നിങ്ങനെ രണ്ട് wallet-size പേജുകൾ മാത്രം ഉണ്ടായിരിക്കും.</p>
+<div id="memberCardShareStatus" class="status" aria-live="polite">Front + Back ഒരേ പേജിലുള്ള High-Quality PDF ആയി WhatsApp-ൽ ഷെയർ ചെയ്യാം.</div>
+<p class="notice">PDF-ൽ Front + Back ഒരേ പേജിൽ വ്യക്തമായി കാണും; WhatsApp sharing-നായി high-resolution PNG rendering ഉപയോഗിക്കുന്നു.</p>
 </div>
 </details>
 
@@ -1286,21 +1297,24 @@ async function createAndShareMemberCardPDF(){
   const {frontCanvas,backCanvas}=await memberCardCanvases();
   const JsPDF=window.jspdf&&window.jspdf.jsPDF;
   if(!JsPDF)throw new Error('PDF engine load ആയിട്ടില്ല. പേജ് refresh ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.');
-  const pdf=new JsPDF({unit:'mm',format:[85.6,54],orientation:'landscape',compress:true});
-  pdf.addImage(frontCanvas.toDataURL('image/jpeg',0.98),'JPEG',0,0,85.6,54,undefined,'FAST');
-  pdf.addPage([85.6,54],'landscape');
-  pdf.addImage(backCanvas.toDataURL('image/jpeg',0.98),'JPEG',0,0,85.6,54,undefined,'FAST');
+  // One landscape page: both card faces side-by-side for WhatsApp sharing.
+  // PNG keeps the member QR code and small text crisp.
+  const pageW=297,pageH=100,cardW=136,cardH=cardW/1.586,gap=9;
+  const x1=(pageW-(cardW*2+gap))/2,y=(pageH-cardH)/2;
+  const pdf=new JsPDF({unit:'mm',format:[pageW,pageH],orientation:'landscape',compress:true});
+  pdf.addImage(frontCanvas.toDataURL('image/png'),'PNG',x1,y,cardW,cardH,undefined,'FAST');
+  pdf.addImage(backCanvas.toDataURL('image/png'),'PNG',x1+cardW+gap,y,cardW,cardH,undefined,'FAST');
   const blob=pdf.output('blob');
   if(!blob||blob.size<1000)throw new Error('PDF സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല.');
   const file=new File([blob],'VR1-'+id+'-Membership-Card.pdf',{type:'application/pdf'});
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'VR1 Digital Kuri Membership Card',text:'Front + Back Membership Card PDF'});
-   msg('memberCardShareStatus','PDF Share തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കുക.','success');
+   await navigator.share({files:[file],title:'VR1 Digital Kuri Membership Card',text:'Front + Back on one PDF page'});
+   msg('memberCardShareStatus','ഒറ്റ പേജിൽ Front + Back ഉള്ള High-Quality PDF Share തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കുക.','success');
   }else{
    const url=URL.createObjectURL(file),a=document.createElement('a');
    a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),60000);
-   msg('memberCardShareStatus','രണ്ട് wallet-size പേജുകളുള്ള PDF ഡൗൺലോഡ് ചെയ്തു.','success');
+   msg('memberCardShareStatus','Front + Back ഒരേ പേജിലുള്ള High-Quality PDF ഡൗൺലോഡ് ചെയ്തു.','success');
   }
  }catch(e){
   if(e&&e.name==='AbortError')return;
