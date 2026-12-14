@@ -95,10 +95,9 @@ button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
 .id-card-id{font-weight:900;letter-spacing:.5px;color:#fff}
 .id-card-footer{position:absolute;left:12px;right:12px;bottom:8px;text-align:center;font-size:9px;color:#e9d28e;letter-spacing:.6px}
 .id-card-back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;padding:12px 18px 30px}
-.id-card-gold-coin{width:118px;height:118px;flex:0 0 118px;border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(circle at 30% 23%,#fff8cf 0,#f7df83 13%,#e9b93e 30%,#bd8217 54%,#85540b 73%,#f6d96b 88%,#a66d0b 100%);border:6px ridge #f8df83;box-shadow:0 0 0 2px #80520b,0 5px 14px #0009,inset 0 0 0 3px #fff0a8,inset 0 0 12px 5px #85570b;color:#5b3900;text-align:center}
-.id-card-gold-coin:before{content:"";position:absolute;inset:7px;border:2px solid #ffeaa0;border-radius:50%;box-shadow:inset 0 0 0 2px #a87517,0 0 0 1px #8d5d0a}
-.id-card-gold-coin:after{content:"";position:absolute;inset:13px;border:1px dotted #fff1b4;border-radius:50%}
-.id-card-gold-coin strong{position:relative;z-index:1;font-family:Georgia,serif;font-size:43px;font-weight:1000;line-height:1;letter-spacing:1px;color:#704600;text-shadow:1px 2px 0 #fff0a8,-1px -1px 0 #9b6b0b,2px 3px 3px #4b3008}
+.id-card-gold-locket{width:126px;height:112px;flex:0 0 126px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 7px #0008)}
+.id-card-gold-locket svg{display:block;width:100%;height:100%;overflow:visible}
+.id-card-gold-locket text{font-family:Georgia,serif;font-size:38px;font-weight:900;letter-spacing:-1px;fill:#684006;stroke:#ffe99a;stroke-width:.8px;paint-order:stroke fill}
 .id-card-back-message strong{color:#ffe07b}
 .id-card-back-copy{font-size:11px;line-height:1.55;max-width:58%}
 .id-card-back-copy h3{font-size:15px;color:#ffe07b;margin:0 0 8px}
@@ -408,7 +407,19 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
   <div class="id-card-footer">നമ്മളൊന്ന് – WE ARE ONE</div>
  </div>
  <div id="memberCardBack" class="id-card-page id-card-back">
-  <div class="id-card-gold-coin" aria-label="VR1 gold coin emblem"><strong>VR1</strong></div>
+  <div class="id-card-gold-locket" role="img" aria-label="VR1 gold heart locket">
+   <svg viewBox="0 0 180 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+     <linearGradient id="vr1HeartGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8c9"/><stop offset=".22" stop-color="#f8df83"/><stop offset=".48" stop-color="#d99d25"/><stop offset=".72" stop-color="#a96d0a"/><stop offset="1" stop-color="#ffe99a"/></linearGradient>
+     <linearGradient id="vr1HeartInner" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#ffeaa0"/><stop offset=".5" stop-color="#dca52c"/><stop offset="1" stop-color="#b9780b"/></linearGradient>
+    </defs>
+    <path d="M90 147C78 137 14 91 14 48C14 20 48 7 70 25L90 43L110 25C132 7 166 20 166 48C166 91 102 137 90 147Z" fill="url(#vr1HeartGold)" stroke="#fff0a5" stroke-width="4"/>
+    <path d="M90 137C72 122 25 86 25 49C25 29 49 19 67 34L90 54L113 34C131 19 155 29 155 49C155 86 108 122 90 137Z" fill="url(#vr1HeartInner)" stroke="#8d5c0b" stroke-width="2.5"/>
+    <path d="M90 129C69 111 35 82 35 51C35 37 51 29 65 40L90 61L115 40C129 29 145 37 145 51C145 82 111 111 90 129Z" fill="none" stroke="#fff0a8" stroke-width="2" opacity=".9"/>
+    <path d="M38 43C43 29 58 27 69 35" fill="none" stroke="#fff9d8" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+    <text x="90" y="91" text-anchor="middle" dominant-baseline="middle">VR1</text>
+   </svg>
+  </div>
   <div class="id-card-back-message"><strong>MEMBERSHIP CARD</strong><br>സ്നേഹത്തിൽ ഒന്നായി, വിശ്വാസത്തിൽ ഉറച്ച്, ഐക്യത്തോടെ നമുക്ക് മുന്നേറാം.</div>
   <img id="memberQr" class="id-card-qr" alt="Member QR Code">
   <div class="id-card-back-brand">നമ്മളൊന്ന് – WE ARE ONE</div>
