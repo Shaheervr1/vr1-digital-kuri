@@ -359,7 +359,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label>Winner Member</label><select id="winnerMember"></select>
 <label>Winner Month</label><input id="winnerMonth" type="month">
 <label>Winner Announcement</label><textarea id="winnerNote"></textarea>
-<label>Winner Photo URL (optional)</label><input id="winnerPhoto" type="url">
+<label>Winner Photo URL (optional)</label><input id="winnerPhoto" type="url"><button type="button" class="secondary" onclick="removeWinnerPhoto()">Remove Winner Photo</button>
 <button onclick="saveWinner()">Publish Winner</button>
 <div id="winnerStatus" class="status"></div>
 </div>
@@ -370,7 +370,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <div class="sectionBody">
 <label>Select Member</label><select id="qrMember" onchange="generateMemberCard()"></select>
 <label>Member Photo (upload and save to this member)</label><input id="memberCardPhoto" type="file" accept="image/*" onchange="previewMemberCardPhoto(event)">
-<button class="secondary" type="button" onclick="saveMemberCardPhoto()">Save Member Photo</button>
+<button class="secondary" type="button" onclick="saveMemberCardPhoto()">Save Member Photo</button><button class="danger" type="button" onclick="removeMemberCardPhoto()">Remove Saved Member Photo</button>
 <div id="memberPhotoStatus" class="status">Select a member to create their card.</div>
 <div id="memberCardPreview" class="id-card-preview">
  <div id="memberCardFront" class="id-card-page id-card-front">
@@ -404,7 +404,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  <div><label>Language</label><select id="wishLanguage" onchange="suggestWish()"><option value="both">മലയാളം + English</option><option value="ml">മലയാളം</option><option value="en">English</option></select></div>
  <div><label>Person / Child Name</label><input id="wishPerson" placeholder="Name" oninput="renderWish()"></div>
 </div>
-<label>Photo (optional)</label><input id="wishPhoto" type="file" accept="image/*" onchange="loadWishPhoto(event)">
+<label>Photo (optional)</label><input id="wishPhoto" type="file" accept="image/*" onchange="loadWishPhoto(event)"><button type="button" class="secondary" onclick="removeWishPhoto()">Remove Selected Photo</button>
 <label>Greeting Heading (editable)</label><input id="wishHeadline" oninput="renderWish()">
 <label>Greeting Message (editable)</label><textarea id="wishMessage" rows="4" oninput="renderWish()"></textarea>
 <label>From / Sender</label><input id="wishFrom" value="നമ്മളൊന്ന് – WE ARE ONE" oninput="renderWish()">
@@ -464,7 +464,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <img id="sQrPreview" class="preview hidden" alt="Payment QR Preview">
 <label><input type="checkbox" id="sShowPayment" style="width:auto"> Show Payment Details Publicly</label>
 <button onclick="savePaymentSettings()">Save Payment Settings</button>
-<button class="secondary" onclick="clearPaymentQR()">Clear QR Selection</button>
+<button class="secondary" onclick="clearPaymentQR()">Clear QR Selection</button><button class="danger" type="button" onclick="removeSavedPaymentQR()">Remove Saved QR Code</button>
 <div id="paymentSettingsStatus" class="status"></div>
 </div>
 </details>
@@ -906,20 +906,25 @@ async function shareReceiptPDF(){
  const subheading=pdfPage.querySelector('h3');
  if(subheading){subheading.style.color='#174c30';subheading.style.textAlign='center';}
  const holder=document.createElement('div');
- holder.style.cssText='position:fixed;left:0;top:0;width:700px;opacity:1;pointer-events:none;z-index:2147483647;background:#fff;';
+ holder.setAttribute('aria-hidden','true');
+ holder.style.cssText='position:fixed;left:0;top:0;width:794px;min-height:1123px;overflow:visible;opacity:1;pointer-events:none;z-index:2147483647;background:#ffffff;';
+ pdfPage.style.width='730px';pdfPage.style.minHeight='auto';pdfPage.style.boxSizing='border-box';
  holder.appendChild(pdfPage);document.body.appendChild(holder);
  button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';
  shareButton.classList.add('hidden');preparedReceiptFile=null;
  try{
-  const blob=await html2pdf().set({
-   margin:[12,12,12,12],
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const worker=html2pdf().set({
+   margin:[10,10,10,10],
    filename:fileName,
    image:{type:'jpeg',quality:0.98},
-   html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:900},
-   jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
-   pagebreak:{mode:['css','legacy']}
-  }).from(pdfPage).outputPdf('blob');
-  if(!blob||blob.size<1000)throw new Error('PDF സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.');
+   html2canvas:{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:794,scrollX:0,scrollY:0},
+   jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
+   pagebreak:{mode:['avoid-all','css']}
+  }).from(pdfPage).toPdf();
+  const pdf=await worker.get('pdf');
+  const blob=pdf.output('blob');
+  if(!blob||blob.size<1000)throw new Error('PDF ശൂന്യമാണ്. വീണ്ടും ശ്രമിക്കുക.');
   preparedReceiptFile=new File([blob],fileName,{type:'application/pdf'});
   shareButton.classList.remove('hidden');
   msg('receiptShareStatus','PDF തയ്യാറായി. ഇനി Share PDF / WhatsApp അമർത്തുക.','success');
@@ -999,6 +1004,22 @@ async function saveWinner(){
  }catch(e){msg('winnerStatus','Winner save failed: '+e.message,'error');}
 }
 
+async function removeWinnerPhoto(){
+ try{
+  requireAdmin();
+  const month=$('winnerMonth').value,photo=$('winnerPhoto').value.trim();
+  if(!month||!photo)throw new Error('Winner Month, Photo URL എന്നിവ നൽകുക.');
+  if(!confirm('Winner Photo URL പ്രസിദ്ധീകരണത്തിൽ നിന്ന് Remove ചെയ്യണോ?'))return;
+  const snap=await winnersRef().where('month','==',month).get();
+  const batch=db.batch();
+  snap.forEach(doc=>batch.update(doc.ref,{photoUrl:firebase.firestore.FieldValue.delete()}));
+  await batch.commit();
+  await db.collection('public_kuris').doc(selectedKuri).set({winnerPhotoUrl:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  $('winnerPhoto').value='';
+  msg('winnerStatus','Winner photo removed.','success');await loadPublic();
+ }catch(e){msg('winnerStatus','Winner photo remove failed: '+e.message,'error');}
+}
+
 /* Special Day Wishes Creator – bilingual templates and isolated one-page PDF */
 const wishTemplates={
  birthday:{en:'HAPPY BIRTHDAY',ml:'ഹൃദയം നിറഞ്ഞ ജന്മദിനാശംസകൾ',enMsg:'Wishing you a wonderful year filled with happiness, good health, success and beautiful memories!',mlMsg:'സന്തോഷവും ആരോഗ്യവും വിജയവും മനോഹരമായ ഓർമ്മകളും നിറഞ്ഞ ഒരു വർഷം ആശംസിക്കുന്നു!'},
@@ -1058,6 +1079,13 @@ function loadWishPhoto(event){
  if(wishPhotoUrl)URL.revokeObjectURL(wishPhotoUrl);
  wishPhotoUrl=URL.createObjectURL(file);
  $('wishPreviewPhoto').src=wishPhotoUrl;$('wishPreviewPhoto').classList.remove('hidden');
+ renderWish();
+}
+function removeWishPhoto(){
+ if(wishPhotoUrl){URL.revokeObjectURL(wishPhotoUrl);wishPhotoUrl='';}
+ $('wishPhoto').value='';
+ $('wishPreviewPhoto').removeAttribute('src');
+ $('wishPreviewPhoto').classList.add('hidden');
  renderWish();
 }
 function renderWish(){
@@ -1137,6 +1165,20 @@ async function saveMemberCardPhoto(){
   await refreshAll();
   $('qrMember').value=id;generateMemberCard();
  }catch(e){msg('memberPhotoStatus','Photo save failed: '+e.message,'error');}
+}
+async function removeMemberCardPhoto(){
+ try{
+  requireAdmin();
+  const id=$('qrMember').value;
+  if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
+  const m=members.find(x=>x.id===id);
+  if(!m||!m.photoUrl)throw new Error('ഈ അംഗത്തിന് Saved Photo ഇല്ല.');
+  if(!confirm('ഈ Member Photo സ്ഥിരമായി Remove ചെയ്യണോ?'))return;
+  try{await storage.refFromURL(m.photoUrl).delete();}catch(e){if(e.code!=='storage/object-not-found')throw e;}
+  await membersRef().doc(id).update({photoUrl:firebase.firestore.FieldValue.delete(),photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  msg('memberPhotoStatus','Member photo removed successfully.','success');
+  await refreshAll();$('qrMember').value=id;generateMemberCard();
+ }catch(e){msg('memberPhotoStatus','Photo remove failed: '+e.message,'error');}
 }
 async function printMemberCard(){
  if(!$('qrMember').value){alert('Member തിരഞ്ഞെടുക്കുക.');return;}
@@ -1256,7 +1298,25 @@ $('sQrUpload').addEventListener('change',()=>{
  if(!f.type.startsWith('image/')){msg('paymentSettingsStatus','Image file മാത്രം തിരഞ്ഞെടുക്കുക.','error');$('sQrUpload').value='';return;}
  $('sQrPreview').src=URL.createObjectURL(f);$('sQrPreview').classList.remove('hidden');
 });
-function clearPaymentQR(){$('sQrUpload').value='';$('sQrPreview').removeAttribute('src');$('sQrPreview').classList.add('hidden');}
+function clearPaymentQR(){
+ $('sQrUpload').value='';
+ $('sQrPreview').removeAttribute('src');
+ $('sQrPreview').classList.add('hidden');
+}
+async function removeSavedPaymentQR(){
+ try{
+  requireAdmin();
+  if(!confirm('Saved Payment QR Code സ്ഥിരമായി Remove ചെയ്യണോ?'))return;
+  const ref=settingsRef().doc('payment'),snap=await ref.get(),p=snap.exists?(snap.data()||{}):{};
+  if(!p.qrUrl)throw new Error('Saved QR Code ലഭ്യമല്ല.');
+  try{await storage.refFromURL(p.qrUrl).delete();}catch(e){if(e.code!=='storage/object-not-found')throw e;}
+  await ref.set({qrUrl:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment')
+   .set({qrUrl:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  clearPaymentQR();
+  msg('paymentSettingsStatus','Saved Payment QR Code removed.','success');await loadPublic();
+ }catch(e){msg('paymentSettingsStatus','QR remove failed: '+e.message,'error');}
+}
 async function savePaymentSettings(){
  try{
   requireAdmin();
