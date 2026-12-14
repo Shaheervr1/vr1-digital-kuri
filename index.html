@@ -71,6 +71,10 @@ body *{visibility:hidden}
 .wish-card-from{margin-top:8px;font-size:15px;color:#f4dfa0}
 .wish-card-brand{font-size:12px;letter-spacing:1.2px;color:#e9ce79}
 .id-card-preview{display:grid;gap:14px;justify-items:start;margin:14px 0}
+.member-card-actions{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:12px 0}
+button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
+#memberCardShareStatus{min-height:24px}
+#memberCardPreview .id-card-page{break-inside:avoid}
 .id-card-page{width:min(100%,360px);aspect-ratio:1.586/1;position:relative;overflow:hidden;border:2px solid #d3aa37;border-radius:15px;background:linear-gradient(135deg,#0a5835,#031c11 70%);color:#fff8dd;padding:13px;box-shadow:0 7px 18px #0005}
 .id-card-front{display:grid;grid-template-columns:90px 1fr;grid-template-rows:auto 1fr;gap:8px 12px}
 .id-card-brand{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c9a13a;padding-bottom:5px;font-weight:900;color:#ffe07b;font-size:12px}
@@ -370,7 +374,11 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <div class="sectionBody">
 <label>Select Member</label><select id="qrMember" onchange="generateMemberCard()"></select>
 <label>Member Photo (upload and save to this member)</label><input id="memberCardPhoto" type="file" accept="image/*" onchange="previewMemberCardPhoto(event)">
-<button class="secondary" type="button" onclick="saveMemberCardPhoto()">Save Member Photo</button>
+<div class="row">
+ <button class="secondary" type="button" onclick="saveMemberCardPhoto()">Save Member Photo</button>
+ <button class="danger" type="button" onclick="removeMemberCardPhoto()">🗑️ Remove Saved Photo</button>
+ <button class="secondary" type="button" onclick="clearMemberPhotoSelection()">Clear Selected File</button>
+</div>
 <div id="memberPhotoStatus" class="status">Select a member to create their card.</div>
 <div id="memberCardPreview" class="id-card-preview">
  <div id="memberCardFront" class="id-card-page id-card-front">
@@ -385,9 +393,12 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
   <div class="id-card-back-brand">VR1 DIGITAL KURI • PREMIUM GREEN & GOLD</div>
  </div>
 </div>
-<button onclick="printMemberCard()">Print Front + Back / Save PDF</button>
-<button class="secondary" onclick="printMemberCard()">Digital Wallet Card PDF</button>
-<p class="notice">PDF രണ്ട് പേജായിരിക്കും: ആദ്യ പേജ് Front, രണ്ടാം പേജ് Back. കാർഡ് wallet / ID-card വലുപ്പത്തിൽ തന്നെ വരും.</p>
+<div class="row member-card-actions">
+ <button type="button" onclick="shareMemberCardImages()">🖼️ Share Front + Back Images / WhatsApp</button>
+ <button class="secondary" type="button" onclick="createAndShareMemberCardPDF()">📄 Create & Share PDF / WhatsApp</button>
+</div>
+<div id="memberCardShareStatus" class="status" aria-live="polite">രണ്ട് കാർഡുകളും ചിത്രമായോ, ഒറ്റ PDF ആയോ WhatsApp-ൽ ഷെയർ ചെയ്യാം.</div>
+<p class="notice">PDF-ൽ Front, Back എന്നിങ്ങനെ രണ്ട് wallet-size പേജുകൾ മാത്രം ഉണ്ടായിരിക്കും.</p>
 </div>
 </details>
 
@@ -1123,24 +1134,129 @@ function previewMemberCardPhoto(event){
  $('memberCardPhotoPreview').src=memberPhotoPreviewUrl;
  $('memberCardPhotoPreview').classList.remove('hidden');
 }
+function clearMemberPhotoSelection(){
+ const input=$('memberCardPhoto');if(input)input.value='';
+ if(memberPhotoPreviewUrl){URL.revokeObjectURL(memberPhotoPreviewUrl);memberPhotoPreviewUrl='';}
+ generateMemberCard();
+ msg('memberPhotoStatus','തിരഞ്ഞെടുത്ത ഫോട്ടോ ക്ലിയർ ചെയ്തു.','status');
+}
 async function saveMemberCardPhoto(){
  try{
   requireAdmin();
   const id=$('qrMember').value,file=$('memberCardPhoto').files[0];
   if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
   if(!file)throw new Error('Member Photo തിരഞ്ഞെടുക്കുക.');
+  const oldMember=members.find(x=>x.id===id);
   const ref=storage.ref('member-photos/'+selectedKuri+'/'+id+'/profile-'+Date.now()+'.'+(file.name.split('.').pop()||'jpg'));
   const uploaded=await ref.put(file);
   const photoUrl=await uploaded.ref.getDownloadURL();
   await membersRef().doc(id).update({photoUrl,photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  msg('memberPhotoStatus','Member photo saved successfully.','success');
+  if(oldMember&&oldMember.photoUrl){
+   try{await storage.refFromURL(oldMember.photoUrl).delete();}catch(cleanupError){console.warn('Previous member photo cleanup:',cleanupError);}
+  }
+  if(memberPhotoPreviewUrl){URL.revokeObjectURL(memberPhotoPreviewUrl);memberPhotoPreviewUrl='';}
+  $('memberCardPhoto').value='';
   await refreshAll();
   $('qrMember').value=id;generateMemberCard();
+  msg('memberPhotoStatus','Member photo saved. Previous uploaded photo cleanup attempted.','success');
  }catch(e){msg('memberPhotoStatus','Photo save failed: '+e.message,'error');}
+}
+async function removeMemberCardPhoto(){
+ try{
+  requireAdmin();
+  const id=$('qrMember').value,m=members.find(x=>x.id===id);
+  if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
+  if(!m||!m.photoUrl)throw new Error('ഈ അംഗത്തിന് Saved Photo ഇല്ല.');
+  if(!confirm('ഈ അംഗത്തിന്റെ Saved Photo സ്ഥിരമായി നീക്കം ചെയ്യണോ?'))return;
+  try{await storage.refFromURL(m.photoUrl).delete();}catch(storageError){
+   if(storageError.code!=='storage/object-not-found')throw storageError;
+  }
+  await membersRef().doc(id).update({photoUrl:firebase.firestore.FieldValue.delete(),photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await refreshAll();$('qrMember').value=id;generateMemberCard();
+  msg('memberPhotoStatus','Saved member photo removed.','success');
+ }catch(e){msg('memberPhotoStatus','Photo removal failed: '+e.message,'error');}
+}
+async function memberCardCanvases(){
+ const front=$('memberCardFront'),back=$('memberCardBack');
+ if(!front||!back)throw new Error('Card preview ലഭ്യമല്ല.');
+ await Promise.all([front,back].map(el=>Promise.all([...el.querySelectorAll('img')].map(img=>{
+  if(img.complete&&img.naturalWidth>0)return Promise.resolve();
+  if(typeof img.decode==='function')return img.decode().catch(()=>{});
+  return new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});});
+ }))));
+ if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+ const opts={scale:3,useCORS:true,allowTaint:false,backgroundColor:null,logging:false};
+ const [frontCanvas,backCanvas]=await Promise.all([html2canvas(front,opts),html2canvas(back,opts)]);
+ return {frontCanvas,backCanvas};
+}
+function canvasToFile(canvas,name){
+ return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
+  if(!blob){reject(new Error('Card image തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.'));return;}
+  resolve(new File([blob],name,{type:'image/png'}));
+ },'image/png'));
+}
+function downloadMemberCardFiles(files){
+ files.forEach(file=>{
+  const url=URL.createObjectURL(file),a=document.createElement('a');
+  a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+ });
+}
+async function shareMemberCardImages(){
+ try{
+  requireAdmin();
+  const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
+  const {frontCanvas,backCanvas}=await memberCardCanvases();
+  const files=await Promise.all([
+   canvasToFile(frontCanvas,'VR1-'+id+'-Front.png'),
+   canvasToFile(backCanvas,'VR1-'+id+'-Back.png')
+  ]);
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files})){
+   await navigator.share({files,title:'VR1 Digital Kuri Membership Card',text:'Front and Back Membership Card'});
+   msg('memberCardShareStatus','Share തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കുക.','success');
+  }else{
+   downloadMemberCardFiles(files);
+   msg('memberCardShareStatus','Front, Back ചിത്രങ്ങൾ ഡൗൺലോഡ് ചെയ്തു. Photos-ൽ നിന്ന് WhatsApp-ൽ ഷെയർ ചെയ്യാം.','success');
+  }
+ }catch(e){
+  if(e&&e.name==='AbortError')return;
+  msg('memberCardShareStatus','Image share failed: '+e.message,'error');
+ }
+}
+async function createAndShareMemberCardPDF(){
+ try{
+  requireAdmin();
+  const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
+  const {frontCanvas,backCanvas}=await memberCardCanvases();
+  const pdf=await html2pdf().set({
+   margin:0,filename:'VR1-'+id+'-Membership-Card.pdf',
+   image:{type:'jpeg',quality:0.98},
+   html2canvas:{scale:2,useCORS:true,backgroundColor:null,logging:false},
+   jsPDF:{unit:'mm',format:[85.6,54],orientation:'landscape'},
+   pagebreak:{mode:[]}
+  }).from($('memberCardFront')).toPdf().get('pdf');
+  pdf.addPage([85.6,54],'landscape');
+  pdf.addImage(backCanvas.toDataURL('image/jpeg',0.98),'JPEG',0,0,85.6,54);
+  const blob=pdf.output('blob');
+  if(!blob||blob.size<1000)throw new Error('PDF സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല.');
+  const file=new File([blob],'VR1-'+id+'-Membership-Card.pdf',{type:'application/pdf'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'VR1 Digital Kuri Membership Card',text:'Front + Back Membership Card PDF'});
+   msg('memberCardShareStatus','PDF Share തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കുക.','success');
+  }else{
+   const url=URL.createObjectURL(file),a=document.createElement('a');
+   a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+   msg('memberCardShareStatus','രണ്ട് wallet-size പേജുകളുള്ള PDF ഡൗൺലോഡ് ചെയ്തു.','success');
+  }
+ }catch(e){
+  if(e&&e.name==='AbortError')return;
+  msg('memberCardShareStatus','PDF creation/share failed: '+e.message,'error');
+ }
 }
 async function printMemberCard(){
  if(!$('qrMember').value){alert('Member തിരഞ്ഞെടുക്കുക.');return;}
- if(!$('memberCardPhotoPreview').src){if(!confirm('ഈ അംഗത്തിന് Photo ചേർത്തിട്ടില്ല. Photo ഇല്ലാതെ Card PDF സൃഷ്ടിക്കണോ?'))return;}
+ if(!$('memberCardPhotoPreview').src){if(!confirm('ഈ അംഗത്തിന് Photo ചേർത്തിട്ടില്ല. Photo ഇല്ലാതെ Card print ചെയ്യണോ?'))return;}
  await printIsolatedArea($('memberCardPreview').innerHTML,'print-member');
 }
 
