@@ -403,9 +403,11 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
   <div class="id-card-footer">നമ്മളൊന്ന് – WE ARE ONE</div>
  </div>
  <div id="memberCardBack" class="id-card-page id-card-back">
-  <div class="id-card-back-copy"><h3>MEMBERSHIP CARD</h3><p>This card identifies the holder as a member of VR1 Digital Kuri.</p><p>Keep this card safe and present the QR code when required.</p><b>നമ്മളൊന്ന് – WE ARE ONE</b></div>
+  <img class="id-card-back-logo" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="VR1 Official Logo">
+  <div class="id-card-back-vr1">VR1</div>
+  <div class="id-card-back-message"><strong>MEMBERSHIP CARD</strong><br>സ്നേഹവും ഐക്യവും വിശ്വാസവും ചേർന്ന നമ്മുടെ കൂട്ടായ്മയ്ക്ക് ഹൃദയം നിറഞ്ഞ സ്വാഗതം.</div>
   <img id="memberQr" class="id-card-qr" alt="Member QR Code">
-  <div class="id-card-back-brand">VR1 DIGITAL KURI • PREMIUM GREEN & GOLD</div>
+  <div class="id-card-back-brand">നമ്മളൊന്ന് – WE ARE ONE</div>
  </div>
 </div>
 <div class="row member-card-actions">
@@ -1273,15 +1275,12 @@ async function createAndShareMemberCardPDF(){
   requireAdmin();
   const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
   const {frontCanvas,backCanvas}=await memberCardCanvases();
-  const pdf=await html2pdf().set({
-   margin:0,filename:'VR1-'+id+'-Membership-Card.pdf',
-   image:{type:'jpeg',quality:0.98},
-   html2canvas:{scale:2,useCORS:true,backgroundColor:null,logging:false},
-   jsPDF:{unit:'mm',format:[85.6,54],orientation:'landscape'},
-   pagebreak:{mode:[]}
-  }).from($('memberCardFront')).toPdf().get('pdf');
+  const JsPDF=window.jspdf&&window.jspdf.jsPDF;
+  if(!JsPDF)throw new Error('PDF engine load ആയിട്ടില്ല. പേജ് refresh ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.');
+  const pdf=new JsPDF({unit:'mm',format:[85.6,54],orientation:'landscape',compress:true});
+  pdf.addImage(frontCanvas.toDataURL('image/jpeg',0.98),'JPEG',0,0,85.6,54,undefined,'FAST');
   pdf.addPage([85.6,54],'landscape');
-  pdf.addImage(backCanvas.toDataURL('image/jpeg',0.98),'JPEG',0,0,85.6,54);
+  pdf.addImage(backCanvas.toDataURL('image/jpeg',0.98),'JPEG',0,0,85.6,54,undefined,'FAST');
   const blob=pdf.output('blob');
   if(!blob||blob.size<1000)throw new Error('PDF സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല.');
   const file=new File([blob],'VR1-'+id+'-Membership-Card.pdf',{type:'application/pdf'});
