@@ -74,11 +74,12 @@ body *{visibility:hidden}
 .member-card-actions{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:12px 0}
 button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
 #memberCardShareStatus{min-height:24px}
-#memberCardPreview .id-card-page{break-inside:avoid}
-.id-card-page{width:min(100%,520px);aspect-ratio:1.586/1;position:relative;overflow:hidden;border:2px solid #d3aa37;border-radius:15px;background:linear-gradient(135deg,#0a5835,#031c11 70%);color:#fff8dd;padding:18px;box-shadow:0 7px 18px #0005}
-.id-card-front{display:grid;grid-template-columns:90px 1fr;grid-template-rows:auto 1fr;gap:8px 12px}
-.id-card-brand{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #c9a13a;padding-bottom:5px;font-weight:900;color:#ffe07b;font-size:12px}
-.id-card-brand img{width:104px;height:48px;object-fit:contain;filter:drop-shadow(0 1px 2px #0009)}
+#memberCardPreview .id-card-page{width:min(100%,520px);aspect-ratio:1.586/1;position:relative;overflow:hidden;border:2px solid #d3aa37;border-radius:15px;background:linear-gradient(135deg,#0a5835,#031c11 70%);color:#fff8dd;padding:16px;box-shadow:0 7px 18px #0005}
+.id-card-front{display:grid;grid-template-columns:104px minmax(0,1fr) 82px;grid-template-rows:auto 1fr;gap:8px 12px;align-items:center}
+.id-card-brand{grid-column:1/-1;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #c9a13a;padding-bottom:6px;font-weight:900;color:#ffe07b;font-size:17px;letter-spacing:1px}
+.id-card-brand img{display:none}
+.id-card-identity{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0}
+.id-card-official-logo{width:72px;height:56px;object-fit:contain;filter:drop-shadow(0 1px 2px #0009)}
 .id-card-photo-wrap{width:82px;height:98px;position:relative;align-self:center;display:grid;place-items:center}
 .id-card-photo{display:block;width:82px;height:98px;object-fit:cover;border:2px solid #e6c04d;border-radius:8px;background:#eee}
 .id-card-photo-placeholder{position:absolute;inset:0;display:grid;place-items:center;border:2px dashed #c9a13a;border-radius:8px;color:#e9d28e;font-size:10px;letter-spacing:1px}
@@ -88,21 +89,16 @@ button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
 .photo-icon-button{width:38px;height:38px;min-width:38px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;background:#7b241c;color:#fff;border:1px solid var(--gold)}
 .member-photo-actions{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
 .member-photo-actions button{flex:1 1 180px}
-.id-card-info h3{overflow-wrap:normal;word-break:normal;hyphens:none}
 .id-card-info{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:5px}
 .id-card-info h3{margin:0;color:#ffe07b;font-size:15px;overflow-wrap:anywhere}
 .id-card-info p{margin:0;font-size:11px;overflow-wrap:anywhere}
 .id-card-id{font-weight:900;letter-spacing:.5px;color:#fff}
-.id-card-footer{position:absolute;left:12px;right:12px;bottom:8px;text-align:center;font-size:9px;color:#e9d28e;letter-spacing:.6px}
-.id-card-back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;padding:12px 18px 30px}
-.id-card-gold-locket{width:144px;height:128px;flex:0 0 144px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 5px 7px #0008)}
-.id-card-gold-locket svg{display:block;width:100%;height:100%;overflow:visible}
-.id-card-gold-locket text{font-family:Georgia,serif;font-size:49px;font-weight:900;letter-spacing:-1px;fill:url(#vr1LetterGold);stroke:#fff0a5;stroke-width:1.2px;paint-order:stroke fill;filter:drop-shadow(1px 2px 1px #704300)}
-.id-card-back-message strong{color:#ffe07b}
-.id-card-back-copy{font-size:11px;line-height:1.55;max-width:58%}
-.id-card-back-copy h3{font-size:15px;color:#ffe07b;margin:0 0 8px}
-.id-card-qr{width:94px;height:94px;object-fit:contain;background:white;padding:5px;border-radius:5px}
-.id-card-back-brand{position:absolute;bottom:8px;left:12px;right:12px;text-align:center;font-size:9px;color:#e9d28e;letter-spacing:.7px}
+.id-card-front .id-card-qr{width:78px;height:78px;align-self:center;justify-self:center}
+.id-card-back{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:14px 18px}
+.id-card-back-title{color:#ffe07b;font-size:20px;font-weight:900;letter-spacing:.4px}
+.id-card-unity-mark{width:220px;height:140px;max-width:72%;display:block}
+.id-card-unity-mark .gold{fill:#e9bd48;stroke:#ffe9a0;stroke-width:2;stroke-linejoin:round}
+.id-card-back-brand{position:absolute;bottom:10px;left:12px;right:12px;text-align:center;font-size:11px;color:#e9d28e;letter-spacing:1px}
 @media print{
  body{background:#fff!important;color:#111!important}
  body *{visibility:hidden!important}
@@ -398,32 +394,29 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <div id="memberPhotoStatus" class="status">Select a member to create their card.</div>
 <div id="memberCardPreview" class="id-card-preview">
  <div id="memberCardFront" class="id-card-page id-card-front">
-  <div class="id-card-brand"><img src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="VR1 Logo"><span>VR1 DIGITAL KURI</span></div>
-  <div class="id-card-photo-wrap">
-  <img id="memberCardPhotoPreview" class="id-card-photo hidden" alt="Member photo" onerror="memberCardPhotoLoadError()">
-  <span id="memberCardPhotoPlaceholder" class="id-card-photo-placeholder">PHOTO</span>
- </div>
+  <div class="id-card-brand">VR1 DIGITAL KURI</div>
+  <div class="id-card-identity">
+   <img class="id-card-official-logo" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="Official VR1 Logo">
+   <div class="id-card-photo-wrap">
+    <img id="memberCardPhotoPreview" class="id-card-photo hidden" alt="Member photo" onerror="memberCardPhotoLoadError()">
+    <span id="memberCardPhotoPlaceholder" class="id-card-photo-placeholder">PHOTO</span>
+   </div>
+  </div>
   <div class="id-card-info"><h3 id="qrMemberName">MEMBER NAME</h3><p class="id-card-id" id="qrMemberId">VR1 MEMBER ID</p><p id="memberCardKuri">Kuri Member</p><p>Member • Active</p></div>
-  <div class="id-card-footer">നമ്മളൊന്ന് – WE ARE ONE</div>
+  <img id="memberQr" class="id-card-qr" alt="Member QR Code">
  </div>
  <div id="memberCardBack" class="id-card-page id-card-back">
-  <div class="id-card-gold-locket" role="img" aria-label="VR1 gold heart locket">
-   <svg viewBox="0 0 180 160" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs>
-     <linearGradient id="vr1HeartGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff8c9"/><stop offset=".22" stop-color="#f8df83"/><stop offset=".48" stop-color="#d99d25"/><stop offset=".72" stop-color="#a96d0a"/><stop offset="1" stop-color="#ffe99a"/></linearGradient>
-     <linearGradient id="vr1HeartInner" x1="0" y1="0" x2=".9" y2="1"><stop offset="0" stop-color="#ffeaa0"/><stop offset=".5" stop-color="#dca52c"/><stop offset="1" stop-color="#b9780b"/></linearGradient>
-     <linearGradient id="vr1LetterGold" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff8cf"/><stop offset=".22" stop-color="#f5d66e"/><stop offset=".48" stop-color="#bd8217"/><stop offset=".72" stop-color="#8a5709"/><stop offset="1" stop-color="#ffe99a"/></linearGradient>
-    </defs>
-    <path d="M90 147C78 137 14 91 14 48C14 20 48 7 70 25L90 43L110 25C132 7 166 20 166 48C166 91 102 137 90 147Z" fill="url(#vr1HeartGold)" stroke="#fff0a5" stroke-width="4"/>
-    <path d="M90 137C72 122 25 86 25 49C25 29 49 19 67 34L90 54L113 34C131 19 155 29 155 49C155 86 108 122 90 137Z" fill="url(#vr1HeartInner)" stroke="#8d5c0b" stroke-width="2.5"/>
-    <path d="M90 129C69 111 35 82 35 51C35 37 51 29 65 40L90 61L115 40C129 29 145 37 145 51C145 82 111 111 90 129Z" fill="none" stroke="#fff0a8" stroke-width="2" opacity=".9"/>
-    <path d="M38 43C43 29 58 27 69 35" fill="none" stroke="#fff9d8" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-    <text x="90" y="91" text-anchor="middle" dominant-baseline="middle">VR1</text>
-   </svg>
-  </div>
-  <div class="id-card-back-message"><strong>MEMBERSHIP CARD</strong><br>സ്നേഹത്തിൽ ഒന്നായി, വിശ്വാസത്തിൽ ഉറച്ച്, ഐക്യത്തോടെ നമുക്ക് മുന്നേറാം.</div>
-  <img id="memberQr" class="id-card-qr" alt="Member QR Code">
-  <div class="id-card-back-brand">നമ്മളൊന്ന് – WE ARE ONE</div>
+  <div class="id-card-back-title">നമ്മളൊന്ന് കുടുംബം</div>
+  <svg class="id-card-unity-mark" viewBox="0 0 320 190" role="img" aria-label="Unity hands supporting a family">
+   <g class="gold">
+    <circle cx="160" cy="43" r="19"/><circle cx="112" cy="61" r="14"/><circle cx="208" cy="61" r="14"/>
+    <path d="M126 100Q126 68 160 68Q194 68 194 100V112H126Z"/>
+    <path d="M82 108Q82 84 112 84Q142 84 142 108V119H82Z"/>
+    <path d="M178 108Q178 84 208 84Q238 84 238 108V119H178Z"/>
+    <path d="M25 125Q62 92 102 122L145 150Q160 160 175 150L218 122Q258 92 295 125L270 151Q245 137 220 159L181 181Q160 193 139 181L100 159Q75 137 50 151Z"/>
+   </g>
+  </svg>
+  <div class="id-card-back-brand">WE ARE ONE</div>
  </div>
 </div>
 <div class="row member-card-actions">
