@@ -766,6 +766,12 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 @media print{
  #printArea.print-member .organizer-signature-block .organizer-issue-date{font-size:8pt!important}
 }
+
+.member-detail-edit-row{display:flex;align-items:stretch;gap:7px;width:100%;margin:0 0 9px}
+.member-detail-edit-row>input,.member-detail-edit-row>textarea{flex:1;min-width:0;margin:0}
+.member-detail-edit-row .field-clear-btn{flex:0 0 42px;width:42px;min-width:42px;padding:0;margin:0;border:1px solid #e6c65b;border-radius:9px;background:#7d241e;color:#fff;font-size:23px;font-weight:800;line-height:1}
+.member-detail-action-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.member-detail-action-row>button{flex:1 1 180px}
 </style>
 </head>
 <body>
@@ -980,14 +986,14 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <div class="member-id-editor">
  <h3>Member ID Details / മെമ്പർ വിവരങ്ങൾ</h3>
  <p class="notice">മുകളിൽ വിവരങ്ങൾ നൽകുക. താഴെയുള്ള ID Card സ്വയം പുതുക്കും. ആവശ്യമില്ലാത്ത ഫീൽഡുകൾ ഒഴിച്ചിടാം.</p>
- <label>Member Name</label><input id="cardEditName" oninput="previewMemberCardEdits()" placeholder="Member name">
- <label>Date of Birth</label><input id="cardEditDob" type="date" oninput="previewMemberCardEdits()">
- <label>Mobile Number</label><input id="cardEditPhone" type="tel" oninput="previewMemberCardEdits()" placeholder="Mobile number">
- <label>Gmail Address</label><input id="cardEditEmail" type="email" oninput="previewMemberCardEdits()" placeholder="example@gmail.com">
- <label>Full Address</label><textarea id="cardEditAddress" oninput="previewMemberCardEdits()" placeholder="Full address"></textarea>
- <label>Place</label><input id="cardEditPlace" oninput="previewMemberCardEdits()" placeholder="Place / Town">
- <label>Issue Date (Signature Date)</label><input id="cardEditIssueDate" type="date" oninput="previewMemberCardEdits()">
- <button type="button" onclick="saveMemberCardDetails()">Save / Update Member Details</button>
+ <label>Member Name</label><div class="member-detail-edit-row"><input id="cardEditName" oninput="previewMemberCardEdits()" placeholder="Member name"><button type="button" class="field-clear-btn" onclick="clearMemberCardField('cardEditName')" aria-label="Clear member name">×</button></div>
+ <label>Date of Birth</label><div class="member-detail-edit-row"><input id="cardEditDob" type="date" oninput="previewMemberCardEdits()"><button type="button" class="field-clear-btn" onclick="clearMemberCardField('cardEditDob')" aria-label="Clear date of birth">×</button></div>
+ <label>Mobile Number</label><div class="member-detail-edit-row"><input id="cardEditPhone" type="tel" oninput="previewMemberCardEdits()" placeholder="Mobile number"><button type="button" class="field-clear-btn" onclick="clearMemberCardField('cardEditPhone')" aria-label="Clear mobile number">×</button></div>
+ <label>Gmail Address</label><div class="member-detail-edit-row"><input id="cardEditEmail" type="email" oninput="previewMemberCardEdits()" placeholder="example@gmail.com"><button type="button" class="field-clear-btn" onclick="clearMemberCardField('cardEditEmail')" aria-label="Clear Gmail address">×</button></div>
+ <label>Full Address</label><div class="member-detail-edit-row"><textarea id="cardEditAddress" oninput="previewMemberCardEdits()" placeholder="Full address"></textarea><button type="button" class="field-clear-btn" onclick="clearMemberCardField('cardEditAddress')" aria-label="Clear address">×</button></div>
+ <label>Place</label><div class="member-detail-edit-row"><input id="cardEditPlace" oninput="previewMemberCardEdits()" placeholder="Place / Town"><button type="button" class="field-clear-btn" onclick="clearMemberCardField('cardEditPlace')" aria-label="Clear place">×</button></div>
+ <label>Issue Date</label><div class="member-detail-edit-row"><input id="cardEditIssueDate" type="date" oninput="previewMemberCardEdits()"><button type="button" class="field-clear-btn" onclick="clearMemberCardField('cardEditIssueDate')" aria-label="Clear issue date">×</button></div>
+ <div class="member-detail-action-row"><button type="button" onclick="saveMemberCardDetails()">Save / Update Member Details</button><button type="button" class="secondary" onclick="clearAllMemberCardDetails()">Clear All Details</button></div>
  <div id="memberCardEditStatus" class="status">Select a member to edit their ID details.</div>
 </div>
 <label>Member Photo (upload and save to this member)</label>
@@ -1862,6 +1868,18 @@ function loadMemberCardEditor(){
  $('cardEditIssueDate').value=values.issueDate||'2023-03-29';
  generateMemberCard();
  msg('memberCardEditStatus',m?'Member details loaded. Edit above; preview updates automatically.':'Select a member first.','status');
+}
+function clearMemberCardField(fieldId){
+ const el=$(fieldId);if(!el)return;
+ el.value='';
+ previewMemberCardEdits();
+ msg('memberCardEditStatus','Field cleared in the form. Press Save / Update to save the change.','status');
+}
+function clearAllMemberCardDetails(){
+ if(!confirm('ഈ മെമ്പറുടെ എല്ലാ വിവരങ്ങളും ഫോമിൽ നിന്ന് ഒഴിവാക്കണോ? Save അമർത്തിയാൽ മാത്രമേ സ്ഥിരമായി മാറൂ.'))return;
+ ['cardEditName','cardEditDob','cardEditPhone','cardEditEmail','cardEditAddress','cardEditPlace','cardEditIssueDate'].forEach(id=>{if($(id))$(id).value='';});
+ previewMemberCardEdits();
+ msg('memberCardEditStatus','All details cleared in the form. Press Save / Update to save the change.','status');
 }
 function previewMemberCardEdits(){
  const id=$('qrMember').value;if(!id)return;
