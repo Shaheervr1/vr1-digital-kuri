@@ -1662,34 +1662,53 @@ async function shareMemberCardImages(){
  }
 }
 async function createAndShareMemberCardPDF(){
+ let holder=null;
  try{
   requireAdmin();
   const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
+  if(typeof html2canvas!=='function')throw new Error('Card image engine load ആയിട്ടില്ല. പേജ് refresh ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.');
+  if(typeof html2pdf!=='function')throw new Error('PDF engine load ആയിട്ടില്ല. പേജ് refresh ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.');
   const {frontCanvas,backCanvas}=await memberCardCanvases();
-  const JsPDF=window.jspdf&&window.jspdf.jsPDF;
-  if(!JsPDF)throw new Error('PDF engine load ആയിട്ടില്ല. പേജ് refresh ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.');
-  // A4 portrait: Front above Back, matching the approved reference layout.
-  // Both faces remain on exactly one page.
-  const pageW=210,pageH=297,cardW=190,cardH=cardW/2.2,gap=8;
-  const x=(pageW-cardW)/2,y=(pageH-(cardH*2+gap))/2;
-  const pdf=new JsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
-  pdf.addImage(frontCanvas.toDataURL('image/png'),'PNG',x,y,cardW,cardH,undefined,'FAST');
-  pdf.addImage(backCanvas.toDataURL('image/png'),'PNG',x,y+cardH+gap,cardW,cardH,undefined,'FAST');
-  const blob=pdf.output('blob');
-  if(!blob||blob.size<1000)throw new Error('PDF സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല.');
-  const file=new File([blob],'VR1-'+id+'-Membership-Card.pdf',{type:'application/pdf'});
+  const cardW=190,cardH=cardW/2.2,gap=8;
+  const fileName='VR1-'+id+'-Membership-Card.pdf';
+  // Build an isolated, single-page A4 layout from the two rendered card images.
+  // Use the already-loaded html2pdf bundle (the old window.jspdf check was invalid).
+  holder=document.createElement('div');
+  holder.style.cssText='position:fixed;left:0;top:0;width:190mm;height:180.72mm;margin-top:58.14mm;display:flex;flex-direction:column;gap:8mm;align-items:stretch;overflow:hidden;background:#fff;z-index:2147483647;';
+  const makeCardImage=(canvas,label)=>{
+   const img=document.createElement('img');
+   img.alt=label;img.src=canvas.toDataURL('image/png');
+   img.style.cssText='display:block;width:190mm;height:86.36mm;max-width:none;object-fit:fill;margin:0;padding:0;border:0;break-inside:avoid;page-break-inside:avoid;';
+   return img;
+  };
+  holder.appendChild(makeCardImage(frontCanvas,'Membership card front'));
+  holder.appendChild(makeCardImage(backCanvas,'Membership card back'));
+  document.body.appendChild(holder);
+  const blob=await html2pdf().set({
+   margin:0,
+   filename:fileName,
+   image:{type:'jpeg',quality:0.99},
+   html2canvas:{scale:3,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:900,scrollX:0,scrollY:0},
+   jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
+   pagebreak:{mode:['css','legacy']}
+  }).from(holder).outputPdf('blob');
+  if(!blob||blob.size<1000)throw new Error('PDF സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.');
+  const file=new File([blob],fileName,{type:'application/pdf'});
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
    await navigator.share({files:[file],title:'VR1 Digital Kuri Membership Card',text:'Front + Back on one PDF page'});
-   msg('memberCardShareStatus','ഒറ്റ പേജിൽ Front + Back ഉള്ള High-Quality PDF Share തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കുക.','success');
+   msg('memberCardShareStatus','ഒറ്റ പേജിൽ Front + Back ഉള്ള PDF Share തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കുക.','success');
   }else{
    const url=URL.createObjectURL(file),a=document.createElement('a');
    a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),60000);
-   msg('memberCardShareStatus','Front + Back ഒരേ പേജിലുള്ള High-Quality PDF ഡൗൺലോഡ് ചെയ്തു.','success');
+   msg('memberCardShareStatus','Front + Back ഒരേ പേജിലുള്ള PDF ഡൗൺലോഡ് ചെയ്തു.','success');
   }
  }catch(e){
   if(e&&e.name==='AbortError')return;
-  msg('memberCardShareStatus','PDF creation/share failed: '+e.message,'error');
+  console.error('Membership card PDF generation failed:',e);
+  msg('memberCardShareStatus','PDF creation/share failed: '+(e&&e.message?e.message:'Unknown error'),'error');
+ }finally{
+  if(holder&&holder.parentNode)holder.remove();
  }
 }
 async function printMemberCard(){
