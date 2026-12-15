@@ -1021,6 +1021,50 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #printArea.print-member .id-card-motto{margin-top:auto!important;margin-bottom:2mm!important;font-size:7pt!important}
 }
 </style>
+<style id="vr1-member-card-qr-motto-signature-v6">
+/* QR at the inside-left border, motto in the open lower middle */
+#memberCardPreview .id-card-front .id-card-qr{
+ grid-column:1!important;grid-row:2!important;
+ width:clamp(54px,13vw,76px)!important;max-width:76px!important;
+ height:auto!important;aspect-ratio:1!important;
+ align-self:end!important;justify-self:start!important;
+ margin:0 0 5px 0!important;padding:3px!important;
+ border:3px solid #e9c64f!important;border-radius:9px!important;background:#fff!important;
+}
+#memberCardPreview .id-card-info{display:flex!important;flex-direction:column!important;min-height:0!important}
+#memberCardPreview .id-card-motto{
+ display:block!important;position:static!important;
+ width:100%!important;align-self:stretch!important;
+ margin:10px 0 8px!important;padding:7px 4px!important;
+ text-align:center!important;white-space:normal!important;
+ color:#ffe17b!important;font-size:clamp(8px,1.35vw,12px)!important;
+ font-weight:1000!important;letter-spacing:.5px!important;line-height:1.35!important;
+ border-top:1px solid #cfa93d!important;border-bottom:1px solid #cfa93d!important;
+ text-shadow:0 1px 3px #001b10!important;
+}
+#memberCardPreview .id-card-motto:before{content:"♡  "}
+#memberCardPreview .id-card-motto:after{content:"  ♡"}
+#memberCardPreview .id-card-motto span{color:#fff1b3!important;padding:0 3px!important}
+#memberCardPreview .id-card-issue{margin-top:2px!important;padding-top:2px!important}
+#memberCardPreview .organizer-signature-block img{
+ display:block!important;width:160px!important;height:42px!important;
+ max-width:100%!important;object-fit:contain!important;object-position:left center!important;
+ transform:none!important;margin:0 0 2px!important;
+ filter:grayscale(1) brightness(0) contrast(2.8)!important;
+ background:transparent!important;border:0!important;border-radius:0!important;padding:0!important;
+}
+#memberCardPreview .organizer-signature-name{display:block!important;margin:0!important;color:#ffdf70!important}
+@media(max-width:600px){
+ #memberCardPreview .id-card-front .id-card-qr{max-width:52px!important;width:52px!important;margin-bottom:5px!important}
+ #memberCardPreview .id-card-motto{font-size:6.8px!important;margin:6px 0 5px!important;padding:5px 1px!important;letter-spacing:.2px!important}
+ #memberCardPreview .organizer-signature-block img{width:116px!important;height:30px!important}
+}
+@media print{
+ #printArea.print-member .id-card-front .id-card-qr{grid-column:1!important;grid-row:2!important;width:22mm!important;max-width:22mm!important;margin:0 0 1mm!important}
+ #printArea.print-member .id-card-motto{margin:3mm 0 2mm!important;padding:2mm!important;font-size:7pt!important}
+ #printArea.print-member .organizer-signature-block img{width:40mm!important;height:10mm!important;object-fit:contain!important}
+}
+</style>
 </head>
 <body>
 <main class="wrap">
