@@ -906,6 +906,75 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #printArea.print-member .organizer-signature-block img{width:38mm!important;height:12mm!important}
 }
 </style>
+<style id="vr1-member-card-photo-signature-v3">
+/* Keep the member photo frame comfortably below the card's top gold border */
+#memberCardPreview .id-card-photo-wrap{
+ margin-top:7px!important;
+ align-self:start!important;
+ justify-self:center!important;
+ border:3px solid #f2d15d!important;
+ border-radius:12px!important;
+ padding:2px!important;
+ box-shadow:0 2px 7px #0009!important;
+}
+/* Enlarge the real organizer signature and place it directly above the organizer name */
+#memberCardPreview .id-card-issue{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ justify-content:flex-start!important;
+ margin-top:7px!important;
+ padding-top:3px!important;
+ gap:0!important;
+}
+#memberCardPreview .organizer-signature-block{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:flex-start!important;
+ gap:0!important;
+ overflow:visible!important;
+}
+#memberCardPreview .organizer-signature-block img{
+ display:block!important;
+ width:205px!important;
+ height:62px!important;
+ max-width:100%!important;
+ object-fit:contain!important;
+ object-position:left center!important;
+ transform:scale(1.18)!important;
+ transform-origin:left center!important;
+ margin:0 0 2px 0!important;
+ filter:grayscale(1) brightness(0) contrast(2.8)!important;
+ background:transparent!important;
+ border:0!important;
+ border-radius:0!important;
+ padding:0!important;
+ box-shadow:none!important;
+}
+#memberCardPreview .organizer-signature-name{
+ display:block!important;
+ margin-top:1px!important;
+ color:#ffdf70!important;
+ font-size:clamp(8px,1.1vw,11px)!important;
+ font-weight:950!important;
+ letter-spacing:.55px!important;
+ line-height:1.25!important;
+}
+@media(max-width:600px){
+ #memberCardPreview .id-card-photo-wrap{margin-top:8px!important;padding:2px!important}
+ #memberCardPreview .organizer-signature-block img{
+  width:155px!important;height:48px!important;
+  transform:scale(1.15)!important;
+ }
+ #memberCardPreview .organizer-signature-name{font-size:7px!important}
+}
+@media print{
+ #printArea.print-member .id-card-photo-wrap{margin-top:2mm!important}
+ #printArea.print-member .organizer-signature-block img{
+  width:48mm!important;height:15mm!important;transform:none!important
+ }
+}
+</style>
 </head>
 <body>
 <main class="wrap">
