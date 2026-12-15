@@ -943,6 +943,28 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
   #printArea.print-member .id-card-front .id-card-qr{width:13%!important}
 }
 
+
+/* VR1 MEMBER ID CARD — restore the visible double-gold frame and keep QR inside the card */
+#memberCardPreview.id-card-preview{
+ display:flex!important;flex-direction:column!important;align-items:center!important;
+ justify-content:center!important;width:100%!important;margin:16px auto!important;
+}
+#memberCardPreview .id-card-page{
+ box-sizing:border-box!important;width:min(100%,540px)!important;
+ aspect-ratio:1.42/1!important;height:auto!important;min-height:370px!important;
+ border:4px solid #d9ad36!important;border-radius:22px!important;
+ box-shadow:0 0 0 2px #f6dc78,inset 0 0 0 3px #9c741c,inset 0 0 0 7px #f2d15b55,0 8px 24px #0008!important;
+}
+#memberCardPreview .id-card-page:before{
+ content:""!important;position:absolute!important;z-index:1!important;inset:8px!important;
+ border:2px solid #f4d76b!important;border-radius:15px!important;pointer-events:none!important;
+}
+#memberCardPreview .id-card-front>*{z-index:2}
+#memberCardPreview .id-card-front .id-card-qr{display:block!important}
+@media(max-width:600px){
+ #memberCardPreview .id-card-page{width:100%!important;min-height:340px!important;aspect-ratio:1.42/1!important;border-width:3px!important;border-radius:17px!important}
+ #memberCardPreview .id-card-page:before{inset:6px!important;border-radius:12px!important}
+}
 </style>
 <style id="vr1-membership-final-fix">
 #memberCardPreview .id-card-page{width:min(100%,540px)!important;aspect-ratio:1.42/1!important;min-height:370px!important;height:auto!important;padding:16px!important;background:radial-gradient(ellipse at 15% 12%,#0c7043 0%,transparent 48%),linear-gradient(135deg,#07502f 0%,#032718 68%,#06442b 100%)!important;color:#fff9e8!important}
@@ -1509,11 +1531,10 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
    <p class="organizer-issue-date"><b>Issue Date:</b> <span id="qrMemberIssueDate">—</span></p>
   </div>
  </div>
-</div>
   <img id="memberQr" class="id-card-qr" alt="Member QR Code">
+</div>
  </div>
  
- </div>
 </div>
 <div class="row member-card-actions">
  <button type="button" onclick="shareMemberCardImages()">🖼️ Share Member ID Image / WhatsApp</button>
