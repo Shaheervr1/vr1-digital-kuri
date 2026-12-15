@@ -571,6 +571,24 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #memberCardPreview .id-card-issue img{width:72px;height:36px}
 }
 
+/* Compact single-side ID card and top editor */
+#memberCardPreview .id-card-page{width:min(100%,430px)!important;padding:11px!important;border-radius:13px!important}
+#memberCardPreview .id-card-front{grid-template-columns:76px minmax(0,1fr) 62px!important;gap:5px 8px!important}
+#memberCardPreview .id-card-brand{font-size:15px!important;padding-bottom:5px!important}
+#memberCardPreview .id-card-official-logo{width:64px!important;height:48px!important}
+#memberCardPreview .id-card-photo-wrap,#memberCardPreview .id-card-photo{width:62px!important;height:76px!important}
+#memberCardPreview .id-card-info{gap:3px!important;min-width:0!important}
+#memberCardPreview .id-card-info h3{font-size:13px!important;margin:0!important;overflow-wrap:anywhere}
+#memberCardPreview .id-card-info .id-card-id{font-size:10px!important;margin:0!important}
+#memberCardPreview .id-card-info>p{font-size:9px!important;margin:0!important}
+#memberCardPreview .id-card-extra{gap:2px 5px!important}
+#memberCardPreview .id-card-extra .id-card-detail{font-size:8px!important;line-height:1.15!important}
+#memberCardPreview .id-card-qr{width:58px!important;height:58px!important}
+#memberCardPreview .id-card-issue{gap:5px!important;margin-top:2px!important}
+#memberCardPreview .id-card-issue img{width:72px!important;height:30px!important;padding:1px!important}
+#memberCardPreview .id-card-issue p{font-size:8px!important}
+.member-id-editor{border:1px solid var(--gold);border-radius:12px;padding:12px;margin:12px 0;background:#063522}
+.member-id-editor h3{margin-top:0;color:#ffdf75}
 </style>
 </head>
 <body>
@@ -768,7 +786,20 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <details>
 <summary>🪪 8. QR ID Card & Digital Member Card</summary>
 <div class="sectionBody">
-<label>Select Member</label><select id="qrMember" onchange="generateMemberCard()"></select>
+<label>Select Member</label><select id="qrMember" onchange="loadMemberCardEditor()"></select>
+<div class="member-id-editor">
+ <h3>Member ID Details / മെമ്പർ വിവരങ്ങൾ</h3>
+ <p class="notice">മുകളിൽ വിവരങ്ങൾ നൽകുക. താഴെയുള്ള ID Card സ്വയം പുതുക്കും. ആവശ്യമില്ലാത്ത ഫീൽഡുകൾ ഒഴിച്ചിടാം.</p>
+ <label>Member Name</label><input id="cardEditName" oninput="previewMemberCardEdits()" placeholder="Member name">
+ <label>Date of Birth</label><input id="cardEditDob" type="date" oninput="previewMemberCardEdits()">
+ <label>Mobile Number</label><input id="cardEditPhone" type="tel" oninput="previewMemberCardEdits()" placeholder="Mobile number">
+ <label>Gmail Address</label><input id="cardEditEmail" type="email" oninput="previewMemberCardEdits()" placeholder="example@gmail.com">
+ <label>Full Address</label><textarea id="cardEditAddress" oninput="previewMemberCardEdits()" placeholder="Full address"></textarea>
+ <label>Place</label><input id="cardEditPlace" oninput="previewMemberCardEdits()" placeholder="Place / Town">
+ <label>Issue Date (Signature Date)</label><input id="cardEditIssueDate" type="date" oninput="previewMemberCardEdits()">
+ <button type="button" onclick="saveMemberCardDetails()">Save / Update Member Details</button>
+ <div id="memberCardEditStatus" class="status">Select a member to edit their ID details.</div>
+</div>
 <label>Member Photo (upload and save to this member)</label>
 <div class="member-photo-file-row">
  <input id="memberCardPhoto" type="file" accept="image/*" onchange="previewMemberCardPhoto(event)">
@@ -1595,6 +1626,54 @@ function setMemberCardDetail(rowId,value){
  const span=row.querySelector('span');if(span)span.textContent=value||'';
  row.classList.toggle('hidden',!value);
 }
+function cardEditValues(){
+ return {
+  name:$('cardEditName')?.value.trim()||'',
+  dob:$('cardEditDob')?.value||'',
+  phone:$('cardEditPhone')?.value.trim()||'',
+  email:$('cardEditEmail')?.value.trim()||'',
+  address:$('cardEditAddress')?.value.trim()||'',
+  place:$('cardEditPlace')?.value.trim()||'',
+  issueDate:$('cardEditIssueDate')?.value||''
+ };
+}
+function loadMemberCardEditor(){
+ const id=$('qrMember').value,m=members.find(x=>x.id===id);
+ const values=m||{};
+ $('cardEditName').value=values.name||'';
+ $('cardEditDob').value=values.dob||'';
+ $('cardEditPhone').value=values.phone||'';
+ $('cardEditEmail').value=values.email||'';
+ $('cardEditAddress').value=values.address||'';
+ $('cardEditPlace').value=values.place||'';
+ $('cardEditIssueDate').value=values.issueDate||'2023-03-29';
+ generateMemberCard();
+ msg('memberCardEditStatus',m?'Member details loaded. Edit above; preview updates automatically.':'Select a member first.','status');
+}
+function previewMemberCardEdits(){
+ const id=$('qrMember').value;if(!id)return;
+ const v=cardEditValues();
+ $('qrMemberName').textContent=v.name||'MEMBER NAME';
+ setMemberCardDetail('memberDobRow',v.dob?new Date(v.dob+'T00:00:00').toLocaleDateString('en-GB'):'');
+ setMemberCardDetail('memberPhoneRow',v.phone);
+ setMemberCardDetail('memberEmailRow',v.email);
+ setMemberCardDetail('memberAddressRow',v.address);
+ setMemberCardDetail('memberPlaceRow',v.place);
+ $('qrMemberIssueDate').textContent=v.issueDate?new Date(v.issueDate+'T00:00:00').toLocaleDateString('en-GB'):'—';
+}
+async function saveMemberCardDetails(){
+ try{
+  requireAdmin();
+  const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
+  const v=cardEditValues();
+  if(v.email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v.email))throw new Error('Gmail / Email address പരിശോധിക്കുക.');
+  await membersRef().doc(id).update({...v,normalizedPhone:v.phone.replace(/\\s+/g,''),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await refreshAll();
+  $('qrMember').value=id;
+  loadMemberCardEditor();
+  msg('memberCardEditStatus','Member details saved. ID Card preview updated.','success');
+ }catch(e){msg('memberCardEditStatus','Save failed: '+e.message,'error');}
+}
 function generateMemberCard(){
  loadOfficialSignature();
  const id=$('qrMember').value,m=members.find(x=>x.id===id);
@@ -1606,12 +1685,15 @@ function generateMemberCard(){
  $('qrMemberName').textContent=m.name||'MEMBER NAME';
  $('qrMemberId').textContent=m.id||id;
  $('memberCardKuri').textContent=kuriList.find(k=>k.id===selectedKuri)?.name||'VR1 Digital Kuri';
- setMemberCardDetail('memberDobRow',m.dob||'');
- setMemberCardDetail('memberPhoneRow',m.phone||'');
- setMemberCardDetail('memberEmailRow',m.email||'');
- setMemberCardDetail('memberAddressRow',m.address||'');
- setMemberCardDetail('memberPlaceRow',m.place||'');
- const issue=m.issueDate?new Date(m.issueDate+'T00:00:00').toLocaleDateString('en-GB'):'—';
+ const editV=cardEditValues();
+ const useEditor=!!$('cardEditName')&&$('cardEditName').value!=='' || !!$('cardEditDob')&&$('cardEditDob').value!=='' || !!$('cardEditPhone')&&$('cardEditPhone').value!=='' || !!$('cardEditEmail')&&$('cardEditEmail').value!=='' || !!$('cardEditAddress')&&$('cardEditAddress').value!=='' || !!$('cardEditPlace')&&$('cardEditPlace').value!=='';
+ const v=useEditor?editV:m;
+ setMemberCardDetail('memberDobRow',v.dob?new Date(v.dob+'T00:00:00').toLocaleDateString('en-GB'):'');
+ setMemberCardDetail('memberPhoneRow',v.phone||'');
+ setMemberCardDetail('memberEmailRow',v.email||'');
+ setMemberCardDetail('memberAddressRow',v.address||'');
+ setMemberCardDetail('memberPlaceRow',v.place||'');
+ const issue=(v.issueDate||m.issueDate)?new Date((v.issueDate||m.issueDate)+'T00:00:00').toLocaleDateString('en-GB'):'—';
  $('qrMemberIssueDate').textContent=issue;
  const photo=$('memberCardPhotoPreview');
  if(memberPhotoPreviewUrl){
