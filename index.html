@@ -2128,24 +2128,29 @@ async function createAndShareMemberCardPDF(){
  try{
   requireAdmin();
   const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
-  const JsPDF=window.jspdf&&window.jspdf.jsPDF;
-  if(typeof html2canvas!=='function'||typeof JsPDF!=='function')throw new Error('PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് പേജ് വീണ്ടും തുറക്കുക.');
+  if(typeof html2canvas!=='function'||typeof html2pdf!=='function')throw new Error('PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് പേജ് വീണ്ടും തുറക്കുക.');
   const cardCanvas=await memberCardCanvas();
   if(!cardCanvas||cardCanvas.width<10||cardCanvas.height<10)throw new Error('Card image blank ആണ്. Preview വീണ്ടും പരിശോധിക്കുക.');
   const imageData=cardCanvas.toDataURL('image/png');
   if(!imageData||imageData.length<2000)throw new Error('Card image തയ്യാറായില്ല. Preview-യിലെ ചിത്രം വീണ്ടും പരിശോധിക്കുക.');
-  const pdf=new JsPDF({orientation:'landscape',unit:'mm',format:[160,112.7],compress:true});
-  pdf.addImage(imageData,'PNG',0,0,160,112.7,undefined,'FAST');
-  const blob=pdf.output('blob');
+  const pdfWorker=html2pdf().set({
+   margin:0,
+   filename:'VR1-'+id+'-Membership-ID.pdf',
+   image:{type:'png',quality:1},
+   html2canvas:{scale:1,useCORS:true,allowTaint:false,backgroundColor:null,logging:false},
+   jsPDF:{unit:'mm',format:[160,112.7],orientation:'landscape',compress:true},
+   pagebreak:{mode:[]}
+  }).from(cardCanvas);
+  const blob=await pdfWorker.toPdf().output('blob');
   if(!blob||blob.size<1000)throw new Error('PDF സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.');
   const fileName='VR1-'+id+'-Membership-ID.pdf';
   const file=new File([blob],fileName,{type:'application/pdf'});
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
    await navigator.share({files:[file],title:'VR1 Digital Kuri Membership ID Card',text:'Member ID Card'});
-   msg('memberCardShareStatus','ഒറിജിനൽ നിറത്തിലുള്ള Front Member ID Card PDF Share ചെയ്യാൻ തയ്യാറാണ്.','success');
+   msg('memberCardShareStatus','ഒറിജിനൽ പച്ച–ഗോൾഡ് നിറത്തിലുള്ള Front Card PDF Share ചെയ്യാൻ തയ്യാറാണ്.','success');
   }else{
    const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   msg('memberCardShareStatus','ഒറിജിനൽ നിറത്തിലുള്ള Front Member ID Card PDF ഡൗൺലോഡ് ചെയ്തു.','success');
+   msg('memberCardShareStatus','ഒറിജിനൽ പച്ച–ഗോൾഡ് നിറത്തിലുള്ള Front Card PDF ഡൗൺലോഡ് ചെയ്തു.','success');
   }
  }catch(e){
   if(e&&e.name==='AbortError')return;
