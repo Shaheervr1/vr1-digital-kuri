@@ -957,6 +957,19 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  }
 }
 
+
+/* Fix: hidden member photo must remain hidden; do not let card image styling override .hidden */
+#memberCardPreview img.id-card-photo.hidden{
+ display:none!important;visibility:hidden!important;
+}
+#memberCardPreview .id-card-photo-wrap{
+ width:20%!important;height:auto!important;aspect-ratio:1/1!important;
+ overflow:hidden!important;
+}
+#memberCardPreview .id-card-photo:not(.hidden){
+ display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;
+}
+
 /* VR1 MEMBER ID CARD — restore the visible double-gold frame and keep QR inside the card */
 #memberCardPreview.id-card-preview{
  display:flex!important;flex-direction:column!important;align-items:center!important;
