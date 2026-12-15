@@ -944,6 +944,19 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 }
 
 
+
+/* Critical layout correction: the front is the framed card itself, not an absolutely positioned child */
+#memberCardPreview .id-card-page.id-card-front{
+ position:relative!important;inset:auto!important;display:block!important;
+ width:min(100%,540px)!important;min-height:370px!important;height:auto!important;
+ margin:0 auto!important;overflow:hidden!important;
+}
+@media(max-width:600px){
+ #memberCardPreview .id-card-page.id-card-front{
+  width:100%!important;min-height:340px!important;aspect-ratio:1.42/1!important;
+ }
+}
+
 /* VR1 MEMBER ID CARD — restore the visible double-gold frame and keep QR inside the card */
 #memberCardPreview.id-card-preview{
  display:flex!important;flex-direction:column!important;align-items:center!important;
