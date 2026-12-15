@@ -801,221 +801,35 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 }
 </style>
 
-<style id="vr1-member-card-single-source-fix">
-/* One authoritative Member ID layout. Removes conflicting historical overrides. */
+<style id="vr1-member-card-reference-layout">
 #memberCardPreview{display:flex!important;justify-content:center!important;align-items:center!important;width:100%!important;margin:16px auto!important}
-#memberCardPreview .id-card-page.id-card-front{
- position:relative!important;isolation:isolate!important;box-sizing:border-box!important;
- display:grid!important;
- grid-template-columns:19% minmax(0,1fr) 15%!important;
- grid-template-rows:22% minmax(0,1fr) 18%!important;
- gap:6px 8px!important;align-items:center!important;
- width:min(100%,540px)!important;min-height:370px!important;height:auto!important;
- aspect-ratio:1.42/1!important;padding:15px!important;overflow:hidden!important;
- border:4px solid #e5bd42!important;border-radius:20px!important;
- background:radial-gradient(ellipse at 15% 10%,#087044 0%,transparent 48%),linear-gradient(135deg,#07502f 0%,#032718 68%,#06442b 100%)!important;
- box-shadow:0 0 0 2px #f8df79,inset 0 0 0 3px #8e671b,inset 0 0 0 7px #f3d35a55,0 8px 22px #0007!important;
- color:#fff9e8!important;
-}
-#memberCardPreview .id-card-page.id-card-front:before{
- content:""!important;position:absolute!important;inset:8px!important;z-index:0!important;
- border:2px solid #f4d76b!important;border-radius:13px!important;pointer-events:none!important;
-}
+#memberCardPreview .id-card-front{position:relative!important;isolation:isolate!important;box-sizing:border-box!important;display:grid!important;grid-template-columns:20% minmax(0,1fr) 20%!important;grid-template-rows:20% minmax(0,1fr) 23%!important;gap:7px 10px!important;width:min(100%,540px)!important;aspect-ratio:1.42/1!important;height:auto!important;min-height:0!important;padding:16px!important;overflow:hidden!important;border:4px solid #e5bd42!important;border-radius:20px!important;background:radial-gradient(ellipse at 14% 10%,#087044 0%,transparent 48%),linear-gradient(135deg,#07502f 0%,#032718 68%,#06442b 100%)!important;box-shadow:0 0 0 2px #f8df79,inset 0 0 0 3px #8e671b,inset 0 0 0 7px #f3d35a55,0 8px 22px #0007!important;color:#fff9e8!important}
+#memberCardPreview .id-card-front:before{content:""!important;position:absolute!important;inset:8px!important;z-index:0!important;border:2px solid #f4d76b!important;border-radius:13px!important;pointer-events:none!important}
 #memberCardPreview .id-card-front>*{position:relative;z-index:1;min-width:0}
-#memberCardPreview .id-card-brand{
- grid-column:2!important;grid-row:1!important;align-self:center!important;
- display:flex!important;align-items:center!important;justify-content:center!important;
- min-width:0!important;text-align:center!important;border-bottom:2px solid #d6ad36!important;
- padding:0 2px 5px!important;color:#ffe17b!important;font-size:clamp(14px,3vw,23px)!important;
- line-height:1.1!important;letter-spacing:.8px!important;overflow-wrap:anywhere!important;
-}
-#memberCardPreview .id-card-identity{
- grid-column:3!important;grid-row:1!important;display:flex!important;
- align-items:center!important;justify-content:center!important;
- width:100%!important;height:100%!important;padding:6px!important;box-sizing:border-box!important;
-}
-#memberCardPreview .id-card-official-logo{
- display:block!important;width:clamp(48px,10vw,66px)!important;height:clamp(48px,10vw,66px)!important;
- max-width:100%!important;max-height:100%!important;object-fit:contain!important;
- margin:auto!important;border:0!important;padding:0!important;background:transparent!important;
-}
-#memberCardPreview .id-card-photo-wrap{
- grid-column:1!important;grid-row:2!important;position:relative!important;
- display:grid!important;place-items:center!important;
- width:100%!important;max-width:104px!important;height:auto!important;aspect-ratio:4/5!important;
- margin-top:9px!important;padding:2px!important;box-sizing:border-box!important;
- align-self:center!important;justify-self:center!important;overflow:hidden!important;
- border:2px solid #efcf5d!important;border-radius:11px!important;background:#073b27!important;
-}
-#memberCardPreview .id-card-photo-wrap img.id-card-photo:not(.hidden){
- display:block!important;position:relative!important;inset:auto!important;
- width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;
- object-fit:cover!important;object-position:center!important;border:0!important;border-radius:8px!important;
-}
+#memberCardPreview .id-card-brand{grid-column:2!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-width:0!important;border-bottom:2px solid #d6ad36!important;padding:0 2px 5px!important;color:#ffe17b!important;font-size:clamp(14px,3vw,23px)!important;line-height:1.1!important;letter-spacing:.8px!important}
+#memberCardPreview .id-card-identity{grid-column:3!important;grid-row:1!important;display:flex!important;align-items:center!important;justify-content:center!important;width:100%!important;height:100%!important;padding:3px!important;box-sizing:border-box!important}
+#memberCardPreview .id-card-official-logo{display:block!important;width:clamp(76px,17%,96px)!important;height:clamp(76px,17%,96px)!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;margin:auto!important;border:0!important;padding:0!important;background:transparent!important;filter:drop-shadow(0 2px 4px #0009)!important}
+#memberCardPreview .id-card-photo-wrap{grid-column:1!important;grid-row:2!important;display:grid!important;place-items:center!important;position:relative!important;width:clamp(76px,17%,96px)!important;height:clamp(76px,17%,96px)!important;max-width:100%!important;aspect-ratio:1!important;margin:14px auto 0!important;padding:3px!important;box-sizing:border-box!important;align-self:start!important;justify-self:center!important;overflow:hidden!important;border:3px solid #efcf5d!important;border-radius:13px!important;background:#073b27!important;box-shadow:0 3px 8px #0008!important}
+#memberCardPreview .id-card-photo-wrap img.id-card-photo:not(.hidden){display:block!important;position:relative!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important;border:0!important;border-radius:8px!important}
 #memberCardPreview .id-card-photo-wrap img.id-card-photo.hidden{display:none!important}
-#memberCardPreview .id-card-photo-placeholder{display:grid!important;position:absolute!important;inset:3px!important;place-items:center!important}
+#memberCardPreview .id-card-photo-placeholder{position:absolute!important;inset:3px!important;display:grid!important;place-items:center!important}
 #memberCardPreview .id-card-photo-wrap:has(.id-card-photo:not(.hidden)) .id-card-photo-placeholder{display:none!important}
-#memberCardPreview .id-card-info{
- grid-column:2!important;grid-row:2!important;display:flex!important;flex-direction:column!important;
- justify-content:flex-start!important;align-items:stretch!important;gap:5px!important;
- width:100%!important;min-width:0!important;padding:0 3px!important;box-sizing:border-box!important;
-}
-#memberCardPreview .id-card-info h3,#memberCardPreview .id-card-info .id-card-id{
- margin:0!important;color:#ffdc66!important;text-shadow:0 1px 3px #0009!important;
- line-height:1.18!important;overflow-wrap:anywhere!important;
-}
+#memberCardPreview .id-card-info{grid-column:2!important;grid-row:2!important;display:flex!important;flex-direction:column!important;justify-content:flex-start!important;align-items:stretch!important;gap:5px!important;width:100%!important;min-width:0!important;padding:0 3px!important;box-sizing:border-box!important}
+#memberCardPreview .id-card-info h3,#memberCardPreview .id-card-info .id-card-id{margin:0!important;color:#ffdc66!important;text-shadow:0 1px 3px #0009!important;line-height:1.18!important;overflow-wrap:anywhere!important}
 #memberCardPreview .id-card-info h3{font-size:clamp(13px,2.25vw,19px)!important}
 #memberCardPreview .id-card-info .id-card-id{font-size:clamp(10px,1.65vw,14px)!important}
-#memberCardPreview .id-card-info>p,#memberCardPreview .id-card-extra .id-card-detail{
- margin:0!important;color:#fff9e8!important;font-size:clamp(8px,1.1vw,10px)!important;
- line-height:1.25!important;overflow-wrap:anywhere!important;word-break:normal!important;
-}
+#memberCardPreview .id-card-info>p,#memberCardPreview .id-card-extra .id-card-detail{margin:0!important;color:#fff9e8!important;font-size:clamp(8px,1.1vw,10px)!important;line-height:1.25!important;overflow-wrap:anywhere!important;word-break:normal!important}
 #memberCardPreview .id-card-extra{display:grid!important;grid-template-columns:1fr 1fr!important;gap:4px 6px!important;width:100%!important}
 #memberCardPreview #memberEmailRow{grid-column:1/-1!important}
-#memberCardPreview .id-card-front .id-card-qr{
- grid-column:3!important;grid-row:2!important;position:relative!important;inset:auto!important;
- display:block!important;align-self:end!important;justify-self:center!important;
- width:clamp(42px,8vw,58px)!important;height:clamp(42px,8vw,58px)!important;
- max-width:100%!important;max-height:none!important;aspect-ratio:1!important;
- object-fit:contain!important;background:#fff!important;border:2px solid #eac64c!important;
- border-radius:8px!important;padding:2px!important;margin:0 0 8px!important;z-index:2!important;
-}
-#memberCardPreview .id-card-motto{
- position:absolute!important;left:21%!important;right:18%!important;bottom:42px!important;
- z-index:2!important;text-align:center!important;font-size:clamp(6px,.85vw,8px)!important;
- line-height:1.15!important;color:#f8dc82!important;white-space:nowrap!important;
-}
-#memberCardPreview .id-card-issue{
- position:absolute!important;left:21%!important;right:18%!important;bottom:10px!important;
- z-index:3!important;margin:0!important;padding:0!important;min-width:0!important;
-}
-#memberCardPreview .organizer-signature-block{
- display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
- align-items:center!important;justify-content:flex-start!important;gap:2px 6px!important;
- max-width:100%!important;min-width:0!important;overflow:visible!important;
-}
-#memberCardPreview .organizer-signature-name{
- order:1!important;display:block!important;flex:0 1 auto!important;min-width:0!important;
- color:#ffdf70!important;font-size:clamp(7px,.95vw,9px)!important;
- font-weight:900!important;line-height:1.2!important;letter-spacing:.2px!important;
- white-space:normal!important;overflow-wrap:anywhere!important;
-}
-#memberCardPreview .organizer-signature-block img{
- order:2!important;display:block!important;flex:0 0 auto!important;
- width:clamp(48px,9vw,70px)!important;height:22px!important;max-width:70px!important;
- object-fit:contain!important;object-position:left center!important;
- filter:grayscale(1) brightness(0) contrast(2.5)!important;background:transparent!important;
- border:0!important;padding:0!important;margin:0!important;
-}
-#memberCardPreview .organizer-issue-date{
- order:3!important;flex:0 0 100%!important;display:block!important;
- margin:0!important;color:#fff9e8!important;font-size:clamp(7px,.9vw,9px)!important;line-height:1.2!important;
-}
-@media(max-width:600px){
- #memberCardPreview .id-card-page.id-card-front{
-  width:100%!important;min-height:340px!important;aspect-ratio:1.42/1!important;
-  padding:12px!important;grid-template-columns:19% minmax(0,1fr) 15%!important;
-  grid-template-rows:22% minmax(0,1fr) 18%!important;gap:5px!important;
- }
- #memberCardPreview .id-card-brand{font-size:clamp(12px,3.2vw,17px)!important;padding-bottom:4px!important}
- #memberCardPreview .id-card-official-logo{width:46px!important;height:46px!important}
- #memberCardPreview .id-card-photo-wrap{max-width:68px!important;margin-top:7px!important}
- #memberCardPreview .id-card-info{gap:3px!important;padding:0 1px!important}
- #memberCardPreview .id-card-info h3{font-size:clamp(11px,3vw,14px)!important}
- #memberCardPreview .id-card-info .id-card-id{font-size:clamp(9px,2.4vw,11px)!important}
- #memberCardPreview .id-card-info>p,#memberCardPreview .id-card-extra .id-card-detail{font-size:clamp(6.5px,1.8vw,8px)!important;line-height:1.18!important}
- #memberCardPreview .id-card-extra{gap:3px 4px!important}
- #memberCardPreview .id-card-front .id-card-qr{width:40px!important;height:40px!important;margin-bottom:7px!important}
- #memberCardPreview .id-card-motto{bottom:38px!important;font-size:5.5px!important}
- #memberCardPreview .id-card-issue{bottom:8px!important}
- #memberCardPreview .organizer-signature-name{font-size:6.2px!important}
- #memberCardPreview .organizer-signature-block img{width:48px!important;height:17px!important}
- #memberCardPreview .organizer-issue-date{font-size:6.5px!important}
-}
-@media print{
- #printArea.print-member .id-card-page.id-card-front{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
-}
-</style>
-
-
-<style id="vr1-member-card-refinement-final">
-/* User-approved refinements: inset portrait, inset logo, right-side QR, readable organizer signature */
-#memberCardPreview .id-card-page.id-card-front{position:relative!important;overflow:hidden!important}
-#memberCardPreview .id-card-photo-wrap{
- grid-column:1!important;grid-row:2!important;
- width:92px!important;height:116px!important;max-width:calc(100% - 8px)!important;
- margin-top:12px!important;align-self:start!important;justify-self:center!important;
- box-sizing:border-box!important;overflow:hidden!important;
- border:3px solid #f1d16a!important;border-radius:12px!important;padding:2px!important;
-}
-#memberCardPreview .id-card-photo-wrap img.id-card-photo:not(.hidden){
- display:block!important;width:100%!important;height:100%!important;
- object-fit:cover!important;object-position:center!important;
-}
-#memberCardPreview .id-card-identity{
- grid-column:3!important;grid-row:1!important;
- width:100%!important;height:100%!important;padding:7px!important;
- box-sizing:border-box!important;display:flex!important;
- align-items:center!important;justify-content:center!important;
-}
-#memberCardPreview .id-card-official-logo{
- display:block!important;width:clamp(48px,11vw,68px)!important;
- height:clamp(48px,11vw,68px)!important;max-width:100%!important;max-height:100%!important;
- object-fit:contain!important;margin:0 auto!important;
-}
-#memberCardPreview .id-card-front .id-card-qr{
- position:absolute!important;right:16px!important;bottom:42px!important;
- left:auto!important;top:auto!important;grid-column:auto!important;grid-row:auto!important;
- display:block!important;width:54px!important;height:54px!important;
- max-width:54px!important;max-height:54px!important;object-fit:contain!important;
- margin:0!important;z-index:4!important;
-}
-#memberCardPreview .id-card-info{
- grid-column:2!important;grid-row:2!important;
- min-width:0!important;padding-right:4px!important;
-}
-#memberCardPreview .id-card-info h3{font-size:clamp(13px,2vw,18px)!important;line-height:1.2!important;overflow-wrap:anywhere!important}
-#memberCardPreview .id-card-info .id-card-id{font-size:clamp(10px,1.6vw,13px)!important;line-height:1.2!important}
-#memberCardPreview .id-card-info>p,
-#memberCardPreview .id-card-extra .id-card-detail{
- font-size:clamp(8px,1.1vw,10px)!important;line-height:1.3!important;
- overflow-wrap:anywhere!important;word-break:normal!important;
-}
-#memberCardPreview .organizer-signature-block{
- display:flex!important;flex-direction:row!important;align-items:center!important;
- justify-content:flex-start!important;flex-wrap:nowrap!important;gap:7px!important;
- max-width:100%!important;overflow:visible!important;
-}
-#memberCardPreview .organizer-signature-block img{
- display:block!important;order:2!important;flex:0 1 76px!important;
- width:76px!important;height:26px!important;max-width:76px!important;
- object-fit:contain!important;object-position:left center!important;
- transform:none!important;margin:0!important;
-}
-#memberCardPreview .organizer-signature-name{
- order:1!important;display:block!important;flex:0 1 auto!important;
- min-width:0!important;white-space:normal!important;
- font-size:clamp(7px,1vw,9px)!important;line-height:1.25!important;
- letter-spacing:.25px!important;overflow-wrap:anywhere!important;
-}
-#memberCardPreview .id-card-issue{margin-top:4px!important;padding-top:2px!important}
-@media(max-width:600px){
- #memberCardPreview .id-card-photo-wrap{width:68px!important;height:88px!important;margin-top:10px!important}
- #memberCardPreview .id-card-identity{padding:6px!important}
- #memberCardPreview .id-card-official-logo{width:48px!important;height:48px!important}
- #memberCardPreview .id-card-front .id-card-qr{width:42px!important;height:42px!important;max-width:42px!important;max-height:42px!important;right:12px!important;bottom:36px!important}
- #memberCardPreview .id-card-info h3{font-size:11px!important}
- #memberCardPreview .id-card-info .id-card-id{font-size:9px!important}
- #memberCardPreview .id-card-info>p,#memberCardPreview .id-card-extra .id-card-detail{font-size:6.8px!important;line-height:1.2!important}
- #memberCardPreview .organizer-signature-block{gap:4px!important}
- #memberCardPreview .organizer-signature-block img{flex-basis:54px!important;width:54px!important;height:20px!important;max-width:54px!important}
- #memberCardPreview .organizer-signature-name{font-size:6.5px!important}
-}
-@media print{
- #printArea.print-member .id-card-photo-wrap{margin-top:3mm!important}
- #printArea.print-member .id-card-front .id-card-qr{right:4mm!important;bottom:8mm!important;width:14mm!important;height:14mm!important;max-width:14mm!important;max-height:14mm!important}
- #printArea.print-member .organizer-signature-block{flex-direction:row!important;align-items:center!important}
-}
+#memberCardPreview .id-card-front .id-card-qr{grid-column:1!important;grid-row:3!important;display:block!important;align-self:end!important;justify-self:start!important;width:clamp(56px,11vw,72px)!important;height:clamp(56px,11vw,72px)!important;max-width:100%!important;aspect-ratio:1!important;object-fit:contain!important;background:#fff!important;border:3px solid #eac64c!important;border-radius:10px!important;padding:3px!important;margin:0 0 2px 4px!important;z-index:2!important}
+#memberCardPreview .id-card-motto{position:absolute!important;left:22%!important;right:22%!important;bottom:56px!important;z-index:2!important;text-align:center!important;font-size:clamp(7px,1vw,10px)!important;line-height:1.15!important;color:#f8dc82!important;white-space:nowrap!important;border-top:2px solid #e5c54c!important;border-bottom:2px solid #e5c54c!important;padding:6px 0!important}
+#memberCardPreview .id-card-issue{position:absolute!important;left:22%!important;right:22%!important;bottom:12px!important;z-index:3!important;margin:0!important;padding:0!important;min-width:0!important}
+#memberCardPreview .organizer-signature-block{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:2px 7px!important;max-width:100%!important;min-width:0!important;overflow:visible!important}
+#memberCardPreview .organizer-signature-name{order:1!important;display:block!important;flex:0 1 auto!important;min-width:0!important;color:#ffdf70!important;font-size:clamp(7px,.95vw,10px)!important;font-weight:900!important;line-height:1.2!important;letter-spacing:.2px!important;white-space:normal!important;overflow-wrap:anywhere!important}
+#memberCardPreview .organizer-signature-block img{order:2!important;display:block!important;flex:0 0 auto!important;width:clamp(52px,10vw,82px)!important;height:26px!important;max-width:82px!important;object-fit:contain!important;object-position:left center!important;filter:brightness(0) saturate(100%) invert(78%) sepia(56%) saturate(550%) hue-rotate(5deg) brightness(105%) contrast(105%)!important;background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+#memberCardPreview .organizer-issue-date{order:3!important;flex:0 0 100%!important;display:block!important;margin:0!important;color:#fff9e8!important;font-size:clamp(7px,.9vw,9px)!important;line-height:1.2!important}
+@media(max-width:600px){#memberCardPreview .id-card-front{width:100%!important;aspect-ratio:1.42/1!important;padding:11px!important;grid-template-columns:19% minmax(0,1fr) 19%!important;grid-template-rows:20% minmax(0,1fr) 23%!important;gap:5px!important}#memberCardPreview .id-card-brand{font-size:clamp(12px,3.2vw,17px)!important;padding-bottom:4px!important}#memberCardPreview .id-card-official-logo{width:clamp(48px,16vw,68px)!important;height:clamp(48px,16vw,68px)!important}#memberCardPreview .id-card-photo-wrap{width:clamp(48px,16vw,68px)!important;height:clamp(48px,16vw,68px)!important;margin-top:9px!important}#memberCardPreview .id-card-info{gap:3px!important;padding:0 1px!important}#memberCardPreview .id-card-info h3{font-size:clamp(10px,3vw,14px)!important}#memberCardPreview .id-card-info .id-card-id{font-size:clamp(8px,2.4vw,11px)!important}#memberCardPreview .id-card-info>p,#memberCardPreview .id-card-extra .id-card-detail{font-size:clamp(6.5px,1.8vw,8px)!important;line-height:1.18!important}#memberCardPreview .id-card-extra{gap:3px 4px!important}#memberCardPreview .id-card-front .id-card-qr{width:42px!important;height:42px!important;margin:0 0 1px 2px!important}#memberCardPreview .id-card-motto{bottom:44px!important;font-size:5.5px!important;padding:4px 0!important}#memberCardPreview .id-card-issue{bottom:7px!important}#memberCardPreview .organizer-signature-name{font-size:6px!important}#memberCardPreview .organizer-signature-block img{width:48px!important;height:18px!important}#memberCardPreview .organizer-issue-date{font-size:6px!important}}
+@media print{#printArea.print-member .id-card-front{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}#printArea.print-member .id-card-photo-wrap{margin-top:3mm!important}#printArea.print-member .organizer-signature-block{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important}}
 </style>
 
 </head>
@@ -1262,25 +1076,27 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
    <img id="memberCardPhotoPreview" class="id-card-photo hidden" alt="Member photo" onerror="memberCardPhotoLoadError()">
    <span id="memberCardPhotoPlaceholder" class="id-card-photo-placeholder" aria-hidden="true"></span>
   </div>
-  <div class="id-card-info"><h3 id="qrMemberName">MEMBER NAME</h3><p class="id-card-id" id="qrMemberId">VR1 MEMBER ID</p><p id="memberCardKuri">Kuri Member</p><div class="id-card-extra">
-  <p class="id-card-detail" id="memberDobRow"><b>DOB:</b> <span id="qrMemberDob"></span></p>
-  <p class="id-card-detail" id="memberPhoneRow"><b>Mobile:</b> <span id="qrMemberPhone"></span></p>
-  <p class="id-card-detail" id="memberEmailRow"><b>Gmail:</b> <span id="qrMemberEmail"></span></p>
-  <p class="id-card-detail" id="memberAddressRow"><b>Address:</b> <span id="qrMemberAddress"></span></p>
-  <p class="id-card-detail" id="memberPlaceRow"><b>Place:</b> <span id="qrMemberPlace"></span></p>
- </div>
- <div class="id-card-motto">ONE FAMILY <span>•</span> ONE HEART <span>•</span> WE ARE ONE</div>
- <div class="id-card-issue">
-  <div class="organizer-signature-block">
-   <img id="memberCardOfficialSignature" alt="Original signature of Shaheer Panangattur" class="hidden">
-   <span class="organizer-signature-name">ORGANIZER · SHAHEER PANANGATTUR</span>
-   <p class="organizer-issue-date"><b>Issue Date:</b> <span id="qrMemberIssueDate">—</span></p>
+  <div class="id-card-info">
+   <h3 id="qrMemberName">MEMBER NAME</h3>
+   <p class="id-card-id" id="qrMemberId">VR1 MEMBER ID</p>
+   <p id="memberCardKuri">Kuri Member</p>
+   <div class="id-card-extra">
+    <p class="id-card-detail" id="memberDobRow"><b>DOB:</b> <span id="qrMemberDob"></span></p>
+    <p class="id-card-detail" id="memberPhoneRow"><b>Mobile:</b> <span id="qrMemberPhone"></span></p>
+    <p class="id-card-detail" id="memberEmailRow"><b>Gmail:</b> <span id="qrMemberEmail"></span></p>
+    <p class="id-card-detail" id="memberAddressRow"><b>Address:</b> <span id="qrMemberAddress"></span></p>
+    <p class="id-card-detail" id="memberPlaceRow"><b>Place:</b> <span id="qrMemberPlace"></span></p>
+   </div>
   </div>
- </div>
-<img id="memberQr" class="id-card-qr" alt="Member QR Code">
- </div>
- </div>
- 
+  <div class="id-card-motto">ONE FAMILY <span>•</span> ONE HEART <span>•</span> WE ARE ONE</div>
+  <div class="id-card-issue">
+   <div class="organizer-signature-block">
+    <span class="organizer-signature-name">ORGANIZER · SHAHEER PANANGATTUR</span>
+    <img id="memberCardOfficialSignature" alt="Original signature of Shaheer Panangattur" class="hidden">
+    <p class="organizer-issue-date"><b>Issue Date:</b> <span id="qrMemberIssueDate">—</span></p>
+   </div>
+  </div>
+  <img id="memberQr" class="id-card-qr" alt="Member QR Code">
  </div>
 </div>
 <div class="row member-card-actions">
