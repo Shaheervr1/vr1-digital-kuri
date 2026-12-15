@@ -61,7 +61,7 @@ body *{visibility:hidden}
 }
 
 @page wishPage { size: A4 portrait; margin: 10mm; }
-@page memberCardPage { size: 85.6mm 54mm; margin: 0; }
+@page memberCardPage { size: A4 portrait; margin: 10mm; }
 .wish-card{position:relative;overflow:hidden;max-width:620px;min-height:620px;margin:14px auto;padding:34px 26px;border:3px solid #d5ad38;border-radius:24px;background:radial-gradient(circle at top,#17613b,#052b19 62%,#03180f);color:#fff9e8;text-align:center;box-shadow:0 12px 30px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}
 .wish-card-logo{width:112px;height:74px;object-fit:contain}
 .wish-card-photo{width:130px;height:130px;object-fit:cover;border-radius:50%;border:4px solid #e4bd4c;box-shadow:0 4px 15px #0006}
@@ -114,8 +114,8 @@ button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
  #printArea.print-wish .wish-card-name{font-size:25pt}
  #printArea.print-wish .wish-card-title{font-size:30pt}
  #printArea.print-wish .wish-card-message{font-size:16pt}
- #printArea.print-member .id-card-preview{display:block;margin:0}
- #printArea.print-member .id-card-page{width:85.6mm;height:54mm;aspect-ratio:auto;margin:0;border-radius:3mm;box-shadow:none;break-after:page;page-break-after:always;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ #printArea.print-member .id-card-preview{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8mm;width:100%;margin:0}
+ #printArea.print-member .id-card-page{flex:0 0 85.6mm;width:85.6mm;height:54mm;aspect-ratio:auto;margin:0;border-radius:3mm;box-shadow:none;break-after:auto;page-break-after:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  #printArea.print-member .id-card-page:last-child{break-after:auto;page-break-after:auto}
  #printArea.print-member .id-card-front{grid-template-columns:22mm 1fr 18mm;gap:2mm 2mm;padding:2.5mm}
  #printArea.print-member .id-card-brand{font-size:7pt;padding-bottom:1mm}
