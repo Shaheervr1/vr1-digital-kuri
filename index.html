@@ -1208,6 +1208,38 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #printArea.print-member .id-card-motto{margin:3mm 0 2mm!important;padding:2mm!important;font-size:7pt!important}
  #printArea.print-member .organizer-signature-block img{width:40mm!important;height:10mm!important;object-fit:contain!important}
 }
+
+/* Approved organizer signature placement: immediately after organizer name */
+#memberCardPreview .organizer-signature-block{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ gap:2px!important;min-width:0!important;
+}
+#memberCardPreview .organizer-name-signature{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:flex-start!important;gap:7px!important;min-width:0!important;
+ flex-wrap:nowrap!important;
+}
+#memberCardPreview .organizer-name-signature .organizer-signature-name{
+ display:inline-block!important;white-space:nowrap!important;flex:0 1 auto!important;
+}
+#memberCardPreview .organizer-name-signature img#memberCardOfficialSignature{
+ display:block!important;flex:0 0 auto!important;width:66px!important;height:30px!important;
+ max-width:66px!important;object-fit:contain!important;object-position:left center!important;
+ filter:grayscale(1) brightness(0) invert(1) contrast(1.2)!important;
+ background:transparent!important;border:0!important;border-radius:0!important;
+ padding:0!important;margin:0!important;box-shadow:none!important;
+}
+#memberCardPreview .organizer-name-signature img#memberCardOfficialSignature.hidden{display:none!important}
+#memberCardPreview .organizer-issue-date{margin:0!important}
+@media(max-width:600px){
+ #memberCardPreview .organizer-name-signature{gap:4px!important}
+ #memberCardPreview .organizer-name-signature .organizer-signature-name{font-size:6.5px!important;letter-spacing:.25px!important}
+ #memberCardPreview .organizer-name-signature img#memberCardOfficialSignature{width:48px!important;height:23px!important;max-width:48px!important}
+}
+@media print{
+ #printArea.print-member .organizer-name-signature{display:flex!important;flex-direction:row!important;align-items:center!important;gap:2mm!important}
+ #printArea.print-member .organizer-name-signature img#memberCardOfficialSignature{width:18mm!important;height:8mm!important;max-width:18mm!important}
+}
 </style>
 </head>
 <body>
@@ -1463,8 +1495,10 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  <div class="id-card-motto">ONE FAMILY <span>•</span> ONE HEART <span>•</span> WE ARE ONE</div>
  <div class="id-card-issue">
   <div class="organizer-signature-block">
-   <img id="memberCardOfficialSignature" alt="Original signature of Shaheer Panangattur" class="hidden">
-   <span class="organizer-signature-name">ORGANIZER · SHAHEER PANANGATTUR</span>
+   <div class="organizer-name-signature">
+    <span class="organizer-signature-name">ORGANIZER · SHAHEER PANANGATTUR</span>
+    <img id="memberCardOfficialSignature" alt="Original signature of Shaheer Panangattur" class="hidden">
+   </div>
    <p class="organizer-issue-date"><b>Issue Date:</b> <span id="qrMemberIssueDate">—</span></p>
   </div>
  </div>
