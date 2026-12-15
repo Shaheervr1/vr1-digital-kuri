@@ -675,6 +675,84 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #printArea.print-member .id-card-photo-wrap{width:94%!important;aspect-ratio:4/5!important}
  #printArea.print-member .id-card-issue img{width:30mm!important;height:12mm!important}
 }
+
+/* Final clean member ID card: full details, no PHOTO overlay, transparent original signature */
+#memberCardPreview .id-card-page{
+ width:min(100%,540px)!important;aspect-ratio:1.42/1!important;
+ min-height:370px!important;height:auto!important;padding:16px!important;
+}
+#memberCardPreview .id-card-front{
+ grid-template-columns:19% minmax(0,1fr) 16%!important;
+ grid-template-rows:20% 1fr!important;gap:8px 9px!important;align-items:stretch!important;
+}
+#memberCardPreview .id-card-brand{grid-column:2/4!important;grid-row:1!important;font-size:clamp(17px,3.4vw,27px)!important}
+#memberCardPreview .id-card-identity{
+ grid-column:1!important;grid-row:1/3!important;
+ grid-template-rows:25% 1fr!important;gap:8px!important;min-height:0!important;
+}
+#memberCardPreview .id-card-official-logo{width:100%!important;height:100%!important;max-height:108px!important;object-fit:contain!important}
+#memberCardPreview .id-card-photo-wrap{width:96%!important;aspect-ratio:4/5!important;height:auto!important;align-self:center!important}
+#memberCardPreview .id-card-photo{width:100%!important;height:100%!important;object-fit:cover!important}
+#memberCardPreview .id-card-photo-placeholder{display:none!important}
+#memberCardPreview .id-card-info{grid-column:2!important;grid-row:2!important;gap:6px!important;min-width:0!important;justify-content:flex-start!important}
+#memberCardPreview .id-card-info h3{font-size:clamp(16px,2.5vw,22px)!important;line-height:1.2!important}
+#memberCardPreview .id-card-info .id-card-id{font-size:clamp(13px,1.9vw,17px)!important;line-height:1.2!important}
+#memberCardPreview .id-card-info>p{font-size:clamp(10px,1.4vw,13px)!important;line-height:1.3!important;overflow-wrap:anywhere!important}
+#memberCardPreview .id-card-extra{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+ gap:6px 10px!important;width:100%!important;min-width:0!important;
+}
+#memberCardPreview .id-card-extra .id-card-detail{
+ font-size:clamp(9px,1.25vw,12px)!important;line-height:1.3!important;
+ overflow-wrap:anywhere!important;word-break:break-word!important;
+}
+#memberCardPreview .id-card-front .id-card-qr{
+ grid-column:3!important;grid-row:2!important;width:100%!important;max-width:84px!important;
+ aspect-ratio:1!important;align-self:center!important;justify-self:center!important;
+}
+#memberCardPreview .id-card-issue{
+ display:flex!important;align-items:flex-end!important;justify-content:flex-start!important;
+ flex-wrap:wrap!important;gap:12px!important;margin-top:auto!important;padding-top:7px!important;
+}
+#memberCardPreview .organizer-signature-block{
+ display:flex!important;flex-direction:column!important;align-items:flex-start!important;
+ gap:2px!important;min-width:0!important;
+}
+#memberCardPreview .id-card-issue img{
+ display:block!important;width:118px!important;height:64px!important;max-width:100%!important;
+ object-fit:contain!important;background:transparent!important;border:0!important;
+ border-radius:0!important;padding:0!important;box-shadow:none!important;
+}
+#memberCardPreview .organizer-signature-name{
+ color:#ffdf70!important;font-size:clamp(7px,1vw,10px)!important;
+ font-weight:900!important;letter-spacing:.45px!important;line-height:1.2!important;
+ white-space:normal!important;
+}
+#memberCardPreview .id-card-issue p{font-size:clamp(9px,1.15vw,12px)!important;margin:0!important}
+.official-organizer-note{color:#ffdf70;font-size:13px;margin:8px 0}
+@media(max-width:600px){
+ #memberCardPreview .id-card-page{width:100%!important;min-height:370px!important;aspect-ratio:1.42/1!important;padding:13px!important}
+ #memberCardPreview .id-card-front{grid-template-columns:19% minmax(0,1fr) 15%!important;grid-template-rows:20% 1fr!important;gap:7px 7px!important}
+ #memberCardPreview .id-card-official-logo{max-height:86px!important}
+ #memberCardPreview .id-card-photo-wrap{width:100%!important;aspect-ratio:4/5!important}
+ #memberCardPreview .id-card-front .id-card-qr{max-width:68px!important}
+ #memberCardPreview .id-card-extra{gap:5px 7px!important}
+ #memberCardPreview .id-card-extra .id-card-detail{font-size:9px!important}
+ #memberCardPreview .id-card-issue img{width:100px!important;height:54px!important}
+ #memberCardPreview .organizer-signature-name{font-size:7px!important}
+}
+@media print{
+ #printArea.print-member .id-card-page{
+  width:160mm!important;height:112.7mm!important;min-height:112.7mm!important;
+  aspect-ratio:auto!important;margin:0!important;border-radius:5mm!important;
+ }
+ #printArea.print-member .id-card-front{
+  grid-template-columns:19% minmax(0,1fr) 16%!important;
+  grid-template-rows:20% 1fr!important;gap:3mm!important;
+ }
+ #printArea.print-member .id-card-photo-wrap{width:96%!important;aspect-ratio:4/5!important}
+ #printArea.print-member .id-card-issue img{width:31mm!important;height:17mm!important}
+}
 </style>
 </head>
 <body>
@@ -909,10 +987,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  <button class="secondary" type="button" onclick="removeMemberCardPhoto()">Remove Saved Photo</button>
 </div>
 <div id="memberPhotoStatus" class="status">Select a member to create their card.</div>
-<hr>
-<h3>Official Organizer Signature</h3>
-<p class="notice">നിങ്ങളുടെ ഒറിജിനൽ ഒപ്പ് ഈ browser-ൽ മുമ്പ് Save ചെയ്തിട്ടുണ്ട്. ഇനി Upload ചെയ്യേണ്ടതില്ല. ഓരോ Member ID Card-ലും Issue Date-നൊപ്പം ഒപ്പ് സ്വയം വരും.</p>
-<div id="officialSignatureStatus" class="status success">Original organizer signature will be added automatically to the ID card.</div>
+<div class="official-organizer-note">Official Organizer: <b>Shaheer Panangattur</b></div>
 <div id="memberCardPreview" class="id-card-preview">
  <div id="memberCardFront" class="id-card-page id-card-front">
   <div class="id-card-brand">VR1 DIGITAL KURI</div>
@@ -920,7 +995,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
    <img class="id-card-official-logo" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="Official VR1 Logo">
    <div class="id-card-photo-wrap">
     <img id="memberCardPhotoPreview" class="id-card-photo hidden" alt="Member photo" onerror="memberCardPhotoLoadError()">
-    <span id="memberCardPhotoPlaceholder" class="id-card-photo-placeholder">PHOTO</span>
+    <span id="memberCardPhotoPlaceholder" class="id-card-photo-placeholder" aria-hidden="true"></span>
    </div>
   </div>
   <div class="id-card-info"><h3 id="qrMemberName">MEMBER NAME</h3><p class="id-card-id" id="qrMemberId">VR1 MEMBER ID</p><p id="memberCardKuri">Kuri Member</p><div class="id-card-extra">
@@ -930,7 +1005,13 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
   <p class="id-card-detail" id="memberAddressRow"><b>Address:</b> <span id="qrMemberAddress"></span></p>
   <p class="id-card-detail" id="memberPlaceRow"><b>Place:</b> <span id="qrMemberPlace"></span></p>
  </div>
- <div class="id-card-issue"><img id="memberCardOfficialSignature" alt="Official organizer signature" class="hidden"><p><b>Issue Date:</b> <span id="qrMemberIssueDate">—</span></p></div>
+ <div class="id-card-issue">
+  <div class="organizer-signature-block">
+   <img id="memberCardOfficialSignature" alt="Original signature of Shaheer Panangattur" class="hidden">
+   <span class="organizer-signature-name">ORGANIZER · SHAHEER PANANGATTUR</span>
+  </div>
+  <p><b>Issue Date:</b> <span id="qrMemberIssueDate">—</span></p>
+ </div>
 </div>
   <img id="memberQr" class="id-card-qr" alt="Member QR Code">
  </div>
@@ -1673,14 +1754,26 @@ function memberCardPhotoLoadError(){
  if(photo)photo.classList.add('hidden');
  msg('memberPhotoStatus','Saved photo could not load. Check the saved image URL or upload the photo again.','error');
 }
-let officialSignatureUrl='',officialSignatureLoadedFor='';
-const OFFICIAL_SIGNATURE_STORAGE_KEY='vr1OfficialOrganizerSignature';
+let officialSignatureUrl='',officialSignatureLoadPromise=null;
 async function loadOfficialSignature(){
- try{officialSignatureUrl=localStorage.getItem(OFFICIAL_SIGNATURE_STORAGE_KEY)||'';}catch(e){officialSignatureUrl='';}
- officialSignatureLoadedFor=selectedKuri;
  const sig=$('memberCardOfficialSignature');
- if(sig){if(officialSignatureUrl){sig.src=officialSignatureUrl;sig.classList.remove('hidden');}else{sig.removeAttribute('src');sig.classList.add('hidden');}}
- return officialSignatureUrl;
+ if(!sig)return '';
+ if(sig.dataset.signatureLoaded==='true'&&sig.src)return officialSignatureUrl;
+ if(!officialSignatureLoadPromise){
+  officialSignatureLoadPromise=(async()=>{
+   const response=await fetch('./organizer_shaheer_signature.png.b64',{cache:'force-cache'});
+   if(!response.ok)throw new Error('Original signature PNG asset load failed.');
+   const encoded=(await response.text()).trim();
+   if(!encoded.startsWith('iVBOR'))throw new Error('Signature PNG asset is invalid.');
+   officialSignatureUrl='data:image/png;base64,'+encoded;
+   sig.src=officialSignatureUrl;
+   sig.classList.remove('hidden');
+   if(typeof sig.decode==='function')await sig.decode();
+   sig.dataset.signatureLoaded='true';
+   return officialSignatureUrl;
+  })().catch(error=>{officialSignatureLoadPromise=null;console.error('Organizer signature load:',error);throw error;});
+ }
+ return officialSignatureLoadPromise;
 }
 async function saveOfficialSignature(){
  try{
@@ -1937,11 +2030,11 @@ async function createAndShareMemberCardPDF(){
   const canvas=await memberCardCanvas();
   const fileName='VR1-'+id+'-Membership-ID.pdf';
   holder=document.createElement('div');
-  holder.style.cssText='position:fixed;left:25mm;top:0;width:160mm;height:103.2mm;margin-top:96.9mm;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;z-index:2147483647;';
+  holder.style.cssText='position:fixed;left:25mm;top:0;width:160mm;height:112.7mm;margin-top:92.15mm;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;z-index:2147483647;';
   const img=document.createElement('img');
   img.alt='Single-side membership ID card';
   img.src=canvas.toDataURL('image/png');
-  img.style.cssText='display:block;width:160mm;height:103.2mm;max-width:none;object-fit:fill;margin:0;padding:0;border:0;';
+  img.style.cssText='display:block;width:160mm;height:112.7mm;max-width:none;object-fit:fill;margin:0;padding:0;border:0;';
   holder.appendChild(img);
   document.body.appendChild(holder);
   const blob=await html2pdf().set({
