@@ -1426,8 +1426,6 @@ async function addMember(){
   const name=$('mName').value.trim(),phone=$('mPhone').value.trim(),address=$('mAddress').value.trim();
   const dob=$('mDob').value,email=$('mEmail').value.trim(),place=$('mPlace').value.trim();
   const issueDate=$('mIssueDate').value||localIssueDate();
-  const norm=phone.replace(/\s+/g,'');
-  if(norm&&members.some(m=>(m.phone||'').replace(/\s+/g,'')===norm))throw new Error('ഈ Kuri-യിൽ ഈ Phone Number നിലവിലുണ്ട്.');
   const id=await generateMemberId();
   const rootRef=kuriRef(),memberRef=membersRef().doc(id);
   await db.runTransaction(async tx=>{
@@ -1464,8 +1462,6 @@ async function editMember(id){
  const publicChoice=confirm('Public Dashboard-ൽ Member ID, Name കാണിക്കണോ?');
  try{
   requireAdmin();
-  const norm=phone.replace(/\s+/g,'');
-  if(members.some(x=>x.id!==id&&(x.phone||'').replace(/\s+/g,'')===norm))throw new Error('Duplicate phone number.');
   await membersRef().doc(id).update({name:name.trim(),phone:phone.trim(),normalizedPhone:norm,status:status.trim(),publicVisible:publicChoice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   await syncPublicMemberDirectory();
   await refreshAll();
@@ -1851,8 +1847,6 @@ async function createMemberFromIdForm(){
   requireAdmin();
   const name=$('newIdName').value.trim(),dob=$('newIdDob').value,phone=$('newIdPhone').value.trim(),email=$('newIdEmail').value.trim(),address=$('newIdAddress').value.trim(),place=$('newIdPlace').value.trim(),issueDate=$('newIdIssueDate').value||'2023-03-29';
   if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Gmail address ശരിയാണെന്ന് പരിശോധിക്കുക.');
-  const norm=phone.replace(/\s+/g,'');
-  if(norm&&members.some(m=>(m.phone||'').replace(/\s+/g,'')===norm))throw new Error('ഈ Mobile Number ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്.');
   const id=await generateMemberId();$('newIdNumber').value=id;
   const rootRef=kuriRef(),memberRef=membersRef().doc(id);
   await db.runTransaction(async tx=>{
