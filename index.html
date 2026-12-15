@@ -1666,8 +1666,8 @@ async function saveMemberCardDetails(){
   requireAdmin();
   const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
   const v=cardEditValues();
-  if(v.email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(v.email))throw new Error('Gmail / Email address പരിശോധിക്കുക.');
-  await membersRef().doc(id).update({...v,normalizedPhone:v.phone.replace(/\\s+/g,''),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  if(v.email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email))throw new Error('Gmail / Email address പരിശോധിക്കുക.');
+  await membersRef().doc(id).update({...v,normalizedPhone:v.phone.replace(/\s+/g,''),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   await refreshAll();
   $('qrMember').value=id;
   loadMemberCardEditor();
