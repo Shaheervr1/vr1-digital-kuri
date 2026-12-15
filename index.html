@@ -1142,6 +1142,87 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 }
 </style>
 
+
+<style id="vr1-member-card-refinement-final">
+/* User-approved refinements: inset portrait, inset logo, right-side QR, readable organizer signature */
+#memberCardPreview .id-card-page.id-card-front{position:relative!important;overflow:hidden!important}
+#memberCardPreview .id-card-photo-wrap{
+ grid-column:1!important;grid-row:2!important;
+ width:92px!important;height:116px!important;max-width:calc(100% - 8px)!important;
+ margin-top:12px!important;align-self:start!important;justify-self:center!important;
+ box-sizing:border-box!important;overflow:hidden!important;
+ border:3px solid #f1d16a!important;border-radius:12px!important;padding:2px!important;
+}
+#memberCardPreview .id-card-photo-wrap img.id-card-photo:not(.hidden){
+ display:block!important;width:100%!important;height:100%!important;
+ object-fit:cover!important;object-position:center!important;
+}
+#memberCardPreview .id-card-identity{
+ grid-column:3!important;grid-row:1!important;
+ width:100%!important;height:100%!important;padding:7px!important;
+ box-sizing:border-box!important;display:flex!important;
+ align-items:center!important;justify-content:center!important;
+}
+#memberCardPreview .id-card-official-logo{
+ display:block!important;width:clamp(48px,11vw,68px)!important;
+ height:clamp(48px,11vw,68px)!important;max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;margin:0 auto!important;
+}
+#memberCardPreview .id-card-front .id-card-qr{
+ position:absolute!important;right:16px!important;bottom:42px!important;
+ left:auto!important;top:auto!important;grid-column:auto!important;grid-row:auto!important;
+ display:block!important;width:54px!important;height:54px!important;
+ max-width:54px!important;max-height:54px!important;object-fit:contain!important;
+ margin:0!important;z-index:4!important;
+}
+#memberCardPreview .id-card-info{
+ grid-column:2!important;grid-row:2!important;
+ min-width:0!important;padding-right:4px!important;
+}
+#memberCardPreview .id-card-info h3{font-size:clamp(13px,2vw,18px)!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+#memberCardPreview .id-card-info .id-card-id{font-size:clamp(10px,1.6vw,13px)!important;line-height:1.2!important}
+#memberCardPreview .id-card-info>p,
+#memberCardPreview .id-card-extra .id-card-detail{
+ font-size:clamp(8px,1.1vw,10px)!important;line-height:1.3!important;
+ overflow-wrap:anywhere!important;word-break:normal!important;
+}
+#memberCardPreview .organizer-signature-block{
+ display:flex!important;flex-direction:row!important;align-items:center!important;
+ justify-content:flex-start!important;flex-wrap:nowrap!important;gap:7px!important;
+ max-width:100%!important;overflow:visible!important;
+}
+#memberCardPreview .organizer-signature-block img{
+ display:block!important;order:2!important;flex:0 1 76px!important;
+ width:76px!important;height:26px!important;max-width:76px!important;
+ object-fit:contain!important;object-position:left center!important;
+ transform:none!important;margin:0!important;
+}
+#memberCardPreview .organizer-signature-name{
+ order:1!important;display:block!important;flex:0 1 auto!important;
+ min-width:0!important;white-space:normal!important;
+ font-size:clamp(7px,1vw,9px)!important;line-height:1.25!important;
+ letter-spacing:.25px!important;overflow-wrap:anywhere!important;
+}
+#memberCardPreview .id-card-issue{margin-top:4px!important;padding-top:2px!important}
+@media(max-width:600px){
+ #memberCardPreview .id-card-photo-wrap{width:68px!important;height:88px!important;margin-top:10px!important}
+ #memberCardPreview .id-card-identity{padding:6px!important}
+ #memberCardPreview .id-card-official-logo{width:48px!important;height:48px!important}
+ #memberCardPreview .id-card-front .id-card-qr{width:42px!important;height:42px!important;max-width:42px!important;max-height:42px!important;right:12px!important;bottom:36px!important}
+ #memberCardPreview .id-card-info h3{font-size:11px!important}
+ #memberCardPreview .id-card-info .id-card-id{font-size:9px!important}
+ #memberCardPreview .id-card-info>p,#memberCardPreview .id-card-extra .id-card-detail{font-size:6.8px!important;line-height:1.2!important}
+ #memberCardPreview .organizer-signature-block{gap:4px!important}
+ #memberCardPreview .organizer-signature-block img{flex-basis:54px!important;width:54px!important;height:20px!important;max-width:54px!important}
+ #memberCardPreview .organizer-signature-name{font-size:6.5px!important}
+}
+@media print{
+ #printArea.print-member .id-card-photo-wrap{margin-top:3mm!important}
+ #printArea.print-member .id-card-front .id-card-qr{right:4mm!important;bottom:8mm!important;width:14mm!important;height:14mm!important;max-width:14mm!important;max-height:14mm!important}
+ #printArea.print-member .organizer-signature-block{flex-direction:row!important;align-items:center!important}
+}
+</style>
+
 </head>
 <body>
 <main class="wrap">
