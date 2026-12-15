@@ -807,51 +807,15 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </div>
   <img id="memberQr" class="id-card-qr" alt="Member QR Code">
  </div>
- <div id="memberCardBack" class="id-card-page id-card-back">
-  <div class="id-card-back-title">നമ്മളൊന്ന് കുടുംബം</div>
-  <svg class="id-card-unity-mark" viewBox="0 0 900 360" role="img" aria-label="Premium VR1 family emblem with gold laurel, ornamental corners and caring hands">
-   <defs>
-    <linearGradient id="vr1BackGold" x1="0" y1="0" x2="0.15" y2="1"><stop offset="0" stop-color="#fff9c9"/><stop offset=".22" stop-color="#f9df72"/><stop offset=".52" stop-color="#d49a24"/><stop offset=".78" stop-color="#f5cf51"/><stop offset="1" stop-color="#fff1a5"/></linearGradient>
-    <linearGradient id="vr1BackRibbon" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff0a0"/><stop offset=".3" stop-color="#f1c642"/><stop offset=".72" stop-color="#bd7d12"/><stop offset="1" stop-color="#ffe78a"/></linearGradient>
-    <radialGradient id="vr1BackGlow"><stop offset="0" stop-color="#0c7a42" stop-opacity=".68"/><stop offset="1" stop-color="#002719" stop-opacity="0"/></radialGradient>
-    <pattern id="vr1BackOrnament" width="42" height="42" patternUnits="userSpaceOnUse">
-     <path d="M21 2C8 9 8 19 21 24C34 19 34 9 21 2ZM21 24C8 29 8 37 21 41M21 24C34 29 34 37 21 41M2 21C9 8 19 8 24 21C19 34 9 34 2 21Z" fill="none" stroke="#e7bd4b" stroke-width="1.15" opacity=".55"/>
-     <circle cx="21" cy="21" r="2" fill="#f8dc77" opacity=".6"/>
-    </pattern>
-   </defs>
-   <ellipse cx="450" cy="182" rx="340" ry="158" fill="url(#vr1BackGlow)"/>
-   <path d="M18 130V38Q18 18 38 18H862Q882 18 882 38V130M18 230V322Q18 342 38 342H862Q882 342 882 322V230" fill="none" stroke="#d9aa37" stroke-width="2" opacity=".65"/>
-   <path d="M28 28H210V120H28ZM690 28H872V120H690ZM28 240H210V332H28ZM690 240H872V332H690Z" fill="url(#vr1BackOrnament)" opacity=".92"/>
-   <path d="M32 142Q105 180 32 218M868 142Q795 180 868 218" fill="none" stroke="#d5a638" stroke-width="2" opacity=".5"/>
-   <g fill="none" stroke="url(#vr1BackGold)" stroke-width="8" stroke-linecap="round">
-    <path d="M260 276C178 235 160 142 226 78M640 276C722 235 740 142 674 78"/>
-    <path d="M265 260l-43-3 15-34M635 260l43-3-15-34"/>
-   </g>
-   <g fill="url(#vr1BackGold)" stroke="#fff0a5" stroke-width="2">
-    <path d="M225 248c-43-5-64-31-61-65 36 5 62 27 61 65ZM197 204c-38-14-51-43-39-75 34 13 51 40 39 75ZM191 151c-29-22-34-53-16-79 28 21 36 50 16 79ZM210 104c-18-27-13-54 11-72 18 27 14 54-11 72Z"/>
-    <path d="M675 248c43-5 64-31 61-65-36 5-62 27-61 65ZM703 204c38-14 51-43 39-75-34 13-51 40-39 75ZM709 151c29-22 34-53 16-79-28 21-36 50-16 79ZM690 104c18-27 13-54-11-72-18 27-14 54 11 72Z"/>
-   </g>
-   <text x="450" y="169" text-anchor="middle" font-family="Georgia,serif" font-size="116" font-weight="bold" letter-spacing="2" fill="url(#vr1BackGold)" stroke="#81550d" stroke-width="3" paint-order="stroke fill">VR1</text>
-   <g fill="url(#vr1BackGold)" stroke="#fff1a8" stroke-width="2.2">
-    <circle cx="450" cy="204" r="24"/><circle cx="395" cy="226" r="19"/><circle cx="505" cy="226" r="19"/>
-    <path d="M411 278v-22c0-22 16-38 39-38s39 16 39 38v22zM360 281v-17c0-19 14-33 33-33 12 0 22 5 29 14-10 11-15 24-15 36zM483 245c7-9 17-14 29-14 19 0 33 14 33 33v17h-47c0-13-5-25-15-36z"/>
-   </g>
-   <g fill="none" stroke="url(#vr1BackGold)" stroke-width="19" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M255 270c43-34 80-37 121-12l51 32c15 9 31 9 46 0l51-32c41-25 78-22 121 12l-40 38c-23-12-43-12-65 3l-47 29c-30 18-65 18-95 0l-47-29c-22-15-42-15-65-3z"/>
-   </g>
-   <path d="M324 319H576" stroke="#f6d45f" stroke-width="2" opacity=".7"/>
-   <text x="450" y="340" text-anchor="middle" font-family="Arial,sans-serif" font-size="25" font-weight="900" letter-spacing="5" fill="#ffe27b">DIGITAL KURI</text>
-  </svg>
-  <div class="id-card-back-brand">WE ARE ONE <span aria-hidden="true">♥</span></div>
- </div>
+ 
  </div>
 </div>
 <div class="row member-card-actions">
- <button type="button" onclick="shareMemberCardImages()">🖼️ Share Front + Back Images / WhatsApp</button>
+ <button type="button" onclick="shareMemberCardImages()">🖼️ Share Member ID Image / WhatsApp</button>
  <button class="secondary" type="button" onclick="createAndShareMemberCardPDF()">📄 Create & Share PDF / WhatsApp</button>
 </div>
-<div id="memberCardShareStatus" class="status" aria-live="polite">Front + Back ഒരേ പേജിലുള്ള High-Quality PDF ആയി WhatsApp-ൽ ഷെയർ ചെയ്യാം.</div>
-<p class="notice">PDF-ൽ Front + Back ഒരേ പേജിൽ വ്യക്തമായി കാണും; WhatsApp sharing-നായി high-resolution PNG rendering ഉപയോഗിക്കുന്നു.</p>
+<div id="memberCardShareStatus" class="status" aria-live="polite">ഒറ്റ Member ID Card ചിത്രം WhatsApp-ൽ ഷെയർ ചെയ്യാം.</div>
+<p class="notice">ഒറ്റ വശമുള്ള Member ID Card മാത്രം PDF / PNG ആയി ലഭിക്കും.</p>
 </div>
 </details>
 
@@ -1731,18 +1695,16 @@ async function removeMemberCardPhoto(){
   msg('memberPhotoStatus','Saved member photo removed.','success');
  }catch(e){msg('memberPhotoStatus','Photo removal failed: '+e.message,'error');}
 }
-async function memberCardCanvases(){
- const front=$('memberCardFront'),back=$('memberCardBack');
- if(!front||!back)throw new Error('Card preview ലഭ്യമല്ല.');
- await Promise.all([front,back].map(el=>Promise.all([...el.querySelectorAll('img')].map(img=>{
+async function memberCardCanvas(){
+ const front=$('memberCardFront');
+ if(!front)throw new Error('Member ID Card preview ലഭ്യമല്ല.');
+ await Promise.all([...front.querySelectorAll('img')].map(img=>{
   if(img.complete&&img.naturalWidth>0)return Promise.resolve();
   if(typeof img.decode==='function')return img.decode().catch(()=>{});
   return new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});});
- }))));
+ }));
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
- const opts={scale:3,useCORS:true,allowTaint:false,backgroundColor:null,logging:false};
- const [frontCanvas,backCanvas]=await Promise.all([html2canvas(front,opts),html2canvas(back,opts)]);
- return {frontCanvas,backCanvas};
+ return html2canvas(front,{scale:3,useCORS:true,allowTaint:false,backgroundColor:null,logging:false});
 }
 function canvasToFile(canvas,name){
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
@@ -1761,17 +1723,14 @@ async function shareMemberCardImages(){
  try{
   requireAdmin();
   const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
-  const {frontCanvas,backCanvas}=await memberCardCanvases();
-  const files=await Promise.all([
-   canvasToFile(frontCanvas,'VR1-'+id+'-Front.png'),
-   canvasToFile(backCanvas,'VR1-'+id+'-Back.png')
-  ]);
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files})){
-   await navigator.share({files,title:'VR1 Digital Kuri Membership Card',text:'Front and Back Membership Card'});
-   msg('memberCardShareStatus','Share തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കുക.','success');
+  const canvas=await memberCardCanvas();
+  const file=await canvasToFile(canvas,'VR1-'+id+'-Member-ID.png');
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'VR1 Digital Kuri Membership ID Card',text:'Member ID Card'});
+   msg('memberCardShareStatus','ഒറ്റ Member ID Card ചിത്രം Share ചെയ്യാൻ തയ്യാറാണ്.','success');
   }else{
-   downloadMemberCardFiles(files);
-   msg('memberCardShareStatus','Front, Back ചിത്രങ്ങൾ ഡൗൺലോഡ് ചെയ്തു. Photos-ൽ നിന്ന് WhatsApp-ൽ ഷെയർ ചെയ്യാം.','success');
+   downloadMemberCardFiles([file]);
+   msg('memberCardShareStatus','ഒറ്റ Member ID Card ചിത്രം ഡൗൺലോഡ് ചെയ്തു.','success');
   }
  }catch(e){
   if(e&&e.name==='AbortError')return;
@@ -1785,21 +1744,15 @@ async function createAndShareMemberCardPDF(){
   const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
   if(typeof html2canvas!=='function')throw new Error('Card image engine load ആയിട്ടില്ല. പേജ് refresh ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.');
   if(typeof html2pdf!=='function')throw new Error('PDF engine load ആയിട്ടില്ല. പേജ് refresh ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.');
-  const {frontCanvas,backCanvas}=await memberCardCanvases();
-  const cardW=190,cardH=cardW/2.2,gap=8;
-  const fileName='VR1-'+id+'-Membership-Card.pdf';
-  // Build an isolated, single-page A4 layout from the two rendered card images.
-  // Use the already-loaded html2pdf bundle (the old window.jspdf check was invalid).
+  const canvas=await memberCardCanvas();
+  const fileName='VR1-'+id+'-Membership-ID.pdf';
   holder=document.createElement('div');
-  holder.style.cssText='position:fixed;left:0;top:0;width:190mm;height:180.72mm;margin-top:58.14mm;display:flex;flex-direction:column;gap:8mm;align-items:stretch;overflow:hidden;background:#fff;z-index:2147483647;';
-  const makeCardImage=(canvas,label)=>{
-   const img=document.createElement('img');
-   img.alt=label;img.src=canvas.toDataURL('image/png');
-   img.style.cssText='display:block;width:190mm;height:86.36mm;max-width:none;object-fit:fill;margin:0;padding:0;border:0;break-inside:avoid;page-break-inside:avoid;';
-   return img;
-  };
-  holder.appendChild(makeCardImage(frontCanvas,'Membership card front'));
-  holder.appendChild(makeCardImage(backCanvas,'Membership card back'));
+  holder.style.cssText='position:fixed;left:0;top:0;width:190mm;height:86.36mm;margin-top:105.32mm;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff;z-index:2147483647;';
+  const img=document.createElement('img');
+  img.alt='Single-side membership ID card';
+  img.src=canvas.toDataURL('image/png');
+  img.style.cssText='display:block;width:190mm;height:86.36mm;max-width:none;object-fit:fill;margin:0;padding:0;border:0;';
+  holder.appendChild(img);
   document.body.appendChild(holder);
   const blob=await html2pdf().set({
    margin:0,
@@ -1807,18 +1760,18 @@ async function createAndShareMemberCardPDF(){
    image:{type:'jpeg',quality:0.99},
    html2canvas:{scale:3,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:900,scrollX:0,scrollY:0},
    jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},
-   pagebreak:{mode:['css','legacy']}
+   pagebreak:{mode:[]}
   }).from(holder).outputPdf('blob');
   if(!blob||blob.size<1000)throw new Error('PDF സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.');
   const file=new File([blob],fileName,{type:'application/pdf'});
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'VR1 Digital Kuri Membership Card',text:'Front + Back on one PDF page'});
-   msg('memberCardShareStatus','ഒറ്റ പേജിൽ Front + Back ഉള്ള PDF Share തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കുക.','success');
+   await navigator.share({files:[file],title:'VR1 Digital Kuri Membership ID Card',text:'Single-side Member ID Card'});
+   msg('memberCardShareStatus','ഒറ്റ Member ID Card ഉള്ള PDF Share തുറന്നു.','success');
   }else{
    const url=URL.createObjectURL(file),a=document.createElement('a');
    a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),60000);
-   msg('memberCardShareStatus','Front + Back ഒരേ പേജിലുള്ള PDF ഡൗൺലോഡ് ചെയ്തു.','success');
+   msg('memberCardShareStatus','ഒറ്റ Member ID Card ഉള്ള PDF ഡൗൺലോഡ് ചെയ്തു.','success');
   }
  }catch(e){
   if(e&&e.name==='AbortError')return;
