@@ -1577,16 +1577,23 @@ function memberCardPhotoLoadError(){
  if(photo)photo.classList.add('hidden');
  msg('memberPhotoStatus','Saved photo could not load. Check the saved image URL or upload the photo again.','error');
 }
-let officialSignatureUrl='',officialSignatureLoadedFor='';
+let officialSignatureUrl='',officialSignatureLoadedFor='',officialSignatureLoadPromise=null;
 async function loadOfficialSignature(){
- if(officialSignatureLoadedFor===selectedKuri)return;
- officialSignatureLoadedFor=selectedKuri;officialSignatureUrl='';
- try{
-  const snap=await settingsRef().doc('official').get();
-  if(snap.exists)officialSignatureUrl=(snap.data()||{}).signatureUrl||'';
- }catch(e){console.warn('Official signature load:',e.message);}
- const sig=$('memberCardOfficialSignature');
- if(sig){if(officialSignatureUrl){sig.src=officialSignatureUrl;sig.classList.remove('hidden');}else{sig.removeAttribute('src');sig.classList.add('hidden');}}
+ if(officialSignatureLoadedFor===selectedKuri&&officialSignatureLoadPromise)return officialSignatureLoadPromise;
+ officialSignatureLoadedFor=selectedKuri;
+ officialSignatureLoadPromise=(async()=>{
+  officialSignatureUrl='';
+  try{
+   const snap=await settingsRef().doc('official').get();
+   if(snap.exists)officialSignatureUrl=(snap.data()||{}).signatureUrl||'';
+  }catch(e){console.warn('Official signature load:',e.message);}
+  const sig=$('memberCardOfficialSignature');
+  if(sig){
+   if(officialSignatureUrl){sig.src=officialSignatureUrl;sig.classList.remove('hidden');}
+   else{sig.removeAttribute('src');sig.classList.add('hidden');}
+  }
+ })();
+ return officialSignatureLoadPromise;
 }
 async function saveOfficialSignature(){
  try{
@@ -1778,6 +1785,7 @@ async function removeMemberCardPhoto(){
  }catch(e){msg('memberPhotoStatus','Photo removal failed: '+e.message,'error');}
 }
 async function memberCardCanvas(){
+ await loadOfficialSignature();
  const front=$('memberCardFront');
  if(!front)throw new Error('Member ID Card preview ലഭ്യമല്ല.');
  await Promise.all([...front.querySelectorAll('img')].map(img=>{
