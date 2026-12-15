@@ -754,6 +754,18 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #printArea.print-member .id-card-photo-wrap{width:96%!important;aspect-ratio:4/5!important}
  #printArea.print-member .id-card-issue img{width:31mm!important;height:15.2mm!important}
 }
+
+/* Issue date comes from the form and is printed below the signature, not inside the handwritten image */
+#memberCardPreview .id-card-issue{display:flex!important;align-items:flex-end!important;justify-content:flex-start!important;gap:0!important}
+#memberCardPreview .organizer-signature-block{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:2px!important}
+#memberCardPreview .organizer-signature-block .organizer-issue-date{
+ display:block!important;margin:1px 0 0!important;padding:0!important;
+ color:#fff9e7!important;font-size:clamp(8px,1.05vw,11px)!important;line-height:1.25!important;
+}
+#memberCardPreview .organizer-signature-block .organizer-issue-date b{color:#ffdc66!important}
+@media print{
+ #printArea.print-member .organizer-signature-block .organizer-issue-date{font-size:8pt!important}
+}
 </style>
 </head>
 <body>
@@ -1010,8 +1022,8 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
   <div class="organizer-signature-block">
    <img id="memberCardOfficialSignature" alt="Original signature of Shaheer Panangattur" class="hidden">
    <span class="organizer-signature-name">ORGANIZER · SHAHEER PANANGATTUR</span>
+   <p class="organizer-issue-date"><b>Issue Date:</b> <span id="qrMemberIssueDate">—</span></p>
   </div>
-  <p><b>Issue Date:</b> <span id="qrMemberIssueDate">—</span></p>
  </div>
 </div>
   <img id="memberQr" class="id-card-qr" alt="Member QR Code">
