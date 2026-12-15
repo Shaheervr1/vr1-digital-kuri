@@ -589,6 +589,10 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 #memberCardPreview .id-card-issue p{font-size:8px!important}
 .member-id-editor{border:1px solid var(--gold);border-radius:12px;padding:12px;margin:12px 0;background:#063522}
 .member-id-editor h3{margin-top:0;color:#ffdf75}
+.new-member-id-form{border:1px solid var(--gold);border-radius:14px;padding:14px;margin:10px 0 18px;background:linear-gradient(145deg,#0b5430,#031d12)}
+.new-member-id-form h3{margin:2px 0 8px;color:#ffe17b}
+.new-member-id-form input[readonly]{background:#e8e4d4;color:#526052;font-weight:800}
+.new-member-id-form label input[type=checkbox]{display:inline-block;width:auto;margin:0 7px 0 0;vertical-align:middle}
 </style>
 </head>
 <body>
@@ -786,7 +790,20 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <details>
 <summary>🪪 8. QR ID Card & Digital Member Card</summary>
 <div class="sectionBody">
-<label>Select Member</label><select id="qrMember" onchange="loadMemberCardEditor()"></select>
+<div class="new-member-id-form">
+ <h3>➕ Create New Member ID / പുതിയ ID ഫോം</h3>
+ <p class="notice">വിവരങ്ങൾ നൽകുക. Member ID Number സ്വയം ലഭിക്കും. ആവശ്യമില്ലാത്ത വിവരങ്ങൾ Skip ചെയ്യാം.</p>
+ <label>Member ID Number</label><input id="newIdNumber" readonly placeholder="Auto-generated after saving">
+ <label>Name</label><input id="newIdName" placeholder="Full name"><label><input type="checkbox" id="newSkipName" style="width:auto" onchange="toggleMemberSkip('newIdName',this.checked)"> Skip Name</label>
+ <label>Date of Birth</label><input id="newIdDob" type="date"><label><input type="checkbox" id="newSkipDob" style="width:auto" onchange="toggleMemberSkip('newIdDob',this.checked)"> Skip Date of Birth</label>
+ <label>Mobile Number</label><input id="newIdPhone" type="tel" placeholder="Mobile number"><label><input type="checkbox" id="newSkipPhone" style="width:auto" onchange="toggleMemberSkip('newIdPhone',this.checked)"> Skip Mobile Number</label>
+ <label>Gmail Address</label><input id="newIdEmail" type="email" placeholder="example@gmail.com"><label><input type="checkbox" id="newSkipEmail" style="width:auto" onchange="toggleMemberSkip('newIdEmail',this.checked)"> Skip Gmail Address</label>
+ <label>Address</label><textarea id="newIdAddress" placeholder="Full address"></textarea><label><input type="checkbox" id="newSkipAddress" style="width:auto" onchange="toggleMemberSkip('newIdAddress',this.checked)"> Skip Address</label>
+ <label>Place</label><input id="newIdPlace" placeholder="Place / Town"><label><input type="checkbox" id="newSkipPlace" style="width:auto" onchange="toggleMemberSkip('newIdPlace',this.checked)"> Skip Place</label>
+ <label>Issue Date (Organizer signature date)</label><input id="newIdIssueDate" type="date" value="2023-03-29">
+ <button type="button" onclick="createMemberFromIdForm()">Create New Member ID</button>
+ <div id="newIdFormStatus" class="status" aria-live="polite">പുതിയ ID തയ്യാറാക്കാൻ വിവരങ്ങൾ നൽകുക.</div>
+</div><hr><label>Select Existing Member</label><select id="qrMember" onchange="loadMemberCardEditor()"></select>
 <div class="member-id-editor">
  <h3>Member ID Details / മെമ്പർ വിവരങ്ങൾ</h3>
  <p class="notice">മുകളിൽ വിവരങ്ങൾ നൽകുക. താഴെയുള്ള ID Card സ്വയം പുതുക്കും. ആവശ്യമില്ലാത്ത ഫീൽഡുകൾ ഒഴിച്ചിടാം.</p>
@@ -812,11 +829,11 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <div id="memberPhotoStatus" class="status">Select a member to create their card.</div>
 <hr>
 <h3>Official Organizer Signature</h3>
-<p class="notice">നിങ്ങൾ നൽകിയ യഥാർത്ഥ ഒപ്പ് ചിത്രം ഇവിടെ ഒരിക്കൽ upload ചെയ്ത് save ചെയ്യുക. ചിത്രം മാറ്റുകയോ വീണ്ടും വരയ്ക്കുകയോ ചെയ്യില്ല.</p>
+<p class="notice">ഒറിജിനൽ ഒപ്പ് ഒരിക്കൽ upload ചെയ്ത് Save ചെയ്യുക. തുടർന്ന് ഈ browser-ൽ ഓരോ Member ID Card-ലും സ്വയം വരും.</p>
 <label>Upload Original Signature Image</label><input id="officialSignatureUpload" type="file" accept="image/*">
 <button type="button" onclick="saveOfficialSignature()">Save Official Signature</button>
 <button type="button" class="danger" onclick="removeOfficialSignature()">Remove Signature</button>
-<div id="officialSignatureStatus" class="status">Original signature not uploaded yet.</div>
+<div id="officialSignatureStatus" class="status">Original signature not uploaded on this device yet.</div>
 <div id="memberCardPreview" class="id-card-preview">
  <div id="memberCardFront" class="id-card-page id-card-front">
   <div class="id-card-brand">VR1 DIGITAL KURI</div>
@@ -1577,61 +1594,65 @@ function memberCardPhotoLoadError(){
  if(photo)photo.classList.add('hidden');
  msg('memberPhotoStatus','Saved photo could not load. Check the saved image URL or upload the photo again.','error');
 }
-let officialSignatureUrl='',officialSignatureLoadedFor='',officialSignatureLoadPromise=null;
+let officialSignatureUrl='',officialSignatureLoadedFor='';
+const OFFICIAL_SIGNATURE_STORAGE_KEY='vr1OfficialOrganizerSignature';
 async function loadOfficialSignature(){
- if(officialSignatureLoadedFor===selectedKuri&&officialSignatureLoadPromise)return officialSignatureLoadPromise;
+ try{officialSignatureUrl=localStorage.getItem(OFFICIAL_SIGNATURE_STORAGE_KEY)||'';}catch(e){officialSignatureUrl='';}
  officialSignatureLoadedFor=selectedKuri;
- officialSignatureLoadPromise=(async()=>{
-  officialSignatureUrl='';
-  try{
-   const snap=await settingsRef().doc('official').get();
-   if(snap.exists)officialSignatureUrl=(snap.data()||{}).signatureUrl||'';
-  }catch(e){console.warn('Official signature load:',e.message);}
-  const sig=$('memberCardOfficialSignature');
-  if(sig){
-   if(officialSignatureUrl){sig.src=officialSignatureUrl;sig.classList.remove('hidden');}
-   else{sig.removeAttribute('src');sig.classList.add('hidden');}
-  }
- })();
- return officialSignatureLoadPromise;
+ const sig=$('memberCardOfficialSignature');
+ if(sig){if(officialSignatureUrl){sig.src=officialSignatureUrl;sig.classList.remove('hidden');}else{sig.removeAttribute('src');sig.classList.add('hidden');}}
+ return officialSignatureUrl;
 }
 async function saveOfficialSignature(){
  try{
-  requireAdmin();
-  const file=$('officialSignatureUpload').files[0];
-  if(!file)throw new Error('നിങ്ങളുടെ original signature image തിരഞ്ഞെടുക്കുക.');
+  requireAdmin();const file=$('officialSignatureUpload').files[0];
+  if(!file)throw new Error('Original signature image തിരഞ്ഞെടുക്കുക.');
   if(!file.type.startsWith('image/'))throw new Error('Image file മാത്രം തിരഞ്ഞെടുക്കുക.');
   if(file.size>2*1024*1024)throw new Error('Signature image 2 MB-ൽ താഴെയാക്കുക.');
-  const ref=storage.ref('official-assets/'+selectedKuri+'/organizer-signature-'+Date.now()+'.'+(file.name.split('.').pop()||'jpg'));
-  const uploaded=await ref.put(file),url=await uploaded.ref.getDownloadURL();
-  const old=await settingsRef().doc('official').get();
-  const oldUrl=old.exists?(old.data()||{}).signatureUrl:'';
-  await settingsRef().doc('official').set({signatureUrl:url,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  officialSignatureUrl=url;officialSignatureLoadedFor=selectedKuri;
-  if(oldUrl&&oldUrl!==url){try{await storage.refFromURL(oldUrl).delete();}catch(cleanupError){console.warn('Old signature cleanup:',cleanupError);}}
+  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Image വായിക്കാൻ കഴിഞ്ഞില്ല.'));reader.readAsDataURL(file);});
+  localStorage.setItem(OFFICIAL_SIGNATURE_STORAGE_KEY,dataUrl);officialSignatureUrl=dataUrl;
+  const sig=$('memberCardOfficialSignature');if(sig){sig.src=dataUrl;sig.classList.remove('hidden');}
   $('officialSignatureUpload').value='';
-  const sig=$('memberCardOfficialSignature');if(sig){sig.src=url;sig.classList.remove('hidden');}
-  msg('officialSignatureStatus','Original organizer signature saved.','success');
+  msg('officialSignatureStatus','Original signature saved on this device. എല്ലാ Member ID-കളിലും സ്വയം വരും.','success');
  }catch(e){msg('officialSignatureStatus','Signature save failed: '+e.message,'error');}
 }
 async function removeOfficialSignature(){
- try{
-  requireAdmin();
-  if(!confirm('Official organizer signature permanently remove ചെയ്യണോ?'))return;
-  const ref=settingsRef().doc('official'),snap=await ref.get();
-  if(!snap.exists||!(snap.data()||{}).signatureUrl)throw new Error('Saved signature ലഭ്യമല്ല.');
-  const url=snap.data().signatureUrl;
-  try{await storage.refFromURL(url).delete();}catch(e){if(e.code!=='storage/object-not-found')throw e;}
-  await ref.set({signatureUrl:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  officialSignatureUrl='';officialSignatureLoadedFor=selectedKuri;
+ try{requireAdmin();if(!confirm('ഈ device-ൽ നിന്ന് official signature remove ചെയ്യണോ?'))return;
+  localStorage.removeItem(OFFICIAL_SIGNATURE_STORAGE_KEY);officialSignatureUrl='';
   const sig=$('memberCardOfficialSignature');if(sig){sig.removeAttribute('src');sig.classList.add('hidden');}
-  msg('officialSignatureStatus','Official signature removed.','success');
+  msg('officialSignatureStatus','Signature removed from this device.','success');
  }catch(e){msg('officialSignatureStatus','Remove failed: '+e.message,'error');}
 }
 function setMemberCardDetail(rowId,value){
  const row=$(rowId);if(!row)return;
  const span=row.querySelector('span');if(span)span.textContent=value||'';
  row.classList.toggle('hidden',!value);
+}
+async function createMemberFromIdForm(){
+ try{
+  requireAdmin();
+  const name=$('newIdName').value.trim(),dob=$('newIdDob').value,phone=$('newIdPhone').value.trim(),email=$('newIdEmail').value.trim(),address=$('newIdAddress').value.trim(),place=$('newIdPlace').value.trim(),issueDate=$('newIdIssueDate').value||'2023-03-29';
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Gmail address ശരിയാണെന്ന് പരിശോധിക്കുക.');
+  const norm=phone.replace(/\s+/g,'');
+  if(norm&&members.some(m=>(m.phone||'').replace(/\s+/g,'')===norm))throw new Error('ഈ Mobile Number ഇതിനകം രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്.');
+  const id=await generateMemberId();$('newIdNumber').value=id;
+  const rootRef=kuriRef(),memberRef=membersRef().doc(id);
+  await db.runTransaction(async tx=>{
+   const rootSnap=await tx.get(rootRef),memberSnap=await tx.get(memberRef);
+   if(memberSnap.exists)throw new Error('Member ID conflict. വീണ്ടും ശ്രമിക്കുക.');
+   if(!rootSnap.exists)throw new Error('Kuri record ലഭ്യമല്ല.');
+   const root=rootSnap.data()||{},count=Number(root.memberCount||0),limit=Number(root.memberLimit||0);
+   if(limit>0&&count>=limit)throw new Error('Member limit പൂർത്തിയായി.');
+   tx.set(memberRef,{memberId:id,name,dob,phone,email,address,place,issueDate,normalizedPhone:norm,status:'active',publicVisible:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   tx.set(rootRef,{memberCount:count+1,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   if(root.publicVisible===true)tx.set(db.collection('public_kuris').doc(selectedKuri),{memberCount:count+1,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  });
+  await syncPublicMemberDirectory();await refreshAll();$('qrMember').value=id;loadMemberCardEditor();
+  ['newIdName','newIdDob','newIdPhone','newIdEmail','newIdAddress','newIdPlace'].forEach(x=>{$(x).value='';$(x).disabled=false;});
+  ['newSkipName','newSkipDob','newSkipPhone','newSkipEmail','newSkipAddress','newSkipPlace'].forEach(x=>$(x).checked=false);
+  $('newIdIssueDate').value='2023-03-29';
+  msg('newIdFormStatus','പുതിയ Member ID സൃഷ്ടിച്ചു: '+id,'success');
+ }catch(e){msg('newIdFormStatus','ID സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');}
 }
 function cardEditValues(){
  return {
