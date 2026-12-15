@@ -1240,6 +1240,13 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #printArea.print-member .organizer-name-signature{display:flex!important;flex-direction:row!important;align-items:center!important;gap:2mm!important}
  #printArea.print-member .organizer-name-signature img#memberCardOfficialSignature{width:18mm!important;height:8mm!important;max-width:18mm!important}
 }
+
+/* VR1 Member ID preview visibility fix: keep the card in normal layout flow. */
+#memberCardPreview > #memberCardFront{
+ position:relative!important;
+ inset:auto!important;
+ flex:0 0 auto!important;
+}
 </style>
 </head>
 <body>
