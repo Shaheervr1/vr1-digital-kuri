@@ -851,6 +851,15 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #printArea.print-member .organizer-signature-block{flex-direction:row!important;align-items:center!important;flex-wrap:nowrap!important}
 }
 </style>
+<style id="vr1-member-card-back-a4">
+ #memberCardPreview #memberCardBack{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:space-between!important;width:min(100%,540px)!important;aspect-ratio:1.42/1!important;height:auto!important;min-height:0!important;box-sizing:border-box!important;position:relative!important;overflow:hidden!important;padding:5% 6%!important;border:4px solid #e5bd42!important;border-radius:20px!important;background:radial-gradient(ellipse at 50% 42%,#0a7041 0%,#034126 52%,#021c12 100%)!important;box-shadow:0 0 0 2px #f8df79,inset 0 0 0 3px #8e671b,inset 0 0 0 7px #f3d35a55,0 8px 22px #0007!important;print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+ #memberCardPreview #memberCardBack:before{content:""!important;position:absolute!important;inset:8px!important;z-index:0!important;border:2px solid #f4d76b!important;border-radius:13px!important;pointer-events:none!important}
+ #memberCardPreview #memberCardBack .id-card-back-title{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;width:76%!important;min-height:20%!important;margin:0!important;padding:2% 4%!important;border:2px solid #fff0a0!important;border-radius:48% 48% 13px 13px!important;background:linear-gradient(180deg,#fff3a8 0%,#f1cc4e 27%,#c18417 76%,#ffe78c 100%)!important;color:#082919!important;font-size:clamp(17px,3vw,27px)!important;font-weight:1000!important;line-height:1.15!important;text-align:center!important;white-space:normal!important;box-shadow:0 4px 10px #0009,inset 0 2px 3px #fff9!important}
+ #memberCardPreview #memberCardBack .id-card-unity-mark{position:relative!important;z-index:1!important;display:block!important;flex:1 1 auto!important;width:78%!important;height:62%!important;max-width:none!important;max-height:none!important;min-height:0!important;margin:0 auto!important;filter:drop-shadow(0 4px 6px #000b)!important}
+ #memberCardPreview #memberCardBack .id-card-back-brand{position:relative!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;width:55%!important;min-height:15%!important;margin:0 auto!important;padding:1.5% 3%!important;border:1.5px solid #ffe89a!important;border-radius:4px 4px 20px 20px!important;background:linear-gradient(180deg,#fff0a0 0%,#efc846 38%,#ad7110 100%)!important;color:#082719!important;font-family:Georgia,serif!important;font-size:clamp(13px,2vw,18px)!important;font-weight:1000!important;letter-spacing:2px!important;text-shadow:0 1px 0 #fff8!important;box-shadow:0 4px 9px #0008,inset 0 1px 2px #fff9!important}
+ #memberCardPreview #memberCardBack .id-card-back-brand span{color:#c92721!important;margin-left:6px!important;font-size:1.15em!important}
+ @media(max-width:600px){#memberCardPreview #memberCardBack{width:100%!important;aspect-ratio:1.42/1!important;padding:5%!important;border-radius:15px!important}#memberCardPreview #memberCardBack .id-card-back-title{font-size:clamp(13px,3.5vw,19px)!important}#memberCardPreview #memberCardBack .id-card-unity-mark{width:88%!important}#memberCardPreview #memberCardBack .id-card-back-brand{font-size:clamp(10px,2.8vw,14px)!important}}
+</style>
 
 </head>
 <body>
@@ -1118,13 +1127,27 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
   </div>
   <img id="memberQr" class="id-card-qr" alt="Member QR Code">
  </div>
+ <div id="memberCardBack" class="id-card-page id-card-back" aria-label="VR1 membership card back">
+  <div class="id-card-back-title">നമ്മളൊന്ന് കുടുംബം</div>
+  <svg class="id-card-unity-mark" viewBox="0 0 520 250" role="img" aria-label="United family emblem">
+   <defs><linearGradient id="vr1FamilyGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2a5"/><stop offset=".45" stop-color="#f0c64e"/><stop offset="1" stop-color="#a96e12"/></linearGradient></defs>
+   <g fill="url(#vr1FamilyGold)" stroke="#fff0a0" stroke-width="3" stroke-linejoin="round">
+    <circle cx="158" cy="72" r="29"/><circle cx="362" cy="72" r="29"/><circle cx="225" cy="111" r="22"/><circle cx="295" cy="111" r="22"/>
+    <path d="M105 202c0-51 22-91 53-91s53 40 53 91v12H105z"/><path d="M309 202c0-51 22-91 53-91s53 40 53 91v12H309z"/>
+    <path d="M181 214c0-44 18-75 44-75s44 31 44 75v5H181z"/><path d="M251 214c0-44 18-75 44-75s44 31 44 75v5H251z"/>
+    <path d="M154 132c28 23 52 36 106 36s78-13 106-36" fill="none" stroke-width="12" stroke-linecap="round"/>
+    <path d="M260 185c-23-18-42-33-42-52 0-14 11-24 25-24 8 0 14 4 17 11 4-7 10-11 18-11 14 0 25 10 25 24 0 19-20 34-43 52z" fill="#0a5635" stroke="#ffe58a" stroke-width="5"/>
+   </g>
+  </svg>
+  <div class="id-card-back-brand">WE ARE ONE <span>♥</span></div>
+ </div>
 </div>
 <div class="row member-card-actions">
  <button type="button" onclick="shareMemberCardImages()">🖼️ Share Member ID Image / WhatsApp</button>
  <button class="secondary" type="button" onclick="createAndShareMemberCardPDF()">📄 Create & Share PDF / WhatsApp</button>
 </div>
-<div id="memberCardShareStatus" class="status" aria-live="polite">ഒറ്റ Member ID Card ചിത്രം WhatsApp-ൽ ഷെയർ ചെയ്യാം.</div>
-<p class="notice">ഒറ്റ വശമുള്ള Member ID Card മാത്രം PDF / PNG ആയി ലഭിക്കും.</p>
+<div id="memberCardShareStatus" class="status" aria-live="polite">Front + Back ഉള്ള ഒറ്റ A4 Member ID Card PDF / PNG തയ്യാറാക്കാം.</div>
+<p class="notice">Front + Back രണ്ടും ഒരേ A4 പേജിൽ മാത്രം PDF / PNG ആയി ലഭിക്കും.</p>
 </div>
 </details>
 
@@ -2078,15 +2101,24 @@ async function removeMemberCardPhoto(){
 }
 async function memberCardCanvas(){
  await loadOfficialSignature();
- const front=$('memberCardFront');
- if(!front)throw new Error('Member ID Card preview ലഭ്യമല്ല.');
- await Promise.all([...front.querySelectorAll('img')].map(img=>{
+ const front=$('memberCardFront'),back=$('memberCardBack');
+ if(!front||!back)throw new Error('Front / Back Member ID Card ലഭ്യമല്ല.');
+ const faces=[front,back];
+ await Promise.all(faces.flatMap(face=>[...face.querySelectorAll('img')].map(img=>{
   if(img.complete&&img.naturalWidth>0)return Promise.resolve();
   if(typeof img.decode==='function')return img.decode().catch(()=>{});
   return new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});});
- }));
+ })));
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
- return html2canvas(front,{scale:3,useCORS:true,allowTaint:false,backgroundColor:null,logging:false});
+ const rendered=await Promise.all(faces.map(face=>html2canvas(face,{scale:3,useCORS:true,allowTaint:false,backgroundColor:null,logging:false})));
+ // Only the two card faces are rendered onto this clean A4 portrait sheet.
+ const page=document.createElement('canvas');page.width=2480;page.height=3508;
+ const ctx=page.getContext('2d');ctx.fillStyle='#ffffff';ctx.fillRect(0,0,page.width,page.height);
+ const cardW=Math.round(page.width*(160/210)),cardH=Math.round(page.height*(112.7/297)),gap=Math.round(page.height*(8/297));
+ const x=Math.round((page.width-cardW)/2),totalH=cardH*2+gap,y=Math.round((page.height-totalH)/2);
+ ctx.drawImage(rendered[0],x,y,cardW,cardH);
+ ctx.drawImage(rendered[1],x,y+cardH+gap,cardW,cardH);
+ return page;
 }
 function canvasToFile(canvas,name){
  return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
@@ -2130,10 +2162,10 @@ async function createAndShareMemberCardPDF(){
   const canvas=await memberCardCanvas();
   if(!canvas||!canvas.width||!canvas.height)throw new Error('Card image blank ആണ്. വീണ്ടും ശ്രമിക്കുക.');
   const img=document.createElement('img');img.src=canvas.toDataURL('image/png');img.alt='VR1 Member ID Card';
-  img.style.cssText='display:block;width:160mm;height:112.7mm;max-width:none;object-fit:fill;margin:0;padding:0;border:0;';
+  img.style.cssText='display:block;width:210mm;height:297mm;max-width:none;object-fit:fill;margin:0;padding:0;border:0;';
   if(typeof img.decode==='function')await img.decode();else await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Card image load ആയില്ല.'));});
   const fileName='VR1-'+id+'-Membership-ID.pdf';
-  const blob=await html2pdf().set({margin:0,filename:fileName,image:{type:'png'},html2canvas:{scale:3,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:[160,112.7],orientation:'landscape',compress:true},pagebreak:{mode:[]}}).from(img).outputPdf('blob');
+  const blob=await html2pdf().set({margin:0,filename:fileName,image:{type:'png'},html2canvas:{scale:3,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900,scrollX:0,scrollY:0},jsPDF:{unit:'mm',format:'a4',orientation:'portrait',compress:true},pagebreak:{mode:[]}}).from(img).outputPdf('blob');
   if(!blob||blob.size<1000)throw new Error('PDF സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.');
   const file=new File([blob],fileName,{type:'application/pdf'});
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'VR1 Digital Kuri Membership ID Card',text:'Member ID Card'});msg('memberCardShareStatus','ഒറ്റ Member ID Card ഉള്ള PDF Share തുറന്നു.','success');}
