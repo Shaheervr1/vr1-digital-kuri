@@ -825,6 +825,87 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 @media(max-width:600px){#memberCardPreview .id-card-page{min-height:340px!important;padding:12px!important}#memberCardPreview .id-card-front{grid-template-columns:21% minmax(0,1fr) 17%!important;grid-template-rows:22% minmax(0,1fr)!important;gap:6px!important}#memberCardPreview .id-card-official-logo{width:58px!important;height:58px!important}#memberCardPreview .id-card-photo-wrap{max-width:100%!important}#memberCardPreview .id-card-front .id-card-qr{max-width:58px!important}#memberCardPreview .id-card-extra{gap:4px 5px!important}#memberCardPreview .id-card-extra .id-card-detail{font-size:7.5px!important}#memberCardPreview .id-card-issue img{width:86px!important;height:32px!important}}
 @media print{#printArea.print-member .id-card-page{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}}
 </style>
+<style id="vr1-member-card-layout-v2">
+/* Photo occupies the upper-left square; official VR1 emblem is enlarged at upper-right */
+#memberCardPreview .id-card-front{
+ grid-template-columns:22% minmax(0,1fr) 20%!important;
+ grid-template-rows:27% minmax(0,1fr)!important;
+ gap:7px 9px!important;align-items:stretch!important;
+}
+#memberCardPreview .id-card-brand{
+ grid-column:2!important;grid-row:1!important;
+ align-self:center!important;justify-content:center!important;
+ font-size:clamp(15px,3vw,25px)!important;
+}
+#memberCardPreview .id-card-photo-wrap{
+ grid-column:1!important;grid-row:1!important;
+ width:100%!important;max-width:112px!important;aspect-ratio:1/1!important;
+ height:auto!important;align-self:center!important;justify-self:center!important;
+ border:2px solid #f0cf60!important;border-radius:11px!important;
+ overflow:hidden!important;background:#f3f0df!important;
+}
+#memberCardPreview .id-card-photo{
+ display:block!important;width:100%!important;height:100%!important;
+ object-fit:cover!important;border:0!important;border-radius:8px!important;
+}
+#memberCardPreview .id-card-identity{
+ grid-column:3!important;grid-row:1!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ height:100%!important;min-width:0!important;
+}
+#memberCardPreview .id-card-official-logo{
+ display:block!important;width:clamp(82px,18vw,116px)!important;
+ height:clamp(82px,18vw,116px)!important;max-height:none!important;
+ object-fit:contain!important;border-radius:50%!important;
+ border:2px solid #e9c64e!important;padding:3px!important;
+ background:radial-gradient(circle,#0b5a36 35%,#032417 75%)!important;
+}
+#memberCardPreview .id-card-info{
+ grid-column:2!important;grid-row:2!important;
+ justify-content:flex-start!important;gap:5px!important;min-width:0!important;
+}
+#memberCardPreview .id-card-issue{
+ display:flex!important;flex-direction:column!important;
+ align-items:flex-start!important;justify-content:flex-start!important;
+ gap:1px!important;margin-top:5px!important;padding-top:2px!important;
+}
+#memberCardPreview .organizer-signature-block{
+ display:flex!important;flex-direction:column!important;
+ align-items:flex-start!important;gap:1px!important;
+}
+#memberCardPreview .organizer-signature-block img{
+ display:block!important;width:150px!important;height:48px!important;
+ max-width:100%!important;object-fit:cover!important;
+ object-position:center 18%!important;
+ filter:grayscale(1) brightness(0) contrast(2.4)!important;
+ background:transparent!important;border:0!important;padding:0!important;
+}
+#memberCardPreview .organizer-signature-name{
+ display:block!important;color:#ffdf70!important;
+ font-size:clamp(8px,1.1vw,11px)!important;
+ font-weight:900!important;letter-spacing:.5px!important;
+}
+#memberCardPreview .organizer-issue-date{margin-top:2px!important}
+@media(max-width:600px){
+ #memberCardPreview .id-card-front{
+  grid-template-columns:22% minmax(0,1fr) 20%!important;
+  grid-template-rows:25% minmax(0,1fr)!important;gap:5px!important;
+ }
+ #memberCardPreview .id-card-photo-wrap{max-width:100%!important;width:100%!important;aspect-ratio:1/1!important}
+ #memberCardPreview .id-card-official-logo{width:clamp(58px,17vw,84px)!important;height:clamp(58px,17vw,84px)!important}
+ #memberCardPreview .organizer-signature-block img{width:112px!important;height:38px!important}
+ #memberCardPreview .organizer-signature-name{font-size:7px!important}
+}
+@media print{
+ #printArea.print-member .id-card-front{
+  grid-template-columns:22% minmax(0,1fr) 20%!important;
+  grid-template-rows:27% minmax(0,1fr)!important;
+ }
+ #printArea.print-member .id-card-photo-wrap{width:100%!important;aspect-ratio:1/1!important}
+ #printArea.print-member .id-card-official-logo{width:30mm!important;height:30mm!important;max-height:none!important}
+ #printArea.print-member .organizer-signature-block img{width:38mm!important;height:12mm!important}
+}
+</style>
 </head>
 <body>
 <main class="wrap">
@@ -2097,7 +2178,10 @@ async function shareMemberCardImages(){
   msg('memberCardShareStatus','Image share failed: '+e.message,'error');
  }
 }
+let memberCardPdfShareInProgress=false;
 async function createAndShareMemberCardPDF(){
+ if(memberCardPdfShareInProgress){msg('memberCardShareStatus','PDF Share ഇതിനകം തുറന്നിട്ടുണ്ട്. പൂർത്തിയാകുന്നത് വരെ കാത്തിരിക്കുക.','status');return;}
+ memberCardPdfShareInProgress=true;
  try{
   requireAdmin();
   const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
@@ -2113,7 +2197,7 @@ async function createAndShareMemberCardPDF(){
   const file=new File([blob],fileName,{type:'application/pdf'});
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'VR1 Digital Kuri Membership ID Card',text:'Member ID Card'});msg('memberCardShareStatus','ഒറ്റ Member ID Card ഉള്ള PDF Share തുറന്നു.','success');}
   else{const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);msg('memberCardShareStatus','Member ID Card PDF ഡൗൺലോഡ് ചെയ്തു.','success');}
- }catch(e){if(e&&e.name==='AbortError')return;console.error('Membership card PDF generation failed:',e);msg('memberCardShareStatus','PDF creation/share failed: '+(e&&e.message?e.message:'Unknown error'),'error');}
+ }catch(e){if(e&&e.name==='AbortError')return;console.error('Membership card PDF generation failed:',e);msg('memberCardShareStatus','PDF creation/share failed: '+(e&&e.message?e.message:'Unknown error'),'error');}finally{memberCardPdfShareInProgress=false;}
 }
 function downloadCSV(name,rows){
  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
