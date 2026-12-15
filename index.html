@@ -773,6 +773,32 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 .member-detail-edit-row .field-clear-btn{flex:0 0 42px;width:42px;min-width:42px;padding:0;margin:0;border:1px solid #e6c65b;border-radius:9px;background:#7d241e;color:#fff;font-size:23px;font-weight:800;line-height:1}
 .member-detail-action-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .member-detail-action-row>button{flex:1 1 180px}
+
+/* Keep the complete Gmail address on one line on the membership ID */
+#memberCardPreview #memberEmailRow{
+ grid-column:1/-1!important;
+ white-space:nowrap!important;
+ overflow-wrap:normal!important;
+ word-break:normal!important;
+ font-size:clamp(7px,1.05vw,10px)!important;
+ line-height:1.15!important;
+}
+#memberCardPreview #memberEmailRow span{
+ display:inline!important;
+ white-space:nowrap!important;
+ overflow-wrap:normal!important;
+ word-break:normal!important;
+}
+@media print{
+ #printArea.print-member #memberEmailRow{
+  grid-column:1/-1!important;
+  white-space:nowrap!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  font-size:8pt!important;
+ }
+ #printArea.print-member #memberEmailRow span{white-space:nowrap!important}
+}
 </style>
 </head>
 <body>
