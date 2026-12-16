@@ -129,3 +129,21 @@ The existing page currently uploads member photos, payment QR images, winner pos
 - Keep all existing member, payment, draw, winner, and Kuri records unchanged while implementing these changes.
 - Do not delete existing Storage objects or Firestore media metadata automatically. Existing media needs a separately reviewed backup/retention decision.
 - Before changing index.html, make a focused diff on the feature branch and test browser behavior; no production data writes or deletion during development.
+
+
+## 2026-12-16 implementation review — Access Code and Public Dashboard
+
+### Current code findings (feature/member-access-code)
+- No Access Code UI, code issuance, verification, lock/unlock, or member profile-by-code flow is implemented in index.html.
+- Public Dashboard already reads only public_kuris summary documents, opted-in public_members projections (Member ID + name), and explicitly shown public_settings/payment text. It does not query private member documents for unauthenticated visitors.
+- Admin-side public member projection writes only memberId and name when the Kuri and member visibility flags allow it; otherwise it deletes the public projection document.
+- Public Dashboard currently displays aggregate Kuri figures, draw information, winner name/month, optional Member ID/name directory, and explicitly enabled payment text.
+- Repository audit confirms there is no committed firestore.rules, firebase.json, .firebaserc, or Firebase Functions source/package manifest on this branch. Actual deployed Firestore Rules have not been independently inspected in this implementation pass.
+
+### Safe implementation boundary
+- Do not implement Access Code verification or private profile retrieval in browser JavaScript. With no trusted backend and no reviewed deployed rules, this would expose a bypassable access check and could expose private member data.
+- Do not store plaintext access codes or client-generated hashes in member documents as an access-control substitute.
+- Do not add access-code fields to public_kuris/public_members or expose phone, email, DOB, address, payment, or receipt data in the Public Dashboard.
+- Existing Public Dashboard summary/projection model is the safe baseline; future UI work may improve presentation using only these public projection documents and explicit public settings.
+- A genuinely secure Access Code feature requires a trusted server-side verifier with rate limiting and secure code hashing. The current approved Firebase Spark-only constraint means this backend cannot be deployed through Firebase Cloud Functions; keep the Access Code feature paused unless an approved Spark-compatible trusted backend is selected.
+- No production Firestore data, member records, payment records, draw/winner records, or security rules were changed during this review.
