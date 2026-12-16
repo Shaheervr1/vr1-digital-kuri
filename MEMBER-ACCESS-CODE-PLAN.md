@@ -53,6 +53,15 @@ Do not deploy this module or change production Firestore data until backend func
 
 Goal: after a Kuri is completed, create a portable, verifiable archive and reduce live website data while retaining a minimal permanent member directory.
 
+
+### Monthly export cadence and Kuri duration (clarification)
+- The Kuri's configured duration is the source of truth. Support plans such as 10 months or 15 months (and other valid configured durations); never hard-code a 10-month limit.
+- Provide an Admin-only **Export This Month** action for each month. It creates an Excel snapshot for that month, including the relevant member list (Member ID and name), that month's payment statuses and amounts, outstanding amounts where calculable, and that month's draw/winner information when present.
+- Also provide **Export Full Kuri** at any time, producing one cumulative workbook covering all months completed so far, with a clear month-by-month ledger and summary.
+- Monthly exports are backups/copies only. They must NOT delete, archive out, or clear any Firestore data. Keep all live Kuri records available throughout the full configured duration.
+- Only after the Kuri reaches its configured end and the Admin explicitly chooses **Complete Kuri / Final Archive** should the final full-duration workbook be created and verified. Cleanup is a separate later action requiring the admin to confirm the exact Kuri and that the final backup has been downloaded and checked.
+- For a 10-month Kuri, the workbook must cover its 10 months; for a 15-month Kuri, it must cover all 15 months. The export must show missing/unrecorded months as such rather than silently treating them as zero or paid.
+
 ### Admin workflow
 1. Add an Admin-only **Complete Kuri / Prepare Archive** action. It must not run automatically at the end of a draw.
 2. Generate a complete Excel workbook for the selected Kuri. Include Kuri settings and dates, member ID and name, monthly payment ledger and totals, outstanding amounts, draw/winner details, and other relevant Kuri transactions that actually exist in the current schema. Do not invent missing values.
