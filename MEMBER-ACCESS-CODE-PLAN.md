@@ -47,3 +47,39 @@ Do not deploy this module or change production Firestore data until backend func
 4. Add public access-code form and minimal profile response.
 5. Test with emulator or isolated test Kuri; do not create test payments or modify production member/payment records.
 6. Review rules and deploy only after explicit approval.
+
+
+## Kuri Completion, Export, and Storage Cleanup
+
+Goal: after a Kuri is completed, create a portable, verifiable archive and reduce live website data while retaining a minimal permanent member directory.
+
+### Admin workflow
+1. Add an Admin-only **Complete Kuri / Prepare Archive** action. It must not run automatically at the end of a draw.
+2. Generate a complete Excel workbook for the selected Kuri. Include Kuri settings and dates, member ID and name, monthly payment ledger and totals, outstanding amounts, draw/winner details, and other relevant Kuri transactions that actually exist in the current schema. Do not invent missing values.
+3. Offer a separate PDF summary if practical. Allow download and native device sharing so the file can be sent through WhatsApp; do not claim the website can send WhatsApp messages directly unless an approved integration exists.
+4. Validate the exported workbook before cleanup: confirm expected member/payment/draw counts, required sheets, non-empty content, and a successful file download. Show the admin a clear backup confirmation and require a separate explicit confirmation before any deletion.
+5. Keep the archive file under the user's control (download/share). Do not assume that exporting a file means it is safely backed up.
+
+### Retention after archive approval
+- Keep a minimal permanent member directory containing only the existing Member ID and member name, as requested.
+- Remove completed-Kuri operational data only after a verified archive and explicit admin confirmation: payment ledger/documents, receipts, draw and winner records, Kuri-specific operational reports/settings, and related media only where the admin has confirmed they are included in the archive or no longer needed.
+- Preserve active/current Kuri data and all data for other Kuris.
+- Do not delete a member's identity/profile fields, photos, access credentials, or records belonging to another Kuri without a separately approved retention decision. The requested permanent directory is Member ID + name; any additional retained fields must be explicitly decided.
+- Maintain referential integrity and member counts. Do not leave orphaned subcollections or stale public projections.
+- Provide an archive history/audit record (Kuri ID, export time, exported counts, admin UID, confirmation) without retaining the full deleted transaction data.
+
+### Storage and performance safeguards
+- Avoid loading the entire historical dataset into the browser at once. Export in bounded pages/batches and show progress.
+- Avoid storing Excel/PDF exports or large base64 images/videos inside Firestore documents. Use downloadable files and controlled Firebase Storage paths only when needed.
+- Apply retention cleanup in bounded, resumable batches with progress and a dry-run preview. Never perform a large recursive delete from a single browser action.
+- A completed archive must be restorable from the exported workbook/files; define and test the restore process before enabling cleanup.
+- Storage cleanup can reduce database/storage use, but UI hangs also depend on query size, image/video payloads, and rendering. Add pagination and lazy loading independently.
+
+### Non-negotiable protections
+- No archive, export, cleanup, or migration work may modify payment records before the admin approves the specific completed Kuri.
+- Never create duplicate/test payment documents for testing.
+- Never delete any production data during development or testing.
+- Keep existing Member IDs and approved front-only ID card design unchanged.
+- Keep the current Firebase Spark plan; do not enable Blaze billing or deploy Cloud Functions that require Blaze as part of this work.
+- If secure export/cleanup cannot be implemented safely within Spark constraints, pause and explain the limitation rather than weakening security.
+- No production deletion until the admin has downloaded and checked the archive and explicitly confirms the exact Kuri to clean up.
