@@ -102,3 +102,30 @@ Goal: after a Kuri is completed, create a portable, verifiable archive and reduc
 - Do not upload or retain a member photo in Firebase Storage as part of the Spark-only design. Prefer local, in-browser processing for card generation and let the admin download/share the finished card. Explain that locally held photos may not be available on another device unless the user selects the photo again.
 - Do not retain photos in Firestore as base64 or large data URLs. Do not expose photo URLs in public projections.
 - This privacy policy applies equally to women and men; no member should be pressured to provide a photo.
+
+
+## Spark-only media feature redesign (approved direction; implementation pending)
+The existing page currently uploads member photos, payment QR images, winner posters, and winner videos to Firebase Storage. Those upload paths must not be used in the Spark-only version.
+
+### Member ID card photo
+- Remove the Firebase Storage upload dependency from the ID-card photo workflow.
+- Let the admin select/capture a photo in the browser, preview/crop/resize it locally, and use it only while generating the member's ID card.
+- Do not save a photo URL or base64 photo in Firestore, do not add photos to public member records, and do not show photos in member lists/reports.
+- Allow the admin to download/share the finished card. If the browser session is closed or another device is used, the admin may need to select the photo again.
+
+### Payment QR
+- Prefer generating a UPI QR locally in the browser from the entered UPI ID, payee name, and amount (where appropriate), instead of uploading an image.
+- Keep the text payment details in Firestore under existing security rules; publish only the fields the admin explicitly enables.
+- If an externally supplied QR image is selected, use it only as a temporary local preview/download; do not upload it to Firebase Storage or claim it is available to other devices.
+
+### Winner poster and video
+- Provide local poster preview and PNG/PDF download from browser-generated content; no Firebase Storage upload.
+- Provide local video selection and preview only, with an explicit note that it is not published to other devices/public dashboard on Spark.
+- Do not write local object URLs or base64 media into Firestore/public projections. Object URLs are session-local and must be revoked when no longer needed.
+- Do not display a success message implying that media has been uploaded or published online.
+
+### General
+- Keep Firebase Spark plan; do not link billing or use Firebase Storage, Cloud Functions, or other billing-required backend services.
+- Keep all existing member, payment, draw, winner, and Kuri records unchanged while implementing these changes.
+- Do not delete existing Storage objects or Firestore media metadata automatically. Existing media needs a separately reviewed backup/retention decision.
+- Before changing index.html, make a focused diff on the feature branch and test browser behavior; no production data writes or deletion during development.
