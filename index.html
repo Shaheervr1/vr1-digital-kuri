@@ -2028,7 +2028,10 @@ function downloadMemberCardFiles(files){
   setTimeout(()=>URL.revokeObjectURL(url),60000);
  });
 }
+let memberCardShareInProgress=false;
 async function shareMemberCardImages(){
+ if(memberCardShareInProgress||memberCardPdfShareInProgress){msg('memberCardShareStatus','ഒരു Share പ്രവർത്തനം ഇതിനകം നടക്കുന്നു. അത് പൂർത്തിയാകുന്നത് വരെ കാത്തിരിക്കുക.','status');return;}
+ memberCardShareInProgress=true;
  try{
   requireAdmin();
   const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
@@ -2044,12 +2047,12 @@ async function shareMemberCardImages(){
  }catch(e){
   if(e&&e.name==='AbortError')return;
   msg('memberCardShareStatus','Image share failed: '+e.message,'error');
- }
+ }finally{memberCardShareInProgress=false;}
 }
 let memberCardPdfShareInProgress=false;
 async function createAndShareMemberCardPDF(){
- if(memberCardPdfShareInProgress){msg('memberCardShareStatus','PDF Share ഇതിനകം തുറന്നിട്ടുണ്ട്. പൂർത്തിയാകുന്നത് വരെ കാത്തിരിക്കുക.','status');return;}
- memberCardPdfShareInProgress=true;
+ if(memberCardPdfShareInProgress||memberCardShareInProgress){msg('memberCardShareStatus','ഒരു Share പ്രവർത്തനം ഇതിനകം നടക്കുന്നു. അത് പൂർത്തിയാകുന്നത് വരെ കാത്തിരിക്കുക.','status');return;}
+ memberCardPdfShareInProgress=true;memberCardShareInProgress=true;
  try{
   requireAdmin();
   const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
@@ -2081,7 +2084,7 @@ async function createAndShareMemberCardPDF(){
   if(e&&e.name==='AbortError')return;
   console.error('Membership card PDF generation failed:',e);
   msg('memberCardShareStatus','PDF പ്രശ്നം: '+(e&&e.message?e.message:'Unknown error'),'error');
- }finally{memberCardPdfShareInProgress=false;}
+ }finally{memberCardPdfShareInProgress=false;memberCardShareInProgress=false;}
 }
 function downloadCSV(name,rows){
  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
