@@ -92,3 +92,13 @@ Goal: after a Kuri is completed, create a portable, verifiable archive and reduc
 - Keep the current Firebase Spark plan; do not enable Blaze billing or deploy Cloud Functions that require Blaze as part of this work.
 - If secure export/cleanup cannot be implemented safely within Spark constraints, pause and explain the limitation rather than weakening security.
 - No production deletion until the admin has downloaded and checked the archive and explicitly confirms the exact Kuri to clean up.
+
+
+## Member Photo Privacy Policy (approved)
+- Member photos are optional, never required for registration or Member ID creation.
+- Do not show member photos in member lists, public dashboards, public profiles, reports, Excel exports, or general member details.
+- A photo may be added to the member's ID card only, and only with the member's informed consent.
+- Keep the existing approved front-only ID card design. If no photo is provided or consent is not given, render the card cleanly without a photo; do not use a placeholder portrait.
+- Do not upload or retain a member photo in Firebase Storage as part of the Spark-only design. Prefer local, in-browser processing for card generation and let the admin download/share the finished card. Explain that locally held photos may not be available on another device unless the user selects the photo again.
+- Do not retain photos in Firestore as base64 or large data URLs. Do not expose photo URLs in public projections.
+- This privacy policy applies equally to women and men; no member should be pressured to provide a photo.
