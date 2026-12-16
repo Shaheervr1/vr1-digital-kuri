@@ -958,8 +958,6 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <select id="publicFeatureAdminSelect" onchange="loadPublicFeatureEditor()"></select>
 <label>Title / തലക്കെട്ട്</label><input id="publicFeatureAdminTitle" maxlength="120" placeholder="Public heading">
 <label>Content / വിവരങ്ങൾ</label><textarea id="publicFeatureAdminBody" rows="5" maxlength="3000" placeholder="Public information only"></textarea>
-<label>Video URL (YouTube / Vimeo / direct MP4, optional)</label><input id="publicFeatureAdminVideoUrl" type="url" maxlength="1000" placeholder="https://youtu.be/... or https://example.com/video.mp4">
-<p class="notice">ഫയൽ അപ്‌ലോഡ് അല്ല; YouTube, Vimeo അല്ലെങ്കിൽ നേരിട്ടുള്ള HTTPS MP4 ലിങ്ക് ഉപയോഗിക്കുക. Private video link ഇവിടെ പ്രസിദ്ധീകരിക്കരുത്.</p>
 <label><input type="checkbox" id="publicFeatureAdminPublished" style="width:auto"> Publish this feature</label>
 <button type="button" onclick="savePublicFeatureContent()">Save / Publish</button>
 <div id="publicFeatureAdminStatus" class="status">Ready.</div>
@@ -2218,8 +2216,7 @@ const publicFeatureDefinitions=[
  ['rules','📜','Kuri Rules'],['monthly-status','📅','Monthly Status'],
  ['countdown','⏳','Draw Countdown'],['congratulations','🥇','Congratulations'],
  ['notices','📌','Member Notice Board'],['faq','❓','FAQ'],
- ['contact','☎️','Contact Organizer'],['certificate','🏅','Completion Certificate'],
- ['video','🎬','Video Display']
+ ['contact','☎️','Contact Organizer'],['certificate','🏅','Completion Certificate']
 ];
 let publicFeatureContent={};
 function renderPublicFeatureMenu(){
@@ -2235,28 +2232,6 @@ function renderPublicFeatureMenu(){
   publicFeatureDefinitions.forEach(([id,,label])=>{const o=document.createElement('option');o.value=id;o.textContent=label;adminSelect.appendChild(o);});
  }
 }
-function getSafePublicVideoSource(raw){
- if(!raw)return null;
- let u;try{u=new URL(raw);}catch(e){throw new Error('Video URL ശരിയല്ല.');}
- if(u.protocol!=='https:')throw new Error('HTTPS Video URL മാത്രം ഉപയോഗിക്കുക.');
- const host=u.hostname.toLowerCase().replace(/^www\./,'');
- if(host==='youtu.be'){
-  const id=u.pathname.split('/').filter(Boolean)[0];if(!/^[A-Za-z0-9_-]{6,20}$/.test(id||''))throw new Error('YouTube video ID ശരിയല്ല.');
-  return {type:'embed',src:'https://www.youtube-nocookie.com/embed/'+id};
- }
- if(host==='youtube.com'||host==='m.youtube.com'||host==='youtube-nocookie.com'){
-  let id=u.searchParams.get('v')||'';
-  if(!id){const parts=u.pathname.split('/').filter(Boolean);const ix=parts.findIndex(x=>['embed','shorts','live'].includes(x));if(ix>=0)id=parts[ix+1]||'';}
-  if(!/^[A-Za-z0-9_-]{6,20}$/.test(id))throw new Error('YouTube video ID ശരിയല്ല.');
-  return {type:'embed',src:'https://www.youtube-nocookie.com/embed/'+id};
- }
- if(host==='vimeo.com'||host==='player.vimeo.com'){
-  const m=u.pathname.match(/(?:video\/)?(\d{5,15})/);if(!m)throw new Error('Vimeo video ID ശരിയല്ല.');
-  return {type:'embed',src:'https://player.vimeo.com/video/'+m[1]};
- }
- if(/\.mp4$/i.test(u.pathname))return {type:'file',src:u.href};
- throw new Error('YouTube, Vimeo അല്ലെങ്കിൽ നേരിട്ടുള്ള .mp4 URL മാത്രം പിന്തുണയ്ക്കുന്നു.');
-}
 function openPublicFeature(id){
  const def=publicFeatureDefinitions.find(x=>x[0]===id);if(!def)return;
  document.querySelectorAll('.public-feature-button').forEach(b=>b.classList.toggle('active',b.dataset.feature===id));
@@ -2264,22 +2239,6 @@ function openPublicFeature(id){
  const view=$('publicFeatureView');view.innerHTML='';
  const h=document.createElement('strong');h.textContent=item.title||def[2];view.appendChild(h);
  const p=document.createElement('p');p.textContent=item.published===true&&item.body?item.body:'ഈ വിഭാഗത്തിലെ വിവരങ്ങൾ Admin പ്രസിദ്ധീകരിച്ചിട്ടില്ല.';view.appendChild(p);
- if(item.published===true&&item.videoUrl){
-  try{
-   const source=getSafePublicVideoSource(item.videoUrl);
-   if(source.type==='embed'){
-    const frame=document.createElement('iframe');frame.src=source.src;frame.title=item.title||'VR1 Public Video';
-    frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';
-    frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-    frame.allowFullscreen=true;frame.style.cssText='width:100%;aspect-ratio:16/9;border:1px solid #d7b84d;border-radius:12px;background:#000;margin-top:10px';
-    view.appendChild(frame);
-   }else{
-    const video=document.createElement('video');video.src=source.src;video.controls=true;video.playsInline=true;video.preload='metadata';
-    video.style.cssText='width:100%;max-height:480px;border:1px solid #d7b84d;border-radius:12px;background:#000;margin-top:10px';
-    view.appendChild(video);
-   }
-  }catch(e){const warn=document.createElement('p');warn.className='error';warn.textContent='Video തുറക്കാൻ കഴിയില്ല: '+e.message;view.appendChild(warn);}
- }
 }
 async function loadPublicFeatureContent(){
  try{
@@ -2293,7 +2252,6 @@ async function loadPublicFeatureEditor(){
  const id=$('publicFeatureAdminSelect').value,item=publicFeatureContent[id]||{};
  $('publicFeatureAdminTitle').value=item.title||'';
  $('publicFeatureAdminBody').value=item.body||'';
- $('publicFeatureAdminVideoUrl').value=item.videoUrl||'';
  $('publicFeatureAdminPublished').checked=item.published===true;
 }
 async function savePublicFeatureContent(){
@@ -2302,12 +2260,10 @@ async function savePublicFeatureContent(){
   const id=$('publicFeatureAdminSelect').value;
   const title=$('publicFeatureAdminTitle').value.trim();
   const body=$('publicFeatureAdminBody').value.trim();
-  const videoUrl=$('publicFeatureAdminVideoUrl').value.trim();
   if(!title)throw new Error('തലക്കെട്ട് നൽകുക.');
-  if(videoUrl)getSafePublicVideoSource(videoUrl);
-  const item={title,body,videoUrl,published:$('publicFeatureAdminPublished').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const item={title,body,published:$('publicFeatureAdminPublished').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('features').set({[id]:item},{merge:true});
-  publicFeatureContent[id]={title,body,videoUrl,published:item.published};
+  publicFeatureContent[id]={title,body,published:item.published};
   openPublicFeature(id);
   msg('publicFeatureAdminStatus','Public feature content saved.','success');
  }catch(e){msg('publicFeatureAdminStatus','Save failed: '+e.message,'error');}
