@@ -2239,7 +2239,7 @@ function getSafePublicVideoSource(raw){
  if(!raw)return null;
  let u;try{u=new URL(raw);}catch(e){throw new Error('Video URL ശരിയല്ല.');}
  if(u.protocol!=='https:')throw new Error('HTTPS Video URL മാത്രം ഉപയോഗിക്കുക.');
- const host=u.hostname.toLowerCase().replace(/^www\\./,'');
+ const host=u.hostname.toLowerCase().replace(/^www\./,'');
  if(host==='youtu.be'){
   const id=u.pathname.split('/').filter(Boolean)[0];if(!/^[A-Za-z0-9_-]{6,20}$/.test(id||''))throw new Error('YouTube video ID ശരിയല്ല.');
   return {type:'embed',src:'https://www.youtube-nocookie.com/embed/'+id};
@@ -2251,10 +2251,10 @@ function getSafePublicVideoSource(raw){
   return {type:'embed',src:'https://www.youtube-nocookie.com/embed/'+id};
  }
  if(host==='vimeo.com'||host==='player.vimeo.com'){
-  const m=u.pathname.match(/(?:video\\/)?(\\d{5,15})/);if(!m)throw new Error('Vimeo video ID ശരിയല്ല.');
+  const m=u.pathname.match(/(?:video\/)?(\d{5,15})/);if(!m)throw new Error('Vimeo video ID ശരിയല്ല.');
   return {type:'embed',src:'https://player.vimeo.com/video/'+m[1]};
  }
- if(/\\.mp4$/i.test(u.pathname))return {type:'file',src:u.href};
+ if(/\.mp4$/i.test(u.pathname))return {type:'file',src:u.href};
  throw new Error('YouTube, Vimeo അല്ലെങ്കിൽ നേരിട്ടുള്ള .mp4 URL മാത്രം പിന്തുണയ്ക്കുന്നു.');
 }
 function openPublicFeature(id){
