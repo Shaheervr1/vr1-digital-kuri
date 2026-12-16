@@ -805,6 +805,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 #memberCardPreview .id-card-info{top:12%!important;left:14%!important;right:14%!important;width:72%!important;bottom:25%!important}
 #printArea.print-member .id-card-photo-wrap{display:none!important}
 #printArea.print-member .id-card-info{top:12%!important;left:14%!important;right:14%!important;width:72%!important}
+.public-kuri-status-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 4px;padding:12px 14px;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:rgba(13,75,48,.16)}.public-status-label{font-size:.92rem;color:var(--muted,#b8c7be)}.public-kuri-status{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:rgba(212,175,55,.14);color:var(--gold,#e7c75a);font-size:.88rem;font-weight:800;text-transform:capitalize}
 </style>
 
 <style id="vr1-member-card-reference-layout">
@@ -883,6 +884,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <div class="card"><small id="pAmountLabel">പ്രതിമാസ തുക / Monthly Amount</small><strong class="metric" id="pAmount">—</strong></div>
 <div class="card"><small id="pCollectionLabel">മാസത്തെ കളക്ഷൻ / Monthly Collection</small><strong class="metric" id="pCollection">—</strong></div>
 </div>
+<div class="public-kuri-status-row"><span class="public-status-label">Kuri Status / കുറിയുടെ സ്ഥിതി</span><strong id="pKuriStatus" class="public-kuri-status">—</strong></div>
 <div class="status" id="publicStatus">വിവരങ്ങൾ പരിശോധിക്കുന്നു...</div>
 </section>
 
@@ -2189,6 +2191,8 @@ async function loadPublic(){
    throw new Error('Public Kuri വിവരങ്ങൾ ലഭ്യമല്ല.');
   }
   $('pName').textContent=k.name||k.groupName||'Main Kuri';
+  const statusValue=String(k.status||'').trim();
+  $('pKuriStatus').textContent=statusValue?(statusValue==='active'?'Active / സജീവം':statusValue==='locked'?'Locked / ലോക്ക് ചെയ്തിരിക്കുന്നു':statusValue):'Not published / പ്രസിദ്ധീകരിച്ചിട്ടില്ല';
   $('pMembers').textContent=k.memberCount??'—';
   $('pAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
   $('pCollection').textContent=k.collectionMonth===monthNow()&&k.monthlyCollection!=null?money(k.monthlyCollection):money(0);
