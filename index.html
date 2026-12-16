@@ -185,6 +185,14 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #publicKuri ~ .grid .card .metric{font-size:1.55rem}
  .footer .vr1-love{width:48px;height:44px}
 }
+
+.public-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
+.public-feature-button{min-width:0;min-height:78px;margin:0;padding:10px 7px;border:1px solid #d7b84d;border-radius:13px;background:linear-gradient(145deg,#0c5735,#032417);color:#fff4c6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:.82rem;line-height:1.25;text-align:center}
+.public-feature-button .feature-icon{font-size:1.35rem}
+.public-feature-button.active{outline:2px solid #ffe27a;background:linear-gradient(145deg,#176d43,#074126)}
+.public-feature-view{min-height:85px;white-space:pre-wrap;line-height:1.65}
+@media(max-width:600px){.public-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.public-feature-button{min-height:72px;font-size:.74rem;padding:8px 4px}}
+
 @media(max-width:600px){
  .wrap{padding:9px}
  header{padding:23px 14px;border-radius:20px}
@@ -899,6 +907,14 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 
 </section>
 
+
+<section class="panel" id="publicFeaturesPanel">
+<h2>✨ നമ്മളൊന്ന് – Public Features</h2>
+<p class="notice">താഴെയുള്ള വിഭാഗങ്ങൾ തുറന്ന് പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ കാണാം.</p>
+<div class="public-feature-grid" id="publicFeatureMenu"></div>
+<div class="public-feature-view status" id="publicFeatureView" aria-live="polite">ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക.</div>
+</section>
+
 <section class="panel" id="publicPaymentPanel">
 <h2 id="publicPaymentHeading">💳 പബ്ലിക് പേയ്മെന്റ് വിവരങ്ങൾ</h2>
 <div id="pPayment" class="notice">പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.</div>
@@ -933,6 +949,21 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <button class="secondary" onclick="refreshAll()">↻ Refresh</button>
 <button class="danger" onclick="logout()">Logout</button>
 </div>
+
+<details>
+<summary>🌐 Public Dashboard Content Manager – 24 Features</summary>
+<div class="sectionBody">
+<p class="notice">ഇവിടെ പ്രസിദ്ധീകരിക്കുന്ന തലക്കെട്ടും വിവരവും മാത്രമാണ് Public Dashboard-ൽ കാണിക്കുക. സ്വകാര്യ അംഗ/പേയ്മെന്റ് വിവരങ്ങൾ ഇവിടെ ചേർക്കരുത്.</p>
+<label>Feature</label>
+<select id="publicFeatureAdminSelect" onchange="loadPublicFeatureEditor()"></select>
+<label>Title / തലക്കെട്ട്</label><input id="publicFeatureAdminTitle" maxlength="120" placeholder="Public heading">
+<label>Content / വിവരങ്ങൾ</label><textarea id="publicFeatureAdminBody" rows="5" maxlength="3000" placeholder="Public information only"></textarea>
+<label><input type="checkbox" id="publicFeatureAdminPublished" style="width:auto"> Publish this feature</label>
+<button type="button" onclick="savePublicFeatureContent()">Save / Publish</button>
+<div id="publicFeatureAdminStatus" class="status">Ready.</div>
+</div>
+</details>
+
 
 <details>
 <summary>📊 1. Dashboard Overview</summary>
@@ -2171,6 +2202,73 @@ function sendWhatsApp(){
  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent($('waMessage').value),'_blank','noopener');
 }
 
+
+/* Public feature menu: one public projection document; no private collection reads. */
+const publicFeatureDefinitions=[
+ ['collection','📊','Collection Progress'],['calendar','🗓️','Payment & Draw Calendar'],
+ ['winners','🏆','Previous Winners'],['announcements','📢','Announcements'],
+ ['statistics','📈','Kuri Statistics'],['winner-share','🎉','Winner Share Card'],
+ ['whatsapp','💬','WhatsApp Contact'],['language','🌐','Language Toggle'],
+ ['receipt-check','🧾','Receipt Verification'],['reminders','🔔','Reminder Status'],
+ ['support','🆘','Member Support'],['draw-history','🎟️','Draw History'],
+ ['documents','📄','Important Documents'],['birthday','🎂','Birthday Wishes'],
+ ['activity','🛡️','Admin Activity Log'],['feedback','💡','Feedback'],
+ ['rules','📜','Kuri Rules'],['monthly-status','📅','Monthly Status'],
+ ['countdown','⏳','Draw Countdown'],['congratulations','🥇','Congratulations'],
+ ['notices','📌','Member Notice Board'],['faq','❓','FAQ'],
+ ['contact','☎️','Contact Organizer'],['certificate','🏅','Completion Certificate']
+];
+let publicFeatureContent={};
+function renderPublicFeatureMenu(){
+ const menu=$('publicFeatureMenu');if(!menu)return;
+ menu.innerHTML='';
+ publicFeatureDefinitions.forEach(([id,icon,label])=>{
+  const b=document.createElement('button');b.type='button';b.className='public-feature-button';
+  b.dataset.feature=id;b.innerHTML='<span class="feature-icon">'+icon+'</span><span></span>';
+  b.lastChild.textContent=label;b.addEventListener('click',()=>openPublicFeature(id));menu.appendChild(b);
+ });
+ const adminSelect=$('publicFeatureAdminSelect');
+ if(adminSelect&&adminSelect.options.length===0){
+  publicFeatureDefinitions.forEach(([id,,label])=>{const o=document.createElement('option');o.value=id;o.textContent=label;adminSelect.appendChild(o);});
+ }
+}
+function openPublicFeature(id){
+ const def=publicFeatureDefinitions.find(x=>x[0]===id);if(!def)return;
+ document.querySelectorAll('.public-feature-button').forEach(b=>b.classList.toggle('active',b.dataset.feature===id));
+ const item=publicFeatureContent[id]||{};
+ const view=$('publicFeatureView');view.innerHTML='';
+ const h=document.createElement('strong');h.textContent=item.title||def[2];view.appendChild(h);
+ const p=document.createElement('p');p.textContent=item.published===true&&item.body?item.body:'ഈ വിഭാഗത്തിലെ വിവരങ്ങൾ Admin പ്രസിദ്ധീകരിച്ചിട്ടില്ല.';view.appendChild(p);
+}
+async function loadPublicFeatureContent(){
+ try{
+  const snap=await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('features').get();
+  publicFeatureContent=snap.exists?(snap.data()||{}):{};
+ }catch(e){publicFeatureContent={};console.warn('Public feature content unavailable:',e.message);}
+ renderPublicFeatureMenu();
+ openPublicFeature('collection');
+}
+async function loadPublicFeatureEditor(){
+ const id=$('publicFeatureAdminSelect').value,item=publicFeatureContent[id]||{};
+ $('publicFeatureAdminTitle').value=item.title||'';
+ $('publicFeatureAdminBody').value=item.body||'';
+ $('publicFeatureAdminPublished').checked=item.published===true;
+}
+async function savePublicFeatureContent(){
+ try{
+  requireAdmin();
+  const id=$('publicFeatureAdminSelect').value;
+  const title=$('publicFeatureAdminTitle').value.trim();
+  const body=$('publicFeatureAdminBody').value.trim();
+  if(!title)throw new Error('തലക്കെട്ട് നൽകുക.');
+  const item={title,body,published:$('publicFeatureAdminPublished').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('features').set({[id]:item},{merge:true});
+  publicFeatureContent[id]={title,body,published:item.published};
+  openPublicFeature(id);
+  msg('publicFeatureAdminStatus','Public feature content saved.','success');
+ }catch(e){msg('publicFeatureAdminStatus','Save failed: '+e.message,'error');}
+}
+
 /* Public dashboard uses only public projection documents and explicit opt-in names.
    Do not expose private phone numbers or query the private member collection here. */
 async function loadPublic(){
@@ -2186,6 +2284,7 @@ async function loadPublic(){
   }else{
    throw new Error('Public Kuri വിവരങ്ങൾ ലഭ്യമല്ല.');
   }
+  await loadPublicFeatureContent();
   $('pName').textContent=k.name||k.groupName||'Main Kuri';
   const statusValue=String(k.status||'').trim();
   $('pKuriStatus').textContent=statusValue?(statusValue==='active'?'Active / സജീവം':statusValue==='locked'?'Locked / ലോക്ക് ചെയ്തിരിക്കുന്നു':statusValue):'Not published / പ്രസിദ്ധീകരിച്ചിട്ടില്ല';
