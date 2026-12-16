@@ -83,6 +83,7 @@ button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
 .id-card-identity{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
 .id-card-official-logo{width:82px;height:62px;object-fit:contain;filter:drop-shadow(0 2px 4px #000b)}
 .id-card-photo-wrap{width:82px;height:98px;position:relative;align-self:center;display:grid;place-items:center}
+.member-photo-picker{margin:12px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:var(--panel,#102b20)}.member-photo-picker label{display:block;font-weight:800;margin-bottom:7px}.member-photo-picker input{display:block;width:100%;max-width:100%;margin:6px 0}.member-photo-picker .notice{margin:6px 0 0}.id-card-identity .id-card-official-logo{width:82px;height:54px}.id-card-identity .id-card-photo-wrap{width:66px;height:78px}.id-card-identity .id-card-photo{width:66px;height:78px}
 .id-card-photo{display:block;width:82px;height:98px;object-fit:cover;border:2px solid #f0ce58;border-radius:9px;background:#eee;box-shadow:0 3px 9px #0007}
 .id-card-photo-placeholder{position:absolute;inset:0;display:grid;place-items:center;border:2px dashed #c9a13a;border-radius:8px;color:#e9d28e;font-size:10px;letter-spacing:1px}
 .id-card-photo-wrap:has(.id-card-photo:not(.hidden)) .id-card-photo-placeholder{display:none}
@@ -159,7 +160,6 @@ header .muted{font-size:.95rem}
 #publicStatus{border-color:#997b2b;background:#092d1c;padding:13px 15px}
 #publicKuri{max-width:100%;min-height:48px;border-radius:12px;font-weight:650}
 #publicPaymentPanel .card{margin:10px 0}
-#pWinnerMedia img{max-width:100%;border-radius:16px;border:1px solid var(--gold)}
 details{border:1px solid #a98a32;border-radius:16px;background:#041e13}
 summary{padding:17px 18px;font-size:1rem;background:linear-gradient(90deg,#0a5632,#052617)}
 details[open]{box-shadow:0 10px 28px #0004}
@@ -185,6 +185,14 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #publicKuri ~ .grid .card .metric{font-size:1.55rem}
  .footer .vr1-love{width:48px;height:44px}
 }
+
+.public-feature-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
+.public-feature-button{min-width:0;min-height:78px;margin:0;padding:10px 7px;border:1px solid #d7b84d;border-radius:13px;background:linear-gradient(145deg,#0c5735,#032417);color:#fff4c6;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;font-size:.82rem;line-height:1.25;text-align:center}
+.public-feature-button .feature-icon{font-size:1.35rem}
+.public-feature-button.active{outline:2px solid #ffe27a;background:linear-gradient(145deg,#176d43,#074126)}
+.public-feature-view{min-height:85px;white-space:pre-wrap;line-height:1.65}
+@media(max-width:600px){.public-feature-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.public-feature-button{min-height:72px;font-size:.74rem;padding:8px 4px}}
+
 @media(max-width:600px){
  .wrap{padding:9px}
  header{padding:23px 14px;border-radius:20px}
@@ -799,6 +807,13 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  }
  #printArea.print-member #memberEmailRow span{white-space:nowrap!important}
 }
+
+/* Spark-only no-photo ID card layout: retain emerald/gold styling without photo upload. */
+#memberCardPreview .id-card-photo-wrap{display:none!important}
+#memberCardPreview .id-card-info{top:12%!important;left:14%!important;right:14%!important;width:72%!important;bottom:25%!important}
+#printArea.print-member .id-card-photo-wrap{display:none!important}
+#printArea.print-member .id-card-info{top:12%!important;left:14%!important;right:14%!important;width:72%!important}
+.public-kuri-status-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:14px 0 4px;padding:12px 14px;border:1px solid rgba(212,175,55,.45);border-radius:12px;background:rgba(13,75,48,.16)}.public-status-label{font-size:.92rem;color:var(--muted,#b8c7be)}.public-kuri-status{display:inline-flex;align-items:center;padding:6px 12px;border-radius:999px;background:rgba(212,175,55,.14);color:var(--gold,#e7c75a);font-size:.88rem;font-weight:800;text-transform:capitalize}
 </style>
 
 <style id="vr1-member-card-reference-layout">
@@ -808,7 +823,6 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 #memberCardPreview .id-card-front:before{content:""!important;position:absolute!important;inset:8px!important;z-index:0!important;border:2px solid #f4d76b!important;border-radius:13px!important;pointer-events:none!important}
 #memberCardPreview .id-card-front>*{min-width:0}
 #memberCardPreview .id-card-brand{position:absolute!important;top:5.5%!important;left:22%!important;right:22%!important;z-index:2!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;min-width:0!important;border-bottom:2px solid #d6ad36!important;padding:0 2px 5px!important;color:#ffe17b!important;font-size:clamp(13px,3vw,22px)!important;line-height:1.1!important;letter-spacing:.8px!important}
-#memberCardPreview .id-card-photo-wrap{position:absolute!important;left:4.5%!important;top:5%!important;z-index:2!important;display:grid!important;place-items:center!important;width:19%!important;height:30%!important;max-width:112px!important;max-height:112px!important;min-width:62px!important;min-height:62px!important;margin:0!important;padding:3px!important;box-sizing:border-box!important;overflow:hidden!important;border:3px solid #efcf5d!important;border-radius:14px!important;background:linear-gradient(145deg,#dce9f2,#9cb6c8)!important;box-shadow:0 3px 8px #0008!important}
 #memberCardPreview .id-card-photo-wrap img.id-card-photo:not(.hidden){display:block!important;position:relative!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;object-position:center!important;border:0!important;border-radius:9px!important}
 #memberCardPreview .id-card-photo-wrap img.id-card-photo.hidden{display:none!important}
 #memberCardPreview .id-card-photo-placeholder{position:absolute!important;inset:3px!important;display:grid!important;place-items:center!important;background:transparent!important}
@@ -823,11 +837,11 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 #memberCardPreview .id-card-extra{display:grid!important;grid-template-columns:1fr 1fr!important;justify-items:center!important;gap:3px 8px!important;width:100%!important;text-align:center!important}
 #memberCardPreview #memberEmailRow{grid-column:1/-1!important}
 #memberCardPreview .id-card-front .id-card-qr{position:absolute!important;left:4.5%!important;bottom:5%!important;z-index:3!important;display:block!important;width:13%!important;height:auto!important;aspect-ratio:1!important;max-width:70px!important;object-fit:contain!important;background:#fff!important;border:3px solid #eac64c!important;border-radius:10px!important;padding:3px!important;margin:0!important}
-#memberCardPreview .id-card-motto{position:absolute!important;left:20%!important;right:20%!important;bottom:19%!important;z-index:2!important;text-align:center!important;font-size:clamp(6px,.95vw,10px)!important;line-height:1.15!important;color:#f8dc82!important;white-space:nowrap!important;border-top:2px solid #e5c54c!important;border-bottom:2px solid #e5c54c!important;padding:5px 0!important}
-#memberCardPreview .id-card-issue{position:absolute!important;left:20%!important;right:5%!important;bottom:7%!important;z-index:3!important;margin:0!important;padding:0!important;min-width:0!important;max-height:18%!important;overflow:visible!important}
-#memberCardPreview .organizer-signature-block{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:center!important;justify-content:flex-start!important;gap:2px 7px!important;max-width:100%!important;min-width:0!important;overflow:hidden!important}
+#memberCardPreview .id-card-motto{position:absolute!important;left:20%!important;right:20%!important;bottom:22%!important;z-index:2!important;text-align:center!important;font-size:clamp(6px,.95vw,10px)!important;line-height:1.15!important;color:#f8dc82!important;white-space:nowrap!important;border-top:2px solid #e5c54c!important;border-bottom:2px solid #e5c54c!important;padding:4px 0!important}
+#memberCardPreview .id-card-issue{position:absolute!important;left:20%!important;right:5%!important;bottom:3.5%!important;z-index:3!important;margin:0!important;padding:0!important;min-width:0!important;max-height:16%!important;overflow:visible!important}
+#memberCardPreview .organizer-signature-block{display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;align-items:flex-start!important;justify-content:flex-start!important;gap:1px 6px!important;max-width:100%!important;min-width:0!important;overflow:visible!important}
 #memberCardPreview .organizer-signature-name{order:1!important;display:block!important;flex:0 1 auto!important;min-width:0!important;color:#ffdf70!important;font-size:clamp(6px,.9vw,10px)!important;font-weight:900!important;line-height:1.15!important;letter-spacing:.2px!important;white-space:normal!important;overflow-wrap:anywhere!important}
-#memberCardPreview .organizer-signature-block img{order:2!important;display:block!important;flex:0 0 auto!important;width:clamp(76px,18vw,120px)!important;height:40px!important;max-width:120px!important;object-fit:contain!important;object-position:left center!important;filter:none!important;background:transparent!important;border:0!important;padding:0!important;margin:0!important}
+#memberCardPreview .organizer-signature-block img{order:2!important;display:block!important;flex:0 0 auto!important;width:clamp(48px,11vw,68px)!important;height:18px!important;max-width:68px!important;object-fit:contain!important;object-position:left center!important;filter:none!important;background:transparent!important;border:0!important;padding:0!important;margin:-2px 0 0!important}
 #memberCardPreview .organizer-issue-date{order:3!important;flex:0 0 100%!important;display:block!important;margin:0!important;color:#fff9e8!important;font-size:clamp(6px,.85vw,9px)!important;line-height:1.1!important}
 @media(max-width:600px){
  #memberCardPreview .id-card-front{aspect-ratio:1.42/1!important}
@@ -839,10 +853,11 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  #memberCardPreview .id-card-info>p,#memberCardPreview .id-card-extra .id-card-detail{font-size:clamp(5.8px,1.55vw,8px)!important;line-height:1.12!important}
  #memberCardPreview .id-card-extra{gap:2px 5px!important}
  #memberCardPreview .id-card-front .id-card-qr{width:11%!important;max-width:54px!important;bottom:4%!important}
- #memberCardPreview .id-card-motto{bottom:18%!important;font-size:clamp(5px,.85vw,7px)!important;padding:3px 0!important}
- #memberCardPreview .id-card-issue{bottom:6%!important;max-height:18%!important}
+ #memberCardPreview .id-card-motto{bottom:23%!important;font-size:clamp(5px,.85vw,7px)!important;padding:2px 0!important}
+ #memberCardPreview .id-card-issue{bottom:3.5%!important;max-height:16%!important}
+ #memberCardPreview .organizer-signature-block{gap:1px 4px!important}
  #memberCardPreview .organizer-signature-name{font-size:5.5px!important}
- #memberCardPreview .organizer-signature-block img{width:76px!important;height:34px!important}
+ #memberCardPreview .organizer-signature-block img{width:48px!important;height:18px!important;margin-top:-2px!important}
  #memberCardPreview .organizer-issue-date{font-size:5.5px!important}
 }
 @media print{
@@ -877,6 +892,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <div class="card"><small id="pAmountLabel">പ്രതിമാസ തുക / Monthly Amount</small><strong class="metric" id="pAmount">—</strong></div>
 <div class="card"><small id="pCollectionLabel">മാസത്തെ കളക്ഷൻ / Monthly Collection</small><strong class="metric" id="pCollection">—</strong></div>
 </div>
+<div class="public-kuri-status-row"><span class="public-status-label">Kuri Status / കുറിയുടെ സ്ഥിതി</span><strong id="pKuriStatus" class="public-kuri-status">—</strong></div>
 <div class="status" id="publicStatus">വിവരങ്ങൾ പരിശോധിക്കുന്നു...</div>
 </section>
 
@@ -888,7 +904,15 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <section class="panel">
 <h2 id="winnerHeading">🏆 വിജയി / Winner Announcement</h2>
 <p id="pWinner" class="notice">വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.</p>
-<div id="pWinnerMedia"></div>
+
+</section>
+
+
+<section class="panel" id="publicFeaturesPanel">
+<h2>✨ നമ്മളൊന്ന് – Public Features</h2>
+<p class="notice">താഴെയുള്ള വിഭാഗങ്ങൾ തുറന്ന് പ്രസിദ്ധീകരിച്ച വിവരങ്ങൾ കാണാം.</p>
+<div class="public-feature-grid" id="publicFeatureMenu"></div>
+<div class="public-feature-view status" id="publicFeatureView" aria-live="polite">ഒരു വിഭാഗം തിരഞ്ഞെടുക്കുക.</div>
 </section>
 
 <section class="panel" id="publicPaymentPanel">
@@ -925,6 +949,21 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <button class="secondary" onclick="refreshAll()">↻ Refresh</button>
 <button class="danger" onclick="logout()">Logout</button>
 </div>
+
+<details>
+<summary>🌐 Public Dashboard Content Manager – 24 Features</summary>
+<div class="sectionBody">
+<p class="notice">ഇവിടെ പ്രസിദ്ധീകരിക്കുന്ന തലക്കെട്ടും വിവരവും മാത്രമാണ് Public Dashboard-ൽ കാണിക്കുക. സ്വകാര്യ അംഗ/പേയ്മെന്റ് വിവരങ്ങൾ ഇവിടെ ചേർക്കരുത്.</p>
+<label>Feature</label>
+<select id="publicFeatureAdminSelect" onchange="loadPublicFeatureEditor()"></select>
+<label>Title / തലക്കെട്ട്</label><input id="publicFeatureAdminTitle" maxlength="120" placeholder="Public heading">
+<label>Content / വിവരങ്ങൾ</label><textarea id="publicFeatureAdminBody" rows="5" maxlength="3000" placeholder="Public information only"></textarea>
+<label><input type="checkbox" id="publicFeatureAdminPublished" style="width:auto"> Publish this feature</label>
+<button type="button" onclick="savePublicFeatureContent()">Save / Publish</button>
+<div id="publicFeatureAdminStatus" class="status">Ready.</div>
+</div>
+</details>
+
 
 <details>
 <summary>📊 1. Dashboard Overview</summary>
@@ -1028,7 +1067,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label>Draw Month</label><input id="drawMonth" type="month">
 <label>Draw Date</label><input id="drawDate" type="date">
 <label>Eligible Member</label><select id="drawMember"></select>
-<button onclick="saveDraw()">Save Monthly Draw</button>
+<button onclick="saveDraw()">Save / Update Monthly Draw</button>
 <div id="drawStatus" class="status"></div>
 <p class="notice">ഈ പ്രവർത്തനം Draw Schedule മാത്രം രേഖപ്പെടുത്തുന്നു. ഇത് സ്വയം Winner തിരഞ്ഞെടുക്കുന്ന നറുക്കെടുപ്പ് അല്ല.</p>
 </div>
@@ -1041,7 +1080,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label>Winner Month</label><input id="winnerMonth" type="month">
 <label>Winner Announcement</label><textarea id="winnerNote"></textarea>
 <label>Winner Photo URL (optional)</label><input id="winnerPhoto" type="url">
-<button onclick="saveWinner()">Publish Winner</button>
+<button onclick="saveWinner()">Publish / Update Winner</button>
 <div id="winnerStatus" class="status"></div>
 </div>
 </details>
@@ -1076,26 +1115,14 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  <div class="member-detail-action-row"><button type="button" onclick="saveMemberCardDetails()">Save / Update Member Details</button><button type="button" class="secondary" onclick="clearAllMemberCardDetails()">Clear All Details</button></div>
  <div id="memberCardEditStatus" class="status">Select a member to edit their ID details.</div>
 </div>
-<label>Member Photo (upload and save to this member)</label>
-<div class="member-photo-file-row">
- <input id="memberCardPhoto" type="file" accept="image/*" onchange="previewMemberCardPhoto(event)">
- <button class="photo-icon-button" type="button" aria-label="Clear selected photo file" title="Clear selected file" onclick="clearMemberPhotoSelection()">×</button>
-</div>
-<div class="member-photo-actions">
- <button class="secondary" type="button" onclick="saveMemberCardPhoto()">Save Member Photo</button>
- <button class="secondary" type="button" onclick="removeMemberCardPhoto()">Remove Saved Photo</button>
-</div>
-<div id="memberPhotoStatus" class="status">Select a member to create their card.</div>
+<div class="member-photo-picker"><label for="memberCardPhotoInput">Member ID Card Photo (Optional · Free · This device only)</label><input id="memberCardPhotoInput" type="file" accept="image/*" onchange="previewMemberCardPhoto(event)"><div class="member-photo-actions"><button type="button" class="secondary" onclick="clearMemberCardPhoto()">Remove Photo</button></div><p class="notice">ഫോട്ടോ ഈ പേജിൽ താൽക്കാലികമായി മാത്രം ഉപയോഗിക്കും. Firebase-ലേക്ക് അപ്‌ലോഡ് ചെയ്യുകയോ മെമ്പർ ഡാറ്റയിൽ സേവ് ചെയ്യുകയോ ഇല്ല. മറ്റൊരു ഉപകരണത്തിൽ വീണ്ടും തിരഞ്ഞെടുക്കണം.</p></div>
 <div class="official-organizer-note">Official Organizer: <b>Shaheer Panangattur</b></div>
 <div id="memberCardPreview" class="id-card-preview">
  <div id="memberCardFront" class="id-card-page id-card-front">
   <div class="id-card-brand">VR1 DIGITAL KURI</div>
   <div class="id-card-identity">
    <img class="id-card-official-logo" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="Official VR1 Logo">
-  </div>
-  <div class="id-card-photo-wrap">
-   <img id="memberCardPhotoPreview" class="id-card-photo hidden" alt="Member photo" onerror="memberCardPhotoLoadError()">
-   <span id="memberCardPhotoPlaceholder" class="id-card-photo-placeholder" aria-hidden="true"></span>
+   <div class="id-card-photo-wrap"><img id="memberCardPhotoPreview" class="id-card-photo hidden" alt="Member photo"><span class="id-card-photo-placeholder">PHOTO</span></div>
   </div>
   <div class="id-card-info">
    <h3 id="qrMemberName">MEMBER NAME</h3>
@@ -1185,6 +1212,8 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label>Monthly Amount (₹)</label><input id="sAmount" type="number" min="1">
 <label>Member Count (display)</label><input id="sCount" type="number" min="0">
 <label>Draw Day</label><input id="sDrawDay" type="number" min="1" max="28">
+<label>Kuri Status / കുറിയുടെ സ്ഥിതി</label>
+<select id="sKuriStatus"><option value="active">Active / സജീവം</option><option value="locked">Locked / ലോക്ക്</option></select>
 <label><input type="checkbox" id="sPublic" style="width:auto"> Public Kuri Visible</label>
 <label><input type="checkbox" id="sPublicMembers" style="width:auto"> Public Member Names Visible (opt-in only)</label>
 <button onclick="saveKuriSettings()">Save Kuri Settings</button>
@@ -1199,24 +1228,10 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label>UPI ID</label><input id="sUpi">
 <label>Payee Name</label><input id="sPayee">
 <label>Payment Instructions</label><textarea id="sPaymentNote"></textarea>
-<label>Upload Payment QR</label><input type="file" id="sQrUpload" accept="image/*">
-<img id="sQrPreview" class="preview hidden" alt="Payment QR Preview">
+<p class="notice">Spark Free പതിപ്പിൽ QR ചിത്രം അപ്‌ലോഡ് ചെയ്യില്ല. GPay Number, UPI ID, Payee Name എന്നിവ മാത്രം സേവ് ചെയ്യാം.</p>
 <label><input type="checkbox" id="sShowPayment" style="width:auto"> Show Payment Details Publicly</label>
 <button onclick="savePaymentSettings()">Save Payment Settings</button>
-<button class="secondary" onclick="clearPaymentQR()">Clear QR Selection</button>
 <div id="paymentSettingsStatus" class="status"></div>
-</div>
-</details>
-
-<details>
-<summary>🎬 13. Poster & Video Management</summary>
-<div class="sectionBody">
-<label>Upload Winner Poster</label><input type="file" id="posterFile" accept="image/*">
-<button type="button" class="btn-secondary" onclick="deleteWinnerMedia('poster')">Remove Poster</button>
-<label>Upload Winner Video</label><input type="file" id="videoFile" accept="video/*">
-<button type="button" class="btn-secondary" onclick="deleteWinnerMedia('video')">Remove Video</button>
-<button onclick="uploadWinnerMedia()">Upload Media</button>
-<div id="mediaStatus" class="status"></div>
 </div>
 </details>
 
@@ -1244,7 +1259,6 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -1262,7 +1276,7 @@ const firebaseConfig={
 const ADMIN_UID='hjbfVAxK1jd4G8krjJEaaFmgmFA2';
 
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
+const auth=firebase.auth(),db=firebase.firestore();
 const $=id=>document.getElementById(id);
 
 let isAdmin=false,currentUser=null,selectedKuri='main',kuriType='legacy';
@@ -1452,6 +1466,7 @@ async function refreshAll(){
   $('sAmount').value=k.monthlyContribution??'';
   $('sCount').value=k.memberCount??members.length;
   $('sDrawDay').value=k.drawDay??'';
+  $('sKuriStatus').value=k.status==='locked'?'locked':'active';
   $('sPublic').checked=k.publicVisible===true;
   $('sPublicMembers').checked=k.publicMembersVisible===true;
   $('selectedKuriLabel').textContent=k.groupName||selectedKuri;
@@ -1715,14 +1730,10 @@ async function saveDraw(){
   const month=$('drawMonth').value,date=$('drawDate').value,memberId=$('drawMember').value;
   if(!month||!date||!memberId)throw new Error('Draw വിവരങ്ങൾ പൂരിപ്പിക്കുക.');
   if(!members.some(m=>m.id===memberId&&String(m.status||'active').toLowerCase()==='active'))throw new Error('Active Member തിരഞ്ഞെടുക്കുക.');
-  const old=await drawsRef().where('month','==',month).get();
-  if(!old.empty)throw new Error('ഈ മാസത്തെ Draw ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട്.');
-  const drawDoc=drawsRef().doc('DRAW'+month.replace(/[^0-9A-Za-z]/g,''));
-  await db.runTransaction(async tx=>{
-   const current=await tx.get(drawDoc);
-   if(current.exists)throw new Error('ഈ മാസത്തെ Draw ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട്.');
-   tx.set(drawDoc,{month,date,eligibleMemberId:memberId,status:'scheduled',createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
-  });
+  const old=await drawsRef().where('month','==',month).limit(1).get();
+  const drawDoc=old.empty?drawsRef().doc('DRAW'+month.replace(/[^0-9A-Za-z]/g,'')):old.docs[0].ref;
+  const existing=old.empty?null:old.docs[0].data();
+  await drawDoc.set({month,date,eligibleMemberId:memberId,status:existing?.status||'scheduled',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid,...(existing?{}:{createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid})},{merge:true});
   await db.collection('public_kuris').doc(selectedKuri).set({drawDate:date,drawMonth:month,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   msg('drawStatus','Monthly Draw schedule saved.','success');await loadPublic();
  }catch(e){msg('drawStatus','Draw save failed: '+e.message,'error');}
@@ -1733,15 +1744,11 @@ async function saveWinner(){
   const memberId=$('winnerMember').value,month=$('winnerMonth').value,note=$('winnerNote').value.trim(),photo=$('winnerPhoto').value.trim();
   if(!memberId||!month)throw new Error('Winner and Month ആവശ്യമാണ്.');
   const m=members.find(x=>x.id===memberId&&String(x.status||'active').toLowerCase()==='active');if(!m)throw new Error('Active Member തിരഞ്ഞെടുക്കുക.');
-  const old=await winnersRef().where('month','==',month).get();
-  if(!old.empty)throw new Error('ഈ മാസത്തെ Winner നിലവിലുണ്ട്. Duplicate അനുവദിക്കില്ല.');
-  if(!confirm('Winner ആയി പ്രസിദ്ധീകരിക്കണോ? '+(m.name||memberId)))return;
-  const winnerDoc=winnersRef().doc('WIN'+month.replace(/[^0-9A-Za-z]/g,''));
-  await db.runTransaction(async tx=>{
-   const current=await tx.get(winnerDoc);
-   if(current.exists)throw new Error('ഈ മാസത്തെ Winner നിലവിലുണ്ട്. Duplicate അനുവദിക്കില്ല.');
-   tx.set(winnerDoc,{memberId,memberName:m.name||memberId,month,note,photoUrl:photo,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
-  });
+  const old=await winnersRef().where('month','==',month).limit(1).get();
+  const winnerDoc=old.empty?winnersRef().doc('WIN'+month.replace(/[^0-9A-Za-z]/g,'')):old.docs[0].ref;
+  const existing=old.empty?null:old.docs[0].data();
+  if(!confirm((existing?'Winner വിവരങ്ങൾ തിരുത്തി പ്രസിദ്ധീകരിക്കണോ? ':'Winner ആയി പ്രസിദ്ധീകരിക്കണോ? ')+(m.name||memberId)))return;
+  await winnerDoc.set({memberId,memberName:m.name||memberId,month,note,photoUrl:photo,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid,...(existing?{}:{createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid})},{merge:true});
   await db.collection('public_kuris').doc(selectedKuri).set({winnerName:m.name||memberId,winnerMonth:month,winnerNote:note,winnerPhotoUrl:photo,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   msg('winnerStatus','Winner published.','success');await loadPublic();
  }catch(e){msg('winnerStatus','Winner save failed: '+e.message,'error');}
@@ -1848,12 +1855,6 @@ async function printIsolatedArea(html,printClass){
 }
 
 /* QR ID card + wallet-size digital membership card */
-let memberPhotoPreviewUrl='';
-function memberCardPhotoLoadError(){
- const photo=$('memberCardPhotoPreview');
- if(photo)photo.classList.add('hidden');
- msg('memberPhotoStatus','Saved photo could not load. Check the saved image URL or upload the photo again.','error');
-}
 let officialSignatureUrl='',officialSignatureLoadPromise=null;
 async function loadOfficialSignature(){
  const sig=$('memberCardOfficialSignature');
@@ -1975,6 +1976,26 @@ async function saveMemberCardDetails(){
   msg('memberCardEditStatus','Member details saved. ID Card preview updated.','success');
  }catch(e){msg('memberCardEditStatus','Save failed: '+e.message,'error');}
 }
+let memberCardPhotoObjectUrl=null;
+function previewMemberCardPhoto(event){
+ const file=event&&event.target&&event.target.files?event.target.files[0]:null;
+ if(!file)return;
+ if(!file.type||!file.type.startsWith('image/')){msg('memberCardShareStatus','ചിത്ര ഫയൽ മാത്രം തിരഞ്ഞെടുക്കുക.','error');event.target.value='';return;}
+ if(file.size>5*1024*1024){msg('memberCardShareStatus','ഫോട്ടോ 5 MB-ൽ താഴെയായിരിക്കണം.','error');event.target.value='';return;}
+ if(memberCardPhotoObjectUrl)URL.revokeObjectURL(memberCardPhotoObjectUrl);
+ memberCardPhotoObjectUrl=URL.createObjectURL(file);
+ const preview=$('memberCardPhotoPreview');
+ preview.onload=()=>{preview.classList.remove('hidden');msg('memberCardShareStatus','ഫോട്ടോ ID Card preview-യിൽ ചേർത്തു. ഇത് ഓൺലൈനിൽ അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.','success');};
+ preview.onerror=()=>{preview.classList.add('hidden');msg('memberCardShareStatus','ഈ ഫോട്ടോ തുറക്കാൻ കഴിഞ്ഞില്ല. മറ്റൊരു ചിത്രം തിരഞ്ഞെടുക്കുക.','error');};
+ preview.src=memberCardPhotoObjectUrl;
+}
+function clearMemberCardPhoto(){
+ const input=$('memberCardPhotoInput'),preview=$('memberCardPhotoPreview');
+ if(input)input.value='';
+ if(memberCardPhotoObjectUrl){URL.revokeObjectURL(memberCardPhotoObjectUrl);memberCardPhotoObjectUrl=null;}
+ if(preview){preview.removeAttribute('src');preview.classList.add('hidden');}
+ msg('memberCardShareStatus','ID Card-ൽ നിന്ന് ഫോട്ടോ ഒഴിവാക്കി.','status');
+}
 function generateMemberCard(){
  loadOfficialSignature();
  const id=$('qrMember').value,m=members.find(x=>x.id===id);
@@ -1996,88 +2017,8 @@ function generateMemberCard(){
  setMemberCardDetail('memberPlaceRow',v.place||'');
  const issue=(v.issueDate||m.issueDate)?new Date((v.issueDate||m.issueDate)+'T00:00:00').toLocaleDateString('en-GB'):'—';
  $('qrMemberIssueDate').textContent=issue;
- const photo=$('memberCardPhotoPreview');
- if(memberPhotoPreviewUrl){
-  photo.src=memberPhotoPreviewUrl;photo.classList.remove('hidden');
- }else if(m.photoUrl){
-  photo.onload=()=>photo.classList.remove('hidden');
-  photo.onerror=memberCardPhotoLoadError;
-  photo.src=m.photoUrl;
-  if(photo.complete&&photo.naturalWidth>0)photo.classList.remove('hidden');
-  else photo.classList.add('hidden');
- }else{
-  photo.removeAttribute('src');photo.classList.add('hidden');
- }
  const qr=$('memberQr');
  qr.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent('VR1|'+selectedKuri+'|'+m.id);
- msg('memberPhotoStatus',memberPhotoPreviewUrl?'Photo preview ready. Press Save Member Photo to upload it.':m.photoUrl?'Saved member photo loaded.':'Upload a photo for this member.','status');
-}
-function previewMemberCardPhoto(event){
- const file=event.target.files&&event.target.files[0];if(!file)return;
- if(!$('qrMember').value){event.target.value='';msg('memberPhotoStatus','ആദ്യം Select Existing Member-ൽ ഒരു മെമ്പറെ തിരഞ്ഞെടുക്കുക.','error');return;}
- if(!file.type.startsWith('image/')){alert('Image file മാത്രം തിരഞ്ഞെടുക്കുക.');event.target.value='';return;}
- if(file.size>5*1024*1024){alert('Photo 5 MB-ൽ താഴെയാക്കുക.');event.target.value='';return;}
- if(memberPhotoPreviewUrl)URL.revokeObjectURL(memberPhotoPreviewUrl);
- memberPhotoPreviewUrl=URL.createObjectURL(file);
- const photo=$('memberCardPhotoPreview');
- photo.onload=()=>{photo.classList.remove('hidden');msg('memberPhotoStatus','Photo preview ready. Press Save Member Photo to upload it.','success');};
- photo.onerror=()=>{photo.classList.add('hidden');msg('memberPhotoStatus','Selected image could not be previewed. Choose another image.','error');};
- photo.src=memberPhotoPreviewUrl;
- photo.classList.remove('hidden');
-}
-function clearMemberPhotoSelection(){
- const input=$('memberCardPhoto');if(input)input.value='';
- if(memberPhotoPreviewUrl){URL.revokeObjectURL(memberPhotoPreviewUrl);memberPhotoPreviewUrl='';}
- const photo=$('memberCardPhotoPreview');if(photo){photo.onload=null;photo.onerror=memberCardPhotoLoadError;}
- generateMemberCard();
- msg('memberPhotoStatus','തിരഞ്ഞെടുത്ത ഫയൽ നീക്കം ചെയ്തു. Saved photo ഉണ്ടെങ്കിൽ അത് തുടരും.','status');
-}
-async function saveMemberCardPhoto(){
- try{
-  requireAdmin();
-  const id=$('qrMember').value,file=$('memberCardPhoto').files[0];
-  if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
-  if(!file)throw new Error('Member Photo തിരഞ്ഞെടുക്കുക.');
-  const oldMember=members.find(x=>x.id===id);
-  const ref=storage.ref('member-photos/'+selectedKuri+'/'+id+'/profile-'+Date.now()+'.'+(file.name.split('.').pop()||'jpg'));
-  const uploaded=await ref.put(file);
-  const photoUrl=await uploaded.ref.getDownloadURL();
-  await membersRef().doc(id).update({photoUrl,photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  if(oldMember&&oldMember.photoUrl){
-   try{await storage.refFromURL(oldMember.photoUrl).delete();}catch(cleanupError){console.warn('Previous member photo cleanup:',cleanupError);}
-  }
-  if(memberPhotoPreviewUrl){URL.revokeObjectURL(memberPhotoPreviewUrl);memberPhotoPreviewUrl='';}
-  $('memberCardPhoto').value='';
-  await refreshAll();
-  $('qrMember').value=id;generateMemberCard();
-  msg('memberPhotoStatus','Member photo saved. Previous uploaded photo cleanup attempted.','success');
- }catch(e){
-  console.error('Member photo upload failed:',e,e&&e.customData);
-  let detail=e&&e.message?e.message:'Unknown error';
-  if(e&&e.code==='storage/unknown'){
-   detail='Firebase Storage returned storage/unknown. The selected photo preview is kept. Check that the Firebase Storage bucket exists and matches '+(firebaseConfig.storageBucket||'the project bucket')+', then verify Storage rules and project billing/service status.';
-  }else if(e&&e.code==='storage/unauthorized'){
-   detail='Firebase Storage permission denied. Check Storage Rules for the signed-in admin.';
-  }else if(e&&e.code==='storage/bucket-not-found'){
-   detail='Firebase Storage bucket not found. Configure the exact bucket name in Firebase project settings.';
-  }
-  msg('memberPhotoStatus','Photo upload failed: '+detail,'error');
- }
-}
-async function removeMemberCardPhoto(){
- try{
-  requireAdmin();
-  const id=$('qrMember').value,m=members.find(x=>x.id===id);
-  if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
-  if(!m||!m.photoUrl)throw new Error('ഈ അംഗത്തിന് Saved Photo ഇല്ല.');
-  if(!confirm('ഈ അംഗത്തിന്റെ Saved Photo സ്ഥിരമായി നീക്കം ചെയ്യണോ?'))return;
-  try{await storage.refFromURL(m.photoUrl).delete();}catch(storageError){
-   if(storageError.code!=='storage/object-not-found')throw storageError;
-  }
-  await membersRef().doc(id).update({photoUrl:firebase.firestore.FieldValue.delete(),photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  await refreshAll();$('qrMember').value=id;generateMemberCard();
-  msg('memberPhotoStatus','Saved member photo removed.','success');
- }catch(e){msg('memberPhotoStatus','Photo removal failed: '+e.message,'error');}
 }
 async function memberCardCanvas(){
  await loadOfficialSignature();
@@ -2116,7 +2057,10 @@ function downloadMemberCardFiles(files){
   setTimeout(()=>URL.revokeObjectURL(url),60000);
  });
 }
+let memberCardShareInProgress=false;
 async function shareMemberCardImages(){
+ if(memberCardShareInProgress||memberCardPdfShareInProgress){msg('memberCardShareStatus','ഒരു Share പ്രവർത്തനം ഇതിനകം നടക്കുന്നു. അത് പൂർത്തിയാകുന്നത് വരെ കാത്തിരിക്കുക.','status');return;}
+ memberCardShareInProgress=true;
  try{
   requireAdmin();
   const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
@@ -2132,12 +2076,12 @@ async function shareMemberCardImages(){
  }catch(e){
   if(e&&e.name==='AbortError')return;
   msg('memberCardShareStatus','Image share failed: '+e.message,'error');
- }
+ }finally{memberCardShareInProgress=false;}
 }
 let memberCardPdfShareInProgress=false;
 async function createAndShareMemberCardPDF(){
- if(memberCardPdfShareInProgress){msg('memberCardShareStatus','PDF Share ഇതിനകം തുറന്നിട്ടുണ്ട്. പൂർത്തിയാകുന്നത് വരെ കാത്തിരിക്കുക.','status');return;}
- memberCardPdfShareInProgress=true;
+ if(memberCardPdfShareInProgress||memberCardShareInProgress){msg('memberCardShareStatus','ഒരു Share പ്രവർത്തനം ഇതിനകം നടക്കുന്നു. അത് പൂർത്തിയാകുന്നത് വരെ കാത്തിരിക്കുക.','status');return;}
+ memberCardPdfShareInProgress=true;memberCardShareInProgress=true;
  try{
   requireAdmin();
   const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
@@ -2169,7 +2113,7 @@ async function createAndShareMemberCardPDF(){
   if(e&&e.name==='AbortError')return;
   console.error('Membership card PDF generation failed:',e);
   msg('memberCardShareStatus','PDF പ്രശ്നം: '+(e&&e.message?e.message:'Unknown error'),'error');
- }finally{memberCardPdfShareInProgress=false;}
+ }finally{memberCardPdfShareInProgress=false;memberCardShareInProgress=false;}
 }
 function downloadCSV(name,rows){
  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
@@ -2209,10 +2153,11 @@ async function saveKuriSettings(){
   requireAdmin();
   const name=$('sName').value.trim(),amount=Number($('sAmount').value),count=Number($('sCount').value),day=Number($('sDrawDay').value);
   if(!name||!Number.isFinite(amount)||amount<=0||!Number.isInteger(count)||count<0||!Number.isInteger(day)||day<1||day>28)throw new Error('Settings ശരിയായി നൽകുക.');
-  const data={groupName:name,monthlyContribution:amount,memberCount:count,drawDay:day,publicVisible:$('sPublic').checked,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const status=$('sKuriStatus').value==='locked'?'locked':'active';
+  const data={groupName:name,monthlyContribution:amount,memberCount:count,drawDay:day,status,publicVisible:$('sPublic').checked,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   await kuriRef().set(data,{merge:true});
   if($('sPublic').checked){
-   await db.collection('public_kuris').doc(selectedKuri).set({name,visible:true,legacy:kuriType==='legacy',monthlyContribution:amount,memberCount:count,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   await db.collection('public_kuris').doc(selectedKuri).set({name,visible:true,legacy:kuriType==='legacy',status,monthlyContribution:amount,memberCount:count,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }else{
    await db.collection('public_kuris').doc(selectedKuri).set({visible:false,publicMembersVisible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }
@@ -2226,101 +2171,25 @@ async function loadPaymentSettings(){
  try{
   // Clear previous Kuri's values first so they cannot be accidentally saved into another Kuri.
   $('sGpay').value='';$('sUpi').value='';$('sPayee').value='';$('sPaymentNote').value='';$('sShowPayment').checked=false;
-  $('sQrUpload').value='';$('sQrPreview').removeAttribute('src');$('sQrPreview').classList.add('hidden');
   const snap=await settingsRef().doc('payment').get();
   if(!snap.exists)return;
   const p=snap.data()||{};
   $('sGpay').value=p.gpay||'';$('sUpi').value=p.upi||'';$('sPayee').value=p.payee||'';
   $('sPaymentNote').value=p.note||'';$('sShowPayment').checked=p.show===true;
-  if(p.qrUrl){$('sQrPreview').src=p.qrUrl;$('sQrPreview').classList.remove('hidden');}
  }catch(e){console.warn('Payment settings read:',e.message);}
 }
-$('sQrUpload').addEventListener('change',()=>{
- const f=$('sQrUpload').files[0];if(!f)return;
- if(f.size>2*1024*1024){msg('paymentSettingsStatus','QR Image 2 MB-ൽ താഴെയാക്കുക.','error');$('sQrUpload').value='';return;}
- if(!f.type.startsWith('image/')){msg('paymentSettingsStatus','Image file മാത്രം തിരഞ്ഞെടുക്കുക.','error');$('sQrUpload').value='';return;}
- $('sQrPreview').src=URL.createObjectURL(f);$('sQrPreview').classList.remove('hidden');
-});
-function clearPaymentQR(){$('sQrUpload').value='';$('sQrPreview').removeAttribute('src');$('sQrPreview').classList.add('hidden');}
 async function savePaymentSettings(){
  try{
   requireAdmin();
-  let qrUrl;
-  const file=$('sQrUpload').files[0];
-  if(file){
-   const ref=storage.ref('kuri-payment-qr/'+selectedKuri+'/'+Date.now()+'-'+file.name);
-   const result=await ref.put(file);qrUrl=await result.ref.getDownloadURL();
-  }
   const data={gpay:$('sGpay').value.trim(),upi:$('sUpi').value.trim(),payee:$('sPayee').value.trim(),note:$('sPaymentNote').value.trim(),show:$('sShowPayment').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  if(qrUrl)data.qrUrl=qrUrl;
-  const qrCleared=$('sQrUpload').value===''&&$('sQrPreview').classList.contains('hidden');
-  if(qrCleared)data.qrUrl=firebase.firestore.FieldValue.delete();
   await settingsRef().doc('payment').set(data,{merge:true});
   // Publish only the explicitly enabled payment fields to the public projection.
   const publicPaymentRef=db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment');
   const publicData={show:data.show,payee:data.payee,gpay:data.gpay,upi:data.upi,note:data.note,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  if(qrUrl)publicData.qrUrl=qrUrl;
-  else if(qrCleared)publicData.qrUrl=firebase.firestore.FieldValue.delete();
-  else if(data.qrUrl)publicData.qrUrl=data.qrUrl;
   if(!data.show){publicData.show=false;}
   await publicPaymentRef.set(publicData,{merge:true});
   msg('paymentSettingsStatus','Payment settings saved.','success');await loadPublic();
  }catch(e){msg('paymentSettingsStatus','Save failed: '+e.message,'error');}
-}
-
-/* Media upload */
-async function uploadWinnerMedia(){
- try{
-  requireAdmin();
-  const poster=$('posterFile').files[0],video=$('videoFile').files[0];
-  if(!poster&&!video)throw new Error('Poster അല്ലെങ്കിൽ Video തിരഞ്ഞെടുക്കുക.');
-  if(poster&&!poster.type.startsWith('image/'))throw new Error('Poster image file ആയിരിക്കണം.');
-  if(video&&!video.type.startsWith('video/'))throw new Error('Video file ആയിരിക്കണം.');
-  const data={updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  for(const [key,file] of [['poster',poster],['video',video]]){
-   if(!file)continue;
-   const ref=storage.ref('kuri-media/'+selectedKuri+'/'+Date.now()+'-'+file.name);
-   const result=await ref.put(file);data[key+'Url']=await result.ref.getDownloadURL();
-  }
-  await settingsRef().doc('media').set(data,{merge:true});
-  // Publish only the uploaded winner poster/video URLs for public display.
-  await db.collection('public_kuris').doc(selectedKuri)
-   .collection('public_settings').doc('media').set(data,{merge:true});
-  msg('mediaStatus','Media uploaded and published to Public Dashboard.','success');await loadPublic();
- }catch(e){msg('mediaStatus','Upload failed: '+e.message,'error');}
-}
-
-/* Remove uploaded winner media without affecting the other media type. */
-async function deleteWinnerMedia(type){
- try{
-  requireAdmin();
-  if(!['poster','video'].includes(type))throw new Error('Invalid media type.');
-  const label=type==='poster'?'Poster':'Video';
-  if(!confirm(label+' permanently delete ചെയ്യണോ?'))return;
-  const ref=settingsRef().doc('media');
-  const snap=await ref.get();
-  if(!snap.exists)throw new Error('ഈ Kuri-യിൽ അപ്‌ലോഡ് ചെയ്ത media ലഭ്യമല്ല.');
-  const data=snap.data()||{};
-  const url=data[type+'Url'];
-  if(!url)throw new Error(label+' നിലവിൽ അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.');
-  // Delete the actual Firebase Storage object first; retain Firestore metadata if this fails.
-  await storage.refFromURL(url).delete();
-  await ref.update({
-   [type+'Url']:firebase.firestore.FieldValue.delete(),
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  await db.collection('public_kuris').doc(selectedKuri)
-   .collection('public_settings').doc('media').set({
-    [type+'Url']:firebase.firestore.FieldValue.delete(),
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-   },{merge:true});
-  if(type==='poster')$('posterFile').value='';
-  if(type==='video')$('videoFile').value='';
-  msg('mediaStatus',label+' successfully removed.','success');
-  await loadPublic();
- }catch(e){
-  msg('mediaStatus','Remove failed: '+e.message,'error');
- }
 }
 
 /* WhatsApp */
@@ -2331,6 +2200,71 @@ function sendWhatsApp(){
  if(phone.startsWith('00'))phone=phone.slice(2);
  if(phone.length<8){alert('Phone number ശരിയാണെന്ന് പരിശോധിക്കുക. Country code ഉൾപ്പെടുത്തുക.');return;}
  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent($('waMessage').value),'_blank','noopener');
+}
+
+
+/* Public feature menu: one public projection document; no private collection reads. */
+const publicFeatureDefinitions=[
+ ['winners','🏆','Previous Winners'],['announcements','📢','Announcements'],
+ ['statistics','📈','Kuri Statistics'],['winner-share','🎉','Winner Share Card'],
+ ['whatsapp','💬','WhatsApp Contact'],['language','🌐','Language Toggle'],
+ ['support','🆘','Member Support'],['draw-history','🎟️','Draw History'],
+ ['documents','📄','Important Documents'],['birthday','🎂','Birthday Wishes'],
+ ['activity','🛡️','Admin Activity Log'],['feedback','💡','Feedback'],
+ ['rules','📜','Kuri Rules'],
+ ['countdown','⏳','Draw Countdown'],['congratulations','🥇','Congratulations'],
+ ['notices','📌','Member Notice Board'],['faq','❓','FAQ'],
+ ['contact','☎️','Contact Organizer'],['certificate','🏅','Completion Certificate']
+];
+let publicFeatureContent={};
+function renderPublicFeatureMenu(){
+ const menu=$('publicFeatureMenu');if(!menu)return;
+ menu.innerHTML='';
+ publicFeatureDefinitions.forEach(([id,icon,label])=>{
+  const b=document.createElement('button');b.type='button';b.className='public-feature-button';
+  b.dataset.feature=id;b.innerHTML='<span class="feature-icon">'+icon+'</span><span></span>';
+  b.lastChild.textContent=label;b.addEventListener('click',()=>openPublicFeature(id));menu.appendChild(b);
+ });
+ const adminSelect=$('publicFeatureAdminSelect');
+ if(adminSelect&&adminSelect.options.length===0){
+  publicFeatureDefinitions.forEach(([id,,label])=>{const o=document.createElement('option');o.value=id;o.textContent=label;adminSelect.appendChild(o);});
+ }
+}
+function openPublicFeature(id){
+ const def=publicFeatureDefinitions.find(x=>x[0]===id);if(!def)return;
+ document.querySelectorAll('.public-feature-button').forEach(b=>b.classList.toggle('active',b.dataset.feature===id));
+ const item=publicFeatureContent[id]||{};
+ const view=$('publicFeatureView');view.innerHTML='';
+ const h=document.createElement('strong');h.textContent=item.title||def[2];view.appendChild(h);
+ const p=document.createElement('p');p.textContent=item.published===true&&item.body?item.body:'ഈ വിഭാഗത്തിലെ വിവരങ്ങൾ Admin പ്രസിദ്ധീകരിച്ചിട്ടില്ല.';view.appendChild(p);
+}
+async function loadPublicFeatureContent(){
+ try{
+  const snap=await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('features').get();
+  publicFeatureContent=snap.exists?(snap.data()||{}):{};
+ }catch(e){publicFeatureContent={};console.warn('Public feature content unavailable:',e.message);}
+ renderPublicFeatureMenu();
+ openPublicFeature('collection');
+}
+async function loadPublicFeatureEditor(){
+ const id=$('publicFeatureAdminSelect').value,item=publicFeatureContent[id]||{};
+ $('publicFeatureAdminTitle').value=item.title||'';
+ $('publicFeatureAdminBody').value=item.body||'';
+ $('publicFeatureAdminPublished').checked=item.published===true;
+}
+async function savePublicFeatureContent(){
+ try{
+  requireAdmin();
+  const id=$('publicFeatureAdminSelect').value;
+  const title=$('publicFeatureAdminTitle').value.trim();
+  const body=$('publicFeatureAdminBody').value.trim();
+  if(!title)throw new Error('തലക്കെട്ട് നൽകുക.');
+  const item={title,body,published:$('publicFeatureAdminPublished').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('features').set({[id]:item},{merge:true});
+  publicFeatureContent[id]={title,body,published:item.published};
+  openPublicFeature(id);
+  msg('publicFeatureAdminStatus','Public feature content saved.','success');
+ }catch(e){msg('publicFeatureAdminStatus','Save failed: '+e.message,'error');}
 }
 
 /* Public dashboard uses only public projection documents and explicit opt-in names.
@@ -2348,14 +2282,15 @@ async function loadPublic(){
   }else{
    throw new Error('Public Kuri വിവരങ്ങൾ ലഭ്യമല്ല.');
   }
+  await loadPublicFeatureContent();
   $('pName').textContent=k.name||k.groupName||'Main Kuri';
+  const statusValue=String(k.status||'').trim();
+  $('pKuriStatus').textContent=statusValue?(statusValue==='active'?'Active / സജീവം':statusValue==='locked'?'Locked / ലോക്ക് ചെയ്തിരിക്കുന്നു':statusValue):'Not published / പ്രസിദ്ധീകരിച്ചിട്ടില്ല';
   $('pMembers').textContent=k.memberCount??'—';
   $('pAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
   $('pCollection').textContent=k.collectionMonth===monthNow()&&k.monthlyCollection!=null?money(k.monthlyCollection):money(0);
   $('pDraw').textContent=k.drawDate?(currentLang==='en'?'Draw Date: ':'നറുക്കെടുപ്പ് തീയതി: ')+k.drawDate+' | '+(currentLang==='en'?'Month: ':'മാസം: ')+(k.drawMonth||'—'):(currentLang==='en'?'Draw information is not available.':'നറുക്കെടുപ്പ് വിവരങ്ങൾ ലഭ്യമല്ല.');
   $('pWinner').textContent=k.winnerName?(k.winnerName+' – '+(k.winnerMonth||'')):(currentLang==='en'?'Winner information has not been published.':'വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.');
-  $('pWinnerMedia').innerHTML='';
-  if(k.winnerPhotoUrl){const winnerImg=document.createElement('img');winnerImg.src=k.winnerPhotoUrl;winnerImg.className='preview';winnerImg.alt='Winner';$('pWinnerMedia').appendChild(winnerImg);}
   $('pPayment').textContent=currentLang==='en'?'Payment details are not available.':'പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.';
   $('publicMembersPanel').classList.add('hidden');
 
@@ -2370,7 +2305,6 @@ async function loadPublic(){
     if(!winner.empty){
      const w=winner.docs[0].data()||{};
      $('pWinner').textContent=(w.memberName||w.memberId||'Winner')+' – '+(w.month||'');
-     if(w.photoUrl){const img=document.createElement('img');img.src=w.photoUrl;img.className='preview';img.alt='Winner';$('pWinnerMedia').appendChild(img);}
     }
 
    }
@@ -2391,20 +2325,6 @@ async function loadPublic(){
    const p=paymentSnap.data()||{};
    if(p.show===true){
     $('pPayment').textContent=[p.payee,p.gpay,p.upi,p.note].filter(Boolean).join(' | ')||'Payment details';
-    if(p.qrUrl){const img=document.createElement('img');img.src=p.qrUrl;img.className='qr';img.alt='Payment QR';$('pPayment').appendChild(document.createElement('br'));$('pPayment').appendChild(img);}
-   }
-  }
-  const mediaSnap=await db.collection('public_kuris').doc(selectedKuri)
-   .collection('public_settings').doc('media').get().catch(()=>null);
-  if(mediaSnap&&mediaSnap.exists){
-   const m=mediaSnap.data()||{};
-   if(m.posterUrl){
-    const img=document.createElement('img');img.src=m.posterUrl;img.className='preview';img.alt='Winner announcement poster';
-    $('pWinnerMedia').appendChild(img);
-   }
-   if(m.videoUrl){
-    const v=document.createElement('video');v.src=m.videoUrl;v.controls=true;v.autoplay=true;v.muted=true;v.loop=true;v.playsInline=true;
-    v.className='preview';v.setAttribute('aria-label','Winner announcement video');$('pWinnerMedia').appendChild(v);
    }
   }
   msg('publicStatus','Kuri information loaded.','success');
