@@ -3,12 +3,23 @@
 Status: implementation specification for the isolated `feature/member-access-code` branch.
 Do not deploy this module or change production Firestore data until backend functions and Firestore rules are reviewed.
 
-## Existing behavior confirmed in index.html
+## Existing behavior confirmed in index.html and Firebase Console
 - Member IDs are already generated automatically as `VR1` plus six random digits.
-- Member documents live under the selected Kuri's `members` subcollection.
-- Member registration currently stores profile fields and increments the Kuri member count in a transaction.
-- Public member directory currently projects only opted-in Member ID and name. Private member fields and payment history must remain private.
-- Member ID card generation already reads the existing member document.
+- Member documents live under `kuris/{kuriId}/members/{memberId}`; legacy support uses `kuri_settings/main/members/{memberId}`.
+- Registration currently stores `memberId`, `name`, `phone`, `address`, `dob`, `email`, `place`, `issueDate`, `normalizedPhone`, `status`, `publicVisible`, and `createdAt`, then increments the Kuri member count in a transaction.
+- The inspected existing member record contains `memberId`, `name`, `phone`, `normalizedPhone`, `address`, `createdAt`, `publicVisible`, and `status`; it also has a `payments` subcollection. Other optional profile fields may be absent on older records.
+- Public member directory documents are stored at `public_kuris/{kuriId}/public_members/{memberId}` and contain only `memberId` and `name`.
+- The existing Member ID card editor/generator already supports DOB, phone, email, address, place, issue date, photo, and QR. Keep its approved visual design unchanged.
+- Existing member photo upload uses Firebase Storage and stores `photoUrl` on the private member document.
+
+## Deployed Firestore rules observed in Firebase Console
+- Admin access is determined by a fixed Firebase Auth UID in `isAdmin()`.
+- Public Kuri documents are readable by admin or when `visible == true`.
+- Public member documents are readable by admin or when the parent Kuri is visible and `publicMembersVisible == true`.
+- Public settings are readable by admin or under the configured visibility conditions.
+- All other Firestore documents are admin-only through the recursive catch-all rule.
+- Important limitation: the rules authorize reads at document level; they do not enforce that a public member document contains only the two intended fields. Keep the public projection limited to Member ID and name in trusted write code, and review any future changes before publishing.
+- Do not replace or publish Firestore rules as part of this branch without explicit approval.
 
 ## Required additions
 1. Preserve the current Member ID format and never regenerate an existing ID.
@@ -27,6 +38,7 @@ Do not deploy this module or change production Firestore data until backend func
 - Do not rename collections or migrate existing member/payment documents.
 - Existing members receive no access code automatically during a bulk migration. Add a deliberate admin-only issue/rotate action.
 - Never write to payment collections as part of registration or access-code issuance.
+- Older members may lack optional profile fields; member profile and ID card rendering must gracefully show only available information.
 
 ## Implementation sequence
 1. Review deployed Firestore rules and Firebase Functions setup.
