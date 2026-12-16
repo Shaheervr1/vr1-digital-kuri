@@ -1211,12 +1211,16 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <details>
 <summary>🎬 13. Poster & Video Management</summary>
 <div class="sectionBody">
-<label>Upload Winner Poster</label><input type="file" id="posterFile" accept="image/*">
-<button type="button" class="btn-secondary" onclick="deleteWinnerMedia('poster')">Remove Poster</button>
-<label>Upload Winner Video</label><input type="file" id="videoFile" accept="video/*">
-<button type="button" class="btn-secondary" onclick="deleteWinnerMedia('video')">Remove Video</button>
-<button onclick="uploadWinnerMedia()">Upload Media</button>
-<div id="mediaStatus" class="status"></div>
+<p class="notice">ഈ മീഡിയ നിങ്ങളുടെ ഉപകരണത്തിൽ മാത്രം Preview ചെയ്യാം. Firebase Storage-ലേക്ക് അപ്‌ലോഡ് ചെയ്യില്ല; Public Dashboard-ൽ പ്രസിദ്ധീകരിക്കില്ല.</p>
+<label>Winner Poster തിരഞ്ഞെടുക്കുക</label><input type="file" id="posterFile" accept="image/*" onchange="previewLocalWinnerMedia('poster')">
+<div><img id="localWinnerPosterPreview" class="preview hidden" alt="Local winner poster preview"></div>
+<button type="button" class="secondary" onclick="downloadLocalWinnerPoster()">Download Poster</button>
+<button type="button" class="secondary" onclick="clearLocalWinnerMedia('poster')">Clear Poster</button>
+<hr>
+<label>Winner Video തിരഞ്ഞെടുക്കുക</label><input type="file" id="videoFile" accept="video/*" onchange="previewLocalWinnerMedia('video')">
+<div><video id="localWinnerVideoPreview" class="preview hidden" controls playsinline></video></div>
+<button type="button" class="secondary" onclick="clearLocalWinnerMedia('video')">Clear Video</button>
+<div id="mediaStatus" class="status">Local preview മാത്രം. നിലവിലുള്ള online media വിവരങ്ങൾ മാറ്റില്ല.</div>
 </div>
 </details>
 
@@ -2268,59 +2272,39 @@ async function savePaymentSettings(){
  }catch(e){msg('paymentSettingsStatus','Save failed: '+e.message,'error');}
 }
 
-/* Media upload */
-async function uploadWinnerMedia(){
+/* Spark-only local winner media preview: no Storage or Firestore writes. */
+function previewLocalWinnerMedia(type){
  try{
   requireAdmin();
-  const poster=$('posterFile').files[0],video=$('videoFile').files[0];
-  if(!poster&&!video)throw new Error('Poster അല്ലെങ്കിൽ Video തിരഞ്ഞെടുക്കുക.');
-  if(poster&&!poster.type.startsWith('image/'))throw new Error('Poster image file ആയിരിക്കണം.');
-  if(video&&!video.type.startsWith('video/'))throw new Error('Video file ആയിരിക്കണം.');
-  const data={updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  for(const [key,file] of [['poster',poster],['video',video]]){
-   if(!file)continue;
-   const ref=storage.ref('kuri-media/'+selectedKuri+'/'+Date.now()+'-'+file.name);
-   const result=await ref.put(file);data[key+'Url']=await result.ref.getDownloadURL();
-  }
-  await settingsRef().doc('media').set(data,{merge:true});
-  // Publish only the uploaded winner poster/video URLs for public display.
-  await db.collection('public_kuris').doc(selectedKuri)
-   .collection('public_settings').doc('media').set(data,{merge:true});
-  msg('mediaStatus','Media uploaded and published to Public Dashboard.','success');await loadPublic();
- }catch(e){msg('mediaStatus','Upload failed: '+e.message,'error');}
+  const file=$(type==='poster'?'posterFile':'videoFile').files[0];
+  if(!file) return;
+  const expected=type==='poster'?'image/':'video/';
+  if(!file.type.startsWith(expected))throw new Error(type==='poster'?'Poster image file ആയിരിക്കണം.':'Video file ആയിരിക്കണം.');
+  const el=$(type==='poster'?'localWinnerPosterPreview':'localWinnerVideoPreview');
+  if(el.dataset.objectUrl)URL.revokeObjectURL(el.dataset.objectUrl);
+  const url=URL.createObjectURL(file);
+  el.dataset.objectUrl=url;el.src=url;el.classList.remove('hidden');
+  if(type==='video')el.load();
+  msg('mediaStatus','തിരഞ്ഞെടുത്ത '+(type==='poster'?'Poster':'Video')+' ഈ ഉപകരണത്തിൽ മാത്രം Preview ചെയ്യുന്നു. അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.','success');
+ }catch(e){msg('mediaStatus',e.message,'error');}
 }
-
-/* Remove uploaded winner media without affecting the other media type. */
-async function deleteWinnerMedia(type){
- try{
-  requireAdmin();
-  if(!['poster','video'].includes(type))throw new Error('Invalid media type.');
-  const label=type==='poster'?'Poster':'Video';
-  if(!confirm(label+' permanently delete ചെയ്യണോ?'))return;
-  const ref=settingsRef().doc('media');
-  const snap=await ref.get();
-  if(!snap.exists)throw new Error('ഈ Kuri-യിൽ അപ്‌ലോഡ് ചെയ്ത media ലഭ്യമല്ല.');
-  const data=snap.data()||{};
-  const url=data[type+'Url'];
-  if(!url)throw new Error(label+' നിലവിൽ അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.');
-  // Delete the actual Firebase Storage object first; retain Firestore metadata if this fails.
-  await storage.refFromURL(url).delete();
-  await ref.update({
-   [type+'Url']:firebase.firestore.FieldValue.delete(),
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  await db.collection('public_kuris').doc(selectedKuri)
-   .collection('public_settings').doc('media').set({
-    [type+'Url']:firebase.firestore.FieldValue.delete(),
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-   },{merge:true});
-  if(type==='poster')$('posterFile').value='';
-  if(type==='video')$('videoFile').value='';
-  msg('mediaStatus',label+' successfully removed.','success');
-  await loadPublic();
- }catch(e){
-  msg('mediaStatus','Remove failed: '+e.message,'error');
- }
+function clearLocalWinnerMedia(type){
+ const input=$(type==='poster'?'posterFile':'videoFile');
+ const el=$(type==='poster'?'localWinnerPosterPreview':'localWinnerVideoPreview');
+ if(el.dataset.objectUrl)URL.revokeObjectURL(el.dataset.objectUrl);
+ el.removeAttribute('src');delete el.dataset.objectUrl;el.classList.add('hidden');
+ if(type==='video')el.load();
+ input.value='';
+ msg('mediaStatus','തിരഞ്ഞെടുത്ത Local '+(type==='poster'?'Poster':'Video')+' Preview ക്ലിയർ ചെയ്തു. Online data മാറ്റിയിട്ടില്ല.','success');
+}
+function downloadLocalWinnerPoster(){
+ const file=$('posterFile').files[0];
+ if(!file){msg('mediaStatus','ആദ്യം Poster തിരഞ്ഞെടുക്കുക.','error');return;}
+ const url=$('localWinnerPosterPreview').dataset.objectUrl;
+ if(!url){msg('mediaStatus','Poster Preview ലഭ്യമല്ല.','error');return;}
+ const a=document.createElement('a');a.href=url;a.download='VR1-Winner-Poster-'+file.name;
+ document.body.appendChild(a);a.click();a.remove();
+ msg('mediaStatus','Poster download ആരംഭിച്ചു.','success');
 }
 
 /* WhatsApp */
