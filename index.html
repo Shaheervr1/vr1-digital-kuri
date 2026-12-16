@@ -1190,11 +1190,9 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label>UPI ID</label><input id="sUpi">
 <label>Payee Name</label><input id="sPayee">
 <label>Payment Instructions</label><textarea id="sPaymentNote"></textarea>
-<label>Upload Payment QR</label><input type="file" id="sQrUpload" accept="image/*">
-<img id="sQrPreview" class="preview hidden" alt="Payment QR Preview">
+<p class="notice">Spark Free പതിപ്പിൽ QR ചിത്രം അപ്‌ലോഡ് ചെയ്യില്ല. GPay Number, UPI ID, Payee Name എന്നിവ മാത്രം സേവ് ചെയ്യാം.</p>
 <label><input type="checkbox" id="sShowPayment" style="width:auto"> Show Payment Details Publicly</label>
 <button onclick="savePaymentSettings()">Save Payment Settings</button>
-<button class="secondary" onclick="clearPaymentQR()">Clear QR Selection</button>
 <div id="paymentSettingsStatus" class="status"></div>
 </div>
 </details>
@@ -1223,7 +1221,6 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -1241,7 +1238,7 @@ const firebaseConfig={
 const ADMIN_UID='hjbfVAxK1jd4G8krjJEaaFmgmFA2';
 
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
+const auth=firebase.auth(),db=firebase.firestore();
 const $=id=>document.getElementById(id);
 
 let isAdmin=false,currentUser=null,selectedKuri='main',kuriType='legacy';
@@ -2119,42 +2116,21 @@ async function loadPaymentSettings(){
  try{
   // Clear previous Kuri's values first so they cannot be accidentally saved into another Kuri.
   $('sGpay').value='';$('sUpi').value='';$('sPayee').value='';$('sPaymentNote').value='';$('sShowPayment').checked=false;
-  $('sQrUpload').value='';$('sQrPreview').removeAttribute('src');$('sQrPreview').classList.add('hidden');
   const snap=await settingsRef().doc('payment').get();
   if(!snap.exists)return;
   const p=snap.data()||{};
   $('sGpay').value=p.gpay||'';$('sUpi').value=p.upi||'';$('sPayee').value=p.payee||'';
   $('sPaymentNote').value=p.note||'';$('sShowPayment').checked=p.show===true;
-  if(p.qrUrl){$('sQrPreview').src=p.qrUrl;$('sQrPreview').classList.remove('hidden');}
  }catch(e){console.warn('Payment settings read:',e.message);}
 }
-$('sQrUpload').addEventListener('change',()=>{
- const f=$('sQrUpload').files[0];if(!f)return;
- if(f.size>2*1024*1024){msg('paymentSettingsStatus','QR Image 2 MB-ൽ താഴെയാക്കുക.','error');$('sQrUpload').value='';return;}
- if(!f.type.startsWith('image/')){msg('paymentSettingsStatus','Image file മാത്രം തിരഞ്ഞെടുക്കുക.','error');$('sQrUpload').value='';return;}
- $('sQrPreview').src=URL.createObjectURL(f);$('sQrPreview').classList.remove('hidden');
-});
-function clearPaymentQR(){$('sQrUpload').value='';$('sQrPreview').removeAttribute('src');$('sQrPreview').classList.add('hidden');}
 async function savePaymentSettings(){
  try{
   requireAdmin();
-  let qrUrl;
-  const file=$('sQrUpload').files[0];
-  if(file){
-   const ref=storage.ref('kuri-payment-qr/'+selectedKuri+'/'+Date.now()+'-'+file.name);
-   const result=await ref.put(file);qrUrl=await result.ref.getDownloadURL();
-  }
   const data={gpay:$('sGpay').value.trim(),upi:$('sUpi').value.trim(),payee:$('sPayee').value.trim(),note:$('sPaymentNote').value.trim(),show:$('sShowPayment').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  if(qrUrl)data.qrUrl=qrUrl;
-  const qrCleared=$('sQrUpload').value===''&&$('sQrPreview').classList.contains('hidden');
-  if(qrCleared)data.qrUrl=firebase.firestore.FieldValue.delete();
   await settingsRef().doc('payment').set(data,{merge:true});
   // Publish only the explicitly enabled payment fields to the public projection.
   const publicPaymentRef=db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment');
   const publicData={show:data.show,payee:data.payee,gpay:data.gpay,upi:data.upi,note:data.note,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  if(qrUrl)publicData.qrUrl=qrUrl;
-  else if(qrCleared)publicData.qrUrl=firebase.firestore.FieldValue.delete();
-  else if(data.qrUrl)publicData.qrUrl=data.qrUrl;
   if(!data.show){publicData.show=false;}
   await publicPaymentRef.set(publicData,{merge:true});
   msg('paymentSettingsStatus','Payment settings saved.','success');await loadPublic();
@@ -2226,7 +2202,6 @@ async function loadPublic(){
    const p=paymentSnap.data()||{};
    if(p.show===true){
     $('pPayment').textContent=[p.payee,p.gpay,p.upi,p.note].filter(Boolean).join(' | ')||'Payment details';
-    if(p.qrUrl){const img=document.createElement('img');img.src=p.qrUrl;img.className='qr';img.alt='Payment QR';$('pPayment').appendChild(document.createElement('br'));$('pPayment').appendChild(img);}
    }
   }
   msg('publicStatus','Kuri information loaded.','success');
