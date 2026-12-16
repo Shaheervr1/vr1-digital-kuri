@@ -1036,7 +1036,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label>Draw Month</label><input id="drawMonth" type="month">
 <label>Draw Date</label><input id="drawDate" type="date">
 <label>Eligible Member</label><select id="drawMember"></select>
-<button onclick="saveDraw()">Save Monthly Draw</button>
+<button onclick="saveDraw()">Save / Update Monthly Draw</button>
 <div id="drawStatus" class="status"></div>
 <p class="notice">ഈ പ്രവർത്തനം Draw Schedule മാത്രം രേഖപ്പെടുത്തുന്നു. ഇത് സ്വയം Winner തിരഞ്ഞെടുക്കുന്ന നറുക്കെടുപ്പ് അല്ല.</p>
 </div>
@@ -1049,7 +1049,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label>Winner Month</label><input id="winnerMonth" type="month">
 <label>Winner Announcement</label><textarea id="winnerNote"></textarea>
 <label>Winner Photo URL (optional)</label><input id="winnerPhoto" type="url">
-<button onclick="saveWinner()">Publish Winner</button>
+<button onclick="saveWinner()">Publish / Update Winner</button>
 <div id="winnerStatus" class="status"></div>
 </div>
 </details>
@@ -1181,6 +1181,8 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label>Monthly Amount (₹)</label><input id="sAmount" type="number" min="1">
 <label>Member Count (display)</label><input id="sCount" type="number" min="0">
 <label>Draw Day</label><input id="sDrawDay" type="number" min="1" max="28">
+<label>Kuri Status / കുറിയുടെ സ്ഥിതി</label>
+<select id="sKuriStatus"><option value="active">Active / സജീവം</option><option value="locked">Locked / ലോക്ക്</option></select>
 <label><input type="checkbox" id="sPublic" style="width:auto"> Public Kuri Visible</label>
 <label><input type="checkbox" id="sPublicMembers" style="width:auto"> Public Member Names Visible (opt-in only)</label>
 <button onclick="saveKuriSettings()">Save Kuri Settings</button>
@@ -1433,6 +1435,7 @@ async function refreshAll(){
   $('sAmount').value=k.monthlyContribution??'';
   $('sCount').value=k.memberCount??members.length;
   $('sDrawDay').value=k.drawDay??'';
+  $('sKuriStatus').value=k.status==='locked'?'locked':'active';
   $('sPublic').checked=k.publicVisible===true;
   $('sPublicMembers').checked=k.publicMembersVisible===true;
   $('selectedKuriLabel').textContent=k.groupName||selectedKuri;
@@ -1696,14 +1699,10 @@ async function saveDraw(){
   const month=$('drawMonth').value,date=$('drawDate').value,memberId=$('drawMember').value;
   if(!month||!date||!memberId)throw new Error('Draw വിവരങ്ങൾ പൂരിപ്പിക്കുക.');
   if(!members.some(m=>m.id===memberId&&String(m.status||'active').toLowerCase()==='active'))throw new Error('Active Member തിരഞ്ഞെടുക്കുക.');
-  const old=await drawsRef().where('month','==',month).get();
-  if(!old.empty)throw new Error('ഈ മാസത്തെ Draw ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട്.');
-  const drawDoc=drawsRef().doc('DRAW'+month.replace(/[^0-9A-Za-z]/g,''));
-  await db.runTransaction(async tx=>{
-   const current=await tx.get(drawDoc);
-   if(current.exists)throw new Error('ഈ മാസത്തെ Draw ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട്.');
-   tx.set(drawDoc,{month,date,eligibleMemberId:memberId,status:'scheduled',createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
-  });
+  const old=await drawsRef().where('month','==',month).limit(1).get();
+  const drawDoc=old.empty?drawsRef().doc('DRAW'+month.replace(/[^0-9A-Za-z]/g,'')):old.docs[0].ref;
+  const existing=old.empty?null:old.docs[0].data();
+  await drawDoc.set({month,date,eligibleMemberId:memberId,status:existing?.status||'scheduled',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid,...(existing?{}:{createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid})},{merge:true});
   await db.collection('public_kuris').doc(selectedKuri).set({drawDate:date,drawMonth:month,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   msg('drawStatus','Monthly Draw schedule saved.','success');await loadPublic();
  }catch(e){msg('drawStatus','Draw save failed: '+e.message,'error');}
@@ -1714,15 +1713,11 @@ async function saveWinner(){
   const memberId=$('winnerMember').value,month=$('winnerMonth').value,note=$('winnerNote').value.trim(),photo=$('winnerPhoto').value.trim();
   if(!memberId||!month)throw new Error('Winner and Month ആവശ്യമാണ്.');
   const m=members.find(x=>x.id===memberId&&String(x.status||'active').toLowerCase()==='active');if(!m)throw new Error('Active Member തിരഞ്ഞെടുക്കുക.');
-  const old=await winnersRef().where('month','==',month).get();
-  if(!old.empty)throw new Error('ഈ മാസത്തെ Winner നിലവിലുണ്ട്. Duplicate അനുവദിക്കില്ല.');
-  if(!confirm('Winner ആയി പ്രസിദ്ധീകരിക്കണോ? '+(m.name||memberId)))return;
-  const winnerDoc=winnersRef().doc('WIN'+month.replace(/[^0-9A-Za-z]/g,''));
-  await db.runTransaction(async tx=>{
-   const current=await tx.get(winnerDoc);
-   if(current.exists)throw new Error('ഈ മാസത്തെ Winner നിലവിലുണ്ട്. Duplicate അനുവദിക്കില്ല.');
-   tx.set(winnerDoc,{memberId,memberName:m.name||memberId,month,note,photoUrl:photo,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
-  });
+  const old=await winnersRef().where('month','==',month).limit(1).get();
+  const winnerDoc=old.empty?winnersRef().doc('WIN'+month.replace(/[^0-9A-Za-z]/g,'')):old.docs[0].ref;
+  const existing=old.empty?null:old.docs[0].data();
+  if(!confirm((existing?'Winner വിവരങ്ങൾ തിരുത്തി പ്രസിദ്ധീകരിക്കണോ? ':'Winner ആയി പ്രസിദ്ധീകരിക്കണോ? ')+(m.name||memberId)))return;
+  await winnerDoc.set({memberId,memberName:m.name||memberId,month,note,photoUrl:photo,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid,...(existing?{}:{createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid})},{merge:true});
   await db.collection('public_kuris').doc(selectedKuri).set({winnerName:m.name||memberId,winnerMonth:month,winnerNote:note,winnerPhotoUrl:photo,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   msg('winnerStatus','Winner published.','success');await loadPublic();
  }catch(e){msg('winnerStatus','Winner save failed: '+e.message,'error');}
@@ -2127,10 +2122,11 @@ async function saveKuriSettings(){
   requireAdmin();
   const name=$('sName').value.trim(),amount=Number($('sAmount').value),count=Number($('sCount').value),day=Number($('sDrawDay').value);
   if(!name||!Number.isFinite(amount)||amount<=0||!Number.isInteger(count)||count<0||!Number.isInteger(day)||day<1||day>28)throw new Error('Settings ശരിയായി നൽകുക.');
-  const data={groupName:name,monthlyContribution:amount,memberCount:count,drawDay:day,publicVisible:$('sPublic').checked,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const status=$('sKuriStatus').value==='locked'?'locked':'active';
+  const data={groupName:name,monthlyContribution:amount,memberCount:count,drawDay:day,status,publicVisible:$('sPublic').checked,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   await kuriRef().set(data,{merge:true});
   if($('sPublic').checked){
-   await db.collection('public_kuris').doc(selectedKuri).set({name,visible:true,legacy:kuriType==='legacy',monthlyContribution:amount,memberCount:count,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   await db.collection('public_kuris').doc(selectedKuri).set({name,visible:true,legacy:kuriType==='legacy',status,monthlyContribution:amount,memberCount:count,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }else{
    await db.collection('public_kuris').doc(selectedKuri).set({visible:false,publicMembersVisible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }
