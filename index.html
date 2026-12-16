@@ -83,6 +83,7 @@ button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
 .id-card-identity{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
 .id-card-official-logo{width:82px;height:62px;object-fit:contain;filter:drop-shadow(0 2px 4px #000b)}
 .id-card-photo-wrap{width:82px;height:98px;position:relative;align-self:center;display:grid;place-items:center}
+.member-photo-picker{margin:12px 0;padding:12px;border:1px solid var(--gold);border-radius:12px;background:var(--panel,#102b20)}.member-photo-picker label{display:block;font-weight:800;margin-bottom:7px}.member-photo-picker input{display:block;width:100%;max-width:100%;margin:6px 0}.member-photo-picker .notice{margin:6px 0 0}.id-card-identity .id-card-official-logo{width:82px;height:54px}.id-card-identity .id-card-photo-wrap{width:66px;height:78px}.id-card-identity .id-card-photo{width:66px;height:78px}
 .id-card-photo{display:block;width:82px;height:98px;object-fit:cover;border:2px solid #f0ce58;border-radius:9px;background:#eee;box-shadow:0 3px 9px #0007}
 .id-card-photo-placeholder{position:absolute;inset:0;display:grid;place-items:center;border:2px dashed #c9a13a;border-radius:8px;color:#e9d28e;font-size:10px;letter-spacing:1px}
 .id-card-photo-wrap:has(.id-card-photo:not(.hidden)) .id-card-photo-placeholder{display:none}
@@ -1080,13 +1081,14 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  <div class="member-detail-action-row"><button type="button" onclick="saveMemberCardDetails()">Save / Update Member Details</button><button type="button" class="secondary" onclick="clearAllMemberCardDetails()">Clear All Details</button></div>
  <div id="memberCardEditStatus" class="status">Select a member to edit their ID details.</div>
 </div>
-<p class="notice">Member ID Card-ൽ ഫോട്ടോ ഉപയോഗിക്കുന്നില്ല. സ്വകാര്യതയ്ക്കും Free-only സംവിധാനത്തിനുമായി Photo Upload സൗകര്യം ഒഴിവാക്കിയിരിക്കുന്നു.</p>
+<div class="member-photo-picker"><label for="memberCardPhotoInput">Member ID Card Photo (Optional · Free · This device only)</label><input id="memberCardPhotoInput" type="file" accept="image/*" onchange="previewMemberCardPhoto(event)"><div class="member-photo-actions"><button type="button" class="secondary" onclick="clearMemberCardPhoto()">Remove Photo</button></div><p class="notice">ഫോട്ടോ ഈ പേജിൽ താൽക്കാലികമായി മാത്രം ഉപയോഗിക്കും. Firebase-ലേക്ക് അപ്‌ലോഡ് ചെയ്യുകയോ മെമ്പർ ഡാറ്റയിൽ സേവ് ചെയ്യുകയോ ഇല്ല. മറ്റൊരു ഉപകരണത്തിൽ വീണ്ടും തിരഞ്ഞെടുക്കണം.</p></div>
 <div class="official-organizer-note">Official Organizer: <b>Shaheer Panangattur</b></div>
 <div id="memberCardPreview" class="id-card-preview">
  <div id="memberCardFront" class="id-card-page id-card-front">
   <div class="id-card-brand">VR1 DIGITAL KURI</div>
   <div class="id-card-identity">
    <img class="id-card-official-logo" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="Official VR1 Logo">
+   <div class="id-card-photo-wrap"><img id="memberCardPhotoPreview" class="id-card-photo hidden" alt="Member photo"><span class="id-card-photo-placeholder">PHOTO</span></div>
   </div>
   <div class="id-card-info">
    <h3 id="qrMemberName">MEMBER NAME</h3>
@@ -1944,6 +1946,26 @@ async function saveMemberCardDetails(){
   loadMemberCardEditor();
   msg('memberCardEditStatus','Member details saved. ID Card preview updated.','success');
  }catch(e){msg('memberCardEditStatus','Save failed: '+e.message,'error');}
+}
+let memberCardPhotoObjectUrl=null;
+function previewMemberCardPhoto(event){
+ const file=event&&event.target&&event.target.files?event.target.files[0]:null;
+ if(!file)return;
+ if(!file.type||!file.type.startsWith('image/')){msg('memberCardShareStatus','ചിത്ര ഫയൽ മാത്രം തിരഞ്ഞെടുക്കുക.','error');event.target.value='';return;}
+ if(file.size>5*1024*1024){msg('memberCardShareStatus','ഫോട്ടോ 5 MB-ൽ താഴെയായിരിക്കണം.','error');event.target.value='';return;}
+ if(memberCardPhotoObjectUrl)URL.revokeObjectURL(memberCardPhotoObjectUrl);
+ memberCardPhotoObjectUrl=URL.createObjectURL(file);
+ const preview=$('memberCardPhotoPreview');
+ preview.onload=()=>{preview.classList.remove('hidden');msg('memberCardShareStatus','ഫോട്ടോ ID Card preview-യിൽ ചേർത്തു. ഇത് ഓൺലൈനിൽ അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.','success');};
+ preview.onerror=()=>{preview.classList.add('hidden');msg('memberCardShareStatus','ഈ ഫോട്ടോ തുറക്കാൻ കഴിഞ്ഞില്ല. മറ്റൊരു ചിത്രം തിരഞ്ഞെടുക്കുക.','error');};
+ preview.src=memberCardPhotoObjectUrl;
+}
+function clearMemberCardPhoto(){
+ const input=$('memberCardPhotoInput'),preview=$('memberCardPhotoPreview');
+ if(input)input.value='';
+ if(memberCardPhotoObjectUrl){URL.revokeObjectURL(memberCardPhotoObjectUrl);memberCardPhotoObjectUrl=null;}
+ if(preview){preview.removeAttribute('src');preview.classList.add('hidden');}
+ msg('memberCardShareStatus','ID Card-ൽ നിന്ന് ഫോട്ടോ ഒഴിവാക്കി.','status');
 }
 function generateMemberCard(){
  loadOfficialSignature();
