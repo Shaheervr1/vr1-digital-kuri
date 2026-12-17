@@ -1484,6 +1484,9 @@ async function addMember(){
   const name=$('mName').value.trim(),phone=$('mPhone').value.trim(),address=$('mAddress').value.trim();
   const dob=$('mDob').value,email=$('mEmail').value.trim(),place=$('mPlace').value.trim();
   const issueDate=$('mIssueDate').value||localIssueDate();
+  // Name, phone and other profile fields are intentionally optional via Skip.
+  // Validate email only when the user supplies one.
+  if(email&&!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email))throw new Error('Gmail / Email address പരിശോധിക്കുക.');
   const id=await generateMemberId();
   const rootRef=kuriRef(),memberRef=membersRef().doc(id);
   await db.runTransaction(async tx=>{
