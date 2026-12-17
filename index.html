@@ -1572,7 +1572,10 @@ function renderMembers(){
 function renderMemberSelectors(){
  ['paymentMember','historyMember','drawMember','winnerMember','qrMember','waMember'].forEach(id=>{
   const s=$(id),old=s.value;s.innerHTML='<option value="">Select Member</option>';
-  members.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=(m.name||m.id)+' ('+m.id+')';s.appendChild(o);});
+  members.forEach(m=>{
+   if(id==='paymentMember'&&String(m.status||'active').toLowerCase()!=='active')return;
+   const o=document.createElement('option');o.value=m.id;o.textContent=(m.name||m.id)+' ('+m.id+')';s.appendChild(o);
+  });
   if(members.some(m=>m.id===old))s.value=old;
  });
 }
@@ -1592,6 +1595,10 @@ async function addPayment(){
   const paymentDoc=ref.doc(docId);
   await db.runTransaction(async tx=>{
    const current=await tx.get(paymentDoc);
+   const memberSnap=await tx.get(membersRef().doc(id));
+   if(!memberSnap.exists||String((memberSnap.data()||{}).status||'active').toLowerCase()!=='active'){
+    throw new Error('Inactive Member-ന് Payment രേഖപ്പെടുത്താൻ കഴിയില്ല. Active Member തിരഞ്ഞെടുക്കുക.');
+   }
    if(current.exists)throw new Error('ഈ മാസത്തെ Payment നിലവിലുണ്ട്. Duplicate ഒഴിവാക്കി.');
    tx.set(paymentDoc,{memberId:id,month,amount,method:$('paymentMethod').value,status:$('paymentStatus').value,note:$('paymentNote').value.trim(),paymentDate:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
   });
