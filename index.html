@@ -2083,17 +2083,46 @@ async function memberCardCanvas(){
  await loadOfficialSignature();
  const front=$('memberCardFront');
  if(!front)throw new Error('Member ID Card preview ലഭ്യമല്ല.');
- await Promise.all([...front.querySelectorAll('img')].map(img=>{
-  if(img.complete&&img.naturalWidth>0)return Promise.resolve();
-  if(typeof img.decode==='function')return img.decode().catch(()=>{});
-  return new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});});
+ const visibleImages=[...front.querySelectorAll('img')].filter(img=>{
+  const style=getComputedStyle(img);
+  return !!(img.currentSrc||img.src)&&!img.classList.contains('hidden')&&style.display!=='none'&&style.visibility!=='hidden'&&style.opacity!=='0';
+ });
+ await Promise.all(visibleImages.map(async img=>{
+  if(!img.complete){
+   await new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>{cleanup();reject(new Error('Card-ലെ ചിത്രം/QR ലോഡ് ആകാൻ വൈകുന്നു. Internet പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.'));},15000);
+    const cleanup=()=>{clearTimeout(timer);img.removeEventListener('load',loaded);img.removeEventListener('error',failed);};
+    const loaded=()=>{cleanup();resolve();};
+    const failed=()=>{cleanup();reject(new Error((img.alt||'Card image')+' ലോഡ് ആയില്ല. വീണ്ടും ശ്രമിക്കുക.'));};
+    img.addEventListener('load',loaded,{once:true});img.addEventListener('error',failed,{once:true});
+   });
+  }
+  if(!img.naturalWidth||!img.naturalHeight)throw new Error((img.alt||'Card image')+' ലഭ്യമല്ല. Preview-യിലെ ചിത്രം/QR പരിശോധിക്കുക.');
+  if(typeof img.decode==='function'){
+   try{await img.decode();}catch(e){
+    if(!img.naturalWidth)throw new Error((img.alt||'Card image')+' decode ചെയ്യാനായില്ല. വീണ്ടും ശ്രമിക്കുക.');
+   }
+  }
  }));
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
  return html2canvas(front,{
   scale:3,useCORS:true,allowTaint:false,backgroundColor:null,logging:false,
+  windowWidth:700,windowHeight:1000,
   onclone:function(clonedDoc){
+   const preview=clonedDoc.getElementById('memberCardPreview');
    const card=clonedDoc.getElementById('memberCardFront');
    if(!card)return;
+   if(preview){
+    preview.style.setProperty('display','block','important');
+    preview.style.setProperty('width','540px','important');
+    preview.style.setProperty('max-width','540px','important');
+    preview.style.setProperty('padding','0','important');
+    preview.style.setProperty('margin','0','important');
+   }
+   card.style.setProperty('width','540px','important');
+   card.style.setProperty('max-width','540px','important');
+   card.style.setProperty('height','380.28px','important');
+   card.style.setProperty('aspect-ratio','auto','important');
    card.style.setProperty('background-color','#032718','important');
    card.style.setProperty('background-image','radial-gradient(ellipse at 14% 10%, #087044 0%, transparent 48%), linear-gradient(135deg, #07502f 0%, #032718 68%, #06442b 100%)','important');
    card.style.setProperty('background-blend-mode','normal','important');
