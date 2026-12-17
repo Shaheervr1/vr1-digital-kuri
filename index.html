@@ -1517,10 +1517,12 @@ async function editMember(id){
  const name=prompt('Member Name',m.name||'');if(name===null)return;
  const phone=prompt('Phone Number',m.phone||'');if(phone===null)return;
  const status=prompt('Status: active / inactive',m.status||'active');if(status===null)return;
+ const normalizedStatus=status.trim().toLowerCase();
+ if(!['active','inactive'].includes(normalizedStatus)){alert('Status active അല്ലെങ്കിൽ inactive മാത്രം നൽകുക.');return;}
  const publicChoice=confirm('Public Dashboard-ൽ Member ID, Name കാണിക്കണോ?');
  try{
   requireAdmin();
-  await membersRef().doc(id).update({name:name.trim(),phone:phone.trim(),normalizedPhone:phone.replace(/\s+/g,''),status:status.trim(),publicVisible:publicChoice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await membersRef().doc(id).update({name:name.trim(),phone:phone.trim(),normalizedPhone:phone.replace(/\s+/g,''),status:normalizedStatus,publicVisible:publicChoice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   await syncPublicMemberDirectory();
   await refreshAll();
  }catch(e){alert('Update failed: '+e.message);}
@@ -2195,7 +2197,7 @@ async function syncPublicMemberDirectory(){
   const batch=db.batch();
   docs.slice(i,i+400).forEach(doc=>{
    const m=doc.data()||{},ref=publicRef.collection('public_members').doc(doc.id);
-   if(enabled&&m.publicVisible===true&&m.status!=='inactive'){
+   if(enabled&&m.publicVisible===true&&String(m.status||'active').toLowerCase()!=='inactive'){
     batch.set(ref,{memberId:doc.id,name:String(m.name||'').slice(0,120)});
    }else batch.delete(ref);
   });
