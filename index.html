@@ -1496,7 +1496,7 @@ async function addMember(){
    const memberLimit=Number(rootData.memberLimit||0);
    if(memberLimit>0 && currentCount>=memberLimit)throw new Error('ഈ Kuri-യുടെ അംഗപരിധി പൂർത്തിയായി.');
    const nextCount=currentCount+1;
-   tx.set(memberRef,{memberId:id,name,phone,address,dob,email,place,issueDate,normalizedPhone:norm,status:$('mStatus').value,publicVisible:$('mPublic').checked,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   tx.set(memberRef,{memberId:id,name,phone,address,dob,email,place,issueDate,normalizedPhone:phone.replace(/\s+/g,''),status:$('mStatus').value,publicVisible:$('mPublic').checked,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    tx.set(rootRef,{memberCount:nextCount,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
    // Keep only the aggregate member count in the public projection; never publish private member details.
    if(rootData.publicVisible===true){
@@ -1520,7 +1520,7 @@ async function editMember(id){
  const publicChoice=confirm('Public Dashboard-ൽ Member ID, Name കാണിക്കണോ?');
  try{
   requireAdmin();
-  await membersRef().doc(id).update({name:name.trim(),phone:phone.trim(),normalizedPhone:norm,status:status.trim(),publicVisible:publicChoice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await membersRef().doc(id).update({name:name.trim(),phone:phone.trim(),normalizedPhone:phone.replace(/\s+/g,''),status:status.trim(),publicVisible:publicChoice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   await syncPublicMemberDirectory();
   await refreshAll();
  }catch(e){alert('Update failed: '+e.message);}
@@ -1904,7 +1904,7 @@ async function createMemberFromIdForm(){
    if(!rootSnap.exists)throw new Error('Kuri record ലഭ്യമല്ല.');
    const root=rootSnap.data()||{},count=Number(root.memberCount||0),limit=Number(root.memberLimit||0);
    if(limit>0&&count>=limit)throw new Error('Member limit പൂർത്തിയായി.');
-   tx.set(memberRef,{memberId:id,name,dob,phone,email,address,place,issueDate,normalizedPhone:norm,status:'active',publicVisible:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   tx.set(memberRef,{memberId:id,name,dob,phone,email,address,place,issueDate,normalizedPhone:phone.replace(/\s+/g,''),status:'active',publicVisible:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    tx.set(rootRef,{memberCount:count+1,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
    if(root.publicVisible===true)tx.set(db.collection('public_kuris').doc(selectedKuri),{memberCount:count+1,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   });
@@ -2428,3 +2428,4 @@ $('winnerMonth').value=monthNow();
 </script>
 </body>
 </html>
+
