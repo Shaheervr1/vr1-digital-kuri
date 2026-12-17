@@ -697,8 +697,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 #memberCardPreview .id-card-info{grid-column:2!important;grid-row:2!important;gap:6px!important;min-width:0!important;justify-content:flex-start!important}
 #memberCardPreview .id-card-info h3{font-size:clamp(16px,2.5vw,22px)!important;line-height:1.2!important}
 #memberCardPreview .id-card-info .id-card-id{font-size:clamp(13px,1.9vw,17px)!important;line-height:1.2!important}
-#memberCardPreview .id-card-info>p{font-size:clamp(10px,1.4vw,13px)!important;line-height:1.3!important;overflow-wrap:anywhere!important}
-#memberCardPreview .id-card-extra{
+#memberCardPreview .id-card-info>p{font-size:clamp(10px,1.4vw,13px)!important;line-height:1.3!important;overflow-wrap:anywhere!important}#memberCardPreview .id-card-extra{
  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
  gap:6px 10px!important;width:100%!important;min-width:0!important;
 }
@@ -1397,8 +1396,7 @@ function renderKuriSelects(list){
 function renderKuriList(){
  $('kuriList').innerHTML=kuriList.map(k=>'<div class="status"><b>'+esc(k.name)+'</b><br>ID: '+esc(k.id)+'<br>Members: '+esc(k.data?.memberCount??'—')+'</div>').join('');
 }
-async function selectKuri(id){
- const item=kuriList.find(k=>k.id===id);
+async function selectKuri(id){ const item=kuriList.find(k=>k.id===id);
  if(!item)return;
  selectedKuri=item.id;kuriType=item.type;
  $('selectedKuriLabel').textContent=item.name;
@@ -1496,7 +1494,7 @@ async function addMember(){
    const memberLimit=Number(rootData.memberLimit||0);
    if(memberLimit>0 && currentCount>=memberLimit)throw new Error('ഈ Kuri-യുടെ അംഗപരിധി പൂർത്തിയായി.');
    const nextCount=currentCount+1;
-   tx.set(memberRef,{memberId:id,name,phone,address,dob,email,place,issueDate,normalizedPhone:norm,status:$('mStatus').value,publicVisible:$('mPublic').checked,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   tx.set(memberRef,{memberId:id,name,phone,address,dob,email,place,issueDate,normalizedPhone:phone.replace(/\s+/g,''),status:$('mStatus').value,publicVisible:$('mPublic').checked,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    tx.set(rootRef,{memberCount:nextCount,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
    // Keep only the aggregate member count in the public projection; never publish private member details.
    if(rootData.publicVisible===true){
@@ -1520,7 +1518,7 @@ async function editMember(id){
  const publicChoice=confirm('Public Dashboard-ൽ Member ID, Name കാണിക്കണോ?');
  try{
   requireAdmin();
-  await membersRef().doc(id).update({name:name.trim(),phone:phone.trim(),normalizedPhone:norm,status:status.trim(),publicVisible:publicChoice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await membersRef().doc(id).update({name:name.trim(),phone:phone.trim(),normalizedPhone:phone.replace(/\s+/g,''),status:status.trim(),publicVisible:publicChoice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   await syncPublicMemberDirectory();
   await refreshAll();
  }catch(e){alert('Update failed: '+e.message);}
@@ -1904,7 +1902,7 @@ async function createMemberFromIdForm(){
    if(!rootSnap.exists)throw new Error('Kuri record ലഭ്യമല്ല.');
    const root=rootSnap.data()||{},count=Number(root.memberCount||0),limit=Number(root.memberLimit||0);
    if(limit>0&&count>=limit)throw new Error('Member limit പൂർത്തിയായി.');
-   tx.set(memberRef,{memberId:id,name,dob,phone,email,address,place,issueDate,normalizedPhone:norm,status:'active',publicVisible:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   tx.set(memberRef,{memberId:id,name,dob,phone,email,address,place,issueDate,normalizedPhone:phone.replace(/\s+/g,''),status:'active',publicVisible:false,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    tx.set(rootRef,{memberCount:count+1,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
    if(root.publicVisible===true)tx.set(db.collection('public_kuris').doc(selectedKuri),{memberCount:count+1,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   });
@@ -2097,8 +2095,7 @@ async function memberCardCanvas(){
    card.style.setProperty('background-color','#032718','important');
    card.style.setProperty('background-image','radial-gradient(ellipse at 14% 10%, #087044 0%, transparent 48%), linear-gradient(135deg, #07502f 0%, #032718 68%, #06442b 100%)','important');
    card.style.setProperty('background-blend-mode','normal','important');
-   card.style.setProperty('color','#fff9e8','important');
-   card.style.setProperty('-webkit-print-color-adjust','exact','important');
+   card.style.setProperty('color','#fff9e8','important');   card.style.setProperty('-webkit-print-color-adjust','exact','important');
    card.style.setProperty('print-color-adjust','exact','important');
   }
  });
