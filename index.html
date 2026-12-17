@@ -1551,6 +1551,10 @@ async function deleteMember(id){
      tx.set(db.collection('public_kuris').doc(selectedKuri),{memberCount:count,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     }
    });
+   // Remove the deleted member's public projection explicitly; sync only iterates
+   // remaining private members and cannot discover already-deleted member IDs.
+   await db.collection('public_kuris').doc(selectedKuri)
+    .collection('public_members').doc(id).delete();
    await syncPublicMemberDirectory();
    msg('memberStatus','Member permanently deleted.','success');
   }
