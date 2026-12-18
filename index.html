@@ -1076,7 +1076,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  <div class="member-detail-action-row"><button type="button" onclick="saveMemberCardDetails()">Save / Update Member Details</button><button type="button" class="secondary" onclick="clearAllMemberCardDetails()">Clear All Details</button></div>
  <div id="memberCardEditStatus" class="status">Select a member to edit their ID details.</div>
 </div>
-<label>Member Photo (upload and save to this member)</label>
+<label>Choose Member Photo (saved in Firestore)</label>
 <div class="member-photo-file-row">
  <input id="memberCardPhoto" type="file" accept="image/*" onchange="previewMemberCardPhoto(event)">
  <button class="photo-icon-button" type="button" aria-label="Clear selected photo file" title="Clear selected file" onclick="clearMemberPhotoSelection()">×</button>
@@ -1199,7 +1199,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label>UPI ID</label><input id="sUpi">
 <label>Payee Name</label><input id="sPayee">
 <label>Payment Instructions</label><textarea id="sPaymentNote"></textarea>
-<label>Upload Payment QR</label><input type="file" id="sQrUpload" accept="image/*">
+<label>Choose Payment QR (saved in Firestore)</label><input type="file" id="sQrUpload" accept="image/*">
 <img id="sQrPreview" class="preview hidden" alt="Payment QR Preview">
 <label><input type="checkbox" id="sShowPayment" style="width:auto"> Show Payment Details Publicly</label>
 <button onclick="savePaymentSettings()">Save Payment Settings</button>
@@ -1840,7 +1840,7 @@ let memberPhotoPreviewUrl='';
 function memberCardPhotoLoadError(){
  const photo=$('memberCardPhotoPreview');
  if(photo)photo.classList.add('hidden');
- msg('memberPhotoStatus','Saved photo could not load. Check the saved image URL or upload the photo again.','error');
+ msg('memberPhotoStatus','Saved member photo could not load. Please select and save the photo again.','error');
 }
 let officialSignatureUrl='',officialSignatureLoadPromise=null;
 async function loadOfficialSignature(){
@@ -2008,7 +2008,7 @@ function previewMemberCardPhoto(event){
  if(memberPhotoPreviewUrl)URL.revokeObjectURL(memberPhotoPreviewUrl);
  memberPhotoPreviewUrl=URL.createObjectURL(file);
  const photo=$('memberCardPhotoPreview');
- photo.onload=()=>{photo.classList.remove('hidden');msg('memberPhotoStatus','Photo preview ready. Press Save Member Photo to upload it.','success');};
+ photo.onload=()=>{photo.classList.remove('hidden');msg('memberPhotoStatus','Photo preview ready. Press Save Member Photo to save it.','success');};
  photo.onerror=()=>{photo.classList.add('hidden');msg('memberPhotoStatus','Selected image could not be previewed. Choose another image.','error');};
  photo.src=memberPhotoPreviewUrl;
  photo.classList.remove('hidden');
