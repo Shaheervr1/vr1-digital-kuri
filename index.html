@@ -1544,49 +1544,65 @@ async function addMember(){
  }catch(e){if(isCurrent())msg('memberStatus','Member save failed: '+e.message,'error');else console.error('Member save for previous Kuri:',e);}
 }
 async function editMember(id){
+ const kuriId=selectedKuri,type=kuriType;
+ const rootRef=type==='legacy'?legacyRef():db.collection('kuris').doc(kuriId);
+ const memberRef=rootRef.collection('members').doc(id);
+ const isCurrent=()=>kuriId===selectedKuri&&type===kuriType;
  const m=members.find(x=>x.id===id);if(!m)return;
  const name=prompt('Member Name',m.name||'');if(name===null)return;
  const phone=prompt('Phone Number',m.phone||'');if(phone===null)return;
  const status=prompt('Status: active / inactive',m.status||'active');if(status===null)return;
  const publicChoice=confirm('Public Dashboard-ൽ Member ID, Name കാണിക്കണോ?');
+ if(!isCurrent()){alert('Kuri മാറിയിട്ടുണ്ട്. നിലവിലെ Kuri വീണ്ടും തിരഞ്ഞെടുക്കുക.');return;}
  try{
   requireAdmin();
-  await membersRef().doc(id).update({name:name.trim(),phone:phone.trim(),normalizedPhone:phone.replace(/\s+/g,''),status:status.trim(),publicVisible:publicChoice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  await syncPublicMemberDirectory();
-  await refreshAll();
- }catch(e){alert('Update failed: '+e.message);}
+  await memberRef.update({name:name.trim(),phone:phone.trim(),normalizedPhone:phone.replace(/\s+/g,''),status:status.trim(),publicVisible:publicChoice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await syncPublicMemberDirectory(kuriId,type);
+  if(isCurrent())await refreshAll();
+ }catch(e){if(isCurrent())alert('Update failed: '+e.message);else console.error('Member update for previous Kuri:',e);}
 }
 async function deleteMember(id){
+ const kuriId=selectedKuri,type=kuriType;
+ const rootRef=type==='legacy'?legacyRef():db.collection('kuris').doc(kuriId);
+ const memberRef=rootRef.collection('members').doc(id);
+ const isCurrent=()=>kuriId===selectedKuri&&type===kuriType;
  const m=members.find(x=>x.id===id);if(!m)return;
  if(!confirm('ഈ മെമ്പറെ നീക്കം ചെയ്യണോ?\n'+(m.name||id)+' ('+id+')'))return;
+ if(!isCurrent()){alert('Kuri മാറിയിട്ടുണ്ട്. നിലവിലെ Kuri വീണ്ടും തിരഞ്ഞെടുക്കുക.');return;}
  try{
   requireAdmin();
-  const memberRef=membersRef().doc(id);
   const paymentSnap=await memberRef.collection('payments').limit(1).get();
-  const drawSnap=await drawsRef().where('memberId','==',id).limit(1).get();
-  const winnerSnap=await winnersRef().where('memberId','==',id).limit(1).get();
+  if(!isCurrent())return;
+  const drawSnap=await rootRef.collection('draws').where('memberId','==',id).limit(1).get();
+  if(!isCurrent())return;
+  const winnerSnap=await rootRef.collection('winners').where('memberId','==',id).limit(1).get();
+  if(!isCurrent())return;
   if(!paymentSnap.empty||!drawSnap.empty||!winnerSnap.empty){
    if(!confirm('ഈ മെമ്പറിന് Payment / Draw / Winner രേഖകളുണ്ട്. ഡാറ്റ നഷ്ടപ്പെടാതിരിക്കാൻ Delete ചെയ്യാതെ INACTIVE ആക്കട്ടേ?'))return;
+   if(!isCurrent())return;
    await memberRef.update({status:'inactive',publicVisible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-   await syncPublicMemberDirectory();
+   await syncPublicMemberDirectory(kuriId,type);
+   if(!isCurrent())return;
    msg('memberStatus','ചരിത്ര രേഖകൾ സംരക്ഷിച്ചു. Member Inactive ആക്കി.','success');
   }else{
    if(!confirm('ഈ മെമ്പറിന് ബന്ധപ്പെട്ട ചരിത്ര രേഖകളില്ല. സ്ഥിരമായി Delete ചെയ്യട്ടേ? ഈ നടപടി തിരിച്ചെടുക്കാൻ കഴിയില്ല.'))return;
+   if(!isCurrent())return;
    await db.runTransaction(async tx=>{
-    const rootRef=kuriRef(),rootSnap=await tx.get(rootRef),memberSnap=await tx.get(memberRef);
+    const rootSnap=await tx.get(rootRef),memberSnap=await tx.get(memberRef);
     if(!memberSnap.exists)throw new Error('Member already removed.');
     const count=Math.max(0,Number((rootSnap.data()||{}).memberCount||0)-1);
     tx.delete(memberRef);
     tx.set(rootRef,{memberCount:count,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     if((rootSnap.data()||{}).publicVisible===true){
-     tx.set(db.collection('public_kuris').doc(selectedKuri),{memberCount:count,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+     tx.set(db.collection('public_kuris').doc(kuriId),{memberCount:count,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     }
    });
-   await syncPublicMemberDirectory();
+   await syncPublicMemberDirectory(kuriId,type);
+   if(!isCurrent())return;
    msg('memberStatus','Member permanently deleted.','success');
   }
-  await refreshAll();
- }catch(e){msg('memberStatus','Delete failed: '+e.message,'error');}
+  if(isCurrent())await refreshAll();
+ }catch(e){if(isCurrent())msg('memberStatus','Delete failed: '+e.message,'error');else console.error('Member deletion for previous Kuri:',e);}
 }
 function renderMembers(){
  const body=$('memberRows');body.innerHTML='';
