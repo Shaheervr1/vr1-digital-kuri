@@ -1626,7 +1626,7 @@ async function shareReceiptPDF(){
  const button=$('shareReceiptButton'),shareButton=$('sendReceiptButton');
  if(!currentReceipt){msg('receiptShareStatus','ആദ്യം Payment History-ൽ നിന്ന് ഒരു അംഗത്തിന്റെ Receipt തിരഞ്ഞെടുക്കുക.','error');return;}
  if(String(currentReceipt.status||'').toLowerCase()!=='paid'){msg('receiptShareStatus','Paid Payment-ന് മാത്രം PDF തയ്യാറാക്കാം.','error');return;}
- if(typeof html2pdf!=='function'){msg('receiptShareStatus','PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് പേജ് വീണ്ടും തുറക്കുക.','error');return;}
+ if(typeof html2canvas!=='function'||!window.jspdf||typeof window.jspdf.jsPDF!=='function'){msg('receiptShareStatus','PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് പേജ് വീണ്ടും തുറക്കുക.','error');return;}
  const member=members.find(x=>x.id===currentReceipt.memberId)||{};
  const memberName=String(member.name||currentReceipt.memberName||currentReceipt.memberId||'Member');
  const safeName=memberName.normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'')||'Member';
@@ -1646,14 +1646,16 @@ async function shareReceiptPDF(){
  button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';
  shareButton.classList.add('hidden');preparedReceiptFile=null;
  try{
-  const blob=await html2pdf().set({
-   margin:[12,12,12,12],
-   filename:fileName,
-   image:{type:'jpeg',quality:0.98},
-   html2canvas:{scale:2,useCORS:true,backgroundColor:'#ffffff',logging:false,windowWidth:900},
-   jsPDF:{unit:'mm',format:'a4',orientation:'portrait'},
-   pagebreak:{mode:['css','legacy']}
-  }).from(pdfPage).outputPdf('blob');
+  const receiptCanvas=await html2canvas(pdfPage,{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900});
+  if(!receiptCanvas||receiptCanvas.width<10||receiptCanvas.height<10)throw new Error('Receipt image blank ആണ്. വീണ്ടും ശ്രമിക്കുക.');
+  const receiptImage=receiptCanvas.toDataURL('image/jpeg',0.98);
+  if(!receiptImage||receiptImage.length<2000)throw new Error('Receipt image തയ്യാറായില്ല. വീണ്ടും ശ്രമിക്കുക.');
+  const pdf=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+  const pageWidth=186,pageHeight=273,scale=Math.min(pageWidth/receiptCanvas.width,pageHeight/receiptCanvas.height);
+  const imageWidth=receiptCanvas.width*scale,imageHeight=receiptCanvas.height*scale;
+  pdf.addImage(receiptImage,'JPEG',(210-imageWidth)/2,(297-imageHeight)/2,imageWidth,imageHeight,undefined,'FAST');
+  if(pdf.internal.getNumberOfPages()!==1)throw new Error('Receipt PDF ഒരു പേജ് മാത്രമായിരിക്കണം. വീണ്ടും ശ്രമിക്കുക.');
+  const blob=pdf.output('blob');
   if(!blob||blob.size<1000)throw new Error('PDF സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.');
   preparedReceiptFile=new File([blob],fileName,{type:'application/pdf'});
   shareButton.classList.remove('hidden');
