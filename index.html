@@ -1926,6 +1926,9 @@ function cardEditValues(){
 }
 function loadMemberCardEditor(){
  const id=$('qrMember').value,m=members.find(x=>x.id===id);
+ if(memberPhotoPreviewUrl){URL.revokeObjectURL(memberPhotoPreviewUrl);memberPhotoPreviewUrl='';}
+ const photoInput=$('memberCardPhoto');if(photoInput)photoInput.value='';
+ const photoPreview=$('memberCardPhotoPreview');if(photoPreview){photoPreview.onload=null;photoPreview.onerror=memberCardPhotoLoadError;}
  const values=m||{};
  $('cardEditName').value=values.name||'';
  $('cardEditDob').value=values.dob||'';
@@ -2024,9 +2027,11 @@ function previewMemberCardPhoto(event){
  memberPhotoPreviewUrl=URL.createObjectURL(file);
  const photo=$('memberCardPhotoPreview');
  photo.onload=()=>{photo.classList.remove('hidden');msg('memberPhotoStatus','Photo preview ready. Press Save Member Photo to save it.','success');};
- photo.onerror=()=>{photo.classList.add('hidden');msg('memberPhotoStatus','Selected image could not be previewed. Choose another image.','error');};
+ photo.onerror=()=>{photo.removeAttribute('src');photo.classList.add('hidden');msg('memberPhotoStatus','Selected image could not be previewed. Choose another image.','error');};
+ photo.onload=null;photo.onerror=null;photo.classList.add('hidden');photo.removeAttribute('src');
+ photo.onload=()=>{photo.classList.remove('hidden');msg('memberPhotoStatus','Photo preview ready. Press Save Member Photo to save it.','success');};
+ photo.onerror=()=>{photo.removeAttribute('src');photo.classList.add('hidden');msg('memberPhotoStatus','Selected image could not be previewed. Choose another image.','error');};
  photo.src=memberPhotoPreviewUrl;
- photo.classList.remove('hidden');
 }
 function clearMemberPhotoSelection(){
  const input=$('memberCardPhoto');if(input)input.value='';
