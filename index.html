@@ -1451,7 +1451,7 @@ async function loadReports(){
   const snap=await root.collection('members').doc(member.id).collection('payments').get();
   return snap.docs.map(doc=>({id:doc.id,...(doc.data()||{}),memberId:member.id,memberName:member.name||member.id}));
  }));
- if(requestId!==reportsLoadSequence||kuriId!==selectedKuri||type!==kuriType)return;
+ if(requestId!==reportsLoadSequence||kuriId!==selectedKuri||type!==kuriType)return false;
  paymentCache=results.flat();
  const paid=paymentCache.filter(p=>String(p.status||'').toLowerCase()==='paid');
  const pending=paymentCache.filter(p=>String(p.status||'').toLowerCase()==='pending');
