@@ -1393,13 +1393,17 @@ async function selectKuri(id){
 }
 async function selectAdminKuri(id){await selectKuri(id);}
 async function selectPublicKuri(id){
- selectedKuri=id;
- if(id==='main')kuriType='legacy';
- else{
-  const item=kuriList.find(k=>k.id===id);
-  kuriType=item?.type||'new';
+ const item=kuriList.find(k=>k.id===id);
+ if(!item)return;
+ selectedKuri=item.id;kuriType=item.type;
+ $('publicKuri').value=item.id;
+ if(isAdmin){
+  $('adminKuri').value=item.id;
+  $('selectedKuriLabel').textContent=item.name;
+  await refreshAll();
+ }else{
+  await loadPublic();
  }
- if(isAdmin)await refreshAll();else await loadPublic();
 }
 
 async function createKuri(){
