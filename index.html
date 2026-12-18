@@ -1431,6 +1431,29 @@ async function createKuri(){
  }catch(e){msg('kuriStatus','Create failed: '+e.message,'error');}
 }
 
+let reportsLoadSequence=0;
+async function loadReports(){
+ requireAdmin();
+ const requestId=++reportsLoadSequence,kuriId=selectedKuri,type=kuriType;
+ const memberList=members.slice();
+ const root=type==='legacy'?legacyRef():db.collection('kuris').doc(kuriId);
+ const results=await Promise.all(memberList.map(async member=>{
+  const snap=await root.collection('members').doc(member.id).collection('payments').get();
+  return snap.docs.map(doc=>({id:doc.id,...(doc.data()||{}),memberId:member.id,memberName:member.name||member.id}));
+ }));
+ if(requestId!==reportsLoadSequence||kuriId!==selectedKuri||type!==kuriType)return;
+ paymentCache=results.flat();
+ const paid=paymentCache.filter(p=>String(p.status||'').toLowerCase()==='paid');
+ const pending=paymentCache.filter(p=>String(p.status||'').toLowerCase()==='pending');
+ const thisMonth=paymentCache.filter(p=>String(p.month||'')===monthNow());
+ const total=list=>list.reduce((sum,p)=>sum+(Number(p.amount)||0),0);
+ $('rMembers').textContent=memberList.length;
+ $('rPayments').textContent=thisMonth.length;
+ $('rPaidCount').textContent=paid.length;
+ $('rPendingCount').textContent=pending.length;
+ $('rPaid').textContent=money(total(paid));
+ $('rPending').textContent=money(total(pending));
+}
 async function refreshAll(){
  try{
   requireAdmin();
