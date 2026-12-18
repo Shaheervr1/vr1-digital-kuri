@@ -1789,43 +1789,55 @@ function downloadReceiptFile(file){
 
 /* Draw schedule */
 async function saveDraw(){
+ const kuriId=selectedKuri,type=kuriType;
+ const rootRef=type==='legacy'?legacyRef():db.collection('kuris').doc(kuriId);
+ const drawCollection=rootRef.collection('draws');
+ const isCurrent=()=>kuriId===selectedKuri&&type===kuriType;
  try{
   requireAdmin();
   const month=$('drawMonth').value,date=$('drawDate').value,memberId=$('drawMember').value;
   if(!month||!date||!memberId)throw new Error('Draw വിവരങ്ങൾ പൂരിപ്പിക്കുക.');
   if(!members.some(m=>m.id===memberId&&String(m.status||'active').toLowerCase()==='active'))throw new Error('Active Member തിരഞ്ഞെടുക്കുക.');
-  const old=await drawsRef().where('month','==',month).get();
+  const old=await drawCollection.where('month','==',month).get();
+  if(!isCurrent())return;
   if(!old.empty)throw new Error('ഈ മാസത്തെ Draw ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട്.');
-  const drawDoc=drawsRef().doc('DRAW'+month.replace(/[^0-9A-Za-z]/g,''));
+  const drawDoc=drawCollection.doc('DRAW'+month.replace(/[^0-9A-Za-z]/g,''));
   await db.runTransaction(async tx=>{
    const current=await tx.get(drawDoc);
    if(current.exists)throw new Error('ഈ മാസത്തെ Draw ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട്.');
    tx.set(drawDoc,{month,date,eligibleMemberId:memberId,status:'scheduled',createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
   });
-  await db.collection('public_kuris').doc(selectedKuri).set({drawDate:date,drawMonth:month,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  await db.collection('public_kuris').doc(kuriId).set({drawDate:date,drawMonth:month,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  if(!isCurrent())return;
   msg('drawStatus','Monthly Draw schedule saved.','success');await loadPublic();
- }catch(e){msg('drawStatus','Draw save failed: '+e.message,'error');}
+ }catch(e){if(isCurrent())msg('drawStatus','Draw save failed: '+e.message,'error');else console.error('Draw save for previous Kuri:',e);}
 }
 async function saveWinner(){
+ const kuriId=selectedKuri,type=kuriType;
+ const rootRef=type==='legacy'?legacyRef():db.collection('kuris').doc(kuriId);
+ const winnerCollection=rootRef.collection('winners');
+ const isCurrent=()=>kuriId===selectedKuri&&type===kuriType;
  try{
   requireAdmin();
   const memberId=$('winnerMember').value,month=$('winnerMonth').value,note=$('winnerNote').value.trim(),photo=$('winnerPhoto').value.trim();
   if(!memberId||!month)throw new Error('Winner and Month ആവശ്യമാണ്.');
   const m=members.find(x=>x.id===memberId&&String(x.status||'active').toLowerCase()==='active');if(!m)throw new Error('Active Member തിരഞ്ഞെടുക്കുക.');
-  const old=await winnersRef().where('month','==',month).get();
+  const old=await winnerCollection.where('month','==',month).get();
+  if(!isCurrent())return;
   if(!old.empty)throw new Error('ഈ മാസത്തെ Winner നിലവിലുണ്ട്. Duplicate അനുവദിക്കില്ല.');
   if(!confirm('Winner ആയി പ്രസിദ്ധീകരിക്കണോ? '+(m.name||memberId)))return;
-  const winnerDoc=winnersRef().doc('WIN'+month.replace(/[^0-9A-Za-z]/g,''));
+  if(!isCurrent())return;
+  const winnerDoc=winnerCollection.doc('WIN'+month.replace(/[^0-9A-Za-z]/g,''));
   await db.runTransaction(async tx=>{
    const current=await tx.get(winnerDoc);
    if(current.exists)throw new Error('ഈ മാസത്തെ Winner നിലവിലുണ്ട്. Duplicate അനുവദിക്കില്ല.');
    tx.set(winnerDoc,{memberId,memberName:m.name||memberId,month,note,photoUrl:photo,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
   });
-  await db.collection('public_kuris').doc(selectedKuri).set({winnerName:m.name||memberId,winnerMonth:month,winnerNote:note,winnerPhotoUrl:photo,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  await db.collection('public_kuris').doc(kuriId).set({winnerName:m.name||memberId,winnerMonth:month,winnerNote:note,winnerPhotoUrl:photo,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  if(!isCurrent())return;
   msg('winnerStatus','Winner published.','success');await loadPublic();
- }catch(e){msg('winnerStatus','Winner save failed: '+e.message,'error');}
+ }catch(e){if(isCurrent())msg('winnerStatus','Winner save failed: '+e.message,'error');else console.error('Winner save for previous Kuri:',e);}
 }
-
 /* Special Day Wishes Creator – bilingual templates and isolated one-page PDF */
 const wishTemplates={
  birthday:{en:'HAPPY BIRTHDAY',ml:'ഹൃദയം നിറഞ്ഞ ജന്മദിനാശംസകൾ',enMsg:'Wishing you a wonderful year filled with happiness, good health, success and beautiful memories!',mlMsg:'സന്തോഷവും ആരോഗ്യവും വിജയവും മനോഹരമായ ഓർമ്മകളും നിറഞ്ഞ ഒരു വർഷം ആശംസിക്കുന്നു!'},
