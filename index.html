@@ -1624,12 +1624,13 @@ let preparedReceiptFile=null;
 async function shareReceiptPDF(){
  const button=$('shareReceiptButton'),shareButton=$('sendReceiptButton');
  if(!currentReceipt){msg('receiptShareStatus','ആദ്യം Payment History-ൽ നിന്ന് ഒരു അംഗത്തിന്റെ Receipt തിരഞ്ഞെടുക്കുക.','error');return;}
- if(String(currentReceipt.status||'').toLowerCase()!=='paid'){msg('receiptShareStatus','Paid Payment-ന് മാത്രം PDF തയ്യാറാക്കാം.','error');return;}
+ const receiptSnapshot=currentReceipt;
+ if(String(receiptSnapshot.status||'').toLowerCase()!=='paid'){msg('receiptShareStatus','Paid Payment-ന് മാത്രം PDF തയ്യാറാക്കാം.','error');return;}
  if(typeof html2canvas!=='function'||!window.jspdf||typeof window.jspdf.jsPDF!=='function'){msg('receiptShareStatus','PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് പേജ് വീണ്ടും തുറക്കുക.','error');return;}
- const member=members.find(x=>x.id===currentReceipt.memberId)||{};
- const memberName=String(member.name||currentReceipt.memberName||currentReceipt.memberId||'Member');
+ const member=members.find(x=>x.id===receiptSnapshot.memberId)||{};
+ const memberName=String(member.name||receiptSnapshot.memberName||receiptSnapshot.memberId||'Member');
  const safeName=memberName.normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'')||'Member';
- const receiptId=String(currentReceipt.id||'Receipt').replace(/[^a-zA-Z0-9_-]+/g,'_');
+ const receiptId=String(receiptSnapshot.id||'Receipt').replace(/[^a-zA-Z0-9_-]+/g,'_');
  const fileName='VR1_Receipt_'+safeName+'_'+receiptId+'.pdf';
  const pdfPage=document.createElement('div');
  pdfPage.className='receipt';
@@ -1646,6 +1647,7 @@ async function shareReceiptPDF(){
  shareButton.classList.add('hidden');preparedReceiptFile=null;
  try{
   const receiptCanvas=await html2canvas(pdfPage,{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900});
+  if(currentReceipt!==receiptSnapshot)throw new Error('മറ്റൊരു Receipt തിരഞ്ഞെടുക്കപ്പെട്ടു. പുതിയ Receipt വീണ്ടും തയ്യാറാക്കുക.');
   if(!receiptCanvas||receiptCanvas.width<10||receiptCanvas.height<10)throw new Error('Receipt image blank ആണ്. വീണ്ടും ശ്രമിക്കുക.');
   const receiptImage=receiptCanvas.toDataURL('image/jpeg',0.98);
   if(!receiptImage||receiptImage.length<2000)throw new Error('Receipt image തയ്യാറായില്ല. വീണ്ടും ശ്രമിക്കുക.');
