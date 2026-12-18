@@ -2315,16 +2315,25 @@ function sendWhatsApp(){
 
 /* Public dashboard uses only public projection documents and explicit opt-in names.
    Do not expose private phone numbers or query the private member collection here. */
+let publicLoadSequence=0;
 async function loadPublic(){
+ const requestId=++publicLoadSequence,kuriId=selectedKuri;
+ const isCurrent=()=>requestId===publicLoadSequence&&kuriId===selectedKuri;
+ $('pName').textContent='—';$('pMembers').textContent='—';$('pAmount').textContent='—';$('pCollection').textContent='—';
+ $('pDraw').textContent=currentLang==='en'?'Loading draw information…':'നറുക്കെടുപ്പ് വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…';
+ $('pWinner').textContent=currentLang==='en'?'Loading winner information…':'വിജയിയുടെ വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…';
+ $('pWinnerMedia').innerHTML='';$('pPayment').textContent=currentLang==='en'?'Payment details are not available.':'പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.';
+ $('publicMembers').innerHTML='';$('publicMembersPanel').classList.add('hidden');
  try{
-  const publicSnap=await db.collection('public_kuris').doc(selectedKuri).get();
+  const publicSnap=await db.collection('public_kuris').doc(kuriId).get();
+  if(!isCurrent())return;
   let k={};
   if(publicSnap.exists){
    const p=publicSnap.data()||{};
    if(p.visible!==true)throw new Error('ഈ Kuri Public Dashboard-ൽ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.');
    k=p;
-  }else if(selectedKuri==='main'&&isAdmin){
-   const old=await legacyRef().get();k=old.exists?(old.data()||{}):{};
+  }else if(kuriId==='main'&&isAdmin){
+   const old=await legacyRef().get();if(!isCurrent())return;k=old.exists?(old.data()||{}):{};
   }else{
    throw new Error('Public Kuri വിവരങ്ങൾ ലഭ്യമല്ല.');
   }
@@ -2339,14 +2348,14 @@ async function loadPublic(){
   $('pPayment').textContent=currentLang==='en'?'Payment details are not available.':'പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.';
   $('publicMembersPanel').classList.add('hidden');
 
-  const publicPath=selectedKuri==='main'?legacyRef():db.collection('kuris').doc(selectedKuri);
+  const publicPath=kuriId==='main'?legacyRef():db.collection('kuris').doc(kuriId);
   if(isAdmin){
-   const d=await publicPath.get();
+   const d=await publicPath.get();if(!isCurrent())return;
    if(d.exists){
     const data=d.data()||{};
-    const draw=await publicPath.collection('draws').where('month','==',monthNow()).limit(1).get();
+    const draw=await publicPath.collection('draws').where('month','==',monthNow()).limit(1).get();if(!isCurrent())return;
     if(!draw.empty){const x=draw.docs[0].data()||{};$('pDraw').textContent='Draw Date: '+(x.date||'—')+' | Month: '+(x.month||'—');}
-    const winner=await publicPath.collection('winners').where('month','==',monthNow()).limit(1).get();
+    const winner=await publicPath.collection('winners').where('month','==',monthNow()).limit(1).get();if(!isCurrent())return;
     if(!winner.empty){
      const w=winner.docs[0].data()||{};
      $('pWinner').textContent=(w.memberName||w.memberId||'Winner')+' – '+(w.month||'');
@@ -2356,8 +2365,9 @@ async function loadPublic(){
    }
   }
   if(k.publicMembersVisible===true){
-   const memberSnap=await db.collection('public_kuris').doc(selectedKuri)
+   const memberSnap=await db.collection('public_kuris').doc(kuriId)
     .collection('public_members').orderBy('memberId').get();
+   if(!isCurrent())return;
    const body=$('publicMembers');body.innerHTML='';
    memberSnap.forEach(doc=>{
     const m=doc.data()||{},tr=document.createElement('tr');
@@ -2366,7 +2376,8 @@ async function loadPublic(){
    });
    if(!memberSnap.empty)$('publicMembersPanel').classList.remove('hidden');
   }
-  const paymentSnap=await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment').get().catch(()=>null);
+  const paymentSnap=await db.collection('public_kuris').doc(kuriId).collection('public_settings').doc('payment').get().catch(()=>null);
+  if(!isCurrent())return;
   if(paymentSnap&&paymentSnap.exists){
    const p=paymentSnap.data()||{};
    if(p.show===true){
@@ -2376,6 +2387,11 @@ async function loadPublic(){
    }
   }
  }catch(e){
+  if(!isCurrent())return;
+  $('pName').textContent='—';$('pMembers').textContent='—';$('pAmount').textContent='—';$('pCollection').textContent='—';
+  $('pDraw').textContent='—';$('pWinner').textContent='—';$('pWinnerMedia').innerHTML='';
+  $('pPayment').textContent=currentLang==='en'?'Payment details are not available.':'പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.';
+  $('publicMembers').innerHTML='';$('publicMembersPanel').classList.add('hidden');
   console.warn('Public data unavailable:',e.message);
   msg('publicStatus',e.message,'error');
  }
