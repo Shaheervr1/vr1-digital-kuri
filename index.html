@@ -1987,10 +1987,10 @@ function generateMemberCard(){
  const photo=$('memberCardPhotoPreview');
  if(memberPhotoPreviewUrl){
   photo.src=memberPhotoPreviewUrl;photo.classList.remove('hidden');
- }else if(m.photoUrl){
+ }else if(m.photoDataUrl||m.photoUrl){
   photo.onload=()=>photo.classList.remove('hidden');
   photo.onerror=memberCardPhotoLoadError;
-  photo.src=m.photoUrl;
+  photo.src=m.photoDataUrl||m.photoUrl;
   if(photo.complete&&photo.naturalWidth>0)photo.classList.remove('hidden');
   else photo.classList.add('hidden');
  }else{
@@ -1998,7 +1998,7 @@ function generateMemberCard(){
  }
  const qr=$('memberQr');
  qr.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent('VR1|'+selectedKuri+'|'+m.id);
- msg('memberPhotoStatus',memberPhotoPreviewUrl?'Photo preview ready. Press Save Member Photo to upload it.':m.photoUrl?'Saved member photo loaded.':'Upload a photo for this member.','status');
+ msg('memberPhotoStatus',memberPhotoPreviewUrl?'Photo preview ready. Press Save Member Photo to save it without Firebase Storage.':(m.photoDataUrl||m.photoUrl)?'Saved member photo loaded.':'Choose a photo for this member.','status');
 }
 function previewMemberCardPhoto(event){
  const file=event.target.files&&event.target.files[0];if(!file)return;
@@ -2020,36 +2020,47 @@ function clearMemberPhotoSelection(){
  generateMemberCard();
  msg('memberPhotoStatus','തിരഞ്ഞെടുത്ത ഫയൽ നീക്കം ചെയ്തു. Saved photo ഉണ്ടെങ്കിൽ അത് തുടരും.','status');
 }
+async function imageFileToDataUrl(file,options={}){
+ if(!file||!file.type||!file.type.startsWith('image/'))throw new Error('Image file മാത്രം തിരഞ്ഞെടുക്കുക.');
+ const maxWidth=options.maxWidth||600,maxHeight=options.maxHeight||600;
+ const mime=options.mime||'image/jpeg',quality=options.quality===undefined?0.78:options.quality,maxChars=options.maxChars||400000;
+ const objectUrl=URL.createObjectURL(file);
+ try{
+  const img=new Image();
+  await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=()=>reject(new Error('Image വായിക്കാൻ കഴിഞ്ഞില്ല.'));img.src=objectUrl;});
+  const scale=Math.min(1,maxWidth/img.naturalWidth,maxHeight/img.naturalHeight);
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(img.naturalWidth*scale));
+  canvas.height=Math.max(1,Math.round(img.naturalHeight*scale));
+  const ctx=canvas.getContext('2d');
+  if(!ctx)throw new Error('Image canvas ലഭ്യമല്ല.');
+  if(mime==='image/jpeg'){ctx.fillStyle='#ffffff';ctx.fillRect(0,0,canvas.width,canvas.height);}
+  ctx.drawImage(img,0,0,canvas.width,canvas.height);
+  const dataUrl=canvas.toDataURL(mime,quality);
+  if(dataUrl.length>maxChars)throw new Error('ചിത്രത്തിന്റെ വലുപ്പം കൂടുതലാണ്. ചെറിയ ചിത്രം തിരഞ്ഞെടുക്കുക.');
+  return dataUrl;
+ }finally{URL.revokeObjectURL(objectUrl);}
+}
 async function saveMemberCardPhoto(){
  try{
   requireAdmin();
   const id=$('qrMember').value,file=$('memberCardPhoto').files[0];
   if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
   if(!file)throw new Error('Member Photo തിരഞ്ഞെടുക്കുക.');
-  const oldMember=members.find(x=>x.id===id);
-  const ref=storage.ref('member-photos/'+selectedKuri+'/'+id+'/profile-'+Date.now()+'.'+(file.name.split('.').pop()||'jpg'));
-  const uploaded=await ref.put(file);
-  const photoUrl=await uploaded.ref.getDownloadURL();
-  await membersRef().doc(id).update({photoUrl,photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  if(oldMember&&oldMember.photoUrl){
-   try{await storage.refFromURL(oldMember.photoUrl).delete();}catch(cleanupError){console.warn('Previous member photo cleanup:',cleanupError);}
-  }
+  const photoDataUrl=await imageFileToDataUrl(file,{maxWidth:520,maxHeight:520,mime:'image/jpeg',quality:0.76,maxChars:400000});
+  await membersRef().doc(id).update({
+   photoDataUrl,
+   photoUrl:firebase.firestore.FieldValue.delete(),
+   photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
   if(memberPhotoPreviewUrl){URL.revokeObjectURL(memberPhotoPreviewUrl);memberPhotoPreviewUrl='';}
   $('memberCardPhoto').value='';
   await refreshAll();
   $('qrMember').value=id;generateMemberCard();
-  msg('memberPhotoStatus','Member photo saved. Previous uploaded photo cleanup attempted.','success');
+  msg('memberPhotoStatus','Member photo saved in Firestore (no Firebase Storage upload).','success');
  }catch(e){
-  console.error('Member photo upload failed:',e,e&&e.customData);
-  let detail=e&&e.message?e.message:'Unknown error';
-  if(e&&e.code==='storage/unknown'){
-   detail='Firebase Storage returned storage/unknown. The selected photo preview is kept. Check that the Firebase Storage bucket exists and matches '+(firebaseConfig.storageBucket||'the project bucket')+', then verify Storage rules and project billing/service status.';
-  }else if(e&&e.code==='storage/unauthorized'){
-   detail='Firebase Storage permission denied. Check Storage Rules for the signed-in admin.';
-  }else if(e&&e.code==='storage/bucket-not-found'){
-   detail='Firebase Storage bucket not found. Configure the exact bucket name in Firebase project settings.';
-  }
-  msg('memberPhotoStatus','Photo upload failed: '+detail,'error');
+  console.error('Member photo save failed:',e);
+  msg('memberPhotoStatus','Photo save failed: '+e.message,'error');
  }
 }
 async function removeMemberCardPhoto(){
@@ -2057,14 +2068,15 @@ async function removeMemberCardPhoto(){
   requireAdmin();
   const id=$('qrMember').value,m=members.find(x=>x.id===id);
   if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
-  if(!m||!m.photoUrl)throw new Error('ഈ അംഗത്തിന് Saved Photo ഇല്ല.');
-  if(!confirm('ഈ അംഗത്തിന്റെ Saved Photo സ്ഥിരമായി നീക്കം ചെയ്യണോ?'))return;
-  try{await storage.refFromURL(m.photoUrl).delete();}catch(storageError){
-   if(storageError.code!=='storage/object-not-found')throw storageError;
-  }
-  await membersRef().doc(id).update({photoUrl:firebase.firestore.FieldValue.delete(),photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  if(!m||(!m.photoDataUrl&&!m.photoUrl))throw new Error('ഈ അംഗത്തിന് Saved Photo ഇല്ല.');
+  if(!confirm('ഈ അംഗത്തിന്റെ Saved Photo reference നീക്കം ചെയ്യണോ?'))return;
+  await membersRef().doc(id).update({
+   photoDataUrl:firebase.firestore.FieldValue.delete(),
+   photoUrl:firebase.firestore.FieldValue.delete(),
+   photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
   await refreshAll();$('qrMember').value=id;generateMemberCard();
-  msg('memberPhotoStatus','Saved member photo removed.','success');
+  msg('memberPhotoStatus','Saved member photo reference removed.','success');
  }catch(e){msg('memberPhotoStatus','Photo removal failed: '+e.message,'error');}
 }
 async function memberCardCanvas(){
