@@ -1233,7 +1233,6 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script>
 'use strict';
@@ -1607,7 +1606,7 @@ async function loadPaymentHistory(id){
 }
 function showReceipt(p){
  if(String(p.status||'').toLowerCase()!=='paid'){msg('receiptShareStatus','Paid Payment-ന് മാത്രം Receipt ലഭിക്കും.','error');return;}
- currentReceipt=p;const m=members.find(x=>x.id===p.memberId)||{};
+ currentReceipt=p;preparedReceiptFile=null;$('sendReceiptButton').classList.add('hidden');msg('receiptShareStatus','','');const m=members.find(x=>x.id===p.memberId)||{};
  const stamp=p.paymentDate&&typeof p.paymentDate.toDate==='function'?p.paymentDate.toDate():null;
  const paymentDate=stamp?stamp.toLocaleDateString('en-GB'):(p.paymentDate||p.createdAt||null);
  const dateText=paymentDate instanceof Date?paymentDate.toLocaleDateString('en-GB'):paymentDate?String(paymentDate):'—';
