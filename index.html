@@ -1495,10 +1495,10 @@ async function refreshAll(){
  }
 }
 
-async function generateMemberId(){
+async function generateMemberId(memberCollection=membersRef()){
  for(let i=0;i<30;i++){
   const id='VR1'+String(Math.floor(100000+Math.random()*900000));
-  const s=await membersRef().doc(id).get();
+  const s=await memberCollection.doc(id).get();
   if(!s.exists)return id;
  }
  throw new Error('Unique Member ID ലഭിച്ചില്ല.');
@@ -1512,38 +1512,36 @@ function localIssueDate(){
  return '2023-03-29';
 }
 async function addMember(){
+ const kuriId=selectedKuri,type=kuriType;
+ const rootRef=type==='legacy'?legacyRef():db.collection('kuris').doc(kuriId);
+ const memberCollection=rootRef.collection('members');
+ const isCurrent=()=>kuriId===selectedKuri&&type===kuriType;
  try{
   requireAdmin();
   const name=$('mName').value.trim(),phone=$('mPhone').value.trim(),address=$('mAddress').value.trim();
   const dob=$('mDob').value,email=$('mEmail').value.trim(),place=$('mPlace').value.trim();
-  const issueDate=$('mIssueDate').value||localIssueDate();
-  const id=await generateMemberId();
-  const rootRef=kuriRef(),memberRef=membersRef().doc(id);
+  const issueDate=$('mIssueDate').value||localIssueDate(),status=$('mStatus').value,publicVisible=$('mPublic').checked;
+  const id=await generateMemberId(memberCollection);
+  const memberRef=memberCollection.doc(id);
   await db.runTransaction(async tx=>{
-   const rootSnap=await tx.get(rootRef);
-   const memberSnap=await tx.get(memberRef);
+   const rootSnap=await tx.get(rootRef),memberSnap=await tx.get(memberRef);
    if(memberSnap.exists)throw new Error('Generated Member ID already exists. Please retry.');
    if(!rootSnap.exists)throw new Error('Selected Kuri record not found.');
-   const rootData=rootSnap.data()||{};
-   const currentCount=Number(rootData.memberCount||0);
-   const memberLimit=Number(rootData.memberLimit||0);
-   if(memberLimit>0 && currentCount>=memberLimit)throw new Error('ഈ Kuri-യുടെ അംഗപരിധി പൂർത്തിയായി.');
+   const rootData=rootSnap.data()||{},currentCount=Number(rootData.memberCount||0),memberLimit=Number(rootData.memberLimit||0);
+   if(memberLimit>0&&currentCount>=memberLimit)throw new Error('ഈ Kuri-യുടെ അംഗപരിധി പൂർത്തിയായി.');
    const nextCount=currentCount+1;
-   tx.set(memberRef,{memberId:id,name,phone,address,dob,email,place,issueDate,normalizedPhone:phone.replace(/\s+/g,''),status:$('mStatus').value,publicVisible:$('mPublic').checked,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   tx.set(memberRef,{memberId:id,name,phone,address,dob,email,place,issueDate,normalizedPhone:phone.replace(/\s+/g,''),status,publicVisible,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    tx.set(rootRef,{memberCount:nextCount,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-   // Keep only the aggregate member count in the public projection; never publish private member details.
-   if(rootData.publicVisible===true){
-    tx.set(db.collection('public_kuris').doc(selectedKuri),{memberCount:nextCount,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-   }
+   if(rootData.publicVisible===true)tx.set(db.collection('public_kuris').doc(kuriId),{memberCount:nextCount,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   });
-  await syncPublicMemberDirectory();
+  await syncPublicMemberDirectory(kuriId,type);
+  if(!isCurrent())return;
   ['mName','mPhone','mAddress','mDob','mEmail','mPlace'].forEach(x=>{if($(x)){ $(x).value='';$(x).disabled=false;}});
   ['skipMName','skipMDob','skipMPhone','skipMEmail','skipMAddress','skipMPlace'].forEach(x=>{if($(x))$(x).checked=false;});
-  $('mIssueDate').value=localIssueDate();
-  $('mPublic').checked=false;
+  $('mIssueDate').value=localIssueDate();$('mPublic').checked=false;
   msg('memberStatus','Member added: '+id,'success');
   await refreshAll();
- }catch(e){msg('memberStatus','Member save failed: '+e.message,'error');}
+ }catch(e){if(isCurrent())msg('memberStatus','Member save failed: '+e.message,'error');else console.error('Member save for previous Kuri:',e);}
 }
 async function editMember(id){
  const m=members.find(x=>x.id===id);if(!m)return;
@@ -1612,26 +1610,31 @@ function renderMemberSelectors(){
 
 /* Payments: preserve existing records. No automatic migration or deletion. */
 async function addPayment(){
+ const kuriId=selectedKuri,type=kuriType;
+ const rootRef=type==='legacy'?legacyRef():db.collection('kuris').doc(kuriId);
+ const isCurrent=()=>kuriId===selectedKuri&&type===kuriType;
  try{
   requireAdmin();
   const id=$('paymentMember').value,month=$('paymentMonth').value,amount=Number($('paymentAmount').value);
+  const method=$('paymentMethod').value,status=$('paymentStatus').value,note=$('paymentNote').value.trim();
   if(!id||!month||!Number.isFinite(amount)||amount<=0)throw new Error('Member, Month, Amount പരിശോധിക്കുക.');
-  const ref=paymentRef(id);
-  // Read existing legacy-format records first; keep them untouched and prevent a second payment for this month.
+  const ref=rootRef.collection('members').doc(id).collection('payments');
   const existing=await ref.where('month','==',month).get();
+  if(!isCurrent())return;
   if(!existing.empty)throw new Error('ഈ മാസത്തെ Payment നിലവിലുണ്ട്. Duplicate ഒഴിവാക്കി.');
-  // Stable per-member/per-month ID makes simultaneous submissions collide safely in the transaction.
   const docId='PAY'+month.replace(/[^0-9A-Za-z]/g,'');
   const paymentDoc=ref.doc(docId);
   await db.runTransaction(async tx=>{
    const current=await tx.get(paymentDoc);
    if(current.exists)throw new Error('ഈ മാസത്തെ Payment നിലവിലുണ്ട്. Duplicate ഒഴിവാക്കി.');
-   tx.set(paymentDoc,{memberId:id,month,amount,method:$('paymentMethod').value,status:$('paymentStatus').value,note:$('paymentNote').value.trim(),paymentDate:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+   tx.set(paymentDoc,{memberId:id,month,amount,method,status,note,paymentDate:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
   });
+  if(!isCurrent())return;
   $('paymentAmount').value='';$('paymentNote').value='';
   msg('paymentMessage','Payment saved: '+docId,'success');
-  await loadPaymentHistory(id);await loadReports();
- }catch(e){msg('paymentMessage','Payment save failed: '+e.message,'error');}
+  await loadPaymentHistory(id);if(!isCurrent())return;
+  await loadReports();
+ }catch(e){if(isCurrent())msg('paymentMessage','Payment save failed: '+e.message,'error');else console.error('Payment save for previous Kuri:',e);}
 }
 async function loadPaymentHistory(id){
  const body=$('paymentRows');body.innerHTML='';
@@ -2263,20 +2266,19 @@ async function exportPaymentsCSV(){
 
 /* Public projection: only opted-in Member ID and name are copied.
    Private member fields and payment history remain admin-only. */
-async function syncPublicMemberDirectory(){
+async function syncPublicMemberDirectory(kuriId=selectedKuri,type=kuriType){
  requireAdmin();
- const rootSnap=await kuriRef().get();
- const root=rootSnap.exists?(rootSnap.data()||{}):{};
- const publicRef=db.collection('public_kuris').doc(selectedKuri);
+ const rootRef=type==='legacy'?legacyRef():db.collection('kuris').doc(kuriId);
+ const rootSnap=await rootRef.get(),root=rootSnap.exists?(rootSnap.data()||{}):{};
+ const publicRef=db.collection('public_kuris').doc(kuriId);
  const enabled=root.publicVisible===true&&root.publicMembersVisible===true;
- const snap=await membersRef().get(),docs=snap.docs;
+ const snap=await rootRef.collection('members').get(),docs=snap.docs;
  for(let i=0;i<docs.length;i+=400){
   const batch=db.batch();
   docs.slice(i,i+400).forEach(doc=>{
    const m=doc.data()||{},ref=publicRef.collection('public_members').doc(doc.id);
-   if(enabled&&m.publicVisible===true&&m.status!=='inactive'){
-    batch.set(ref,{memberId:doc.id,name:String(m.name||'').slice(0,120)});
-   }else batch.delete(ref);
+   if(enabled&&m.publicVisible===true&&m.status!=='inactive')batch.set(ref,{memberId:doc.id,name:String(m.name||'').slice(0,120)});
+   else batch.delete(ref);
   });
   await batch.commit();
  }
