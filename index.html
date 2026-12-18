@@ -2345,20 +2345,6 @@ async function loadPublic(){
      if(paymentQr){const img=document.createElement('img');img.src=paymentQr;img.className='qr';img.alt='Payment QR';$('pPayment').appendChild(document.createElement('br'));$('pPayment').appendChild(img);}
    }
   }
-  const mediaSnap=await db.collection('public_kuris').doc(selectedKuri)
-   .collection('public_settings').doc('media').get().catch(()=>null);
-  if(mediaSnap&&mediaSnap.exists){
-   const m=mediaSnap.data()||{};
-   if(m.posterUrl){
-    const img=document.createElement('img');img.src=m.posterUrl;img.className='preview';img.alt='Winner announcement poster';
-    $('pWinnerMedia').appendChild(img);
-   }
-   if(m.videoUrl){
-    const v=document.createElement('video');v.src=m.videoUrl;v.controls=true;v.autoplay=true;v.muted=true;v.loop=true;v.playsInline=true;
-    v.className='preview';v.setAttribute('aria-label','Winner announcement video');$('pWinnerMedia').appendChild(v);
-   }
-  }
-  msg('publicStatus','Kuri information loaded.','success');
  }catch(e){
   console.warn('Public data unavailable:',e.message);
   msg('publicStatus',e.message,'error');
