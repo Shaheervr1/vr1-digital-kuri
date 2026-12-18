@@ -1091,7 +1091,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  <div id="memberCardFront" class="id-card-page id-card-front">
   <div class="id-card-brand">VR1 DIGITAL KURI</div>
   <div class="id-card-identity">
-   <img class="id-card-official-logo" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="Official VR1 Logo">
+   <img class="id-card-official-logo" crossorigin="anonymous" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="Official VR1 Logo">
   </div>
   <div class="id-card-photo-wrap">
    <img id="memberCardPhotoPreview" class="id-card-photo hidden" alt="Member photo" onerror="memberCardPhotoLoadError()">
@@ -2007,6 +2007,7 @@ function generateMemberCard(){
   photo.removeAttribute('src');photo.classList.add('hidden');
  }
  const qr=$('memberQr');
+ qr.crossOrigin='anonymous';
  qr.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent('VR1|'+selectedKuri+'|'+m.id);
  msg('memberPhotoStatus',memberPhotoPreviewUrl?'Photo preview ready. Press Save Member Photo to save it without Firebase Storage.':m.photoUrl?'Saved member photo loaded.':'Choose a photo for this member.','status');
 }
