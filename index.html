@@ -1463,6 +1463,7 @@ async function loadReports(){
  $('rPendingCount').textContent=pending.length;
  $('rPaid').textContent=money(total(paid));
  $('rPending').textContent=money(total(pending));
+  return true;
 }
 let refreshAllSequence=0;
 async function refreshAll(){
@@ -2311,8 +2312,12 @@ function downloadCSV(name,rows){
 }
 function exportMembersCSV(){downloadCSV('VR1-Members.csv',[['Member ID','Name','Phone','Status'],...members.map(m=>[m.id,m.name,m.phone,m.status])]);}
 async function exportPaymentsCSV(){
- try{await loadReports();downloadCSV('VR1-Payments.csv',[['Member ID','Member Name','Payment ID','Month','Amount','Status','Method'],...paymentCache.map(p=>[p.memberId,p.memberName,p.id,p.month,p.amount,p.status,p.method])]);}
- catch(e){alert('Export failed: '+e.message);}
+ const kuriId=selectedKuri,type=kuriType;
+ try{
+  const loaded=await loadReports();
+  if(!loaded||kuriId!==selectedKuri||type!==kuriType){alert('Kuri മാറിയിട്ടുണ്ട്. നിലവിലെ Kuri-യിൽ നിന്ന് CSV വീണ്ടും Export ചെയ്യുക.');return;}
+  downloadCSV('VR1-Payments.csv',[['Member ID','Member Name','Payment ID','Month','Amount','Status','Method'],...paymentCache.map(p=>[p.memberId,p.memberName,p.id,p.month,p.amount,p.status,p.method])]);
+ }catch(e){alert('Export failed: '+e.message);}
 }
 
 /* Public projection: only opted-in Member ID and name are copied.
