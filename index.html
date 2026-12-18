@@ -1454,31 +1454,45 @@ async function loadReports(){
  $('rPaid').textContent=money(total(paid));
  $('rPending').textContent=money(total(pending));
 }
+let refreshAllSequence=0;
 async function refreshAll(){
+ const requestId=++refreshAllSequence,kuriId=selectedKuri,type=kuriType;
+ const root=type==='legacy'?legacyRef():db.collection('kuris').doc(kuriId);
+ const memberCollection=root.collection('members');
+ const isCurrent=()=>requestId===refreshAllSequence&&kuriId===selectedKuri&&type===kuriType;
  try{
   requireAdmin();
   msg('overviewStatus','Loading Firestore data...');
-  const snap=await kuriRef().get();
+  const snap=await root.get();
+  if(!isCurrent())return;
   if(!snap.exists)throw new Error('Kuri document not found.');
   const k=snap.data()||{};
-  const ms=await membersRef().get();
-  members=ms.docs.map(d=>({id:d.id,...d.data()}));
+  const ms=await memberCollection.get();
+  if(!isCurrent())return;
+  const loadedMembers=ms.docs.map(d=>({id:d.id,...d.data()}));
+  members=loadedMembers;
   renderMembers();renderMemberSelectors();
   $('pName').textContent=k.groupName||'Main Kuri';
-  $('pMembers').textContent=k.memberCount??members.length;
+  $('pMembers').textContent=k.memberCount??loadedMembers.length;
   $('pAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
   $('sName').value=k.groupName||'';
   $('sAmount').value=k.monthlyContribution??'';
-  $('sCount').value=k.memberCount??members.length;
+  $('sCount').value=k.memberCount??loadedMembers.length;
   $('sDrawDay').value=k.drawDay??'';
   $('sPublic').checked=k.publicVisible===true;
   $('sPublicMembers').checked=k.publicMembersVisible===true;
-  $('selectedKuriLabel').textContent=k.groupName||selectedKuri;
+  $('selectedKuriLabel').textContent=k.groupName||kuriId;
   await loadReports();
+  if(!isCurrent())return;
   await loadPaymentSettings();
+  if(!isCurrent())return;
   await loadPublic();
-  msg('overviewStatus','Kuri loaded. Members: '+members.length,'success');
- }catch(e){console.error(e);msg('overviewStatus','Read error: '+e.message,'error');}
+  if(!isCurrent())return;
+  msg('overviewStatus','Kuri loaded. Members: '+loadedMembers.length,'success');
+ }catch(e){
+  console.error(e);
+  if(isCurrent())msg('overviewStatus','Read error: '+e.message,'error');
+ }
 }
 
 async function generateMemberId(){
@@ -2287,19 +2301,23 @@ async function saveKuriSettings(){
 }
 
 /* Payment settings */
-let paymentQrClearRequested=false;
+let paymentQrClearRequested=false,paymentSettingsLoadSequence=0;
 async function loadPaymentSettings(){
+ const requestId=++paymentSettingsLoadSequence,kuriId=selectedKuri,type=kuriType;
+ const root=type==='legacy'?legacyRef():db.collection('kuris').doc(kuriId);
+ const isCurrent=()=>requestId===paymentSettingsLoadSequence&&kuriId===selectedKuri&&type===kuriType;
  try{
   $('sGpay').value='';$('sUpi').value='';$('sPayee').value='';$('sPaymentNote').value='';$('sShowPayment').checked=false;
   $('sQrUpload').value='';$('sQrPreview').removeAttribute('src');$('sQrPreview').classList.add('hidden');paymentQrClearRequested=false;
-  const snap=await settingsRef().doc('payment').get();
+  const snap=await root.collection('settings').doc('payment').get();
+  if(!isCurrent())return;
   if(!snap.exists)return;
   const p=snap.data()||{};
   $('sGpay').value=p.gpay||'';$('sUpi').value=p.upi||'';$('sPayee').value=p.payee||'';
   $('sPaymentNote').value=p.note||'';$('sShowPayment').checked=p.show===true;
   const savedQr=p.qrUrl;
   if(savedQr){$('sQrPreview').src=savedQr;$('sQrPreview').classList.remove('hidden');}
- }catch(e){console.warn('Payment settings read:',e.message);}
+ }catch(e){if(isCurrent())console.warn('Payment settings read:',e.message);}
 }
 $('sQrUpload').addEventListener('change',()=>{
  const f=$('sQrUpload').files[0];if(!f)return;
