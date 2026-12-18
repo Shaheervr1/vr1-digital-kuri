@@ -2081,10 +2081,27 @@ async function memberCardCanvas(){
  const front=$('memberCardFront');
  if(!front)throw new Error('Member ID Card preview ലഭ്യമല്ല.');
  await Promise.all([...front.querySelectorAll('img')].map(img=>{
+  if(!img.getAttribute('src'))return Promise.resolve();
   if(img.complete&&img.naturalWidth>0)return Promise.resolve();
   if(typeof img.decode==='function')return img.decode().catch(()=>{});
   return new Promise(resolve=>{img.addEventListener('load',resolve,{once:true});img.addEventListener('error',resolve,{once:true});});
  }));
+ const requiredImages=[
+  {selector:'.id-card-official-logo',label:'Official VR1 Logo'},
+  {selector:'#memberQr',label:'Member QR Code'}
+ ];
+ requiredImages.forEach(item=>{
+  const img=front.querySelector(item.selector);
+  if(!img||!img.complete||img.naturalWidth===0)throw new Error(item.label+' load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.');
+ });
+ const photo=front.querySelector('#memberCardPhotoPreview');
+ if(photo&&photo.getAttribute('src')&&!photo.classList.contains('hidden')&&(!photo.complete||photo.naturalWidth===0)){
+  throw new Error('Member Photo load ആയിട്ടില്ല. Photo വീണ്ടും select ചെയ്ത് save ചെയ്യുക.');
+ }
+ const signature=front.querySelector('#memberCardOfficialSignature');
+ if(signature&&signature.getAttribute('src')&&!signature.classList.contains('hidden')&&(!signature.complete||signature.naturalWidth===0)){
+  throw new Error('Organizer signature load ആയിട്ടില്ല. വീണ്ടും പേജ് തുറന്ന് ശ്രമിക്കുക.');
+ }
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
  return html2canvas(front,{
   scale:3,useCORS:true,allowTaint:false,backgroundColor:null,logging:false,
