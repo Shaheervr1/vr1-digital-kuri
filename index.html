@@ -1658,7 +1658,7 @@ async function addPayment(){
   if(!isCurrent())return;
   $('paymentAmount').value='';$('paymentNote').value='';
   msg('paymentMessage','Payment saved: '+docId,'success');
-  await loadPaymentHistory(id);if(!isCurrent())return;
+  $('historyMember').value=id;await loadPaymentHistory(id);if(!isCurrent())return;
   await loadReports();
  }catch(e){if(isCurrent())msg('paymentMessage','Payment save failed: '+e.message,'error');else console.error('Payment save for previous Kuri:',e);}
 }
