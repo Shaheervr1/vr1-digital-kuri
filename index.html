@@ -1389,9 +1389,19 @@ function renderKuriSelects(list){
 function renderKuriList(){
  $('kuriList').innerHTML=kuriList.map(k=>'<div class="status"><b>'+esc(k.name)+'</b><br>ID: '+esc(k.id)+'<br>Members: '+esc(k.data?.memberCount??'—')+'</div>').join('');
 }
+function clearPaymentHistoryUI(){
+ paymentHistoryLoadSequence++;
+ $('historyMember').value='';
+ $('paymentRows').innerHTML='<tr><td colspan="5">Kuri മാറി. Receipt History വീണ്ടും തിരഞ്ഞെടുക്കുക.</td></tr>';
+ currentReceipt=null;preparedReceiptFile=null;
+ $('receiptArea').innerHTML='<h2>VR1 DIGITAL KURI</h2><p>നമ്മളൊന്ന് – WE ARE ONE</p><hr><p>Receipt Details ഇവിടെ കാണിക്കും.</p>';
+ $('sendReceiptButton').classList.add('hidden');
+ msg('receiptShareStatus','ആദ്യം നിലവിലെ Kuri-യിൽ നിന്ന് Receipt തിരഞ്ഞെടുക്കുക.','status');
+}
 async function selectKuri(id){
  const item=kuriList.find(k=>k.id===id);
  if(!item)return;
+ if(item.id!==selectedKuri||item.type!==kuriType)clearPaymentHistoryUI();
  selectedKuri=item.id;kuriType=item.type;
  $('selectedKuriLabel').textContent=item.name;
  $('adminKuri').value=id;$('publicKuri').value=id;
@@ -1401,6 +1411,7 @@ async function selectAdminKuri(id){await selectKuri(id);}
 async function selectPublicKuri(id){
  const item=kuriList.find(k=>k.id===id);
  if(!item)return;
+ if(item.id!==selectedKuri||item.type!==kuriType)clearPaymentHistoryUI();
  selectedKuri=item.id;kuriType=item.type;
  $('publicKuri').value=item.id;
  if(isAdmin){
@@ -1411,7 +1422,6 @@ async function selectPublicKuri(id){
   await loadPublic();
  }
 }
-
 async function createKuri(){
  try{
   requireAdmin();
@@ -1652,31 +1662,42 @@ async function addPayment(){
   await loadReports();
  }catch(e){if(isCurrent())msg('paymentMessage','Payment save failed: '+e.message,'error');else console.error('Payment save for previous Kuri:',e);}
 }
+let paymentHistoryLoadSequence=0;
 async function loadPaymentHistory(id){
+ const requestId=++paymentHistoryLoadSequence,kuriId=selectedKuri,type=kuriType;
+ const memberId=id;
+ const rootRef=type==='legacy'?legacyRef():db.collection('kuris').doc(kuriId);
+ const paymentCollection=memberId?rootRef.collection('members').doc(memberId).collection('payments'):null;
+ const isCurrent=()=>requestId===paymentHistoryLoadSequence&&kuriId===selectedKuri&&type===kuriType&&memberId===$('historyMember').value;
  const body=$('paymentRows');body.innerHTML='';
  if(!id){body.innerHTML='<tr><td colspan="5">Member തിരഞ്ഞെടുക്കുക.</td></tr>';return;}
  try{
-  const snap=await paymentRef(id).get();
+  const snap=await paymentCollection.get();
+  if(!isCurrent())return;
   if(snap.empty){body.innerHTML='<tr><td colspan="5">No payments found.</td></tr>';return;}
-  const rows=snap.docs.map(doc=>({id:doc.id,...(doc.data()||{}),memberId:id}));
+  const rows=snap.docs.map(doc=>({id:doc.id,...(doc.data()||{}),memberId}));
   rows.sort((a,b)=>String(b.month||'').localeCompare(String(a.month||''))||String(b.id).localeCompare(String(a.id)));
   rows.forEach(p=>{
    const tr=document.createElement('tr');
    [p.id,p.month||'—',money(p.amount),p.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
    const td=document.createElement('td'),b=document.createElement('button');
-   if(String(p.status||'').toLowerCase()==='paid'){b.textContent='Receipt';b.onclick=()=>showReceipt(p);}
+   if(String(p.status||'').toLowerCase()==='paid'){b.textContent='Receipt';b.onclick=()=>{if(isCurrent())showReceipt(p,kuriId,type);};}
    else{b.textContent='Paid only';b.disabled=true;}
    td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
   });
- }catch(e){body.innerHTML='<tr><td colspan="5">Error: '+esc(e.message)+'</td></tr>';}
+ }catch(e){if(isCurrent())body.innerHTML='<tr><td colspan="5">Error: '+esc(e.message)+'</td></tr>';}
 }
-function showReceipt(p){
- if(String(p.status||'').toLowerCase()!=='paid'){msg('receiptShareStatus','Paid Payment-ന് മാത്രം Receipt ലഭിക്കും.','error');return;}
- currentReceipt=p;preparedReceiptFile=null;$('sendReceiptButton').classList.add('hidden');msg('receiptShareStatus','','');const m=members.find(x=>x.id===p.memberId)||{};
+function showReceipt(p,kuriId=selectedKuri,type=kuriType){
+ if(kuriId!==selectedKuri||type!==kuriType||String(p.status||'').toLowerCase()!=='paid'){
+  msg('receiptShareStatus','ഈ Receipt നിലവിലെ Kuri-യിലേതല്ല.','error');return;
+ }
+ currentReceipt={...p,_kuriId:kuriId,_kuriType:type};preparedReceiptFile=null;
+ $('sendReceiptButton').classList.add('hidden');msg('receiptShareStatus','','');
+ const m=members.find(x=>x.id===p.memberId)||{};
  const stamp=p.paymentDate&&typeof p.paymentDate.toDate==='function'?p.paymentDate.toDate():null;
  const paymentDate=stamp?stamp.toLocaleDateString('en-GB'):(p.paymentDate||p.createdAt||null);
  const dateText=paymentDate instanceof Date?paymentDate.toLocaleDateString('en-GB'):paymentDate?String(paymentDate):'—';
- const kuriName=kuriList.find(k=>k.id===selectedKuri)?.name||$('selectedKuriLabel').textContent||'VR1 Digital Kuri';
+ const kuriName=kuriList.find(k=>k.id===kuriId)?.name||$('selectedKuriLabel').textContent||'VR1 Digital Kuri';
  $('receiptArea').innerHTML='<h2>VR1 DIGITAL KURI</h2><h3>PAYMENT RECEIPT</h3><p>നമ്മളൊന്ന് – WE ARE ONE</p><p><b>Kuri:</b> '+esc(kuriName)+'</p><hr>'+
  '<p><b>Receipt ID:</b> '+esc(p.id)+'</p><p><b>Payment Date:</b> '+esc(dateText)+'</p>'+
  '<p><b>Member ID:</b> '+esc(p.memberId)+'</p>'+
