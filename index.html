@@ -2222,49 +2222,54 @@ async function saveKuriSettings(){
 }
 
 /* Payment settings */
+let paymentQrClearRequested=false;
 async function loadPaymentSettings(){
  try{
-  // Clear previous Kuri's values first so they cannot be accidentally saved into another Kuri.
   $('sGpay').value='';$('sUpi').value='';$('sPayee').value='';$('sPaymentNote').value='';$('sShowPayment').checked=false;
-  $('sQrUpload').value='';$('sQrPreview').removeAttribute('src');$('sQrPreview').classList.add('hidden');
+  $('sQrUpload').value='';$('sQrPreview').removeAttribute('src');$('sQrPreview').classList.add('hidden');paymentQrClearRequested=false;
   const snap=await settingsRef().doc('payment').get();
   if(!snap.exists)return;
   const p=snap.data()||{};
   $('sGpay').value=p.gpay||'';$('sUpi').value=p.upi||'';$('sPayee').value=p.payee||'';
   $('sPaymentNote').value=p.note||'';$('sShowPayment').checked=p.show===true;
-  if(p.qrUrl){$('sQrPreview').src=p.qrUrl;$('sQrPreview').classList.remove('hidden');}
+  const savedQr=p.qrDataUrl||p.qrUrl;
+  if(savedQr){$('sQrPreview').src=savedQr;$('sQrPreview').classList.remove('hidden');}
  }catch(e){console.warn('Payment settings read:',e.message);}
 }
 $('sQrUpload').addEventListener('change',()=>{
  const f=$('sQrUpload').files[0];if(!f)return;
+ paymentQrClearRequested=false;
  if(f.size>2*1024*1024){msg('paymentSettingsStatus','QR Image 2 MB-ൽ താഴെയാക്കുക.','error');$('sQrUpload').value='';return;}
  if(!f.type.startsWith('image/')){msg('paymentSettingsStatus','Image file മാത്രം തിരഞ്ഞെടുക്കുക.','error');$('sQrUpload').value='';return;}
  $('sQrPreview').src=URL.createObjectURL(f);$('sQrPreview').classList.remove('hidden');
 });
-function clearPaymentQR(){$('sQrUpload').value='';$('sQrPreview').removeAttribute('src');$('sQrPreview').classList.add('hidden');}
+function clearPaymentQR(){
+ $('sQrUpload').value='';$('sQrPreview').removeAttribute('src');$('sQrPreview').classList.add('hidden');paymentQrClearRequested=true;
+}
 async function savePaymentSettings(){
  try{
   requireAdmin();
-  let qrUrl;
   const file=$('sQrUpload').files[0];
-  if(file){
-   const ref=storage.ref('kuri-payment-qr/'+selectedKuri+'/'+Date.now()+'-'+file.name);
-   const result=await ref.put(file);qrUrl=await result.ref.getDownloadURL();
-  }
+  let qrDataUrl=null;
+  if(file)qrDataUrl=await imageFileToDataUrl(file,{maxWidth:500,maxHeight:500,mime:'image/png',maxChars:350000});
   const data={gpay:$('sGpay').value.trim(),upi:$('sUpi').value.trim(),payee:$('sPayee').value.trim(),note:$('sPaymentNote').value.trim(),show:$('sShowPayment').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  if(qrUrl)data.qrUrl=qrUrl;
-  const qrCleared=$('sQrUpload').value===''&&$('sQrPreview').classList.contains('hidden');
-  if(qrCleared)data.qrUrl=firebase.firestore.FieldValue.delete();
+  if(qrDataUrl)data.qrDataUrl=qrDataUrl;
+  if(paymentQrClearRequested){
+   data.qrDataUrl=firebase.firestore.FieldValue.delete();
+   data.qrUrl=firebase.firestore.FieldValue.delete();
+  }
   await settingsRef().doc('payment').set(data,{merge:true});
-  // Publish only the explicitly enabled payment fields to the public projection.
   const publicPaymentRef=db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment');
   const publicData={show:data.show,payee:data.payee,gpay:data.gpay,upi:data.upi,note:data.note,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  if(qrUrl)publicData.qrUrl=qrUrl;
-  else if(qrCleared)publicData.qrUrl=firebase.firestore.FieldValue.delete();
-  else if(data.qrUrl)publicData.qrUrl=data.qrUrl;
-  if(!data.show){publicData.show=false;}
+  if(qrDataUrl)publicData.qrDataUrl=qrDataUrl;
+  if(paymentQrClearRequested){
+   publicData.qrDataUrl=firebase.firestore.FieldValue.delete();
+   publicData.qrUrl=firebase.firestore.FieldValue.delete();
+  }
+  if(!data.show)publicData.show=false;
   await publicPaymentRef.set(publicData,{merge:true});
-  msg('paymentSettingsStatus','Payment settings saved.','success');await loadPublic();
+  paymentQrClearRequested=false;$('sQrUpload').value='';
+  msg('paymentSettingsStatus','Payment settings saved without Firebase Storage.','success');await loadPublic();
  }catch(e){msg('paymentSettingsStatus','Save failed: '+e.message,'error');}
 }
 
@@ -2336,7 +2341,8 @@ async function loadPublic(){
    const p=paymentSnap.data()||{};
    if(p.show===true){
     $('pPayment').textContent=[p.payee,p.gpay,p.upi,p.note].filter(Boolean).join(' | ')||'Payment details';
-    if(p.qrUrl){const img=document.createElement('img');img.src=p.qrUrl;img.className='qr';img.alt='Payment QR';$('pPayment').appendChild(document.createElement('br'));$('pPayment').appendChild(img);}
+    const paymentQr=p.qrDataUrl||p.qrUrl;
+     if(paymentQr){const img=document.createElement('img');img.src=paymentQr;img.className='qr';img.alt='Payment QR';$('pPayment').appendChild(document.createElement('br'));$('pPayment').appendChild(img);}
    }
   }
   const mediaSnap=await db.collection('public_kuris').doc(selectedKuri)
