@@ -2026,9 +2026,7 @@ function previewMemberCardPhoto(event){
  if(memberPhotoPreviewUrl)URL.revokeObjectURL(memberPhotoPreviewUrl);
  memberPhotoPreviewUrl=URL.createObjectURL(file);
  const photo=$('memberCardPhotoPreview');
- photo.onload=()=>{photo.classList.remove('hidden');msg('memberPhotoStatus','Photo preview ready. Press Save Member Photo to save it.','success');};
- photo.onerror=()=>{photo.removeAttribute('src');photo.classList.add('hidden');msg('memberPhotoStatus','Selected image could not be previewed. Choose another image.','error');};
- photo.onload=null;photo.onerror=null;photo.classList.add('hidden');photo.removeAttribute('src');
+ photo.classList.add('hidden');photo.removeAttribute('src');
  photo.onload=()=>{photo.classList.remove('hidden');msg('memberPhotoStatus','Photo preview ready. Press Save Member Photo to save it.','success');};
  photo.onerror=()=>{photo.removeAttribute('src');photo.classList.add('hidden');msg('memberPhotoStatus','Selected image could not be previewed. Choose another image.','error');};
  photo.src=memberPhotoPreviewUrl;
