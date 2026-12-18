@@ -1987,10 +1987,10 @@ function generateMemberCard(){
  const photo=$('memberCardPhotoPreview');
  if(memberPhotoPreviewUrl){
   photo.src=memberPhotoPreviewUrl;photo.classList.remove('hidden');
- }else if(m.photoDataUrl||m.photoUrl){
+ }else if(m.photoUrl){
   photo.onload=()=>photo.classList.remove('hidden');
   photo.onerror=memberCardPhotoLoadError;
-  photo.src=m.photoDataUrl||m.photoUrl;
+  photo.src=m.photoUrl;
   if(photo.complete&&photo.naturalWidth>0)photo.classList.remove('hidden');
   else photo.classList.add('hidden');
  }else{
@@ -1998,7 +1998,7 @@ function generateMemberCard(){
  }
  const qr=$('memberQr');
  qr.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent('VR1|'+selectedKuri+'|'+m.id);
- msg('memberPhotoStatus',memberPhotoPreviewUrl?'Photo preview ready. Press Save Member Photo to save it without Firebase Storage.':(m.photoDataUrl||m.photoUrl)?'Saved member photo loaded.':'Choose a photo for this member.','status');
+ msg('memberPhotoStatus',memberPhotoPreviewUrl?'Photo preview ready. Press Save Member Photo to save it without Firebase Storage.':m.photoUrl?'Saved member photo loaded.':'Choose a photo for this member.','status');
 }
 function previewMemberCardPhoto(event){
  const file=event.target.files&&event.target.files[0];if(!file)return;
@@ -2049,8 +2049,7 @@ async function saveMemberCardPhoto(){
   if(!file)throw new Error('Member Photo തിരഞ്ഞെടുക്കുക.');
   const photoDataUrl=await imageFileToDataUrl(file,{maxWidth:520,maxHeight:520,mime:'image/jpeg',quality:0.76,maxChars:400000});
   await membersRef().doc(id).update({
-   photoDataUrl,
-   photoUrl:firebase.firestore.FieldValue.delete(),
+   photoUrl:photoDataUrl,
    photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()
   });
   if(memberPhotoPreviewUrl){URL.revokeObjectURL(memberPhotoPreviewUrl);memberPhotoPreviewUrl='';}
@@ -2068,10 +2067,9 @@ async function removeMemberCardPhoto(){
   requireAdmin();
   const id=$('qrMember').value,m=members.find(x=>x.id===id);
   if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
-  if(!m||(!m.photoDataUrl&&!m.photoUrl))throw new Error('ഈ അംഗത്തിന് Saved Photo ഇല്ല.');
+  if(!m||!m.photoUrl)throw new Error('ഈ അംഗത്തിന് Saved Photo ഇല്ല.');
   if(!confirm('ഈ അംഗത്തിന്റെ Saved Photo reference നീക്കം ചെയ്യണോ?'))return;
   await membersRef().doc(id).update({
-   photoDataUrl:firebase.firestore.FieldValue.delete(),
    photoUrl:firebase.firestore.FieldValue.delete(),
    photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()
   });
@@ -2232,7 +2230,7 @@ async function loadPaymentSettings(){
   const p=snap.data()||{};
   $('sGpay').value=p.gpay||'';$('sUpi').value=p.upi||'';$('sPayee').value=p.payee||'';
   $('sPaymentNote').value=p.note||'';$('sShowPayment').checked=p.show===true;
-  const savedQr=p.qrDataUrl||p.qrUrl;
+  const savedQr=p.qrUrl;
   if(savedQr){$('sQrPreview').src=savedQr;$('sQrPreview').classList.remove('hidden');}
  }catch(e){console.warn('Payment settings read:',e.message);}
 }
@@ -2253,17 +2251,15 @@ async function savePaymentSettings(){
   let qrDataUrl=null;
   if(file)qrDataUrl=await imageFileToDataUrl(file,{maxWidth:500,maxHeight:500,mime:'image/png',maxChars:350000});
   const data={gpay:$('sGpay').value.trim(),upi:$('sUpi').value.trim(),payee:$('sPayee').value.trim(),note:$('sPaymentNote').value.trim(),show:$('sShowPayment').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  if(qrDataUrl)data.qrDataUrl=qrDataUrl;
+  if(qrDataUrl)data.qrUrl=qrDataUrl;
   if(paymentQrClearRequested){
-   data.qrDataUrl=firebase.firestore.FieldValue.delete();
    data.qrUrl=firebase.firestore.FieldValue.delete();
   }
   await settingsRef().doc('payment').set(data,{merge:true});
   const publicPaymentRef=db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment');
   const publicData={show:data.show,payee:data.payee,gpay:data.gpay,upi:data.upi,note:data.note,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  if(qrDataUrl)publicData.qrDataUrl=qrDataUrl;
+  if(qrDataUrl)publicData.qrUrl=qrDataUrl;
   if(paymentQrClearRequested){
-   publicData.qrDataUrl=firebase.firestore.FieldValue.delete();
    publicData.qrUrl=firebase.firestore.FieldValue.delete();
   }
   if(!data.show)publicData.show=false;
@@ -2341,7 +2337,7 @@ async function loadPublic(){
    const p=paymentSnap.data()||{};
    if(p.show===true){
     $('pPayment').textContent=[p.payee,p.gpay,p.upi,p.note].filter(Boolean).join(' | ')||'Payment details';
-    const paymentQr=p.qrDataUrl||p.qrUrl;
+    const paymentQr=p.qrUrl;
      if(paymentQr){const img=document.createElement('img');img.src=paymentQr;img.className='qr';img.alt='Payment QR';$('pPayment').appendChild(document.createElement('br'));$('pPayment').appendChild(img);}
    }
   }
