@@ -1841,15 +1841,26 @@ function memberCardPhotoLoadError(){
  if(photo)photo.classList.add('hidden');
  msg('memberPhotoStatus','Saved member photo could not load. Please select and save the photo again.','error');
 }
+const OFFICIAL_SIGNATURE_STORAGE_KEY='vr1OfficialSignature';
 let officialSignatureUrl='',officialSignatureLoadPromise=null;
 async function loadOfficialSignature(){
  const sig=$('memberCardOfficialSignature');
  if(!sig)return '';
- if(sig.dataset.signatureLoaded==='true'&&sig.src)return officialSignatureUrl;
- officialSignatureUrl='./assets/shaheer-gold-signature.svg';
+ if(sig.dataset.signatureLoaded==='true'&&sig.getAttribute('src'))return officialSignatureUrl;
+ let savedSignature='';
+ try{savedSignature=localStorage.getItem(OFFICIAL_SIGNATURE_STORAGE_KEY)||'';}catch(e){}
+ officialSignatureUrl=savedSignature||'./assets/shaheer-gold-signature.svg';
  sig.src=officialSignatureUrl;
  sig.classList.remove('hidden');
- if(typeof sig.decode==='function')await sig.decode();
+ try{
+  if(typeof sig.decode==='function')await sig.decode();
+  else if(!sig.complete||sig.naturalWidth===0)await new Promise((resolve,reject)=>{sig.onload=resolve;sig.onerror=()=>reject(new Error('Signature image load failed'));});
+ }catch(e){
+  if(!savedSignature)throw e;
+  officialSignatureUrl='./assets/shaheer-gold-signature.svg';
+  sig.src=officialSignatureUrl;
+  if(typeof sig.decode==='function')await sig.decode();
+ }
  sig.dataset.signatureLoaded='true';
  return officialSignatureUrl;
 }
