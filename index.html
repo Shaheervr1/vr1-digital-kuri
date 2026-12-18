@@ -1979,7 +1979,11 @@ function generateMemberCard(){
  if(!m){
   $('qrMemberName').textContent='MEMBER NAME';$('qrMemberId').textContent='VR1 MEMBER ID';
   ['memberDobRow','memberPhoneRow','memberEmailRow','memberAddressRow','memberPlaceRow'].forEach(x=>$(x).classList.add('hidden'));
-  $('qrMemberIssueDate').textContent='—';return;
+  $('qrMemberIssueDate').textContent='—';
+  const photo=$('memberCardPhotoPreview');if(photo){photo.removeAttribute('src');photo.classList.add('hidden');}
+  const qr=$('memberQr');if(qr){qr.removeAttribute('src');qr.removeAttribute('crossorigin');}
+  memberPhotoPreviewUrl='';
+  return;
  }
  $('qrMemberName').textContent=m.name||'MEMBER NAME';
  $('qrMemberId').textContent=m.id||id;
