@@ -1712,6 +1712,7 @@ async function shareReceiptPDF(){
  const button=$('shareReceiptButton'),shareButton=$('sendReceiptButton');
  if(!currentReceipt){msg('receiptShareStatus','ആദ്യം Payment History-ൽ നിന്ന് ഒരു അംഗത്തിന്റെ Receipt തിരഞ്ഞെടുക്കുക.','error');return;}
  const receiptSnapshot=currentReceipt;
+ if(receiptSnapshot._kuriId!==selectedKuri||receiptSnapshot._kuriType!==kuriType){msg('receiptShareStatus','Kuri മാറിയിട്ടുണ്ട്. നിലവിലെ Kuri-യിൽ നിന്ന് Receipt വീണ്ടും തിരഞ്ഞെടുക്കുക.','error');return;}
  if(String(receiptSnapshot.status||'').toLowerCase()!=='paid'){msg('receiptShareStatus','Paid Payment-ന് മാത്രം PDF തയ്യാറാക്കാം.','error');return;}
  if(typeof html2canvas!=='function'||!window.jspdf||typeof window.jspdf.jsPDF!=='function'){msg('receiptShareStatus','PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് പേജ് വീണ്ടും തുറക്കുക.','error');return;}
  const member=members.find(x=>x.id===receiptSnapshot.memberId)||{};
@@ -1758,6 +1759,7 @@ async function shareReceiptPDF(){
 
 function sendReceiptPDF(){
  const file=preparedReceiptFile;
+ if(!currentReceipt||currentReceipt._kuriId!==selectedKuri||currentReceipt._kuriType!==kuriType){preparedReceiptFile=null;msg('receiptShareStatus','നിലവിലെ Kuri-യുടെ Receipt വീണ്ടും തയ്യാറാക്കുക.','error');return;}
  if(!file){msg('receiptShareStatus','ആദ്യം PDF തയ്യാറാക്കുക.','error');return;}
  if(navigator.share&&navigator.canShare){
   try{
