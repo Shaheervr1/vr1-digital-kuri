@@ -1370,6 +1370,12 @@ async function loadKuris(){
  snap.forEach(doc=>{const d=doc.data()||{};list.push({id:doc.id,type:'new',name:d.groupName||doc.id,data:d});});
  kuriList=list;
  renderKuriSelects(list);
+ const active=list.find(k=>k.id===$('adminKuri').value)||list.find(k=>k.id===selectedKuri)||list[0];
+ if(active){
+  selectedKuri=active.id;kuriType=active.type;
+  $('adminKuri').value=active.id;$('publicKuri').value=active.id;
+  $('selectedKuriLabel').textContent=active.name;
+ }
  renderKuriList();
 }
 function renderKuriSelects(list){
