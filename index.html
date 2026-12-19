@@ -920,7 +920,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </section>
 
 <section class="panel hidden" id="loginPanel">
-<h2 id="loginTitle">🔐 Admin Login</h2>
+<h2 id="loginTitle">🔐 Admin / Treasurer Login</h2>
 <label id="emailLabel" for="email">Username / Email</label><input id="email" type="email" autocomplete="username" placeholder="Enter admin email address">
 <label id="passwordLabel" for="password">Password</label>
 <div class="password-wrap"><input id="password" type="password" autocomplete="current-password"><button class="secondary password-toggle" id="togglePasswordBtn" type="button" onclick="togglePasswordVisibility()" aria-label="Show password">Show</button></div>
@@ -930,9 +930,9 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </section>
 
 <section class="panel hidden" id="adminPanel">
-<h2>🔐 VR1 Admin Control Center</h2>
+<h2 id="adminPanelTitle">🔐 VR1 Control Center</h2>
 <div class="admin-language" aria-label="Admin language selection"><button class="secondary" type="button" onclick="setLang('ml')">മലയാളം</button><button class="secondary" type="button" onclick="setLang('en')">English</button></div>
-<p class="success">Admin authentication verified</p>
+<p class="success" id="roleStatus">Authentication verified</p>
 <div class="status"><strong>Selected Kuri:</strong> <span id="selectedKuriLabel">Main Kuri</span></div>
 <label>Admin Kuri Selector</label>
 <select id="adminKuri" onchange="selectAdminKuri(this.value)"><option value="main">Main Kuri</option></select>
@@ -978,6 +978,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <details>
 <summary>👥 3. Member Management</summary>
 <div class="sectionBody">
+<div id="memberCreateArea">
 <h3>Add Member / Member ID Issue</h3>
 <p class="notice">Member ID Number സിസ്റ്റം സ്വയം സൃഷ്ടിക്കും. ആവശ്യമില്ലാത്ത വിവരങ്ങൾ Skip ചെയ്യാം; നൽകിയ വിവരങ്ങൾ മാത്രം ID Card-ൽ കാണിക്കും.</p>
 <label>Member Name</label><input id="mName" placeholder="Member full name">
@@ -998,6 +999,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label><input type="checkbox" id="mPublic" style="width:auto"> Allow name and Member ID on Public Dashboard</label>
 <button onclick="addMember()">➕ Add Member</button>
 <div id="memberStatus" class="status"></div>
+</div>
 <hr><h3>📋 Member Records – All Members</h3>
 <div class="grid">
  <div class="card"><small>Total Members</small><strong id="memberTotalCount" class="metric">—</strong></div>
@@ -1297,12 +1299,13 @@ const firebaseConfig={
  appId:'1:923916433238:web:87627cdb251c1b929588f7'
 };
 const ADMIN_UID='hjbfVAxK1jd4G8krjJEaaFmgmFA2';
+const TREASURER_UID='Pc2sd0vlciQ4jKPo9g8UMhSLkzk1';
 
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
 const $=id=>document.getElementById(id);
 
-let isAdmin=false,currentUser=null,selectedKuri='main',kuriType='legacy';
+let isAdmin=false,isTreasurer=false,currentRole='public',currentUser=null,selectedKuri='main',kuriType='legacy';
 let kuriList=[],members=[],paymentCache=[],reportCache=[],currentReceipt=null,currentLang='ml',selectedKuriAmount=0;
 
 const legacyRef=()=>db.collection('kuri_settings').doc('main');
@@ -1361,8 +1364,17 @@ function togglePasswordVisibility(){
  button.textContent=reveal?'Hide':'Show';
  button.setAttribute('aria-label',reveal?'Hide password':'Show password');
 }
-function requireAdmin(){if(!isAdmin||!currentUser||currentUser.uid!==ADMIN_UID)throw new Error('Admin login ആവശ്യമാണ്.');}
-function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');$('adminPanel').scrollIntoView({behavior:'smooth'});}else{$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}}
+function requireAdmin(){if(!isAdmin||!currentUser||currentUser.uid!==ADMIN_UID)throw new Error('ഈ പ്രവർത്തനത്തിന് Super Admin access ആവശ്യമാണ്.');}
+function requireStaff(){if(!currentUser||(!isAdmin&&!isTreasurer))throw new Error('Admin അല്ലെങ്കിൽ Treasurer login ആവശ്യമാണ്.');}
+function applyRoleUI(){
+ const roleName=isAdmin?'Super Admin':'Treasurer';
+ $('adminPanelTitle').textContent='🔐 VR1 '+roleName+' Control Center';
+ $('roleStatus').textContent=roleName+' authentication verified';
+ const adminOnly=['2. Multi-Kuri Management','6. Lottery / Draw Management','7. Winner Management','8. QR ID Card & Digital Member Card','9. Special Day Wishes','11. Kuri & System Settings','12. Public Payment Settings','13. Poster & Video Management','14. WhatsApp Reminders'];
+ document.querySelectorAll('#adminPanel details').forEach(section=>{const heading=section.querySelector('summary')?.textContent||'';section.classList.toggle('hidden',!isAdmin&&adminOnly.some(label=>heading.includes(label)));});
+ const createArea=$('memberCreateArea');if(createArea)createArea.classList.toggle('hidden',!isAdmin);
+}
+function openLogin(){if(isAdmin||isTreasurer){$('adminPanel').classList.remove('hidden');$('adminPanel').scrollIntoView({behavior:'smooth'});}else{$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}}
 function closeLogin(){$('loginPanel').classList.add('hidden');}
 
 async function adminLogin(){
@@ -1371,7 +1383,7 @@ async function adminLogin(){
  $('loginBtn').disabled=true;
  try{
   const cred=await auth.signInWithEmailAndPassword(email,password);
-  if(cred.user.uid!==ADMIN_UID){await auth.signOut();throw new Error('Firebase login വിജയിച്ചു, പക്ഷേ ഈ അക്കൗണ്ടിന്റെ UID-ക്ക് Admin access നൽകിയിട്ടില്ല. Firebase Authentication-ലെ User UID-യും index.html-ലെ ADMIN_UID-യും പരിശോധിക്കണം.');}
+  if(![ADMIN_UID,TREASURER_UID].includes(cred.user.uid)){await auth.signOut();throw new Error('ഈ Firebase അക്കൗണ്ടിന് VR1 Admin / Treasurer access നൽകിയിട്ടില്ല.');}
   msg('loginMessage','Login successful','success');
  }catch(e){
   let reason=e.message||'Unknown error';
@@ -1388,9 +1400,11 @@ async function logout(){await auth.signOut();}
 auth.onAuthStateChanged(async user=>{
  currentUser=user;
  isAdmin=!!(user&&user.uid===ADMIN_UID);
- $('adminPanel').classList.toggle('hidden',!isAdmin);
- if(user&&!isAdmin){await auth.signOut();return;}
- if(isAdmin){closeLogin();await loadKuris();await refreshAll();}
+ isTreasurer=!!(user&&user.uid===TREASURER_UID);
+ currentRole=isAdmin?'admin':isTreasurer?'treasurer':'public';
+ $('adminPanel').classList.toggle('hidden',!(isAdmin||isTreasurer));
+ if(user&&!isAdmin&&!isTreasurer){await auth.signOut();return;}
+ if(isAdmin||isTreasurer){applyRoleUI();closeLogin();await loadKuris();await refreshAll();}
  else{await loadPublicKuriList();await loadPublic();}
 });
 
@@ -1415,7 +1429,7 @@ async function loadPublicKuriList(){
  $('publicKuri').value=selectedKuri;
 }
 async function loadKuris(){
- requireAdmin();
+ requireStaff();
  const list=[];
  const old=await legacyRef().get();
  if(old.exists){const d=old.data()||{};list.push({id:'main',type:'legacy',name:d.groupName||'Main Kuri',data:d});}
@@ -1477,7 +1491,7 @@ async function createKuri(){
 /* Reports combine actual payments with non-payment monthly pending markers.
    Pending markers have no Payment ID and are stored separately from receipts. */
 async function loadReports(){
- requireAdmin();
+ requireStaff();
  const month=monthNow(),rows=[];
  const snapshots=await Promise.all(members.map(async m=>{
   const [paidSnap,pendingSnap]=await Promise.all([paymentRef(m.id).get(),monthlyStatusRef(m.id).get()]);
@@ -1511,7 +1525,7 @@ async function loadReports(){
 }
 async function refreshAll(){
  try{
-  requireAdmin();
+  requireStaff();
   msg('overviewStatus','Loading Firestore data...');
   const snap=await kuriRef().get();
   if(!snap.exists)throw new Error('Kuri document not found.');
@@ -1678,9 +1692,13 @@ function renderMembers(){
   [m.id,m.name||'—',m.phone||'—',m.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
   const td=document.createElement('td');
   const detail=document.createElement('button');detail.type='button';detail.textContent='Details';detail.onclick=e=>{e.stopPropagation();showMemberDetails(m.id);};
-  const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=e=>{e.stopPropagation();editMember(m.id);};
-  const del=document.createElement('button');del.type='button';del.textContent='Delete';del.className='danger';del.onclick=e=>{e.stopPropagation();deleteMember(m.id);};
-  td.appendChild(detail);td.appendChild(edit);td.appendChild(del);tr.appendChild(td);body.appendChild(tr);
+  td.appendChild(detail);
+  if(isAdmin){
+   const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=e=>{e.stopPropagation();editMember(m.id);};
+   const del=document.createElement('button');del.type='button';del.textContent='Delete';del.className='danger';del.onclick=e=>{e.stopPropagation();deleteMember(m.id);};
+   td.appendChild(edit);td.appendChild(del);
+  }
+  tr.appendChild(td);body.appendChild(tr);
  });
 }
 function renderMemberSelectors(){
@@ -1695,7 +1713,7 @@ function renderMemberSelectors(){
    A real Payment ID is created only when the admin confirms money was received. */
 async function addPayment(){
  try{
-  requireAdmin();
+  requireStaff();
   const id=$('paymentMember').value,month=$('paymentMonth').value;
   const status=String($('paymentStatus').value||'').toLowerCase();
   const amount=Number(selectedKuriAmount),method=$('paymentMethod').value,note=$('paymentNote').value.trim();
