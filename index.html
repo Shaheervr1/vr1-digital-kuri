@@ -52,6 +52,19 @@ hr{border:0;border-top:1px solid #8d7128;margin:18px 0}
 .qr{width:150px;max-width:100%;background:white;padding:8px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}
 .row>div{min-width:0}
+.member-detail-brand{text-align:center;padding:8px 8px 14px;margin-bottom:14px;border-bottom:1px solid var(--gold)}
+.member-detail-logo{display:block;width:112px;height:76px;max-width:55%;object-fit:contain;margin:0 auto 6px}
+.member-detail-brand h3{margin:4px 0;color:#ffe07b}
+.member-detail-brand p{margin:3px 0;color:#e9d99e;letter-spacing:.5px}
+.member-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 14px;width:100%}
+.member-detail-grid>div{min-width:0;max-width:100%;overflow:hidden}
+.member-detail-grid strong{display:block;color:#fff0b2;line-height:1.35;overflow-wrap:anywhere}
+.member-detail-grid p{display:block;margin:7px 0 0;line-height:1.55;white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
+.member-detail-signature{margin-top:20px;padding-top:14px;border-top:1px solid #b18a2d;text-align:center}
+.member-detail-signature .signature-name{font-family:"Brush Script MT","Segoe Script",cursive;font-size:clamp(25px,6vw,36px);font-style:italic;font-weight:700;color:#f3ce58;text-shadow:0 1px 2px #8d5e08;overflow-wrap:anywhere}
+.member-detail-signature .signature-role{font-size:13px;letter-spacing:1.2px;color:#f5dfa0;font-weight:750}
+@media(max-width:430px){.member-detail-grid{grid-template-columns:minmax(0,1fr);gap:13px}.member-detail-logo{width:96px;height:66px}}
+
 @media(max-width:600px){.wrap{padding:8px}header,.panel{padding:13px}}
 @media print{
 body{background:white;color:#111}
@@ -1622,8 +1635,12 @@ async function deleteMember(id){
 function showMemberDetails(id){
  const m=members.find(x=>x.id===id),panel=$('memberDetailPanel');
  if(!m||!panel)return;
- panel.classList.remove('hidden');
- panel.innerHTML='';
+ panel.classList.remove('hidden');panel.innerHTML='';
+ const brand=document.createElement('div');brand.className='member-detail-brand';
+ const logo=document.createElement('img');logo.className='member-detail-logo';logo.src='./vr1-logo-official-transparent.png';logo.alt='VR1 Official Logo';logo.onerror=()=>{logo.style.display='none';};
+ const brandTitle=document.createElement('h3');brandTitle.textContent='VR1 DIGITAL KURI';
+ const tagline=document.createElement('p');tagline.textContent='നമ്മളൊന്ന് – WE ARE ONE';
+ brand.append(logo,brandTitle,tagline);panel.appendChild(brand);
  const title=document.createElement('h3');title.textContent='👤 Member Full Details';panel.appendChild(title);
  const fields=[
   ['Member ID',m.id],['Full Name',m.name],['Date of Birth',m.dob],['Mobile Number',m.phone],
@@ -1631,13 +1648,17 @@ function showMemberDetails(id){
   ['Reference Person',m.reference||m.referenceName||m.referredBy||m.referenceBy||m.referrerName],
   ['Issue Date',m.issueDate],['Member Status',m.status],['Public Dashboard Visibility',m.publicVisible===true?'Visible':'Hidden']
  ];
- const grid=document.createElement('div');grid.className='row';
+ const grid=document.createElement('div');grid.className='member-detail-grid';
  fields.forEach(([label,value])=>{
   const item=document.createElement('div'),strong=document.createElement('strong'),p=document.createElement('p');
   strong.textContent=label;p.textContent=value==null||String(value).trim()===''?'—':String(value);
-  item.appendChild(strong);item.appendChild(p);grid.appendChild(item);
+  item.append(strong,p);grid.appendChild(item);
  });
  panel.appendChild(grid);
+ const signature=document.createElement('div');signature.className='member-detail-signature';
+ const name=document.createElement('div');name.className='signature-name';name.textContent='MOHAMMED SHAHEER';
+ const role=document.createElement('div');role.className='signature-role';role.textContent='DIGITAL KURI ORGANIZER';
+ signature.append(name,role);panel.appendChild(signature);
  const close=document.createElement('button');close.type='button';close.className='secondary';close.textContent='Close Details';close.onclick=()=>panel.classList.add('hidden');panel.appendChild(close);
  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
