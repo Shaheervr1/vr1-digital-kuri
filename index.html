@@ -1612,26 +1612,60 @@ function renderMemberSelectors(){
  });
 }
 
-/* Payments: preserve existing records. No automatic migration or deletion. */
+/* Payments: one record per member per month.
+   A pending record is updated to paid when money is received; paid records cannot be duplicated. */
 async function addPayment(){
  try{
   requireAdmin();
   const id=$('paymentMember').value,month=$('paymentMonth').value,amount=Number($('paymentAmount').value);
+  const status=String($('paymentStatus').value||'').toLowerCase();
+  const method=$('paymentMethod').value,note=$('paymentNote').value.trim();
   if(!id||!month||!Number.isFinite(amount)||amount<=0)throw new Error('Member, Month, Amount പരിശോധിക്കുക.');
+  if(!['pending','paid'].includes(status))throw new Error('Payment Status പരിശോധിക്കുക.');
   const ref=paymentRef(id);
-  // Read existing legacy-format records first; keep them untouched and prevent a second payment for this month.
   const existing=await ref.where('month','==',month).get();
-  if(!existing.empty)throw new Error('ഈ മാസത്തെ Payment നിലവിലുണ്ട്. Duplicate ഒഴിവാക്കി.');
-  // Stable per-member/per-month ID makes simultaneous submissions collide safely in the transaction.
-  const docId='PAY'+month.replace(/[^0-9A-Za-z]/g,'');
+  if(existing.size>1)throw new Error('ഈ അംഗത്തിന് ഈ മാസത്തിൽ ഒന്നിലധികം Payment records ഉണ്ട്. Admin പരിശോധന ആവശ്യമാണ്; പുതിയ record മാറ്റിയിട്ടില്ല.');
+  const docId=existing.empty?'PAY'+month.replace(/[^0-9A-Za-z]/g,''):existing.docs[0].id;
   const paymentDoc=ref.doc(docId);
+  let action='created';
   await db.runTransaction(async tx=>{
    const current=await tx.get(paymentDoc);
-   if(current.exists)throw new Error('ഈ മാസത്തെ Payment നിലവിലുണ്ട്. Duplicate ഒഴിവാക്കി.');
-   tx.set(paymentDoc,{memberId:id,month,amount,method:$('paymentMethod').value,status:$('paymentStatus').value,note:$('paymentNote').value.trim(),paymentDate:firebase.firestore.FieldValue.serverTimestamp(),createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+   if(existing.empty&&current.exists){
+    const currentData=current.data()||{};
+    if(String(currentData.status||'').toLowerCase()==='paid')throw new Error('ഈ മാസത്തെ Payment ഇതിനകം Paid ആണ്. Duplicate ഒഴിവാക്കി.');
+    if(String(currentData.month||'')!==month)throw new Error('Payment record mismatch. Save നിർത്തി.');
+    action='updated';
+    tx.update(paymentDoc,{
+     amount,method,status,note,
+     paymentDate:status==='paid'?firebase.firestore.FieldValue.serverTimestamp():null,
+     updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
+     updatedBy:currentUser.uid
+    });
+    return;
+   }
+   if(!existing.empty){
+    if(!current.exists)throw new Error('നിലവിലുള്ള Payment record മാറിയിട്ടുണ്ട്. Refresh ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.');
+    const currentData=current.data()||{};
+    if(String(currentData.status||'').toLowerCase()==='paid')throw new Error('ഈ മാസത്തെ Payment ഇതിനകം Paid ആണ്. Duplicate ഒഴിവാക്കി.');
+    if(String(currentData.month||'')!==month)throw new Error('Payment record mismatch. Save നിർത്തി.');
+    action='updated';
+    tx.update(paymentDoc,{
+     amount,method,status,note,
+     paymentDate:status==='paid'?firebase.firestore.FieldValue.serverTimestamp():null,
+     updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
+     updatedBy:currentUser.uid
+    });
+    return;
+   }
+   tx.set(paymentDoc,{
+    memberId:id,month,amount,method,status,note,
+    paymentDate:status==='paid'?firebase.firestore.FieldValue.serverTimestamp():null,
+    createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+    createdBy:currentUser.uid
+   });
   });
   $('paymentAmount').value='';$('paymentNote').value='';
-  msg('paymentMessage','Payment saved: '+docId,'success');
+  msg('paymentMessage',action==='updated'?'Existing Pending Payment updated: '+docId:'Payment saved: '+docId,'success');
   await loadPaymentHistory(id);await loadReports();
  }catch(e){msg('paymentMessage','Payment save failed: '+e.message,'error');}
 }
