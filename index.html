@@ -1651,7 +1651,7 @@ async function addPayment(){
    await db.runTransaction(async tx=>{
     const [pendingSnap,paidSnap]=await Promise.all([tx.get(pendingRef),tx.get(paidRef)]);
     const legacySnap=legacy&&legacy.id!==paidRef.id?await tx.get(legacy.ref):null;
-    if(paidSnap.exists&&(!legacy||legacy.id===paidRef.id))
+    if(paidSnap.exists&&(!legacy||legacy.id!==paidRef.id))
      throw new Error('ഈ മാസത്തെ Paid Payment ഇതിനകം നിലവിലുണ്ട്. Duplicate ഒഴിവാക്കി.');
     if(legacySnap&&legacySnap.exists&&String((legacySnap.data()||{}).status||'').toLowerCase()==='paid')
      throw new Error('ഈ മാസത്തെ Payment ഇതിനകം Paid ആണ്. Duplicate ഒഴിവാക്കി.');
