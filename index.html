@@ -1435,6 +1435,41 @@ async function createKuri(){
  }catch(e){msg('kuriStatus','Create failed: '+e.message,'error');}
 }
 
+/* Reports: read each selected Kuri member's payment subcollection.
+   Read-only aggregation; existing Firestore records are never modified. */
+async function loadReports(){
+ requireAdmin();
+ const month=monthNow();
+ const rows=[];
+ const snapshots=await Promise.all(members.map(m=>paymentRef(m.id).get()));
+ snapshots.forEach((snap,index)=>{
+  const member=members[index];
+  snap.forEach(doc=>{
+   const p=doc.data()||{};
+   rows.push({id:doc.id,memberId:member.id,memberName:member.name||member.id,month:p.month||'',amount:Number(p.amount)||0,status:String(p.status||'pending').toLowerCase(),method:p.method||'',paymentDate:p.paymentDate||null});
+  });
+ });
+ rows.sort((a,b)=>String(b.month).localeCompare(String(a.month))||String(a.memberName).localeCompare(String(b.memberName)));
+ paymentCache=rows;
+ reportCache=rows.filter(p=>p.month===month);
+ const current=reportCache;
+ const paid=current.filter(p=>p.status==='paid');
+ const pending=current.filter(p=>p.status!=='paid');
+ const paidAmount=paid.reduce((sum,p)=>sum+p.amount,0);
+ const pendingAmount=pending.reduce((sum,p)=>sum+p.amount,0);
+ const set=(id,value)=>{if($(id))$(id).textContent=String(value);};
+ set('aMembers',members.length);
+ set('aPaid',paid.length);
+ set('aPending',pending.length);
+ set('aCollection',money(paidAmount));
+ set('rMembers',members.length);
+ set('rPayments',current.length);
+ set('rPaidCount',paid.length);
+ set('rPendingCount',pending.length);
+ set('rPaid',money(paidAmount));
+ set('rPending',money(pendingAmount));
+}
+
 async function refreshAll(){
  try{
   requireAdmin();
