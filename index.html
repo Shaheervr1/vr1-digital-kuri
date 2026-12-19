@@ -1290,6 +1290,7 @@ const settingsRef=()=>kuriRef().collection('settings');
 
 function money(n){const x=Number(n);return Number.isFinite(x)?'₹'+x.toLocaleString('en-IN'):'—';}
 function monthNow(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
+function monthKey(value){const s=String(value||'').trim();if(/^\d{4}-\d{2}$/.test(s))return s;const d=new Date(s+' 1');return Number.isNaN(d.getTime())?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
 function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function msg(id,text,type='status'){if($(id)){$(id).textContent=text;$(id).className='status '+type;if(id==='pDraw'||id==='pWinner'||id==='pPayment')$(id).dataset.dynamicUpdated='true';}}
 function setLang(lang){
@@ -1469,7 +1470,7 @@ async function loadReports(){
  });
  rows.sort((a,b)=>String(b.month).localeCompare(String(a.month))||String(a.memberName).localeCompare(String(b.memberName)));
  paymentCache=rows;
- reportCache=rows.filter(p=>p.month===month);
+ reportCache=rows.filter(p=>monthKey(p.month)===monthKey(month));
  const current=reportCache,paid=current.filter(p=>p.status==='paid'),pending=current.filter(p=>p.status==='pending');
  const paidAmount=paid.reduce((sum,p)=>sum+p.amount,0),pendingAmount=pending.reduce((sum,p)=>sum+p.amount,0);
  const set=(id,value)=>{if($(id))$(id).textContent=String(value);};
@@ -1689,9 +1690,10 @@ async function loadAllMemberPaymentList(month=$('paymentMonth').value||monthNow(
  try{
   const amount=Number(selectedKuriAmount)||0;
   const records=await Promise.all(members.map(async member=>{
-   const [paidSnap,pendingSnap]=await Promise.all([paymentRef(member.id).where('month','==',month).get(),monthlyStatusRef(member.id).doc(month).get()]);
-   const validPaid=paidSnap.docs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='paid');
-   const legacyPending=paidSnap.docs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='pending');
+   const [allPayments,pendingSnap]=await Promise.all([paymentRef(member.id).get(),monthlyStatusRef(member.id).doc(month).get()]);
+   const monthDocs=allPayments.docs.filter(d=>monthKey((d.data()||{}).month)===monthKey(month));
+   const validPaid=monthDocs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='paid');
+   const legacyPending=monthDocs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='pending');
    const marker=pendingSnap.exists?pendingSnap.data()||{}:null;
    const isPaid=!!validPaid;
    return {member,month,amount:Number((isPaid?validPaid.data():marker||legacyPending?.data()||{}).amount)||amount,status:isPaid?'paid':'pending',paymentId:isPaid?validPaid.id:'',method:isPaid?(validPaid.data()||{}).method||'':'',note:marker?.note||legacyPending?.data()?.note||''};
