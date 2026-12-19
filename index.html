@@ -814,7 +814,28 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  }
  #printArea.print-member #memberEmailRow span{white-space:nowrap!important}
 }
+
+<style id="vr1-admin-theme-settings">
+:root{--vr1-bg:#03190f;--vr1-panel:#0b3524;--vr1-accent:#e4b52f;--vr1-text:#fff9e8;--vr1-button:#0b5430}
+body[data-vr1-theme="emerald"]{--vr1-bg:#03190f;--vr1-panel:#0b3524;--vr1-accent:#e4b52f;--vr1-text:#fff9e8;--vr1-button:#0b5430}
+body[data-vr1-theme="royal"]{--vr1-bg:#10101d;--vr1-panel:#24243b;--vr1-accent:#d8b45a;--vr1-text:#fff8e8;--vr1-button:#39395d}
+body[data-vr1-theme="ocean"]{--vr1-bg:#071c32;--vr1-panel:#103b5c;--vr1-accent:#8bd4ef;--vr1-text:#f1fbff;--vr1-button:#145a82}
+body[data-vr1-theme="purple"]{--vr1-bg:#21102f;--vr1-panel:#402052;--vr1-accent:#e0b6ff;--vr1-text:#fff5ff;--vr1-button:#67358a}
+body[data-vr1-theme="maroon"]{--vr1-bg:#2b0d16;--vr1-panel:#501b2a;--vr1-accent:#f0c27b;--vr1-text:#fff7ed;--vr1-button:#76263d}
+body[data-vr1-theme]{background:linear-gradient(145deg,var(--vr1-bg),var(--vr1-panel),var(--vr1-bg))!important;color:var(--vr1-text)}
+body[data-vr1-theme] h1,body[data-vr1-theme] h2,body[data-vr1-theme] h3,
+body[data-vr1-theme] summary,body[data-vr1-theme] th,body[data-vr1-theme] .metric{color:var(--vr1-accent)!important}
+body[data-vr1-theme] .panel,body[data-vr1-theme] .card,body[data-vr1-theme] .sectionBody,
+body[data-vr1-theme] details,body[data-vr1-theme] .status{background-color:var(--vr1-panel)!important;border-color:var(--vr1-accent)!important}
+body[data-vr1-theme] button:not(.danger){background:linear-gradient(135deg,var(--vr1-accent),var(--vr1-button))!important;color:var(--vr1-text)!important}
+body[data-vr1-theme] button.secondary,body[data-vr1-theme] summary{background:var(--vr1-button)!important;color:var(--vr1-text)!important}
+body[data-vr1-theme] label,body[data-vr1-theme] .tag,body[data-vr1-theme] .footer{color:var(--vr1-accent)!important}
+.vr1-theme-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px;margin:12px 0}
+.vr1-theme-choice{border:2px solid var(--vr1-accent);border-radius:12px;padding:12px;text-align:left;min-height:76px;cursor:pointer}
+.vr1-theme-choice[aria-pressed="true"]{outline:3px solid currentColor;outline-offset:2px}
+.vr1-theme-swatch{display:flex;gap:5px;margin-top:8px}.vr1-theme-swatch i{display:block;width:23px;height:13px;border-radius:4px}
 </style>
+
 
 <style id="vr1-member-card-reference-layout">
 /* Mobile-safe, reference-aligned single-sided member card */
@@ -936,6 +957,21 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <div class="status"><strong>Selected Kuri:</strong> <span id="selectedKuriLabel">Main Kuri</span></div>
 <label>Admin Kuri Selector</label>
 <select id="adminKuri" onchange="selectAdminKuri(this.value)"><option value="main">Main Kuri</option></select>
+
+<details id="vr1ThemeSettings">
+<summary>🎨 Theme Settings / നിറങ്ങളുടെ ക്രമീകരണം</summary>
+<div class="sectionBody">
+<p class="notice">Organizer-ന് ഇവിടെ നിന്ന് സൈറ്റ് നിറങ്ങൾ തിരഞ്ഞെടുക്കാം. തിരഞ്ഞെടുത്ത തീം ഈ ബ്രൗസറിൽ സേവ് ചെയ്യും.</p>
+<div class="vr1-theme-grid">
+<button type="button" class="vr1-theme-choice" data-theme-choice="emerald" aria-pressed="false" onclick="selectVr1Theme('emerald')">Emerald Green + Gold<div class="vr1-theme-swatch"><i style="background:#03190f"></i><i style="background:#0b5430"></i><i style="background:#e4b52f"></i></div></button>
+<button type="button" class="vr1-theme-choice" data-theme-choice="royal" aria-pressed="false" onclick="selectVr1Theme('royal')">Royal Dark + Gold<div class="vr1-theme-swatch"><i style="background:#10101d"></i><i style="background:#39395d"></i><i style="background:#d8b45a"></i></div></button>
+<button type="button" class="vr1-theme-choice" data-theme-choice="ocean" aria-pressed="false" onclick="selectVr1Theme('ocean')">Ocean Blue + Silver<div class="vr1-theme-swatch"><i style="background:#071c32"></i><i style="background:#145a82"></i><i style="background:#8bd4ef"></i></div></button>
+<button type="button" class="vr1-theme-choice" data-theme-choice="purple" aria-pressed="false" onclick="selectVr1Theme('purple')">Royal Purple + Gold<div class="vr1-theme-swatch"><i style="background:#21102f"></i><i style="background:#67358a"></i><i style="background:#e0b6ff"></i></div></button>
+<button type="button" class="vr1-theme-choice" data-theme-choice="maroon" aria-pressed="false" onclick="selectVr1Theme('maroon')">Maroon + Champagne<div class="vr1-theme-swatch"><i style="background:#2b0d16"></i><i style="background:#76263d"></i><i style="background:#f0c27b"></i></div></button>
+</div>
+<p id="vr1ThemeStatus" class="status" aria-live="polite">Current theme: Emerald Green + Gold</p>
+</div>
+</details>
 <div class="nav">
 <button class="secondary" onclick="refreshAll()">↻ Refresh</button>
 <button class="danger" onclick="logout()">Logout</button>
@@ -1361,6 +1397,40 @@ function togglePasswordVisibility(){
  button.textContent=reveal?'Hide':'Show';
  button.setAttribute('aria-label',reveal?'Hide password':'Show password');
 }
+
+const VR1_THEME_KEY='vr1DigitalKuriTheme';
+const VR1_THEME_NAMES={emerald:'Emerald Green + Gold',royal:'Royal Dark + Gold',ocean:'Ocean Blue + Silver',purple:'Royal Purple + Gold',maroon:'Maroon + Champagne'};
+function applyVr1Theme(name){
+ const theme=Object.prototype.hasOwnProperty.call(VR1_THEME_NAMES,name)?name:'emerald';
+ document.body.setAttribute('data-vr1-theme',theme);
+ document.querySelectorAll('[data-theme-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.themeChoice===theme)));
+ const status=$('vr1ThemeStatus');if(status)status.textContent='Current theme: '+VR1_THEME_NAMES[theme];
+ return theme;
+}
+function selectVr1Theme(name){
+ if(!isAdmin||!currentUser||currentUser.uid!==ADMIN_UID){msg('vr1ThemeStatus','Theme മാറ്റാൻ Organizer login ആവശ്യമാണ്.','error');return;}
+ const theme=applyVr1Theme(name);
+ try{localStorage.setItem(VR1_THEME_KEY,theme);}catch(e){}
+ saveVr1ThemeToCloud(theme).then(()=>msg('vr1ThemeStatus','Saved to Firebase public Kuri settings: '+VR1_THEME_NAMES[theme],'success'))
+ .catch(e=>msg('vr1ThemeStatus','Cloud save failed: '+e.message,'error'));
+}
+async function saveVr1ThemeToCloud(theme){
+ if(!isAdmin||!currentUser||currentUser.uid!==ADMIN_UID)throw new Error('Organizer login ആവശ്യമാണ്.');
+ const snap=await db.collection('public_kuris').where('visible','==',true).get();
+ if(snap.empty)throw new Error('Public ആയി പ്രസിദ്ധീകരിച്ച Kuri ഇല്ല. ആദ്യം Public Kuri publish ചെയ്യുക.');
+ const batch=db.batch();
+ snap.docs.forEach(doc=>batch.set(doc.ref,{siteTheme:theme,themeUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}));
+ await batch.commit();
+}
+async function loadVr1Theme(){
+ let theme='emerald';try{theme=localStorage.getItem(VR1_THEME_KEY)||'emerald';}catch(e){}
+ try{
+  const snap=await db.collection('public_kuris').where('visible','==',true).get();
+  const preferred=snap.docs.find(d=>d.id===selectedKuri)||snap.docs[0];
+  if(preferred&&VR1_THEME_NAMES[preferred.data().siteTheme])theme=preferred.data().siteTheme;
+ }catch(e){console.warn('Theme cloud read unavailable:',e.message);}
+ applyVr1Theme(theme);
+}
 function requireAdmin(){if(!isAdmin||!currentUser||currentUser.uid!==ADMIN_UID)throw new Error('Admin login ആവശ്യമാണ്.');}
 function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');$('adminPanel').scrollIntoView({behavior:'smooth'});}else{$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}}
 function closeLogin(){$('loginPanel').classList.add('hidden');}
@@ -1390,8 +1460,8 @@ auth.onAuthStateChanged(async user=>{
  isAdmin=!!(user&&user.uid===ADMIN_UID);
  $('adminPanel').classList.toggle('hidden',!isAdmin);
  if(user&&!isAdmin){await auth.signOut();return;}
- if(isAdmin){closeLogin();await loadKuris();await refreshAll();}
- else{await loadPublicKuriList();await loadPublic();}
+ if(isAdmin){closeLogin();await loadKuris();await loadVr1Theme();await refreshAll();}
+ else{await loadPublicKuriList();await loadVr1Theme();await loadPublic();}
 });
 
 /* Public Kuri directory:
@@ -1440,6 +1510,7 @@ async function selectKuri(id){
  const item=kuriList.find(k=>k.id===id);
  if(!item)return;
  selectedKuri=item.id;kuriType=item.type;
+ if(typeof loadVr1Theme==='function')await loadVr1Theme();
  $('selectedKuriLabel').textContent=item.name;
  $('adminKuri').value=id;$('publicKuri').value=id;
  await refreshAll();
