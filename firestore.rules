@@ -1,0 +1,150 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == "hjbfVAxK1jd4G8krjJEaaFmgmFA2";
+    }
+
+    function isTreasurer() {
+      return request.auth != null
+        && request.auth.uid == "Pc2sd0vlciQ4jKPo9g8UMhSLkzk1";
+    }
+
+    function isStaff() {
+      return isAdmin() || isTreasurer();
+    }
+
+    // Public dashboard projections. Only Super Admin can publish or change them.
+    match /public_kuris/{kuriId} {
+      allow read: if isAdmin() || resource.data.visible == true;
+      allow create, update, delete: if isAdmin();
+
+      match /public_members/{memberId} {
+        allow read: if isAdmin()
+          || (
+            get(/databases/$(database)/documents/public_kuris/$(kuriId)).data.visible == true
+            && get(/databases/$(database)/documents/public_kuris/$(kuriId)).data.publicMembersVisible == true
+          );
+        allow create, update, delete: if isAdmin();
+      }
+
+      match /public_settings/{settingId} {
+        allow read: if isAdmin()
+          || (
+            get(/databases/$(database)/documents/public_kuris/$(kuriId)).data.visible == true
+            && (
+              (settingId == "payment" && resource.data.show == true)
+              || settingId == "media"
+            )
+          );
+        allow create, update, delete: if isAdmin();
+      }
+    }
+
+    // Legacy Kuri record and its private subcollections.
+    match /kuri_settings/{kuriId} {
+      allow read: if isStaff();
+      allow create, update, delete: if isAdmin();
+
+      match /members/{memberId} {
+        allow read: if isStaff();
+        allow create, update, delete: if isAdmin();
+
+        match /payments/{paymentId} {
+          allow read: if isStaff();
+          allow create: if isStaff()
+            && request.resource.data.createdBy == request.auth.uid
+            && request.resource.data.status in ["pending", "paid"];
+          allow update: if isStaff()
+            && resource.data.status != "paid"
+            && request.resource.data.updatedBy == request.auth.uid
+            && request.resource.data.status in ["pending", "paid"];
+          allow delete: if isAdmin()
+            || (isTreasurer() && resource.data.status == "pending");
+        }
+
+        match /monthly_status/{monthId} {
+          allow read: if isStaff();
+          allow create: if isStaff()
+            && request.resource.data.createdBy == request.auth.uid
+            && request.resource.data.status == "pending";
+          allow update: if isStaff()
+            && request.resource.data.updatedBy == request.auth.uid
+            && request.resource.data.status == "pending";
+          allow delete: if isAdmin()
+            || (isTreasurer() && resource.data.status == "pending");
+        }
+      }
+
+      match /settings/{settingId} {
+        allow read: if isAdmin() || (isTreasurer() && settingId == "payment");
+        allow create, update, delete: if isAdmin();
+      }
+
+      match /draws/{drawId} {
+        allow read, write: if isAdmin();
+      }
+
+      match /winners/{winnerId} {
+        allow read, write: if isAdmin();
+      }
+    }
+
+    // New Kuri records and their private subcollections.
+    match /kuris/{kuriId} {
+      allow read: if isStaff();
+      allow create, update, delete: if isAdmin();
+
+      match /members/{memberId} {
+        allow read: if isStaff();
+        allow create, update, delete: if isAdmin();
+
+        match /payments/{paymentId} {
+          allow read: if isStaff();
+          allow create: if isStaff()
+            && request.resource.data.createdBy == request.auth.uid
+            && request.resource.data.status in ["pending", "paid"];
+          allow update: if isStaff()
+            && resource.data.status != "paid"
+            && request.resource.data.updatedBy == request.auth.uid
+            && request.resource.data.status in ["pending", "paid"];
+          allow delete: if isAdmin()
+            || (isTreasurer() && resource.data.status == "pending");
+        }
+
+        match /monthly_status/{monthId} {
+          allow read: if isStaff();
+          allow create: if isStaff()
+            && request.resource.data.createdBy == request.auth.uid
+            && request.resource.data.status == "pending";
+          allow update: if isStaff()
+            && request.resource.data.updatedBy == request.auth.uid
+            && request.resource.data.status == "pending";
+          allow delete: if isAdmin()
+            || (isTreasurer() && resource.data.status == "pending");
+        }
+      }
+
+      match /settings/{settingId} {
+        allow read: if isAdmin() || (isTreasurer() && settingId == "payment");
+        allow create, update, delete: if isAdmin();
+      }
+
+      match /draws/{drawId} {
+        allow read, write: if isAdmin();
+      }
+
+      match /winners/{winnerId} {
+        allow read, write: if isAdmin();
+      }
+    }
+
+    // Default: every other private document remains Super Admin-only.
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
