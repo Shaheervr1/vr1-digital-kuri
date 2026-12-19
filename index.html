@@ -974,12 +974,20 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label><input type="checkbox" id="skipMAddress" style="width:auto" onchange="toggleMemberSkip('mAddress',this.checked)"> Skip Address</label>
 <label>Place</label><input id="mPlace" placeholder="Place / Town">
 <label><input type="checkbox" id="skipMPlace" style="width:auto" onchange="toggleMemberSkip('mPlace',this.checked)"> Skip Place</label>
+<label>Reference Person / Referred By</label><input id="mReference" placeholder="Reference person's name">
 <label>Issue Date (Organizer signed date)</label><input id="mIssueDate" type="date">
 <label>Status</label><select id="mStatus"><option value="active">Active</option><option value="inactive">Inactive</option></select>
 <label><input type="checkbox" id="mPublic" style="width:auto"> Allow name and Member ID on Public Dashboard</label>
 <button onclick="addMember()">➕ Add Member</button>
 <div id="memberStatus" class="status"></div>
-<hr><h3>Member Records</h3>
+<hr><h3>📋 Member Records – All Members</h3>
+<div class="grid">
+ <div class="card"><small>Total Members</small><strong id="memberTotalCount" class="metric">—</strong></div>
+ <div class="card"><small>Active</small><strong id="memberActiveCount" class="metric">—</strong></div>
+ <div class="card"><small>Inactive</small><strong id="memberInactiveCount" class="metric">—</strong></div>
+</div>
+<p class="notice">ഒരു Member-ന്റെ പേരിലോ Row-യിലോ അമർത്തിയാൽ Full Details കാണാം.</p>
+<div id="memberDetailPanel" class="card hidden" aria-live="polite"></div>
 <div class="tablewrap"><table>
 <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
 <tbody id="memberRows"></tbody>
@@ -1529,7 +1537,7 @@ async function addMember(){
  try{
   requireAdmin();
   const name=$('mName').value.trim(),phone=$('mPhone').value.trim(),address=$('mAddress').value.trim();
-  const dob=$('mDob').value,email=$('mEmail').value.trim(),place=$('mPlace').value.trim();
+  const dob=$('mDob').value,email=$('mEmail').value.trim(),place=$('mPlace').value.trim(),reference=$('mReference').value.trim();
   const issueDate=$('mIssueDate').value||localIssueDate();
   const id=await generateMemberId();
   const rootRef=kuriRef(),memberRef=membersRef().doc(id);
@@ -1551,7 +1559,7 @@ async function addMember(){
    }
   });
   await syncPublicMemberDirectory();
-  ['mName','mPhone','mAddress','mDob','mEmail','mPlace'].forEach(x=>{if($(x)){ $(x).value='';$(x).disabled=false;}});
+  ['mName','mPhone','mAddress','mDob','mEmail','mPlace','mReference'].forEach(x=>{if($(x)){ $(x).value='';$(x).disabled=false;}});
   ['skipMName','skipMDob','skipMPhone','skipMEmail','skipMAddress','skipMPlace'].forEach(x=>{if($(x))$(x).checked=false;});
   $('mIssueDate').value=localIssueDate();
   $('mPublic').checked=false;
@@ -1604,16 +1612,44 @@ async function deleteMember(id){
   await refreshAll();
  }catch(e){msg('memberStatus','Delete failed: '+e.message,'error');}
 }
+function showMemberDetails(id){
+ const m=members.find(x=>x.id===id),panel=$('memberDetailPanel');
+ if(!m||!panel)return;
+ panel.classList.remove('hidden');
+ panel.innerHTML='';
+ const title=document.createElement('h3');title.textContent='👤 Member Full Details';panel.appendChild(title);
+ const fields=[
+  ['Member ID',m.id],['Full Name',m.name],['Date of Birth',m.dob],['Mobile Number',m.phone],
+  ['Gmail Address',m.email],['Full Address',m.address],['Place / Town',m.place],
+  ['Reference Person',m.reference||m.referenceName||m.referredBy||m.referenceBy||m.referrerName],
+  ['Issue Date',m.issueDate],['Member Status',m.status],['Public Dashboard Visibility',m.publicVisible===true?'Visible':'Hidden']
+ ];
+ const grid=document.createElement('div');grid.className='row';
+ fields.forEach(([label,value])=>{
+  const item=document.createElement('div'),strong=document.createElement('strong'),p=document.createElement('p');
+  strong.textContent=label;p.textContent=value==null||String(value).trim()===''?'—':String(value);
+  item.appendChild(strong);item.appendChild(p);grid.appendChild(item);
+ });
+ panel.appendChild(grid);
+ const close=document.createElement('button');close.type='button';close.className='secondary';close.textContent='Close Details';close.onclick=()=>panel.classList.add('hidden');panel.appendChild(close);
+ panel.scrollIntoView({behavior:'smooth',block:'nearest'});
+}
 function renderMembers(){
  const body=$('memberRows');body.innerHTML='';
+ const active=members.filter(m=>String(m.status||'active').toLowerCase()==='active').length;
+ const inactive=members.length-active;
+ if($('memberTotalCount'))$('memberTotalCount').textContent=String(members.length);
+ if($('memberActiveCount'))$('memberActiveCount').textContent=String(active);
+ if($('memberInactiveCount'))$('memberInactiveCount').textContent=String(inactive);
  if(!members.length){body.innerHTML='<tr><td colspan="5">Members not found.</td></tr>';return;}
  members.forEach(m=>{
-  const tr=document.createElement('tr');
+  const tr=document.createElement('tr');tr.style.cursor='pointer';tr.title='Tap to view full member details';tr.onclick=()=>showMemberDetails(m.id);
   [m.id,m.name||'—',m.phone||'—',m.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
   const td=document.createElement('td');
-  const edit=document.createElement('button');edit.textContent='Edit';edit.onclick=()=>editMember(m.id);
-  const del=document.createElement('button');del.textContent='Delete';del.className='danger';del.style.marginLeft='6px';del.onclick=()=>deleteMember(m.id);
-  td.appendChild(edit);td.appendChild(del);tr.appendChild(td);body.appendChild(tr);
+  const detail=document.createElement('button');detail.type='button';detail.textContent='Details';detail.onclick=e=>{e.stopPropagation();showMemberDetails(m.id);};
+  const edit=document.createElement('button');edit.type='button';edit.textContent='Edit';edit.onclick=e=>{e.stopPropagation();editMember(m.id);};
+  const del=document.createElement('button');del.type='button';del.textContent='Delete';del.className='danger';del.onclick=e=>{e.stopPropagation();deleteMember(m.id);};
+  td.appendChild(detail);td.appendChild(edit);td.appendChild(del);tr.appendChild(td);body.appendChild(tr);
  });
 }
 function renderMemberSelectors(){
