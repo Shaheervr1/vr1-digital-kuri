@@ -991,7 +991,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <summary>💳 4. Payment Management</summary>
 <div class="sectionBody">
 <label>Select Member</label><select id="paymentMember"></select>
-<label>Payment Month</label><input id="paymentMonth" type="month">
+<label>Payment Month</label><input id="paymentMonth" type="month" onchange="loadAllMemberPaymentList(this.value)">
 <label>Fixed Monthly Amount (₹)</label><input id="paymentAmount" type="number" readonly aria-readonly="true" placeholder="Kuri select ചെയ്താൽ സ്വയം വരും">
 <label>Payment Method</label>
 <select id="paymentMethod"><option>UPI</option><option>GPay</option><option>Cash</option><option>Bank Transfer</option></select>
@@ -999,7 +999,18 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label>Reference / Note</label><input id="paymentNote">
 <button onclick="addPayment()">Save Payment</button>
 <div id="paymentMessage" class="status"></div>
-<hr><h3>Payment History</h3>
+<hr><h3>📋 All Members Payment Status</h3>
+<p class="notice">തിരഞ്ഞെടുത്ത Kuri-യിലെ എല്ലാ അംഗങ്ങളുടെയും ഈ മാസത്തെ Payment Status ഇവിടെ ഒരുമിച്ച് കാണാം.</p>
+<div class="grid">
+ <div class="card"><small>Total Members</small><strong id="allPayTotal">—</strong></div>
+ <div class="card"><small>Paid</small><strong id="allPayPaid">—</strong></div>
+ <div class="card"><small>Pending</small><strong id="allPayPending">—</strong></div>
+</div>
+<div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Status</th><th>Payment ID</th></tr></thead>
+<tbody id="allMemberPaymentRows"></tbody>
+</table></div>
+<hr><h3>Individual Payment History (Optional)</h3>
 <label>Choose Member</label><select id="historyMember" onchange="loadPaymentHistory(this.value)"></select>
 <div class="tablewrap"><table>
 <thead><tr><th>ID</th><th>Month</th><th>Amount</th><th>Status</th><th>Receipt</th></tr></thead>
@@ -1490,6 +1501,7 @@ async function refreshAll(){
   $('sPublicMembers').checked=k.publicMembersVisible===true;
   $('selectedKuriLabel').textContent=k.groupName||selectedKuri;
   await loadReports();
+  await loadAllMemberPaymentList($('paymentMonth').value||monthNow());
   await loadPaymentSettings();
   await loadPublic();
   msg('overviewStatus','Kuri loaded. Members: '+members.length,'success');
@@ -1665,8 +1677,39 @@ async function addPayment(){
    msg('paymentMessage','Paid saved. Payment ID: '+paymentId,'success');
   }
   $('paymentNote').value='';
-  await loadPaymentHistory(id);await loadReports();
+  await loadPaymentHistory(id);await loadReports();await loadAllMemberPaymentList(month);
  }catch(e){msg('paymentMessage','Payment save failed: '+e.message,'error');}
+}
+/* All-member monthly status list. Unpaid members are displayed as Pending
+   without writing a pending/payment document or generating a Payment ID. */
+async function loadAllMemberPaymentList(month=$('paymentMonth').value||monthNow()){
+ const body=$('allMemberPaymentRows');
+ if(!body)return;
+ body.innerHTML='';
+ try{
+  const amount=Number(selectedKuriAmount)||0;
+  const records=await Promise.all(members.map(async member=>{
+   const [paidSnap,pendingSnap]=await Promise.all([paymentRef(member.id).where('month','==',month).get(),monthlyStatusRef(member.id).doc(month).get()]);
+   const validPaid=paidSnap.docs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='paid');
+   const legacyPending=paidSnap.docs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='pending');
+   const marker=pendingSnap.exists?pendingSnap.data()||{}:null;
+   const isPaid=!!validPaid;
+   return {member,month,amount:Number((isPaid?validPaid.data():marker||legacyPending?.data()||{}).amount)||amount,status:isPaid?'paid':'pending',paymentId:isPaid?validPaid.id:'',method:isPaid?(validPaid.data()||{}).method||'':'',note:marker?.note||legacyPending?.data()?.note||''};
+  }));
+  let paid=0,pending=0;
+  records.forEach((r,i)=>{
+   if(r.status==='paid')paid++;else pending++;
+   const tr=document.createElement('tr');
+   [String(i+1),r.member.id,r.member.name||'—',money(r.amount),r.status==='paid'?'✅ Paid':'🟠 Pending',r.paymentId||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+   body.appendChild(tr);
+  });
+  if(!records.length)body.innerHTML='<tr><td colspan="6">ഈ Kuri-യിൽ അംഗങ്ങൾ ചേർത്തിട്ടില്ല.</td></tr>';
+  if($('allPayTotal'))$('allPayTotal').textContent=String(records.length);
+  if($('allPayPaid'))$('allPayPaid').textContent=String(paid);
+  if($('allPayPending'))$('allPayPending').textContent=String(pending);
+ }catch(e){
+  body.innerHTML='<tr><td colspan="6">Payment list load failed: '+esc(e.message)+'</td></tr>';
+ }
 }
 async function loadPaymentHistory(id){
  const body=$('paymentRows');body.innerHTML='';
