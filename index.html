@@ -61,6 +61,7 @@ hr{border:0;border-top:1px solid #8d7128;margin:18px 0}
 .member-detail-grid strong{display:block;color:#fff0b2;line-height:1.35;overflow-wrap:anywhere}
 .member-detail-grid p{display:block;margin:7px 0 0;line-height:1.55;white-space:normal;overflow-wrap:anywhere;word-break:break-word;max-width:100%}
 .member-detail-signature{margin-top:20px;padding-top:14px;border-top:1px solid #b18a2d;text-align:center}
+.member-detail-signature .signature-organizer-name{margin:5px 0 2px;color:#f5dfa0;font-size:16px;font-weight:800;letter-spacing:1.1px;text-align:center}
 .member-detail-signature .member-detail-original-signature{display:block;width:min(230px,75%);height:86px;object-fit:contain;margin:0 auto 5px}
 .member-detail-signature .signature-name{font-family:"Brush Script MT","Segoe Script",cursive;font-size:clamp(25px,6vw,36px);font-style:italic;font-weight:700;color:#f3ce58;text-shadow:0 1px 2px #8d5e08;overflow-wrap:anywhere}
 .member-detail-signature .signature-role{font-size:13px;letter-spacing:1.2px;color:#f5dfa0;font-weight:750}
@@ -1657,9 +1658,10 @@ function showMemberDetails(id){
  });
  panel.appendChild(grid);
  const signature=document.createElement('div');signature.className='member-detail-signature';
+ const role=document.createElement('div');role.className='signature-role';role.textContent='DIGITAL KURI ORGANIZER';
+ const organizerName=document.createElement('div');organizerName.className='signature-organizer-name';organizerName.textContent='MOHAMMED SHAHEER';
  const originalSignature=document.createElement('img');originalSignature.className='member-detail-original-signature';originalSignature.src=officialSignatureUrl||'./assets/shaheer-gold-signature.svg';originalSignature.alt='Original gold organizer signature';originalSignature.onerror=()=>{originalSignature.style.display='none';};
- const role=document.createElement('div');role.className='signature-role';role.textContent='DIGITAL KURI ORGANIZER · MOHAMMED SHAHEER';
- signature.append(originalSignature,role);panel.appendChild(signature);
+ signature.append(role,organizerName,originalSignature);panel.appendChild(signature);
  const close=document.createElement('button');close.type='button';close.className='secondary';close.textContent='Close Details';close.onclick=()=>panel.classList.add('hidden');panel.appendChild(close);
  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
 }
