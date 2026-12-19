@@ -992,10 +992,10 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <div class="sectionBody">
 <label>Select Member</label><select id="paymentMember"></select>
 <label>Payment Month</label><input id="paymentMonth" type="month">
-<label>Amount (₹)</label><input id="paymentAmount" type="number" min="1">
+<label>Fixed Monthly Amount (₹)</label><input id="paymentAmount" type="number" readonly aria-readonly="true" placeholder="Kuri select ചെയ്താൽ സ്വയം വരും">
 <label>Payment Method</label>
 <select id="paymentMethod"><option>UPI</option><option>GPay</option><option>Cash</option><option>Bank Transfer</option></select>
-<label>Payment Status</label><select id="paymentStatus"><option value="paid">Paid</option><option value="pending">Pending</option></select>
+<label>Payment Status</label><select id="paymentStatus"><option value="pending">Pending</option><option value="paid">Paid</option></select>
 <label>Reference / Note</label><input id="paymentNote">
 <button onclick="addPayment()">Save Payment</button>
 <div id="paymentMessage" class="status"></div>
@@ -1266,12 +1266,13 @@ const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
 const $=id=>document.getElementById(id);
 
 let isAdmin=false,currentUser=null,selectedKuri='main',kuriType='legacy';
-let kuriList=[],members=[],paymentCache=[],reportCache=[],currentReceipt=null,currentLang='ml';
+let kuriList=[],members=[],paymentCache=[],reportCache=[],currentReceipt=null,currentLang='ml',selectedKuriAmount=0;
 
 const legacyRef=()=>db.collection('kuri_settings').doc('main');
 const kuriRef=()=>kuriType==='legacy'?legacyRef():db.collection('kuris').doc(selectedKuri);
 const membersRef=()=>kuriRef().collection('members');
 const paymentRef=id=>membersRef().doc(id).collection('payments');
+const monthlyStatusRef=id=>membersRef().doc(id).collection('monthly_status');
 const drawsRef=()=>kuriRef().collection('draws');
 const winnersRef=()=>kuriRef().collection('winners');
 const settingsRef=()=>kuriRef().collection('settings');
@@ -1435,39 +1436,35 @@ async function createKuri(){
  }catch(e){msg('kuriStatus','Create failed: '+e.message,'error');}
 }
 
-/* Reports: read each selected Kuri member's payment subcollection.
-   Read-only aggregation; existing Firestore records are never modified. */
+/* Reports combine actual payments with non-payment monthly pending markers.
+   Pending markers have no Payment ID and are stored separately from receipts. */
 async function loadReports(){
  requireAdmin();
- const month=monthNow();
- const rows=[];
- const snapshots=await Promise.all(members.map(m=>paymentRef(m.id).get()));
- snapshots.forEach((snap,index)=>{
-  const member=members[index];
-  snap.forEach(doc=>{
+ const month=monthNow(),rows=[];
+ const snapshots=await Promise.all(members.map(async m=>{
+  const [paidSnap,pendingSnap]=await Promise.all([paymentRef(m.id).get(),monthlyStatusRef(m.id).get()]);
+  return {member:m,paidSnap,pendingSnap};
+ }));
+ snapshots.forEach(({member,paidSnap,pendingSnap})=>{
+  paidSnap.forEach(doc=>{
    const p=doc.data()||{};
-   rows.push({id:doc.id,memberId:member.id,memberName:member.name||member.id,month:p.month||'',amount:Number(p.amount)||0,status:String(p.status||'pending').toLowerCase(),method:p.method||'',paymentDate:p.paymentDate||null});
+   rows.push({id:doc.id,memberId:member.id,memberName:member.name||member.id,month:p.month||'',amount:Number(p.amount)||0,status:String(p.status||'paid').toLowerCase(),method:p.method||'',paymentDate:p.paymentDate||null});
+  });
+  pendingSnap.forEach(doc=>{
+   const p=doc.data()||{};
+   if(String(p.status||'').toLowerCase()==='pending')
+    rows.push({id:'',memberId:member.id,memberName:member.name||member.id,month:p.month||doc.id,amount:Number(p.amount)||selectedKuriAmount,status:'pending',method:'',paymentDate:null});
   });
  });
  rows.sort((a,b)=>String(b.month).localeCompare(String(a.month))||String(a.memberName).localeCompare(String(b.memberName)));
  paymentCache=rows;
  reportCache=rows.filter(p=>p.month===month);
- const current=reportCache;
- const paid=current.filter(p=>p.status==='paid');
- const pending=current.filter(p=>p.status!=='paid');
- const paidAmount=paid.reduce((sum,p)=>sum+p.amount,0);
- const pendingAmount=pending.reduce((sum,p)=>sum+p.amount,0);
+ const current=reportCache,paid=current.filter(p=>p.status==='paid'),pending=current.filter(p=>p.status==='pending');
+ const paidAmount=paid.reduce((sum,p)=>sum+p.amount,0),pendingAmount=pending.reduce((sum,p)=>sum+p.amount,0);
  const set=(id,value)=>{if($(id))$(id).textContent=String(value);};
- set('aMembers',members.length);
- set('aPaid',paid.length);
- set('aPending',pending.length);
- set('aCollection',money(paidAmount));
- set('rMembers',members.length);
- set('rPayments',current.length);
- set('rPaidCount',paid.length);
- set('rPendingCount',pending.length);
- set('rPaid',money(paidAmount));
- set('rPending',money(pendingAmount));
+ set('aMembers',members.length);set('aPaid',paid.length);set('aPending',pending.length);set('aCollection',money(paidAmount));
+ set('rMembers',members.length);set('rPayments',current.length);set('rPaidCount',paid.length);set('rPendingCount',pending.length);
+ set('rPaid',money(paidAmount));set('rPending',money(pendingAmount));
 }
 
 async function refreshAll(){
@@ -1477,6 +1474,8 @@ async function refreshAll(){
   const snap=await kuriRef().get();
   if(!snap.exists)throw new Error('Kuri document not found.');
   const k=snap.data()||{};
+  selectedKuriAmount=Number(k.monthlyContribution)||0;
+  if($('paymentAmount'))$('paymentAmount').value=selectedKuriAmount||'';
   const ms=await membersRef().get();
   members=ms.docs.map(d=>({id:d.id,...d.data()}));
   renderMembers();renderMemberSelectors();
@@ -1612,60 +1611,60 @@ function renderMemberSelectors(){
  });
 }
 
-/* Payments: one record per member per month.
-   A pending record is updated to paid when money is received; paid records cannot be duplicated. */
+/* Pending is a monthly status marker, not a payment or receipt.
+   A real Payment ID is created only when the admin confirms money was received. */
 async function addPayment(){
  try{
   requireAdmin();
-  const id=$('paymentMember').value,month=$('paymentMonth').value,amount=Number($('paymentAmount').value);
+  const id=$('paymentMember').value,month=$('paymentMonth').value;
   const status=String($('paymentStatus').value||'').toLowerCase();
-  const method=$('paymentMethod').value,note=$('paymentNote').value.trim();
-  if(!id||!month||!Number.isFinite(amount)||amount<=0)throw new Error('Member, Month, Amount പരിശോധിക്കുക.');
+  const amount=Number(selectedKuriAmount),method=$('paymentMethod').value,note=$('paymentNote').value.trim();
+  if(!id||!month)throw new Error('Member, Month പരിശോധിക്കുക.');
+  if(!Number.isFinite(amount)||amount<=0)throw new Error('Selected Kuri-യുടെ Monthly Amount Settings-ൽ ചേർക്കുക.');
   if(!['pending','paid'].includes(status))throw new Error('Payment Status പരിശോധിക്കുക.');
-  const ref=paymentRef(id);
-  const existing=await ref.where('month','==',month).get();
-  if(existing.size>1)throw new Error('ഈ അംഗത്തിന് ഈ മാസത്തിൽ ഒന്നിലധികം Payment records ഉണ്ട്. Admin പരിശോധന ആവശ്യമാണ്; പുതിയ record മാറ്റിയിട്ടില്ല.');
-  const docId=existing.empty?'PAY'+month.replace(/[^0-9A-Za-z]/g,''):existing.docs[0].id;
-  const paymentDoc=ref.doc(docId);
-  let action='created';
-  await db.runTransaction(async tx=>{
-   const current=await tx.get(paymentDoc);
-   if(existing.empty&&current.exists){
-    const currentData=current.data()||{};
-    if(String(currentData.status||'').toLowerCase()==='paid')throw new Error('ഈ മാസത്തെ Payment ഇതിനകം Paid ആണ്. Duplicate ഒഴിവാക്കി.');
-    if(String(currentData.month||'')!==month)throw new Error('Payment record mismatch. Save നിർത്തി.');
-    action='updated';
-    tx.update(paymentDoc,{
-     amount,method,status,note,
-     paymentDate:status==='paid'?firebase.firestore.FieldValue.serverTimestamp():null,
-     updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
-     updatedBy:currentUser.uid
-    });
-    return;
-   }
-   if(!existing.empty){
-    if(!current.exists)throw new Error('നിലവിലുള്ള Payment record മാറിയിട്ടുണ്ട്. Refresh ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.');
-    const currentData=current.data()||{};
-    if(String(currentData.status||'').toLowerCase()==='paid')throw new Error('ഈ മാസത്തെ Payment ഇതിനകം Paid ആണ്. Duplicate ഒഴിവാക്കി.');
-    if(String(currentData.month||'')!==month)throw new Error('Payment record mismatch. Save നിർത്തി.');
-    action='updated';
-    tx.update(paymentDoc,{
-     amount,method,status,note,
-     paymentDate:status==='paid'?firebase.firestore.FieldValue.serverTimestamp():null,
-     updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
-     updatedBy:currentUser.uid
-    });
-    return;
-   }
-   tx.set(paymentDoc,{
-    memberId:id,month,amount,method,status,note,
-    paymentDate:status==='paid'?firebase.firestore.FieldValue.serverTimestamp():null,
-    createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-    createdBy:currentUser.uid
+  const payments=paymentRef(id),pendingRef=monthlyStatusRef(id).doc(month);
+  const existing=await payments.where('month','==',month).get();
+  if(existing.size>1)throw new Error('ഈ അംഗത്തിന് ഈ മാസത്തിൽ ഒന്നിലധികം Payment records ഉണ്ട്. Admin പരിശോധന ആവശ്യമാണ്.');
+  const legacy=existing.empty?null:existing.docs[0];
+  if(legacy&&String((legacy.data()||{}).status||'').toLowerCase()==='paid')
+   throw new Error('ഈ മാസത്തെ Payment ഇതിനകം Paid ആണ്. Duplicate ഒഴിവാക്കി.');
+  let paymentId='';
+  if(status==='pending'){
+   await db.runTransaction(async tx=>{
+    const pendingSnap=await tx.get(pendingRef);
+    const legacySnap=legacy?await tx.get(legacy.ref):null;
+    if(pendingSnap.exists){
+     tx.update(pendingRef,{amount,status:'pending',note,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid});
+    }else{
+     tx.set(pendingRef,{month,amount,status:'pending',note,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    }
+    if(legacySnap&&legacySnap.exists){
+     const old=legacySnap.data()||{};
+     if(String(old.status||'').toLowerCase()==='paid')throw new Error('ഈ മാസത്തെ Payment ഇതിനകം Paid ആണ്.');
+     tx.delete(legacy.ref);
+    }
    });
-  });
-  $('paymentAmount').value='';$('paymentNote').value='';
-  msg('paymentMessage',action==='updated'?'Existing Pending Payment updated: '+docId:'Payment saved: '+docId,'success');
+   msg('paymentMessage','Pending saved. Payment ID സൃഷ്ടിച്ചിട്ടില്ല.','success');
+  }else{
+   const generatedId='PAY'+month.replace(/[^0-9A-Za-z]/g,'');
+   const paidRef=payments.doc(legacy?legacy.id:generatedId);
+   await db.runTransaction(async tx=>{
+    const [pendingSnap,paidSnap]=await Promise.all([tx.get(pendingRef),tx.get(paidRef)]);
+    const legacySnap=legacy&&legacy.id!==paidRef.id?await tx.get(legacy.ref):null;
+    if(paidSnap.exists&&(!legacy||legacy.id===paidRef.id))
+     throw new Error('ഈ മാസത്തെ Paid Payment ഇതിനകം നിലവിലുണ്ട്. Duplicate ഒഴിവാക്കി.');
+    if(legacySnap&&legacySnap.exists&&String((legacySnap.data()||{}).status||'').toLowerCase()==='paid')
+     throw new Error('ഈ മാസത്തെ Payment ഇതിനകം Paid ആണ്. Duplicate ഒഴിവാക്കി.');
+    const data={memberId:id,month,amount,method,status:'paid',note,paymentDate:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid};
+    if(paidSnap.exists)tx.update(paidRef,data);
+    else tx.set(paidRef,{...data,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+    if(pendingSnap.exists)tx.delete(pendingRef);
+    if(legacySnap&&legacySnap.exists)tx.delete(legacy.ref);
+    paymentId=paidRef.id;
+   });
+   msg('paymentMessage','Paid saved. Payment ID: '+paymentId,'success');
+  }
+  $('paymentNote').value='';
   await loadPaymentHistory(id);await loadReports();
  }catch(e){msg('paymentMessage','Payment save failed: '+e.message,'error');}
 }
@@ -1673,16 +1672,18 @@ async function loadPaymentHistory(id){
  const body=$('paymentRows');body.innerHTML='';
  if(!id){body.innerHTML='<tr><td colspan="5">Member തിരഞ്ഞെടുക്കുക.</td></tr>';return;}
  try{
-  const snap=await paymentRef(id).get();
-  if(snap.empty){body.innerHTML='<tr><td colspan="5">No payments found.</td></tr>';return;}
-  const rows=snap.docs.map(doc=>({id:doc.id,...(doc.data()||{}),memberId:id}));
-  rows.sort((a,b)=>String(b.month||'').localeCompare(String(a.month||''))||String(b.id).localeCompare(String(a.id)));
+  const [paidSnap,pendingSnap]=await Promise.all([paymentRef(id).get(),monthlyStatusRef(id).get()]);
+  const rows=[];
+  paidSnap.forEach(doc=>rows.push({id:doc.id,...(doc.data()||{}),memberId:id}));
+  pendingSnap.forEach(doc=>{const p=doc.data()||{};if(String(p.status||'').toLowerCase()==='pending')rows.push({id:'',...p,memberId:id,status:'pending'});});
+  if(!rows.length){body.innerHTML='<tr><td colspan="5">No payments found.</td></tr>';return;}
+  rows.sort((a,b)=>String(b.month||'').localeCompare(String(a.month||''))||String(b.id||'').localeCompare(String(a.id||'')));
   rows.forEach(p=>{
    const tr=document.createElement('tr');
-   [p.id,p.month||'—',money(p.amount),p.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
+   [p.id||'—',p.month||'—',money(p.amount),p.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
    const td=document.createElement('td'),b=document.createElement('button');
    if(String(p.status||'').toLowerCase()==='paid'){b.textContent='Receipt';b.onclick=()=>showReceipt(p);}
-   else{b.textContent='Paid only';b.disabled=true;}
+   else{b.textContent='Pending';b.disabled=true;}
    td.appendChild(b);tr.appendChild(td);body.appendChild(tr);
   });
  }catch(e){body.innerHTML='<tr><td colspan="5">Error: '+esc(e.message)+'</td></tr>';}
