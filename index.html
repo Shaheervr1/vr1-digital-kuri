@@ -934,6 +934,9 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <div class="card"><small>This Month Paid</small><strong class="metric" id="aPaid">—</strong></div>
 <div class="card"><small>This Month Pending</small><strong class="metric" id="aPending">—</strong></div>
 <div class="card"><small>This Month Collection</small><strong class="metric" id="aCollection">—</strong></div>
+<div class="card"><small>GPay / UPI Collection</small><strong class="metric" id="aDigitalCollection">—</strong></div>
+<div class="card"><small>Cash Collection</small><strong class="metric" id="aCashCollection">—</strong></div>
+<div class="card"><small>Bank Transfer Collection</small><strong class="metric" id="aBankCollection">—</strong></div>
 </div>
 <div id="overviewStatus" class="status">Waiting...</div>
 </div>
@@ -1015,7 +1018,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  <div class="card"><small>Pending</small><strong id="allPayPending">—</strong></div>
 </div>
 <div class="tablewrap"><table>
-<thead><tr><th>No.</th><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Status</th><th>Payment ID</th></tr></thead>
+<thead><tr><th>No.</th><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Payment Method</th><th>Status</th><th>Payment ID</th></tr></thead>
 <tbody id="allMemberPaymentRows"></tbody>
 </table></div>
 <hr><h3>Individual Payment History (Optional)</h3>
@@ -1481,12 +1484,16 @@ async function loadReports(){
  reportCache=rows.filter(p=>monthKey(p.month)===monthKey(month));
  const current=reportCache,paid=current.filter(p=>p.status==='paid'),pending=current.filter(p=>p.status==='pending');
  const paidAmount=paid.reduce((sum,p)=>sum+p.amount,0),pendingAmount=pending.reduce((sum,p)=>sum+p.amount,0);
+ const methodKey=p=>String(p.method||'').trim().toLowerCase().replace(/[\s_-]/g,'');
+ const digital=paid.filter(p=>['gpay','googlepay','upi','googlepayupi'].includes(methodKey(p))).reduce((s,p)=>s+p.amount,0);
+ const cash=paid.filter(p=>methodKey(p)==='cash').reduce((s,p)=>s+p.amount,0);
+ const bank=paid.filter(p=>['banktransfer','bank'].includes(methodKey(p))).reduce((s,p)=>s+p.amount,0);
  const set=(id,value)=>{if($(id))$(id).textContent=String(value);};
  set('aMembers',members.length);set('aPaid',paid.length);set('aPending',pending.length);set('aCollection',money(paidAmount));
+ set('aDigitalCollection',money(digital));set('aCashCollection',money(cash));set('aBankCollection',money(bank));
  set('rMembers',members.length);set('rPayments',current.length);set('rPaidCount',paid.length);set('rPendingCount',pending.length);
  set('rPaid',money(paidAmount));set('rPending',money(pendingAmount));
 }
-
 async function refreshAll(){
  try{
   requireAdmin();
@@ -1731,22 +1738,22 @@ async function loadAllMemberPaymentList(month=$('paymentMonth').value||monthNow(
    const validPaid=monthDocs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='paid');
    const legacyPending=monthDocs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='pending');
    const marker=pendingSnap.exists?pendingSnap.data()||{}:null;
-   const isPaid=!!validPaid;
-   return {member,month,amount:Number((isPaid?validPaid.data():marker||legacyPending?.data()||{}).amount)||amount,status:isPaid?'paid':'pending',paymentId:isPaid?validPaid.id:'',method:isPaid?(validPaid.data()||{}).method||'':'',note:marker?.note||legacyPending?.data()?.note||''};
+   const isPaid=!!validPaid,paidData=isPaid?validPaid.data()||{}:{};
+   return {member,month,amount:Number((isPaid?paidData:marker||legacyPending?.data()||{}).amount)||amount,status:isPaid?'paid':'pending',paymentId:isPaid?validPaid.id:'',method:isPaid?paidData.method||'':'',note:marker?.note||legacyPending?.data()?.note||''};
   }));
   let paid=0,pending=0;
   records.forEach((r,i)=>{
    if(r.status==='paid')paid++;else pending++;
    const tr=document.createElement('tr');
-   [String(i+1),r.member.id,r.member.name||'—',money(r.amount),r.status==='paid'?'✅ Paid':'🟠 Pending',r.paymentId||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
+   [String(i+1),r.member.id,r.member.name||'—',money(r.amount),r.method||'—',r.status==='paid'?'✅ Paid':'🟠 Pending',r.paymentId||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
    body.appendChild(tr);
   });
-  if(!records.length)body.innerHTML='<tr><td colspan="6">ഈ Kuri-യിൽ അംഗങ്ങൾ ചേർത്തിട്ടില്ല.</td></tr>';
+  if(!records.length)body.innerHTML='<tr><td colspan="7">ഈ Kuri-യിൽ അംഗങ്ങൾ ചേർത്തിട്ടില്ല.</td></tr>';
   if($('allPayTotal'))$('allPayTotal').textContent=String(records.length);
   if($('allPayPaid'))$('allPayPaid').textContent=String(paid);
   if($('allPayPending'))$('allPayPending').textContent=String(pending);
  }catch(e){
-  body.innerHTML='<tr><td colspan="6">Payment list load failed: '+esc(e.message)+'</td></tr>';
+  body.innerHTML='<tr><td colspan="7">Payment list load failed: '+esc(e.message)+'</td></tr>';
  }
 }
 async function loadPaymentHistory(id){
