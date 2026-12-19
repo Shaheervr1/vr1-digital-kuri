@@ -1551,7 +1551,7 @@ async function addMember(){
    const memberLimit=Number(rootData.memberLimit||0);
    if(memberLimit>0 && currentCount>=memberLimit)throw new Error('ഈ Kuri-യുടെ അംഗപരിധി പൂർത്തിയായി.');
    const nextCount=currentCount+1;
-   tx.set(memberRef,{memberId:id,name,phone,address,dob,email,place,issueDate,normalizedPhone:phone.replace(/\s+/g,''),status:$('mStatus').value,publicVisible:$('mPublic').checked,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   tx.set(memberRef,{memberId:id,name,phone,address,dob,email,place,reference,issueDate,normalizedPhone:phone.replace(/\s+/g,''),status:$('mStatus').value,publicVisible:$('mPublic').checked,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
    tx.set(rootRef,{memberCount:nextCount,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
    // Keep only the aggregate member count in the public projection; never publish private member details.
    if(rootData.publicVisible===true){
