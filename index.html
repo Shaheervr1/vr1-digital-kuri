@@ -1410,11 +1410,25 @@ function applyVr1Theme(name){
 function selectVr1Theme(name){
  if(!isAdmin||!currentUser||currentUser.uid!==ADMIN_UID){msg('vr1ThemeStatus','Theme മാറ്റാൻ Organizer login ആവശ്യമാണ്.','error');return;}
  const theme=applyVr1Theme(name);
- try{localStorage.setItem(VR1_THEME_KEY,theme);msg('vr1ThemeStatus','Saved on this browser: '+VR1_THEME_NAMES[theme],'success');}
- catch(e){msg('vr1ThemeStatus','Theme save ചെയ്യാനായില്ല: '+e.message,'error');}
+ try{localStorage.setItem(VR1_THEME_KEY,theme);}catch(e){}
+ saveVr1ThemeToCloud(theme).then(()=>msg('vr1ThemeStatus','Saved to Firebase public Kuri settings: '+VR1_THEME_NAMES[theme],'success'))
+ .catch(e=>msg('vr1ThemeStatus','Cloud save failed: '+e.message,'error'));
 }
-function loadVr1Theme(){
+async function saveVr1ThemeToCloud(theme){
+ if(!isAdmin||!currentUser||currentUser.uid!==ADMIN_UID)throw new Error('Organizer login ആവശ്യമാണ്.');
+ const snap=await db.collection('public_kuris').where('visible','==',true).get();
+ if(snap.empty)throw new Error('Public ആയി പ്രസിദ്ധീകരിച്ച Kuri ഇല്ല. ആദ്യം Public Kuri publish ചെയ്യുക.');
+ const batch=db.batch();
+ snap.docs.forEach(doc=>batch.set(doc.ref,{siteTheme:theme,themeUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}));
+ await batch.commit();
+}
+async function loadVr1Theme(){
  let theme='emerald';try{theme=localStorage.getItem(VR1_THEME_KEY)||'emerald';}catch(e){}
+ try{
+  const snap=await db.collection('public_kuris').where('visible','==',true).get();
+  const preferred=snap.docs.find(d=>d.id===selectedKuri)||snap.docs[0];
+  if(preferred&&VR1_THEME_NAMES[preferred.data().siteTheme])theme=preferred.data().siteTheme;
+ }catch(e){console.warn('Theme cloud read unavailable:',e.message);}
  applyVr1Theme(theme);
 }
 function requireAdmin(){if(!isAdmin||!currentUser||currentUser.uid!==ADMIN_UID)throw new Error('Admin login ആവശ്യമാണ്.');}
@@ -1441,14 +1455,13 @@ async function adminLogin(){
  finally{$('loginBtn').disabled=false;}
 }
 async function logout(){await auth.signOut();}
-loadVr1Theme();
 auth.onAuthStateChanged(async user=>{
  currentUser=user;
  isAdmin=!!(user&&user.uid===ADMIN_UID);
  $('adminPanel').classList.toggle('hidden',!isAdmin);
  if(user&&!isAdmin){await auth.signOut();return;}
- if(isAdmin){closeLogin();await loadKuris();await refreshAll();}
- else{await loadPublicKuriList();await loadPublic();}
+ if(isAdmin){closeLogin();await loadKuris();await loadVr1Theme();await refreshAll();}
+ else{await loadPublicKuriList();await loadVr1Theme();await loadPublic();}
 });
 
 /* Public Kuri directory:
@@ -1497,6 +1510,7 @@ async function selectKuri(id){
  const item=kuriList.find(k=>k.id===id);
  if(!item)return;
  selectedKuri=item.id;kuriType=item.type;
+ if(typeof loadVr1Theme==='function')await loadVr1Theme();
  $('selectedKuriLabel').textContent=item.name;
  $('adminKuri').value=id;$('publicKuri').value=id;
  await refreshAll();
