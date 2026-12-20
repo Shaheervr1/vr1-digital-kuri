@@ -945,6 +945,8 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
  <h3>Monthly Status</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Status</th><th>Amount</th></tr></thead><tbody id="myMonthlyRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
+ <h3>🏆 Winner History</h3>
+ <div class="tablewrap"><table><thead><tr><th>Month</th><th>Winner</th><th>Announcement</th></tr></thead><tbody id="myWinnerRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
  <p id="memberDashboardStatus" class="status" role="status"></p>
 </section>
 
@@ -1454,11 +1456,12 @@ async function loadMemberDashboard(){
   if(!currentUser||!currentMemberAccount)throw new Error('Member session ലഭ്യമല്ല.');
   const a=currentMemberAccount,kuriId=String(a.kuriId),memberId=String(a.memberId);
   const rootRef=kuriId==='main'?legacyRef():db.collection('kuris').doc(kuriId);
-  const [rootSnap,memberSnap,paySnap,statusSnap]=await Promise.all([
+  const [rootSnap,memberSnap,paySnap,statusSnap,winnerSnap]=await Promise.all([
    rootRef.get(),
    rootRef.collection('members').doc(memberId).get(),
    rootRef.collection('members').doc(memberId).collection('payments').get(),
-   rootRef.collection('members').doc(memberId).collection('monthly_status').get()
+   rootRef.collection('members').doc(memberId).collection('monthly_status').get(),
+   rootRef.collection('winners').get()
   ]);
   if(!memberSnap.exists)throw new Error('Member record കണ്ടെത്താനായില്ല.');
   const m=memberSnap.data()||{},k=rootSnap.exists?(rootSnap.data()||{}):{};
@@ -1482,6 +1485,16 @@ async function loadMemberDashboard(){
   $('myMonthlyRows').innerHTML='';
   statusRows.forEach(p=>{const tr=document.createElement('tr');[p.month,p.status||'Pending',money(p.amount)].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});$('myMonthlyRows').appendChild(tr);});
   if(!statusRows.length)$('myMonthlyRows').innerHTML='<tr><td colspan="3">Monthly status രേഖകളില്ല.</td></tr>';
+  const winnerRows=[];
+  winnerSnap.forEach(d=>winnerRows.push({id:d.id,...(d.data()||{})}));
+  winnerRows.sort((x,y)=>String(y.month||'').localeCompare(String(x.month||'')));
+  $('myWinnerRows').innerHTML='';
+  winnerRows.forEach(w=>{
+   const tr=document.createElement('tr');
+   [w.month||'—',w.memberName||w.memberId||'Winner',w.note||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
+   $('myWinnerRows').appendChild(tr);
+  });
+  if(!winnerRows.length)$('myWinnerRows').innerHTML='<tr><td colspan="3">Winner history ലഭ്യമല്ല.</td></tr>';
   $('memberDashboard').classList.remove('hidden');
   msg('memberDashboardStatus','നിങ്ങളുടെ അക്കൗണ്ടിലെ വിവരങ്ങൾ മാത്രം കാണിക്കുന്നു.','success');
  }catch(e){msg('memberDashboardStatus','Dashboard load failed: '+e.message,'error');}
