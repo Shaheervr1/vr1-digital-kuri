@@ -2415,6 +2415,9 @@ async function saveKuriSettings(){
    await db.collection('public_kuris').doc(selectedKuri).set({visible:false,publicMembersVisible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }
   await syncPublicMemberDirectory();
+  selectedKuriLocked=locked;
+  const currentKuri=kuriList.find(k=>k.id===selectedKuri);
+  if(currentKuri){currentKuri.data={...(currentKuri.data||{}),...data};renderKuriList();}
   msg('settingsStatus','Settings saved.','success');await refreshAll();
  }catch(e){msg('settingsStatus','Settings update failed: '+e.message,'error');}
 }
