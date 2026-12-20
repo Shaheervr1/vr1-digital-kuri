@@ -1608,11 +1608,17 @@ async function deleteMember(id){
  try{
   requireAdmin();
   const memberRef=membersRef().doc(id);
-  const paymentSnap=await memberRef.collection('payments').limit(1).get();
-  const drawSnap=await drawsRef().where('memberId','==',id).limit(1).get();
-  const winnerSnap=await winnersRef().where('memberId','==',id).limit(1).get();
-  if(!paymentSnap.empty||!drawSnap.empty||!winnerSnap.empty){
-   if(!confirm('ഈ മെമ്പറിന് Payment / Draw / Winner രേഖകളുണ്ട്. ഡാറ്റ നഷ്ടപ്പെടാതിരിക്കാൻ Delete ചെയ്യാതെ INACTIVE ആക്കട്ടേ?'))return;
+  // Preserve every linked history record: payments, monthly pending markers,
+  // scheduled draws (current and legacy field names), and winner records.
+  const [paymentSnap,pendingSnap,drawSnap,legacyDrawSnap,winnerSnap]=await Promise.all([
+   memberRef.collection('payments').limit(1).get(),
+   memberRef.collection('monthly_status').limit(1).get(),
+   drawsRef().where('eligibleMemberId','==',id).limit(1).get(),
+   drawsRef().where('memberId','==',id).limit(1).get(),
+   winnersRef().where('memberId','==',id).limit(1).get()
+  ]);
+  if(!paymentSnap.empty||!pendingSnap.empty||!drawSnap.empty||!legacyDrawSnap.empty||!winnerSnap.empty){
+   if(!confirm('ഈ മെമ്പറിന് Payment / Pending / Draw / Winner ചരിത്ര രേഖകളുണ്ട്. ഡാറ്റ നഷ്ടപ്പെടാതിരിക്കാൻ Delete ചെയ്യാതെ INACTIVE ആക്കട്ടേ?'))return;
    await memberRef.update({status:'inactive',publicVisible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
    await syncPublicMemberDirectory();
    msg('memberStatus','ചരിത്ര രേഖകൾ സംരക്ഷിച്ചു. Member Inactive ആക്കി.','success');
