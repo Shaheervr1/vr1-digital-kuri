@@ -1039,6 +1039,15 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
 <tbody id="memberRows"></tbody>
 </table></div>
+<hr>
+<h3>🔐 Member Login Account Linking</h3>
+<p class="notice">ആദ്യം Firebase Authentication-ൽ അംഗത്തിന്റെ Email/Password account സൃഷ്ടിക്കുക. ശേഷം അതിന്റെ User UID ഇവിടെ ബന്ധിപ്പിക്കുക. ഈ ഭാഗം account സൃഷ്ടിക്കില്ല; UID mapping മാത്രം സംരക്ഷിക്കും.</p>
+<label>Select Member</label><select id="accountLinkMember"></select>
+<label>Firebase Authentication User UID</label><input id="accountLinkUid" autocomplete="off" placeholder="Paste Firebase Auth UID">
+<label><input type="checkbox" id="accountLinkEnabled" style="width:auto" checked> Enable Member Login</label>
+<button onclick="saveMemberAccountLink()">Save / Link Account</button>
+<button class="secondary" onclick="loadMemberAccountLink()">Check Existing Link</button>
+<div id="accountLinkStatus" class="status"></div>
 </div>
 </details>
 
@@ -1796,11 +1805,40 @@ function renderMembers(){
  });
 }
 function renderMemberSelectors(){
- ['paymentMember','historyMember','drawMember','winnerMember','qrMember','waMember'].forEach(id=>{
-  const s=$(id),old=s.value;s.innerHTML='<option value="">Select Member</option>';
+ ['paymentMember','historyMember','drawMember','winnerMember','qrMember','waMember','accountLinkMember'].forEach(id=>{
+  const s=$(id);if(!s)return;const old=s.value;s.innerHTML='<option value="">Select Member</option>';
   members.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=(m.name||m.id)+' ('+m.id+')';s.appendChild(o);});
   if(members.some(m=>m.id===old))s.value=old;
  });
+}
+async function loadMemberAccountLink(){
+ try{
+  requireAdmin();
+  const memberId=$('accountLinkMember').value,uid=$('accountLinkUid').value.trim();
+  if(!memberId||!uid)throw new Error('Member-ഉം Firebase UID-യും നൽകുക.');
+  const snap=await db.collection('member_accounts').doc(uid).get();
+  if(!snap.exists){msg('accountLinkStatus','ഈ UID-ക്ക് account link നിലവിലില്ല.','status');return;}
+  const a=snap.data()||{};
+  $('accountLinkEnabled').checked=a.enabled===true;
+  msg('accountLinkStatus','Linked Member: '+(a.memberId||'—')+' | Kuri: '+(a.kuriId||'—')+' | '+(a.enabled===true?'Enabled':'Disabled'),'success');
+ }catch(e){msg('accountLinkStatus','Check failed: '+e.message,'error');}
+}
+async function saveMemberAccountLink(){
+ try{
+  requireAdmin();
+  const memberId=$('accountLinkMember').value,uid=$('accountLinkUid').value.trim();
+  if(!memberId)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
+  if(!/^[A-Za-z0-9_-]{20,128}$/.test(uid))throw new Error('Firebase Auth UID ശരിയായ ഫോർമാറ്റിൽ നൽകുക.');
+  const member=members.find(m=>m.id===memberId);
+  if(!member)throw new Error('Selected Member നിലവിലില്ല.');
+  const enabled=$('accountLinkEnabled').checked;
+  await db.collection('member_accounts').doc(uid).set({
+   uid,kuriId:selectedKuri,memberId,enabled,
+   memberName:String(member.name||'').slice(0,120),
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  },{merge:true});
+  msg('accountLinkStatus',enabled?'Member Login account ബന്ധിപ്പിച്ചു.':'Member Login disable ചെയ്തു.','success');
+ }catch(e){msg('accountLinkStatus','Save failed: '+e.message,'error');}
 }
 
 /* Pending is a monthly status marker, not a payment or receipt.
