@@ -919,6 +919,35 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </div>
 </section>
 
+
+<section class="panel">
+ <h2>👤 Member Login / അംഗങ്ങളുടെ ലോഗിൻ</h2>
+ <label for="memberLoginEmail">Registered Email</label>
+ <input id="memberLoginEmail" type="email" autocomplete="username" placeholder="Enter registered email">
+ <label for="memberLoginPassword">Password</label>
+ <input id="memberLoginPassword" type="password" autocomplete="current-password" placeholder="Enter password">
+ <button id="memberLoginBtn" onclick="memberLogin()">Member Login</button>
+ <p id="memberLoginMessage" class="status" role="status" aria-live="polite">Firebase account ആവശ്യമാണ്. Admin നൽകുന്ന Login details ഉപയോഗിക്കുക.</p>
+</section>
+
+<section class="panel hidden" id="memberDashboard">
+ <h2>👤 My Member Dashboard</h2>
+ <div class="status">Signed in: <strong id="memberWelcome">Member</strong> · <span id="memberKuriName"></span></div>
+ <div class="nav"><button class="danger" onclick="logout()">Logout</button><button class="secondary" onclick="loadMemberDashboard()">↻ Refresh</button></div>
+ <h3>My Profile</h3>
+ <div class="grid">
+  <div class="card"><small>Member ID</small><strong class="metric" id="myMemberId">—</strong></div>
+  <div class="card"><small>Name</small><strong class="metric" id="myMemberName">—</strong></div>
+  <div class="card"><small>Phone</small><strong class="metric" id="myMemberPhone">—</strong></div>
+  <div class="card"><small>Status</small><strong class="metric" id="myMemberStatus">—</strong></div>
+ </div>
+ <h3>My Payment History</h3>
+ <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
+ <h3>Monthly Status</h3>
+ <div class="tablewrap"><table><thead><tr><th>Month</th><th>Status</th><th>Amount</th></tr></thead><tbody id="myMonthlyRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
+ <p id="memberDashboardStatus" class="status" role="status"></p>
+</section>
+
 <section class="panel hidden" id="loginPanel">
 <h2 id="loginTitle">🔐 Admin Login</h2>
 <label id="emailLabel" for="email">Username / Email</label><input id="email" type="email" autocomplete="username" placeholder="Enter admin email address">
@@ -1391,14 +1420,82 @@ async function adminLogin(){
 }
  finally{$('loginBtn').disabled=false;}
 }
+let currentMemberAccount=null,currentMemberRecord=null;
+async function memberLogin(){
+ const email=$('memberLoginEmail').value.trim(),password=$('memberLoginPassword').value;
+ if(!email||!password){msg('memberLoginMessage','Email, Password നൽകുക.','error');return;}
+ $('memberLoginBtn').disabled=true;
+ try{
+  const cred=await auth.signInWithEmailAndPassword(email,password);
+  if(cred.user.uid===ADMIN_UID)throw new Error('Admin account ആണിത്. Admin Login ഉപയോഗിക്കുക.');
+  const map=await db.collection('member_accounts').doc(cred.user.uid).get();
+  const account=map.exists?(map.data()||{}):null;
+  if(!account||account.enabled!==true||!account.kuriId||!account.memberId){
+   await auth.signOut();
+   throw new Error('Member account link ചെയ്തിട്ടില്ല. Admin-നെ ബന്ധപ്പെടുക.');
+  }
+  msg('memberLoginMessage','Login വിജയിച്ചു.','success');
+ }catch(e){
+  if(auth.currentUser&&auth.currentUser.uid!==ADMIN_UID)await auth.signOut().catch(()=>{});
+  msg('memberLoginMessage','Login failed: '+(e.message||'Unknown error'),'error');
+ }finally{$('memberLoginBtn').disabled=false;}
+}
+async function loadMemberDashboard(){
+ try{
+  if(!currentUser||!currentMemberAccount)throw new Error('Member session ലഭ്യമല്ല.');
+  const a=currentMemberAccount,kuriId=String(a.kuriId),memberId=String(a.memberId);
+  const rootRef=kuriId==='main'?legacyRef():db.collection('kuris').doc(kuriId);
+  const [rootSnap,memberSnap,paySnap,statusSnap]=await Promise.all([
+   rootRef.get(),
+   rootRef.collection('members').doc(memberId).get(),
+   rootRef.collection('members').doc(memberId).collection('payments').get(),
+   rootRef.collection('members').doc(memberId).collection('monthly_status').get()
+  ]);
+  if(!memberSnap.exists)throw new Error('Member record കണ്ടെത്താനായില്ല.');
+  const m=memberSnap.data()||{},k=rootSnap.exists?(rootSnap.data()||{}):{};
+  currentMemberRecord=m;
+  $('memberWelcome').textContent=m.name||'Member';
+  $('memberKuriName').textContent=k.groupName||kuriId;
+  $('myMemberId').textContent=memberId;$('myMemberName').textContent=m.name||'—';
+  $('myMemberPhone').textContent=m.phone||'—';$('myMemberStatus').textContent=m.status||'Active';
+  const payRows=[];
+  paySnap.forEach(d=>{const p=d.data()||{};payRows.push({id:d.id,...p});});
+  payRows.sort((x,y)=>String(y.month||'').localeCompare(String(x.month||'')));
+  $('myPaymentRows').innerHTML='';
+  payRows.forEach(p=>{
+   const tr=document.createElement('tr');
+   [p.month||'—',money(p.amount),p.status||'Paid',p.method||'—',p.receiptNumber||p.receiptId||p.id].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
+   $('myPaymentRows').appendChild(tr);
+  });
+  if(!payRows.length)$('myPaymentRows').innerHTML='<tr><td colspan="5">Payment records ലഭ്യമല്ല.</td></tr>';
+  const statusRows=[];statusSnap.forEach(d=>statusRows.push({month:d.id,...(d.data()||{})}));
+  statusRows.sort((x,y)=>String(y.month).localeCompare(String(x.month)));
+  $('myMonthlyRows').innerHTML='';
+  statusRows.forEach(p=>{const tr=document.createElement('tr');[p.month,p.status||'Pending',money(p.amount)].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});$('myMonthlyRows').appendChild(tr);});
+  if(!statusRows.length)$('myMonthlyRows').innerHTML='<tr><td colspan="3">Monthly status രേഖകളില്ല.</td></tr>';
+  $('memberDashboard').classList.remove('hidden');
+  msg('memberDashboardStatus','നിങ്ങളുടെ അക്കൗണ്ടിലെ വിവരങ്ങൾ മാത്രം കാണിക്കുന്നു.','success');
+ }catch(e){msg('memberDashboardStatus','Dashboard load failed: '+e.message,'error');}
+}
 async function logout(){await auth.signOut();}
 auth.onAuthStateChanged(async user=>{
  currentUser=user;
  isAdmin=!!(user&&user.uid===ADMIN_UID);
  $('adminPanel').classList.toggle('hidden',!isAdmin);
- if(user&&!isAdmin){await auth.signOut();return;}
- if(isAdmin){closeLogin();await loadKuris();await refreshAll();}
- else{await loadPublicKuriList();await loadPublic();}
+ $('memberDashboard').classList.add('hidden');
+ currentMemberAccount=null;currentMemberRecord=null;
+ if(isAdmin){closeLogin();await loadKuris();await refreshAll();return;}
+ if(user){
+  try{
+   const map=await db.collection('member_accounts').doc(user.uid).get();
+   const account=map.exists?(map.data()||{}):null;
+   if(!account||account.enabled!==true||!account.kuriId||!account.memberId){await auth.signOut();msg('memberLoginMessage','ഈ Firebase account-ന് Member access നൽകിയിട്ടില്ല.','error');return;}
+   currentMemberAccount=account;
+   await loadMemberDashboard();
+  }catch(e){await auth.signOut().catch(()=>{});msg('memberLoginMessage','Member access പരിശോധിക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');}
+  return;
+ }
+ await loadPublicKuriList();await loadPublic();
 });
 
 /* Public Kuri directory:
