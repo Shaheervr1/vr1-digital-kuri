@@ -1224,6 +1224,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <label>Draw Day</label><input id="sDrawDay" type="number" min="1" max="28">
 <label><input type="checkbox" id="sPublic" style="width:auto"> Public Kuri Visible</label>
 <label><input type="checkbox" id="sPublicMembers" style="width:auto"> Public Member Names Visible (opt-in only)</label>
+<label><input type="checkbox" id="sKuriLocked" style="width:auto"> 🔒 Lock this Kuri (stop new members, payments, draws and winner updates)</label>
 <button onclick="saveKuriSettings()">Save Kuri Settings</button>
 <div id="settingsStatus" class="status"></div>
 </div>
@@ -1302,7 +1303,7 @@ if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
 const $=id=>document.getElementById(id);
 
-let isAdmin=false,currentUser=null,selectedKuri='main',kuriType='legacy';
+let isAdmin=false,currentUser=null,selectedKuri='main',kuriType='legacy',selectedKuriLocked=false;
 let kuriList=[],members=[],paymentCache=[],reportCache=[],currentReceipt=null,currentLang='ml',selectedKuriAmount=0;
 
 const legacyRef=()=>db.collection('kuri_settings').doc('main');
@@ -1362,6 +1363,12 @@ function togglePasswordVisibility(){
  button.setAttribute('aria-label',reveal?'Hide password':'Show password');
 }
 function requireAdmin(){if(!isAdmin||!currentUser||currentUser.uid!==ADMIN_UID)throw new Error('Admin login ആവശ്യമാണ്.');}
+async function requireKuriUnlocked(){
+ requireAdmin();
+ const snap=await kuriRef().get();
+ if(!snap.exists)throw new Error('Selected Kuri record not found.');
+ if((snap.data()||{}).locked===true)throw new Error('ഈ Kuri Lock ചെയ്തിരിക്കുന്നു. ആദ്യം Settings-ൽ നിന്ന് Unlock ചെയ്യുക.');
+}
 function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');$('adminPanel').scrollIntoView({behavior:'smooth'});}else{$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}}
 function closeLogin(){$('loginPanel').classList.add('hidden');}
 
@@ -1434,7 +1441,7 @@ function renderKuriSelects(list){
  });
 }
 function renderKuriList(){
- $('kuriList').innerHTML=kuriList.map(k=>'<div class="status"><b>'+esc(k.name)+'</b><br>ID: '+esc(k.id)+'<br>Members: '+esc(k.data?.memberCount??'—')+'</div>').join('');
+ $('kuriList').innerHTML=kuriList.map(k=>'<div class="status"><b>'+(k.data?.locked===true?'🔒 LOCKED · ':'🔓 ACTIVE · ')+esc(k.name)+'</b><br>ID: '+esc(k.id)+'<br>Members: '+esc(k.data?.memberCount??'—')+'</div>').join('');
 }
 async function selectKuri(id){
  const item=kuriList.find(k=>k.id===id);
@@ -1463,7 +1470,7 @@ async function createKuri(){
   if(!name||!Number.isInteger(count)||count<1||!Number.isFinite(amount)||amount<=0||!start||!Number.isInteger(duration)||duration<1||!Number.isInteger(day)||day<1||day>28)throw new Error('എല്ലാ Kuri വിവരങ്ങളും ശരിയായി നൽകുക.');
   if(!confirm('പുതിയ Kuri സൃഷ്ടിക്കണോ?'))return;
   const ref=db.collection('kuris').doc();
-  const data={groupName:name,memberCount:0,memberLimit:count,monthlyContribution:amount,startDate:start,duration,drawDay:day,status:'active',publicVisible:$('kPublic').checked,publicMembersVisible:false,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid,schemaVersion:1};
+  const data={groupName:name,memberCount:0,memberLimit:count,monthlyContribution:amount,startDate:start,duration,drawDay:day,status:'active',locked:false,publicVisible:$('kPublic').checked,publicMembersVisible:false,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid,schemaVersion:1};
   await ref.set(data);
   if(data.publicVisible){
    await db.collection('public_kuris').doc(ref.id).set({name,visible:true,legacy:false,monthlyContribution:amount,memberCount:0,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
@@ -1530,6 +1537,7 @@ async function refreshAll(){
   $('sDrawDay').value=k.drawDay??'';
   $('sPublic').checked=k.publicVisible===true;
   $('sPublicMembers').checked=k.publicMembersVisible===true;
+   $('sKuriLocked').checked=k.locked===true;selectedKuriLocked=k.locked===true;
   $('selectedKuriLabel').textContent=k.groupName||selectedKuri;
   await loadReports();
   await loadAllMemberPaymentList($('paymentMonth').value||monthNow());
@@ -1569,6 +1577,7 @@ async function addMember(){
    if(memberSnap.exists)throw new Error('Generated Member ID already exists. Please retry.');
    if(!rootSnap.exists)throw new Error('Selected Kuri record not found.');
    const rootData=rootSnap.data()||{};
+   if(rootData.locked===true)throw new Error('ഈ Kuri Lock ചെയ്തിരിക്കുന്നു. Unlock ചെയ്ത ശേഷം മാത്രം പുതിയ അംഗത്തെ ചേർക്കാം.');
    const currentCount=Number(rootData.memberCount||0);
    const memberLimit=Number(rootData.memberLimit||0);
    if(memberLimit>0 && currentCount>=memberLimit)throw new Error('ഈ Kuri-യുടെ അംഗപരിധി പൂർത്തിയായി.');
@@ -1701,7 +1710,7 @@ function renderMemberSelectors(){
    A real Payment ID is created only when the admin confirms money was received. */
 async function addPayment(){
  try{
-  requireAdmin();
+  await requireKuriUnlocked();
   const id=$('paymentMember').value,month=$('paymentMonth').value;
   const status=String($('paymentStatus').value||'').toLowerCase();
   const amount=Number(selectedKuriAmount),method=$('paymentMethod').value,note=$('paymentNote').value.trim();
@@ -1899,7 +1908,7 @@ function downloadReceiptFile(file){
 /* Draw schedule */
 async function saveDraw(){
  try{
-  requireAdmin();
+  await requireKuriUnlocked();
   const month=$('drawMonth').value,date=$('drawDate').value,memberId=$('drawMember').value;
   if(!month||!date||!memberId)throw new Error('Draw വിവരങ്ങൾ പൂരിപ്പിക്കുക.');
   if(!members.some(m=>m.id===memberId&&String(m.status||'active').toLowerCase()==='active'))throw new Error('Active Member തിരഞ്ഞെടുക്കുക.');
@@ -1917,7 +1926,7 @@ async function saveDraw(){
 }
 async function saveWinner(){
  try{
-  requireAdmin();
+  await requireKuriUnlocked();
   const memberId=$('winnerMember').value,month=$('winnerMonth').value,note=$('winnerNote').value.trim(),photo=$('winnerPhoto').value.trim();
   if(!memberId||!month)throw new Error('Winner and Month ആവശ്യമാണ്.');
   const m=members.find(x=>x.id===memberId&&String(x.status||'active').toLowerCase()==='active');if(!m)throw new Error('Active Member തിരഞ്ഞെടുക്കുക.');
@@ -2397,10 +2406,11 @@ async function saveKuriSettings(){
   requireAdmin();
   const name=$('sName').value.trim(),amount=Number($('sAmount').value),count=Number($('sCount').value),day=Number($('sDrawDay').value);
   if(!name||!Number.isFinite(amount)||amount<=0||!Number.isInteger(count)||count<0||!Number.isInteger(day)||day<1||day>28)throw new Error('Settings ശരിയായി നൽകുക.');
-  const data={groupName:name,monthlyContribution:amount,memberCount:count,drawDay:day,publicVisible:$('sPublic').checked,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const locked=$('sKuriLocked').checked;
+   const data={groupName:name,monthlyContribution:amount,memberCount:count,drawDay:day,locked,publicVisible:$('sPublic').checked,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   await kuriRef().set(data,{merge:true});
   if($('sPublic').checked){
-   await db.collection('public_kuris').doc(selectedKuri).set({name,visible:true,legacy:kuriType==='legacy',monthlyContribution:amount,memberCount:count,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   await db.collection('public_kuris').doc(selectedKuri).set({name,visible:true,legacy:kuriType==='legacy',monthlyContribution:amount,memberCount:count,locked,publicMembersVisible:$('sPublicMembers').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }else{
    await db.collection('public_kuris').doc(selectedKuri).set({visible:false,publicMembersVisible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }
@@ -2536,7 +2546,7 @@ async function loadPublic(){
   }else{
    throw new Error('Public Kuri വിവരങ്ങൾ ലഭ്യമല്ല.');
   }
-  $('pName').textContent=k.name||k.groupName||'Main Kuri';
+  $('pName').textContent=(k.locked===true?'🔒 LOCKED · ':'')+(k.name||k.groupName||'Main Kuri');
   $('pMembers').textContent=k.memberCount??'—';
   $('pAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
   $('pCollection').textContent=k.collectionMonth===monthNow()&&k.monthlyCollection!=null?money(k.monthlyCollection):money(0);
