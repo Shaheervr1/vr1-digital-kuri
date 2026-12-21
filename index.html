@@ -816,6 +816,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 }
 
 /* === VR1 Premium Entrance & Dashboard shell === */
+body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-out main.wrap>.bottom-nav{display:none!important}
 .entrance-screen{min-height:calc(100vh - 36px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 16px 34px;margin:0 auto 22px;max-width:760px;position:relative;overflow:hidden;border:1px solid #d9b746;border-radius:30px;background:radial-gradient(ellipse at 50% 8%,#176b43 0%,#07351f 43%,#02170e 100%);box-shadow:0 24px 70px #0008,inset 0 0 45px #d7ad3220}
 .entrance-screen:before,.entrance-screen:after{content:"";position:absolute;border:1px solid #d9b74655;border-radius:50%;pointer-events:none}
 .entrance-screen:before{width:390px;height:390px;top:-245px;left:calc(50% - 195px);box-shadow:0 0 50px #d9b74622}
@@ -894,7 +895,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 
 
 </head>
-<body>
+<body class="signed-out">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
@@ -1538,6 +1539,7 @@ auth.onAuthStateChanged(async user=>{
  currentUser=user;
  isAdmin=!!(user&&user.uid===ADMIN_UID);
  $('adminPanel').classList.toggle('hidden',!isAdmin);
+ document.body.classList.toggle('signed-out',!user);
  $('entrancePanel').classList.toggle('hidden',!!user);
  $('publicDashboardView').classList.toggle('hidden',!user);
  $('memberDashboard').classList.add('hidden');
