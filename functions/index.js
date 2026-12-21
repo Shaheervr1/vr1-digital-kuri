@@ -128,6 +128,51 @@ exports.createOrAttachMemberLogin = onCall(async (request) => {
   return { success: true, uid, accessCode, attached: !createdAuthUser };
 });
 
+exports.attachExistingMemberLoginByUid = onCall(async (request) => {
+  requireAdmin(request);
+  const uid = cleanText(request.data && request.data.uid, 128);
+  const kuriId = cleanText(request.data && request.data.kuriId, 80);
+  const memberId = cleanText(request.data && request.data.memberId, 80);
+  if (!uid || !kuriId || !memberId) {
+    throw new HttpsError("invalid-argument", "UID, Kuri ID and Member ID are required.");
+  }
+  const mref = memberRef(kuriId, memberId);
+  const accountRef = db.collection("member_accounts").doc(uid);
+  try {
+    await auth.getUser(uid);
+    await db.runTransaction(async (tx) => {
+      const [memberSnap, accountSnap] = await Promise.all([tx.get(mref), tx.get(accountRef)]);
+      if (!memberSnap.exists) throw new HttpsError("not-found", "Member record not found.");
+      if (!accountSnap.exists) throw new HttpsError("not-found", "Member login account not found.");
+      const old = accountSnap.data() || {};
+      const memberships = Array.isArray(old.memberships) ? old.memberships.slice() : [];
+      const index = memberships.findIndex(x => x.kuriId === kuriId && x.memberId === memberId);
+      const memberName = cleanText(memberSnap.data().name || memberId, 120);
+      const membership = { kuriId, memberId, memberName, enabled: true, updatedAt: admin.firestore.FieldValue.serverTimestamp() };
+      if (index >= 0) memberships[index] = membership;
+      else memberships.push(membership);
+      tx.set(accountRef, {
+        memberships,
+        membershipKeys: Array.from(new Set([...(Array.isArray(old.membershipKeys) ? old.membershipKeys : []), `${kuriId}__${memberId}`])),
+        kuriIds: Array.from(new Set([...(Array.isArray(old.kuriIds) ? old.kuriIds : []), kuriId])),
+        kuriId: memberships[0].kuriId, memberId: memberships[0].memberId,
+        memberName: memberships[0].memberName || memberName,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      tx.set(mref, {
+        accountUid: uid,
+        accessCodeLast4: cleanText(old.accessCodeLast4, 4),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    });
+  } catch (error) {
+    if (error instanceof HttpsError) throw error;
+    if (error.code === "auth/user-not-found") throw new HttpsError("not-found", "Firebase Auth user not found.");
+    throw new HttpsError("internal", "Existing member login could not be linked.");
+  }
+  return { success: true, uid, kuriId, memberId };
+});
+
 exports.setMemberLoginStatus = onCall(async (request) => {
   requireAdmin(request);
   const uid = cleanText(request.data && request.data.uid, 128);
