@@ -1,0 +1,11 @@
+{
+  "name": "vr1-digital-kuri-functions",
+  "private": true,
+  "main": "index.js",
+  "engines": {
+    "node": "20"
+  },
+  "scripts": {
+    "lint": "node --check index.js"
+  }
+}
