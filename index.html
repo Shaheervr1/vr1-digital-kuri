@@ -2098,12 +2098,11 @@ async function saveMemberAccountLink(){
   const member=members.find(m=>m.id===memberId);
   if(!member)throw new Error('Selected Member നിലവിലില്ല.');
   const enabled=$('accountLinkEnabled').checked;
-  await db.collection('member_accounts').doc(uid).set({
-   uid,kuriId:selectedKuri,memberId,enabled,
-   memberName:String(member.name||'').slice(0,120),
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  },{merge:true});
-  msg('accountLinkStatus',enabled?'Member Login account ബന്ധിപ്പിച്ചു.':'Member Login disable ചെയ്തു.','success');
+  if(!enabled)throw new Error('ഈ സ്ക്രീനിൽ നിന്ന് Login disable ചെയ്യാനാകില്ല. Access Management-ൽ Block Account ഉപയോഗിക്കുക.');
+  await functions.httpsCallable('attachExistingMemberLoginByUid')({
+   uid,kuriId:selectedKuri,memberId
+  });
+  msg('accountLinkStatus','Existing Login സുരക്ഷിതമായി Member-നോട് ബന്ധിപ്പിച്ചു.','success');
  }catch(e){msg('accountLinkStatus','Save failed: '+e.message,'error');}
 }
 
