@@ -871,6 +871,14 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 @media(max-width:600px){.entrance-screen{padding:24px 14px 30px}.entrance-orbit{width:min(61vw,250px)}.entrance-member-card{padding:18px 15px}}
 @media(prefers-reduced-motion:reduce){.entrance-logo-ring,.entrance-logo,.entrance-emblem,.entrance-brand{animation:none}}
 
+
+/* Premium Malayalam identity and continuous logo rotation */
+.entrance-heartline{margin:5px auto 3px;max-width:92%;font-size:clamp(12px,2.8vw,15px);font-weight:650;letter-spacing:.025em;line-height:1.7;color:#f7e7b0;text-shadow:0 2px 12px #d6a52c55}
+.entrance-tag{margin-top:3px;font-size:clamp(14px,3.4vw,19px);font-weight:750;letter-spacing:.045em;color:#fff0bd;text-shadow:0 2px 12px #e7bd4b55}
+.entrance-tag span{font-size:.82em;opacity:.9}
+.entrance-logo{animation:vr1LogoFullTurn 28s linear infinite!important;transform-style:preserve-3d;backface-visibility:visible}
+@keyframes vr1LogoFullTurn{0%{transform:perspective(900px) rotateY(0deg) rotateX(0deg)}50%{transform:perspective(900px) rotateY(180deg) rotateX(4deg)}100%{transform:perspective(900px) rotateY(360deg) rotateX(0deg)}}
+@media(prefers-reduced-motion:reduce){.entrance-logo-ring,.entrance-logo,.entrance-emblem,.entrance-brand{animation:none!important}}
 </style>
 
 <style id="vr1-member-card-reference-layout">
@@ -943,6 +951,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
   </svg>
  </div>
  <div class="entrance-brand">VR1 DIGITAL KURI</div>
+ <div class="entrance-heartline">ഒരുമയാണ് നമ്മുടെ ശക്തി • വിശ്വാസമാണ് നമ്മുടെ അടയാളം</div>
  <div class="entrance-tag">നമ്മളൊന്ന് <span>— WE ARE ONE</span></div>
  <div class="entrance-caption">PREMIUM DIGITAL KURI PORTAL</div>
  <div class="entrance-login"><div class="entrance-member-card">
