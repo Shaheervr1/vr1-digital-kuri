@@ -840,6 +840,37 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 @media(max-width:600px){.entrance-screen{min-height:calc(100vh - 20px);border-radius:22px;padding:22px 13px}.entrance-orbit{width:min(58vw,230px)}.entrance-member-card{padding:16px}}
 @media(prefers-reduced-motion:reduce){.entrance-logo-ring,.entrance-logo{animation:none}}
 
+
+/* === VR1 signature luxury entrance refinement === */
+.entrance-screen{isolation:isolate;min-height:calc(100svh - 24px);padding:clamp(24px,5vh,54px) 18px 38px;background:radial-gradient(ellipse at 50% 0%,#28784b 0%,#0a4229 32%,#031b11 72%,#010d08 100%);border:1px solid #f3d36a;box-shadow:0 28px 85px #0009,inset 0 0 0 5px #e9c04a12,inset 0 0 70px #f3d36a12}
+.entrance-screen:before{width:520px;height:520px;top:-300px;border-color:#ffe28a55;box-shadow:0 0 80px #f5d66b22,0 0 0 18px #d7a72b0a}
+.entrance-screen:after{width:620px;height:620px;bottom:-510px;border-color:#ffe28a33}
+.entrance-orbit{width:min(66vw,300px);margin:0 auto 8px;background:radial-gradient(circle,#ffe58a35 0,#d7a72b14 42%,transparent 72%);filter:drop-shadow(0 0 26px #e5b83c44)}
+.entrance-logo-ring{position:relative;border:1px solid #ffe9a1;background:linear-gradient(145deg,#fff5bd20,#d9a62c0b);box-shadow:0 0 0 7px #f5d66b12,0 0 0 15px #f5d66b0a,0 0 48px #f1c94f88,inset 0 0 30px #ffeaa144;animation:vr1Orbit 22s linear infinite}
+.entrance-logo-ring:before,.entrance-logo-ring:after{content:"";position:absolute;inset:-13px;border-radius:50%;border:1px solid #f5d66b55;transform:rotateX(68deg) rotateZ(18deg);box-shadow:0 0 20px #e8bf4b22}
+.entrance-logo-ring:after{inset:-22px;transform:rotateX(72deg) rotateZ(-28deg);border-color:#fff0a044}
+.entrance-logo{width:76%;height:76%;animation:vr1Logo3D 12s ease-in-out infinite;transform-style:preserve-3d;backface-visibility:visible;filter:drop-shadow(0 10px 20px #000b) drop-shadow(0 0 13px #f5d56b88)}
+@keyframes vr1Logo3D{0%,100%{transform:perspective(700px) rotateY(-18deg) rotateX(5deg) scale(1)}50%{transform:perspective(700px) rotateY(18deg) rotateX(-5deg) scale(1.045)}}
+.entrance-emblem{width:clamp(76px,19vw,112px);height:clamp(70px,17.5vw,104px);margin:12px auto 8px;filter:drop-shadow(0 5px 9px #0009) drop-shadow(0 0 17px #f7d45b88);animation:vr1HeartFloat 3.8s ease-in-out infinite,vr1HeartTurn 9s ease-in-out infinite;transform-style:preserve-3d}
+.entrance-emblem svg{width:100%;height:100%;overflow:visible}
+@keyframes vr1HeartFloat{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes vr1HeartTurn{0%,100%{transform:perspective(500px) rotateY(-12deg) rotateX(4deg)}50%{transform:perspective(500px) rotateY(12deg) rotateX(-4deg)}}
+.entrance-brand{font-size:clamp(27px,6.5vw,47px);letter-spacing:.11em;background:linear-gradient(100deg,#fff5bd 0%,#f4d35f 25%,#fff2a8 48%,#c58b18 70%,#fff0a0 100%);background-size:220% auto;background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:0 4px 22px #d49c2855;animation:vr1GoldShine 7s linear infinite}
+@keyframes vr1GoldShine{to{background-position:220% center}}
+.entrance-tag{font-size:clamp(19px,4.6vw,29px);text-shadow:0 2px 14px #e7bd4b55}
+.entrance-caption{margin:12px 0 20px;color:#f0dda0}
+.entrance-member-card{border:1px solid #e5c45b;background:linear-gradient(145deg,#0b4a2df5,#03180ff7);box-shadow:0 18px 48px #0007,inset 0 1px #fff2,inset 0 0 28px #e9c04a0d}
+.entrance-member-card h2{font-size:clamp(19px,4vw,24px);text-shadow:0 2px 12px #d9ad3c55}
+.entrance-member-card input{box-shadow:inset 0 1px 4px #0001}
+.entrance-member-card input:focus{outline:2px solid #f6d96d;outline-offset:2px}
+.entrance-member-card #memberLoginBtn,.entrance-admin-button{background:linear-gradient(115deg,#fff0a1 0%,#e9bd3e 32%,#b7790b 68%,#ffe58a 100%);color:#20331b;border:1px solid #fff0a8;box-shadow:0 8px 24px #d8a52c55,inset 0 1px #fff9}
+.entrance-member-card #memberLoginBtn{width:100%;margin-top:8px}
+.entrance-admin-button{transition:transform .25s ease,box-shadow .25s ease}
+.entrance-admin-button:hover{transform:translateY(-2px);box-shadow:0 12px 30px #d8a52c77}
+.entrance-foot{margin:20px 0 0;color:#d7c17b}
+@media(max-width:600px){.entrance-screen{padding:24px 14px 30px}.entrance-orbit{width:min(61vw,250px)}.entrance-member-card{padding:18px 15px}}
+@media(prefers-reduced-motion:reduce){.entrance-logo-ring,.entrance-logo,.entrance-emblem,.entrance-brand{animation:none}}
+
 </style>
 
 <style id="vr1-member-card-reference-layout">
@@ -899,6 +930,18 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
+ <div class="entrance-emblem" aria-label="VR1 golden heart emblem">
+  <svg viewBox="0 0 120 110" role="img" aria-hidden="true">
+   <defs>
+    <linearGradient id="entranceGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff9d5"/><stop offset=".22" stop-color="#ffe77a"/><stop offset=".48" stop-color="#d99a19"/><stop offset=".7" stop-color="#fff0a0"/><stop offset="1" stop-color="#98600b"/></linearGradient>
+    <linearGradient id="entranceGoldEdge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8c9"/><stop offset="1" stop-color="#9c650d"/></linearGradient>
+    <filter id="entranceGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   </defs>
+   <path d="M60 101S7 66 7 32C7 2 44 -8 60 20 76 -8 113 2 113 32 113 66 60 101 60 101Z" fill="url(#entranceGold)" stroke="url(#entranceGoldEdge)" stroke-width="4"/>
+   <path d="M60 88S18 60 18 34C18 13 43 7 60 30 77 7 102 13 102 34 102 60 60 88 60 88Z" fill="none" stroke="#fff4b4" stroke-width="2"/>
+   <text x="60" y="56" text-anchor="middle" font-size="25" font-weight="1000" fill="#543300" stroke="#ffe99b" stroke-width=".7" paint-order="stroke">VR1</text>
+  </svg>
+ </div>
  <div class="entrance-brand">VR1 DIGITAL KURI</div>
  <div class="entrance-tag">നമ്മളൊന്ന് <span>— WE ARE ONE</span></div>
  <div class="entrance-caption">PREMIUM DIGITAL KURI PORTAL</div>
