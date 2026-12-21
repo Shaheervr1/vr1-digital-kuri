@@ -814,6 +814,31 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
  }
  #printArea.print-member #memberEmailRow span{white-space:nowrap!important}
 }
+
+/* === VR1 Premium Entrance & Dashboard shell === */
+.entrance-screen{min-height:calc(100vh - 36px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px 16px 34px;margin:0 auto 22px;max-width:760px;position:relative;overflow:hidden;border:1px solid #d9b746;border-radius:30px;background:radial-gradient(ellipse at 50% 8%,#176b43 0%,#07351f 43%,#02170e 100%);box-shadow:0 24px 70px #0008,inset 0 0 45px #d7ad3220}
+.entrance-screen:before,.entrance-screen:after{content:"";position:absolute;border:1px solid #d9b74655;border-radius:50%;pointer-events:none}
+.entrance-screen:before{width:390px;height:390px;top:-245px;left:calc(50% - 195px);box-shadow:0 0 50px #d9b74622}
+.entrance-screen:after{width:520px;height:520px;bottom:-420px;left:calc(50% - 260px)}
+.entrance-orbit{width:min(62vw,270px);aspect-ratio:1;display:grid;place-items:center;margin:8px auto 20px;position:relative;border-radius:50%;background:radial-gradient(circle,#f6d76a18 0 45%,transparent 70%)}
+.entrance-logo-ring{width:82%;height:82%;display:grid;place-items:center;border-radius:50%;border:2px solid #f5d56a;box-shadow:0 0 0 8px #e6b93a16,0 0 36px #e8bd4c55,inset 0 0 28px #e8bd4c22;animation:vr1Orbit 18s linear infinite}
+.entrance-logo{width:78%;height:78%;object-fit:contain;filter:drop-shadow(0 8px 18px #0009);animation:vr1LogoSpin 24s linear infinite}
+@keyframes vr1LogoSpin{to{transform:rotateY(360deg)}}
+@keyframes vr1Orbit{to{transform:rotate(360deg)}}
+.entrance-brand{font-size:clamp(25px,6vw,43px);font-weight:1000;letter-spacing:.09em;color:#ffdf72;text-shadow:0 3px 15px #d49c28aa}
+.entrance-tag{margin-top:10px;font-size:clamp(19px,4.5vw,27px);font-weight:850;color:#fff1b8}
+.entrance-tag span{white-space:nowrap}
+.entrance-caption,.entrance-foot{font-size:11px;letter-spacing:.2em;color:#d9c98e;margin:14px 0 20px}
+.entrance-login{width:min(100%,440px);text-align:left;margin-top:8px}
+.entrance-member-card{padding:20px;border:1px solid #d7b448;border-radius:22px;background:linear-gradient(145deg,#073c25ed,#031a11f2);box-shadow:0 14px 34px #0005}
+.entrance-member-card h2{margin-top:0;text-align:center;color:#ffdc70}
+.entrance-member-card .status{font-size:.9rem}
+.entrance-admin-button{width:min(100%,440px);margin-top:14px;padding:15px 20px;border:1px solid #ffe28a;border-radius:15px;font-size:1rem;letter-spacing:.02em;box-shadow:0 7px 22px #d49c2840}
+#publicDashboardView>.panel{backdrop-filter:blur(12px)}
+#publicDashboardView .panel,#adminPanel,#memberDashboard{box-shadow:0 18px 44px #0005,inset 0 1px #ffffff10}
+@media(max-width:600px){.entrance-screen{min-height:calc(100vh - 20px);border-radius:22px;padding:22px 13px}.entrance-orbit{width:min(58vw,230px)}.entrance-member-card{padding:16px}}
+@media(prefers-reduced-motion:reduce){.entrance-logo-ring,.entrance-logo{animation:none}}
+
 </style>
 
 <style id="vr1-member-card-reference-layout">
@@ -871,6 +896,25 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 </head>
 <body>
 <main class="wrap">
+<section class="entrance-screen" id="entrancePanel">
+ <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
+ <div class="entrance-brand">VR1 DIGITAL KURI</div>
+ <div class="entrance-tag">നമ്മളൊന്ന് <span>— WE ARE ONE</span></div>
+ <div class="entrance-caption">PREMIUM DIGITAL KURI PORTAL</div>
+ <div class="entrance-login"><div class="entrance-member-card">
+ <h2>👤 Member Login / അംഗങ്ങളുടെ ലോഗിൻ</h2>
+ <label for="memberLoginEmail">Registered Email / Member Login</label>
+ <input id="memberLoginEmail" type="email" autocomplete="username" placeholder="Enter registered email">
+ <label for="memberLoginPassword">Password</label>
+ <input id="memberLoginPassword" type="password" autocomplete="current-password" placeholder="Enter password">
+ <button id="memberLoginBtn" onclick="memberLogin()">Member Login</button>
+ <p id="memberLoginMessage" class="status" role="status" aria-live="polite">Firebase account ആവശ്യമാണ്. Admin നൽകുന്ന Login details ഉപയോഗിക്കുക.</p>
+</div></div>
+ <button class="entrance-admin-button" type="button" onclick="openLogin()">🔐 Admin Login</button>
+ <div class="entrance-foot">SECURE MEMBER & ADMIN ACCESS</div>
+</section>
+
+
 
 <header>
 <img class="logo" src="./vr1-logo-official-transparent.png" alt="VR1 Official Logo">
@@ -880,6 +924,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 
 </header>
 
+<div id="publicDashboardView" class="hidden">
 <section class="panel">
 <h2 id="publicDashboardHeading">🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard</h2>
 <label id="publicKuriLabel" for="publicKuri">കുറി തിരഞ്ഞെടുക്കുക / Select Kuri</label>
@@ -915,15 +960,7 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 <section class="panel hidden" id="publicMembersPanel"><h2 id="publicMembersHeading">👥 അംഗങ്ങളുടെ വിവരങ്ങൾ</h2><div class="tablewrap"><table><thead><tr><th>Member ID</th><th>Name</th></tr></thead><tbody id="publicMembers"><tr><td colspan="2">Loading...</td></tr></tbody></table></div></section>
 
 
-<section class="panel">
- <h2>👤 Member Login / അംഗങ്ങളുടെ ലോഗിൻ</h2>
- <label for="memberLoginEmail">Registered Email</label>
- <input id="memberLoginEmail" type="email" autocomplete="username" placeholder="Enter registered email">
- <label for="memberLoginPassword">Password</label>
- <input id="memberLoginPassword" type="password" autocomplete="current-password" placeholder="Enter password">
- <button id="memberLoginBtn" onclick="memberLogin()">Member Login</button>
- <p id="memberLoginMessage" class="status" role="status" aria-live="polite">Firebase account ആവശ്യമാണ്. Admin നൽകുന്ന Login details ഉപയോഗിക്കുക.</p>
-</section>
+</div>
 
 <section class="panel hidden" id="memberDashboard">
  <h2>👤 My Member Dashboard</h2>
@@ -1501,6 +1538,8 @@ auth.onAuthStateChanged(async user=>{
  currentUser=user;
  isAdmin=!!(user&&user.uid===ADMIN_UID);
  $('adminPanel').classList.toggle('hidden',!isAdmin);
+ $('entrancePanel').classList.toggle('hidden',!!user);
+ $('publicDashboardView').classList.toggle('hidden',!user);
  $('memberDashboard').classList.add('hidden');
  currentMemberAccount=null;currentMemberRecord=null;
  if(isAdmin){closeLogin();await loadKuris();await refreshAll();return;}
