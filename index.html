@@ -1017,7 +1017,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 <section class="panel hidden" id="memberDashboard">
  <h2>👤 My Member Dashboard</h2>
- <div class="status">Signed in: <strong id="memberWelcome">Member</strong> · <span id="memberKuriName"></span></div>
+ <div class="status">Signed in: <strong id="memberWelcome">Member</strong></div><label for="memberKuriSelector">My Kuri / എന്റെ കുറി തിരഞ്ഞെടുക്കുക</label><select id="memberKuriSelector" onchange="selectMemberKuri(this.value)"></select><div class="status" id="memberKuriName"></div>
  <div class="nav"><button class="danger" onclick="logout()">Logout</button><button class="secondary" onclick="loadMemberDashboard()">↻ Refresh</button></div>
  <h3>My Profile</h3>
  <div class="grid">
@@ -1553,7 +1553,7 @@ async function adminLogin(){
 }
  finally{$('loginBtn').disabled=false;}
 }
-let currentMemberAccount=null,currentMemberRecord=null;
+let currentMemberAccount=null,currentMemberRecord=null,currentMemberMembership=null;
 async function memberLogin(){
  const accessCode=$('memberLoginEmail').value.trim(),password=$('memberLoginPassword').value;
  if(!accessCode||!password){msg('memberLoginMessage','Access Code, Password നൽകുക.','error');return;}
@@ -1564,20 +1564,39 @@ async function memberLogin(){
   if(cred.user.uid===ADMIN_UID)throw new Error('Admin account ആണിത്. Admin Login ഉപയോഗിക്കുക.');
   const map=await db.collection('member_accounts').doc(cred.user.uid).get();
   const account=map.exists?(map.data()||{}):null;
-  if(!account||account.enabled!==true||!account.kuriId||!account.memberId){
+  if(!account||account.enabled!==true||!memberMemberships(account).length){
    await auth.signOut();
    throw new Error('Member account link ചെയ്തിട്ടില്ല. Admin-നെ ബന്ധപ്പെടുക.');
   }
+  currentMemberAccount=account;currentMemberMembership=memberMemberships(account)[0];
   msg('memberLoginMessage','Login വിജയിച്ചു.','success');
  }catch(e){
   if(auth.currentUser&&auth.currentUser.uid!==ADMIN_UID)await auth.signOut().catch(()=>{});
   msg('memberLoginMessage','Login failed: '+(e.message||'Unknown error'),'error');
  }finally{$('memberLoginBtn').disabled=false;}
 }
+function memberMemberships(account){
+ const list=Array.isArray(account&&account.memberships)?account.memberships.filter(x=>x&&x.kuriId&&x.memberId&&x.enabled!==false):[];
+ if(!list.length&&account&&account.kuriId&&account.memberId)list.push({kuriId:account.kuriId,memberId:account.memberId,memberName:account.memberName||'Member',enabled:true});
+ return list;
+}
+function renderMemberKuriSelector(){
+ const select=$('memberKuriSelector'),list=memberMemberships(currentMemberAccount);
+ select.innerHTML='';
+ list.forEach((m,i)=>{const opt=document.createElement('option');opt.value=String(i);opt.textContent=(m.memberName||'Member')+' · '+m.memberId+' · '+m.kuriId;select.appendChild(opt);});
+ if(currentMemberMembership){const index=list.findIndex(m=>m.kuriId===currentMemberMembership.kuriId&&m.memberId===currentMemberMembership.memberId);select.value=String(Math.max(0,index));}
+ select.classList.toggle('hidden',list.length<2);
+}
+async function selectMemberKuri(index){
+ const list=memberMemberships(currentMemberAccount),membership=list[Number(index)];
+ if(!membership)return;
+ currentMemberMembership=membership;
+ await loadMemberDashboard();
+}
 async function loadMemberDashboard(){
  try{
   if(!currentUser||!currentMemberAccount)throw new Error('Member session ലഭ്യമല്ല.');
-  const a=currentMemberAccount,kuriId=String(a.kuriId),memberId=String(a.memberId);
+  const a=currentMemberAccount,active=currentMemberMembership||memberMemberships(a)[0];if(!active)throw new Error('Kuri membership ലഭ്യമല്ല.');const kuriId=String(active.kuriId),memberId=String(active.memberId);
   const rootRef=kuriId==='main'?legacyRef():db.collection('kuris').doc(kuriId);
   const [rootSnap,memberSnap,paySnap,statusSnap,winnerSnap]=await Promise.all([
    rootRef.get(),
@@ -1589,8 +1608,9 @@ async function loadMemberDashboard(){
   if(!memberSnap.exists)throw new Error('Member record കണ്ടെത്താനായില്ല.');
   const m=memberSnap.data()||{},k=rootSnap.exists?(rootSnap.data()||{}):{};
   currentMemberRecord=m;
-  $('memberWelcome').textContent=m.name||'Member';
-  $('memberKuriName').textContent=k.groupName||kuriId;
+  $('memberWelcome').textContent=m.name||active.memberName||'Member';
+  $('memberKuriName').textContent=(k.groupName||kuriId)+' · '+memberId;
+  renderMemberKuriSelector();
   $('myMemberId').textContent=memberId;$('myMemberName').textContent=m.name||'—';
   $('myMemberPhone').textContent=m.phone||'—';$('myMemberStatus').textContent=m.status||'Active';
   const payRows=[];
@@ -1631,14 +1651,14 @@ auth.onAuthStateChanged(async user=>{
  $('entrancePanel').classList.toggle('hidden',!!user);
  $('publicDashboardView').classList.toggle('hidden',!user);
  $('memberDashboard').classList.add('hidden');
- currentMemberAccount=null;currentMemberRecord=null;
+ currentMemberAccount=null;currentMemberRecord=null;currentMemberMembership=null;
  if(isAdmin){closeLogin();await loadKuris();await refreshAll();await loadAccessKuris();return;}
  if(user){
   try{
    const map=await db.collection('member_accounts').doc(user.uid).get();
    const account=map.exists?(map.data()||{}):null;
-   if(!account||account.enabled!==true||!account.kuriId||!account.memberId){await auth.signOut();msg('memberLoginMessage','ഈ Firebase account-ന് Member access നൽകിയിട്ടില്ല.','error');return;}
-   currentMemberAccount=account;
+   if(!account||account.enabled!==true||!memberMemberships(account).length){await auth.signOut();msg('memberLoginMessage','ഈ Firebase account-ന് Member access നൽകിയിട്ടില്ല.','error');return;}
+   currentMemberAccount=account;currentMemberMembership=memberMemberships(account)[0];
    await loadMemberDashboard();
   }catch(e){await auth.signOut().catch(()=>{});msg('memberLoginMessage','Member access പരിശോധിക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');}
   return;
