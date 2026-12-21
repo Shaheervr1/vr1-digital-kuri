@@ -2723,6 +2723,7 @@ async function loadPublic(){
   $('pWinnerMedia').innerHTML='';
   if(k.winnerPhotoUrl){const winnerImg=document.createElement('img');winnerImg.src=k.winnerPhotoUrl;winnerImg.className='preview';winnerImg.alt='Winner';$('pWinnerMedia').appendChild(winnerImg);}
   $('pPayment').textContent=currentLang==='en'?'Payment details are not available.':'പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.';
+  $('publicPaymentPanel').classList.toggle('hidden',k.locked===true);
   $('publicMembersPanel').classList.add('hidden');
   $('publicPaymentStatusPanel').classList.add('hidden');$('publicPaymentRows').innerHTML='';
   const locked=k.locked===true;
@@ -2761,7 +2762,8 @@ async function loadPublic(){
   const paymentSnap=await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment').get().catch(()=>null);
   if(paymentSnap&&paymentSnap.exists){
    const p=paymentSnap.data()||{};
-   if(p.show===true){
+   if(!locked&&p.show===true){
+    $('publicPaymentPanel').classList.remove('hidden');
     $('pPayment').textContent=[p.payee,p.gpay,p.upi,p.note].filter(Boolean).join(' | ')||'Payment details';
     if(p.qrUrl){const img=document.createElement('img');img.src=p.qrUrl;img.className='qr';img.alt='Payment QR';$('pPayment').appendChild(document.createElement('br'));$('pPayment').appendChild(img);}
    }
