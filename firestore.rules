@@ -3,76 +3,179 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    function signedIn() {
+      return request.auth != null;
+    }
+
     function isAdmin() {
-      return request.auth != null
+      return signedIn()
         && request.auth.uid == "hjbfVAxK1jd4G8krjJEaaFmgmFA2";
     }
 
-    function publicKuriVisible(kuriId) {
-      let kuri = get(
-        /databases/$(database)/documents/public_kuris/$(kuriId)
-      ).data;
+    function accountPath() {
+      return /databases/$(database)/documents/member_accounts/$(request.auth.uid);
+    }
 
-      return kuri.visible == true
-        && kuri.locked != true;
+    function hasMemberAccount() {
+      return signedIn() && exists(accountPath());
+    }
+
+    function accountData() {
+      return get(accountPath()).data;
+    }
+
+    function isLinkedMember(kuriId, memberId) {
+      return hasMemberAccount()
+        && accountData().enabled == true
+        && (
+          (accountData().membershipKeys is list
+            && (kuriId + "__" + memberId) in accountData().membershipKeys)
+          || (
+            accountData().kuriId == kuriId
+            && accountData().memberId == memberId
+          )
+        );
+    }
+
+    function isLinkedToKuri(kuriId) {
+      return hasMemberAccount()
+        && accountData().enabled == true
+        && (
+          (accountData().kuriIds is list && kuriId in accountData().kuriIds)
+          || accountData().kuriId == kuriId
+        );
+    }
+
+    function publicKuriVisible(kuriId) {
+      return exists(/databases/$(database)/documents/public_kuris/$(kuriId))
+        && get(/databases/$(database)/documents/public_kuris/$(kuriId)).data.visible == true
+        && get(/databases/$(database)/documents/public_kuris/$(kuriId)).data.locked != true;
+    }
+
+    function publicLowValueKuri(kuriId) {
+      return exists(/databases/$(database)/documents/public_kuris/$(kuriId))
+        && get(/databases/$(database)/documents/public_kuris/$(kuriId)).data.monthlyContribution is number
+        && get(/databases/$(database)/documents/public_kuris/$(kuriId)).data.monthlyContribution < 5000;
+    }
+
+    match /member_accounts/{uid} {
+      allow get: if isAdmin() || (signedIn() && request.auth.uid == uid);
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
     }
 
     match /public_kuris/{kuriId} {
-      allow read: if isAdmin() || resource.data.visible == true;
+      allow get, list: if isAdmin() || resource.data.visible == true;
       allow create, update, delete: if isAdmin();
 
-      // Public Member Directory
       match /public_members/{memberId} {
-        allow read: if isAdmin()
+        allow get, list: if isAdmin()
           || (
             publicKuriVisible(kuriId)
-            && get(/databases/$(database)/documents/public_kuris/$(kuriId))
-              .data.publicMembersVisible == true
+            && publicLowValueKuri(kuriId)
+            && get(/databases/$(database)/documents/public_kuris/$(kuriId)).data.publicMembersVisible == true
           );
-
         allow create, update, delete: if isAdmin();
       }
 
-      // Public Payment Status Register
       match /public_payment_status/{memberId} {
-        allow read: if isAdmin()
+        allow get, list: if isAdmin()
           || (
             publicKuriVisible(kuriId)
-            && get(/databases/$(database)/documents/public_kuris/$(kuriId))
-              .data.publicPaymentStatusVisible == true
+            && publicLowValueKuri(kuriId)
+            && get(/databases/$(database)/documents/public_kuris/$(kuriId)).data.publicPaymentStatusVisible == true
           );
-
         allow create, update, delete: if isAdmin();
       }
 
-      // Public Settings
       match /public_settings/{settingId} {
-        allow read: if isAdmin()
+        allow get: if isAdmin()
           || (
-            get(/databases/$(database)/documents/public_kuris/$(kuriId))
-              .data.visible == true
+            publicKuriVisible(kuriId)
             && (
-              (
-                settingId == "payment"
-                && resource.data.show == true
-                && get(/databases/$(database)/documents/public_kuris/$(kuriId))
-                  .data.locked != true
-              )
-              || (
-                settingId == "payment_status"
-                && publicKuriVisible(kuriId)
-                && get(/databases/$(database)/documents/public_kuris/$(kuriId))
-                  .data.publicPaymentStatusVisible == true
-              )
+              (settingId == "payment"
+                && resource.data.show == true)
+              || (settingId == "payment_status"
+                && get(/databases/$(database)/documents/public_kuris/$(kuriId)).data.publicPaymentStatusVisible == true)
               || settingId == "media"
             )
           );
-
+        allow list: if isAdmin();
         allow create, update, delete: if isAdmin();
       }
     }
 
-    // All other private data remains Admin-only
+    // Legacy Kuri private records
+    match /kuri_settings/main {
+      allow get: if isAdmin() || isLinkedToKuri("main");
+      allow list, create, update, delete: if isAdmin();
+
+      match /members/{memberId} {
+        allow get: if isAdmin() || isLinkedMember("main", memberId);
+        allow list, create, update, delete: if isAdmin();
+
+        match /payments/{paymentId} {
+          allow read: if isAdmin() || isLinkedMember("main", memberId);
+          allow write: if isAdmin();
+        }
+
+        match /monthly_status/{monthId} {
+          allow read: if isAdmin() || isLinkedMember("main", memberId);
+          allow write: if isAdmin();
+        }
+      }
+
+      match /draws/{drawId} {
+        allow read: if isAdmin() || isLinkedToKuri("main");
+        allow write: if isAdmin();
+      }
+
+      match /winners/{winnerId} {
+        allow read: if isAdmin() || isLinkedToKuri("main");
+        allow write: if isAdmin();
+      }
+
+      match /settings/{settingId} {
+        allow read, write: if isAdmin();
+      }
+    }
+
+    // New Kuri private records
+    match /kuris/{kuriId} {
+      allow get: if isAdmin() || isLinkedToKuri(kuriId);
+      allow list, create, update, delete: if isAdmin();
+
+      match /members/{memberId} {
+        allow get: if isAdmin() || isLinkedMember(kuriId, memberId);
+        allow list, create, update, delete: if isAdmin();
+
+        match /payments/{paymentId} {
+          allow read: if isAdmin() || isLinkedMember(kuriId, memberId);
+          allow write: if isAdmin();
+        }
+
+        match /monthly_status/{monthId} {
+          allow read: if isAdmin() || isLinkedMember(kuriId, memberId);
+          allow write: if isAdmin();
+        }
+      }
+
+      match /draws/{drawId} {
+        allow read: if isAdmin() || isLinkedToKuri(kuriId);
+        allow write: if isAdmin();
+      }
+
+      match /winners/{winnerId} {
+        allow read: if isAdmin() || isLinkedToKuri(kuriId);
+        allow write: if isAdmin();
+      }
+
+      match /settings/{settingId} {
+        allow read, write: if isAdmin();
+      }
+    }
+
+    // Everything else remains Admin-only.
     match /{document=**} {
       allow read, write: if isAdmin();
     }
