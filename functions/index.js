@@ -1,0 +1,147 @@
+const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { setGlobalOptions } = require("firebase-functions/v2");
+const admin = require("firebase-admin");
+
+admin.initializeApp();
+setGlobalOptions({ region: "asia-south1", maxInstances: 5 });
+
+const db = admin.firestore();
+const ADMIN_UID = "hjbfVAxK1jd4G8krjJEaaFmgmFA2";
+const auth = admin.auth();
+
+function requireAdmin(request) {
+  if (!request.auth || request.auth.uid !== ADMIN_UID) {
+    throw new HttpsError("permission-denied", "Admin access required.");
+  }
+}
+function cleanText(value, max = 120) {
+  return String(value || "").trim().slice(0, max);
+}
+function normalizeCode(value) {
+  return cleanText(value, 32).toUpperCase().replace(/[^A-Z0-9-]/g, "");
+}
+function validPassword(value) {
+  return typeof value === "string" && /^\d{6,8}$/.test(value);
+}
+function memberRef(kuriId, memberId) {
+  return kuriId === "main"
+    ? db.collection("kuri_settings").doc("main").collection("members").doc(memberId)
+    : db.collection("kuris").doc(kuriId).collection("members").doc(memberId);
+}
+
+/**
+ * Creates a single VR1 login identity and attaches it to a Kuri membership.
+ * Existing account may be reused by supplying its Access Code.
+ */
+exports.createOrAttachMemberLogin = onCall(async (request) => {
+  requireAdmin(request);
+  const data = request.data || {};
+  const kuriId = cleanText(data.kuriId, 80);
+  const memberId = cleanText(data.memberId, 80);
+  const memberName = cleanText(data.memberName, 120);
+  const password = data.password;
+  if (!kuriId || !memberId) throw new HttpsError("invalid-argument", "Kuri and Member ID are required.");
+  if (!validPassword(password)) throw new HttpsError("invalid-argument", "Password must be 6 to 8 digits.");
+  const mref = memberRef(kuriId, memberId);
+  const ms = await mref.get();
+  if (!ms.exists) throw new HttpsError("not-found", "Member record not found.");
+  const suppliedCode = normalizeCode(data.accessCode);
+  let accessCode = suppliedCode;
+  let uid = null;
+  let createdAuthUser = false;
+
+  if (accessCode) {
+    if (!/^VR1-[A-Z0-9]{5,12}$/.test(accessCode)) {
+      throw new HttpsError("invalid-argument", "Access Code format must be VR1-XXXXX.");
+    }
+    const codeSnap = await db.collection("member_access_codes").doc(accessCode).get();
+    if (codeSnap.exists) uid = codeSnap.data().uid;
+  } else {
+    for (let attempt = 0; attempt < 12; attempt++) {
+      const candidate = "VR1-" + String(Math.floor(10000 + Math.random() * 90000));
+      const ref = db.collection("member_access_codes").doc(candidate);
+      const snap = await ref.get();
+      if (!snap.exists) { accessCode = candidate; break; }
+    }
+    if (!accessCode) throw new HttpsError("resource-exhausted", "Could not generate a unique Access Code. Retry.");
+  }
+
+  if (!uid) {
+    if (suppliedCode) throw new HttpsError("not-found", "Access Code does not exist. Leave it blank to create a new login.");
+    const email = accessCode.toLowerCase() + "@members.vr1digital.com";
+    try {
+      const user = await auth.createUser({ email, password, displayName: memberName || memberId, disabled: false });
+      uid = user.uid;
+      createdAuthUser = true;
+    } catch (error) {
+      if (error.code === "auth/email-already-exists") {
+        throw new HttpsError("already-exists", "This Access Code is already registered. Use the existing member login.");
+      }
+      throw new HttpsError("internal", "Firebase Auth account creation failed.");
+    }
+  } else {
+    await auth.updateUser(uid, { password, disabled: false, displayName: memberName || memberId });
+  }
+
+  const accountRef = db.collection("member_accounts").doc(uid);
+  try {
+    await db.runTransaction(async (tx) => {
+      const [accountSnap, codeSnap] = await Promise.all([
+        tx.get(accountRef),
+        tx.get(db.collection("member_access_codes").doc(accessCode))
+      ]);
+      if (codeSnap.exists && codeSnap.data().uid !== uid) {
+        throw new HttpsError("already-exists", "Access Code is already assigned.");
+      }
+      const old = accountSnap.exists ? accountSnap.data() : {};
+      const memberships = Array.isArray(old.memberships) ? old.memberships.slice() : [];
+      const index = memberships.findIndex(x => x.kuriId === kuriId && x.memberId === memberId);
+      const membership = { kuriId, memberId, memberName, enabled: true, updatedAt: admin.firestore.FieldValue.serverTimestamp() };
+      if (index >= 0) memberships[index] = membership;
+      else memberships.push(membership);
+      tx.set(accountRef, {
+        uid, accessCode, accessCodeLast4: accessCode.slice(-4), enabled: true,
+        loginType: "access_code", memberships,
+        // Legacy fields retained during the staged dashboard migration.
+        kuriId: memberships[0].kuriId, memberId: memberships[0].memberId,
+        memberName: memberships[0].memberName || memberName,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp(),
+        createdAt: old.createdAt || admin.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+      tx.set(db.collection("member_access_codes").doc(accessCode), {
+        uid, accessCode, updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    });
+  } catch (error) {
+    if (createdAuthUser) await auth.deleteUser(uid).catch(() => {});
+    if (error instanceof HttpsError) throw error;
+    throw new HttpsError("internal", "Member login mapping failed. No member data was changed.");
+  }
+  return { success: true, uid, accessCode, attached: !createdAuthUser };
+});
+
+exports.setMemberLoginStatus = onCall(async (request) => {
+  requireAdmin(request);
+  const uid = cleanText(request.data && request.data.uid, 128);
+  const enabled = request.data && request.data.enabled;
+  if (!uid || typeof enabled !== "boolean") throw new HttpsError("invalid-argument", "UID and enabled status are required.");
+  await auth.updateUser(uid, { disabled: !enabled });
+  await db.collection("member_accounts").doc(uid).set({
+    enabled,
+    updatedAt: admin.firestore.FieldValue.serverTimestamp()
+  }, { merge: true });
+  return { success: true, enabled };
+});
+
+exports.resetMemberLoginPassword = onCall(async (request) => {
+  requireAdmin(request);
+  const uid = cleanText(request.data && request.data.uid, 128);
+  const password = request.data && request.data.password;
+  if (!uid || !validPassword(password)) throw new HttpsError("invalid-argument", "UID and a 6 to 8 digit password are required.");
+  await auth.updateUser(uid, { password });
+  await db.collection("member_accounts").doc(uid).set({
+    passwordResetAt: admin.firestore.FieldValue.serverTimestamp(),
+    updatedAt: admin.firestore.FieldValue.serverTimestamp()
+  }, { merge: true });
+  return { success: true };
+});
