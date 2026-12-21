@@ -113,6 +113,10 @@ exports.createOrAttachMemberLogin = onCall(async (request) => {
       tx.set(db.collection("member_access_codes").doc(accessCode), {
         uid, accessCode, updatedAt: admin.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
+      tx.set(mref, {
+        accountUid: uid, accessCodeLast4: accessCode.slice(-4), loginEnabled: true,
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
     });
   } catch (error) {
     if (createdAuthUser) await auth.deleteUser(uid).catch(() => {});
@@ -146,4 +150,44 @@ exports.resetMemberLoginPassword = onCall(async (request) => {
     updatedAt: admin.firestore.FieldValue.serverTimestamp()
   }, { merge: true });
   return { success: true };
+});
+
+
+exports.resetMemberAccessCode = onCall(async (request) => {
+  requireAdmin(request);
+  const uid = cleanText(request.data && request.data.uid, 128);
+  const newCode = normalizeCode(request.data && request.data.newAccessCode);
+  if (!uid || !/^VR1-[A-Z0-9]{5,12}$/.test(newCode)) {
+    throw new HttpsError("invalid-argument", "UID and a valid new VR1 Access Code are required.");
+  }
+  const accountRef = db.collection("member_accounts").doc(uid);
+  const accountSnap = await accountRef.get();
+  if (!accountSnap.exists) throw new HttpsError("not-found", "Member account not found.");
+  const account = accountSnap.data() || {};
+  const oldCode = normalizeCode(account.accessCode);
+  const newCodeRef = db.collection("member_access_codes").doc(newCode);
+  const newCodeSnap = await newCodeRef.get();
+  if (newCodeSnap.exists && newCodeSnap.data().uid !== uid) {
+    throw new HttpsError("already-exists", "This Access Code is already in use.");
+  }
+  const newEmail = newCode.toLowerCase() + "@members.vr1digital.com";
+  await auth.updateUser(uid, { email: newEmail });
+  await db.runTransaction(async (tx) => {
+    const latest = await tx.get(accountRef);
+    if (!latest.exists) throw new HttpsError("not-found", "Member account not found.");
+    const memberships = Array.isArray(latest.data().memberships) ? latest.data().memberships : [];
+    tx.set(newCodeRef, { uid, accessCode: newCode, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+    if (oldCode && oldCode !== newCode) tx.delete(db.collection("member_access_codes").doc(oldCode));
+    tx.set(accountRef, {
+      accessCode: newCode, accessCodeLast4: newCode.slice(-4),
+      updatedAt: admin.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+    memberships.forEach(m => {
+      tx.set(memberRef(m.kuriId, m.memberId), {
+        accountUid: uid, accessCodeLast4: newCode.slice(-4),
+        updatedAt: admin.firestore.FieldValue.serverTimestamp()
+      }, { merge: true });
+    });
+  });
+  return { success: true, accessCode: newCode };
 });
