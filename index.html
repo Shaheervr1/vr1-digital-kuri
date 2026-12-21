@@ -1126,14 +1126,6 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 <thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
 <tbody id="memberRows"></tbody>
 </table></div>
-<hr>
-<h3>🔐 Member Access Code & Password സൃഷ്ടിക്കുക</h3>
-<p class="notice">ഇപ്പോൾ തിരഞ്ഞെടുത്ത Kuri-യിലെ അംഗത്തിന് പ്രത്യേകം Access Code, Password സൃഷ്ടിക്കുക. ഒരംഗം മറ്റൊരു Kuri-യിലും അംഗമാണെങ്കിൽ ആ Kuri-ക്കായി വേറെ Login നൽകാം.</p>
-<label>Select Member — നിലവിലെ Kuri</label><select id="credentialMember"></select>
-<label>Member Access Code</label><div class="row"><div><input id="credentialAccessCode" type="text" autocomplete="off" placeholder="ഉദാ: KURI1-M001"></div><div><button type="button" class="secondary" onclick="suggestMemberAccessCode()">Generate Code</button></div></div>
-<label>Temporary Password (കുറഞ്ഞത് 6 അക്ഷരം)</label><input id="credentialPassword" type="password" autocomplete="new-password" placeholder="Set member password">
-<button type="button" onclick="createMemberAccessAccount()">Create Access Code & Password</button>
-<div id="credentialStatus" class="status" role="status"></div>
 <hr><h3>🔐 പഴയ Firebase Account Linking</h3>
 <p class="notice">പഴയ Email/Password അക്കൗണ്ടുകൾക്കുള്ള UID linking സംവിധാനം താഴെ തുടരുന്നു.</p>
 <label>Select Member</label><select id="accountLinkMember"></select>
@@ -1146,7 +1138,39 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 </details>
 
 <details>
-<summary>💳 4. Payment Management</summary>
+<summary>🔐 4. Member Login & Access Management</summary>
+<div class="sectionBody">
+<p class="notice">ആദ്യം Kuri തിരഞ്ഞെടുക്കുക. തുടർന്ന് ആ Kuri-യിലെ Member List-ൽ നിന്ന് അംഗത്തെ തിരഞ്ഞെടുക്കുക. ഒരേ VR1 Login-ൽ മറ്റൊരു Kuri ബന്ധിപ്പിക്കാനും കഴിയും.</p>
+<label>1. Select Kuri</label><select id="accessKuri" onchange="loadAccessMembers()"></select>
+<label>2. Select Member</label><select id="accessMember" onchange="loadSelectedMemberAccess()"><option value="">Select Kuri first</option></select>
+<div id="accessMemberInfo" class="status">Kuri-യും Member-ഉം തിരഞ്ഞെടുക്കുക.</div>
+<hr>
+<h3>Create / Link Login</h3>
+<label>Existing VR1 Access Code (മറ്റൊരു Kuri-യിലെ അതേ വ്യക്തിയുടെ Login ബന്ധിപ്പിക്കുമ്പോൾ മാത്രം)</label>
+<input id="accessExistingCode" placeholder="ഉദാ: VR1-12345" autocomplete="off">
+<label>New VR1 Access Code (പുതിയ Login ആണെങ്കിൽ)</label>
+<div class="row"><div><input id="accessNewCode" placeholder="VR1-12345" autocomplete="off"></div><div><button type="button" class="secondary" onclick="generateVR1AccessCode()">Generate Code</button></div></div>
+<label>Password – പുതിയ Login-ന് മാത്രം (6 അക്കങ്ങൾ)</label>
+<div class="row"><div><input id="accessNewPassword" type="password" inputmode="numeric" maxlength="6" placeholder="6 digit password"></div><div><button type="button" class="secondary" onclick="generateVR1Password()">Generate</button></div></div>
+<button type="button" onclick="createOrAttachVR1Login()">Create / Link Member Login</button>
+<div id="accessCreateStatus" class="status" role="status"></div>
+<hr>
+<h3>Existing Login Controls</h3>
+<div class="grid">
+ <div class="card"><small>Login Status</small><strong class="metric" id="accessLoginStatus">—</strong></div>
+ <div class="card"><small>Access Code</small><strong class="metric" id="accessCodeLast4">—</strong></div>
+</div>
+<label>Reset Password – പുതിയ 6 അക്ക Password</label>
+<div class="row"><div><input id="accessResetPassword" type="password" inputmode="numeric" maxlength="6" placeholder="New 6 digit password"></div><div><button type="button" class="secondary" onclick="generateVR1Password('accessResetPassword')">Generate</button></div></div>
+<button type="button" onclick="resetVR1MemberPassword()">Reset Password</button>
+<button type="button" class="secondary" onclick="resetVR1MemberAccessCode()">Reset Access Code</button>
+<button type="button" class="danger" id="accessBlockBtn" onclick="toggleVR1MemberBlock()">Block Account</button>
+<div id="accessControlStatus" class="status" role="status"></div>
+</div>
+</details>
+
+<details>
+<summary>💳 5. Payment Management</summary>
 <div class="sectionBody">
 <label>Select Member</label><select id="paymentMember"></select>
 <label>Payment Month</label><input id="paymentMonth" type="month" onchange="loadAllMemberPaymentList(this.value)">
@@ -1417,6 +1441,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-functions-compat.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -1435,6 +1460,7 @@ const ADMIN_UID='hjbfVAxK1jd4G8krjJEaaFmgmFA2';
 
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
+const functions=firebase.app().functions("asia-south1");
 const memberProvisionApp=firebase.apps.find(a=>a.name==='vr1MemberProvisioning')||firebase.initializeApp(firebaseConfig,'vr1MemberProvisioning');
 const memberProvisionAuth=memberProvisionApp.auth();
 const $=id=>document.getElementById(id);
@@ -1606,7 +1632,7 @@ auth.onAuthStateChanged(async user=>{
  $('publicDashboardView').classList.toggle('hidden',!user);
  $('memberDashboard').classList.add('hidden');
  currentMemberAccount=null;currentMemberRecord=null;
- if(isAdmin){closeLogin();await loadKuris();await refreshAll();return;}
+ if(isAdmin){closeLogin();await loadKuris();await refreshAll();await loadAccessKuris();return;}
  if(user){
   try{
    const map=await db.collection('member_accounts').doc(user.uid).get();
@@ -1918,46 +1944,118 @@ function renderMembers(){
  });
 }
 function renderMemberSelectors(){
- ['paymentMember','historyMember','drawMember','winnerMember','qrMember','waMember','accountLinkMember','credentialMember'].forEach(id=>{
+ ['paymentMember','historyMember','drawMember','winnerMember','qrMember','waMember','accountLinkMember'].forEach(id=>{
   const s=$(id);if(!s)return;const old=s.value;s.innerHTML='<option value="">Select Member</option>';
   members.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=(m.name||m.id)+' ('+m.id+')';s.appendChild(o);});
   if(members.some(m=>m.id===old))s.value=old;
  });
 }
-function suggestMemberAccessCode(){
- try{
-  requireAdmin();
-  const memberId=$('credentialMember').value;
-  if(!memberId)throw new Error('ആദ്യം അംഗത്തെ തിരഞ്ഞെടുക്കുക.');
-  const kuriPart=String(selectedKuri==='main'?'MAIN':selectedKuri).replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(0,8);
-  const memberPart=String(memberId).replace(/[^A-Za-z0-9]/g,'').toUpperCase().slice(-12);
-  $('credentialAccessCode').value=(kuriPart+'-'+memberPart).slice(0,32);
- }catch(e){msg('credentialStatus',e.message,'error');}
+// Dedicated Member Login & Access Management menu.
+let accessSelectedMember=null, accessSelectedAccount=null;
+function generateVR1AccessCode(){
+ const code='VR1-'+String(Math.floor(10000+Math.random()*90000));
+ $('accessNewCode').value=code;
 }
-async function createMemberAccessAccount(){
- let createdUser=null;
+function generateVR1Password(target='accessNewPassword'){
+ $(''+target).value=String(Math.floor(100000+Math.random()*900000));
+}
+async function loadAccessKuris(){
+ requireAdmin();
+ await loadKuris();
+ const select=$('accessKuri');select.innerHTML='';
+ kuriList.forEach(k=>{const o=document.createElement('option');o.value=k.id;o.textContent=k.name+' ('+k.id+')';select.appendChild(o);});
+ if(kuriList.length){select.value=selectedKuri;await loadAccessMembers();}
+}
+async function loadAccessMembers(){
  try{
   requireAdmin();
-  const memberId=$('credentialMember').value,accessCode=$('credentialAccessCode').value.trim(),password=$('credentialPassword').value;
-  const member=members.find(m=>m.id===memberId);
-  if(!member)throw new Error('നിലവിലെ Kuri-യിൽ നിന്ന് അംഗത്തെ തിരഞ്ഞെടുക്കുക.');
-  if(!/^[A-Za-z0-9_-]{4,32}$/.test(accessCode))throw new Error('Access Code 4–32 ഇംഗ്ലീഷ് അക്ഷരങ്ങൾ/അക്കങ്ങൾ ആയിരിക്കണം.');
-  if(password.length<6)throw new Error('Password കുറഞ്ഞത് 6 അക്ഷരമെങ്കിലും വേണം.');
-  const syntheticEmail=accessCode.toLowerCase()+'@members.vr1digital.com';
-  const cred=await memberProvisionAuth.createUserWithEmailAndPassword(syntheticEmail,password);
-  createdUser=cred.user;
-  await db.collection('member_accounts').doc(createdUser.uid).set({
-   uid:createdUser.uid,kuriId:selectedKuri,memberId,memberName:String(member.name||'').slice(0,120),
-   enabled:true,loginType:'access_code',accessCodeLast4:accessCode.slice(-4),
-   createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  const kuriId=$('accessKuri').value;
+  const item=kuriList.find(k=>k.id===kuriId);
+  if(!item)throw new Error('Kuri തിരഞ്ഞെടുക്കുക.');
+  const ref=kuriId==='main'?legacyRef():db.collection('kuris').doc(kuriId);
+  const snap=await ref.collection('members').get();
+  const select=$('accessMember');select.innerHTML='<option value="">Select Member</option>';
+  snap.docs.sort((a,b)=>String((a.data()||{}).name||'').localeCompare(String((b.data()||{}).name||''))).forEach(d=>{
+   const m=d.data()||{},o=document.createElement('option');o.value=d.id;o.textContent=(m.name||'Unnamed')+' ('+d.id+')';select.appendChild(o);
   });
-  $('credentialPassword').value='';
-  msg('credentialStatus','Login സൃഷ്ടിച്ചു. Kuri: '+selectedKuri+' | Member ID: '+memberId+' | Access Code: '+accessCode+' | Password അംഗത്തിന് സ്വകാര്യമായി നൽകുക.','success');
- }catch(e){
-  msg('credentialStatus','സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല: '+(e.message||'Unknown error')+(createdUser?' — Auth account സൃഷ്ടിച്ചു; mapping പരിശോധിക്കുക.':''),'error');
- }finally{
-  if(memberProvisionAuth.currentUser)await memberProvisionAuth.signOut().catch(()=>{});
- }
+  accessSelectedMember=null;accessSelectedAccount=null;
+  $('accessMemberInfo').textContent=snap.size+' members loaded. അംഗത്തെ തിരഞ്ഞെടുക്കുക.';
+  $('accessLoginStatus').textContent='—';$('accessCodeLast4').textContent='—';
+  $('accessControlStatus').textContent='';$('accessBlockBtn').textContent='Block Account';
+ }catch(e){msg('accessCreateStatus',e.message,'error');}
+}
+async function loadSelectedMemberAccess(){
+ try{
+  requireAdmin();
+  const id=$('accessMember').value,kuriId=$('accessKuri').value;
+  if(!id)return;
+  const ref=kuriId==='main'?legacyRef():db.collection('kuris').doc(kuriId);
+  const snap=await ref.collection('members').doc(id).get();
+  if(!snap.exists)throw new Error('Member record not found.');
+  accessSelectedMember={id,kuriId,data:snap.data()||{}};
+  const uid=accessSelectedMember.data.accountUid;
+  accessSelectedAccount=null;
+  if(uid){
+   const a=await db.collection('member_accounts').doc(uid).get();
+   if(a.exists)accessSelectedAccount={uid,...(a.data()||{})};
+  }
+  $('accessMemberInfo').textContent=(accessSelectedMember.data.name||id)+' | '+id+' | '+(accessSelectedAccount?'Login linked':'No Login linked');
+  $('accessLoginStatus').textContent=accessSelectedAccount?(accessSelectedAccount.enabled===true?'ACTIVE':'BLOCKED'):'Not Created';
+  $('accessCodeLast4').textContent=accessSelectedAccount?'••••'+(accessSelectedAccount.accessCodeLast4||'----'):'—';
+  $('accessBlockBtn').textContent=accessSelectedAccount&&accessSelectedAccount.enabled===true?'Block Account':'Activate Account';
+ }catch(e){msg('accessControlStatus',e.message,'error');}
+}
+async function createOrAttachVR1Login(){
+ try{
+  requireAdmin();
+  if(!accessSelectedMember)throw new Error('Kuri-യും Member-ഉം തിരഞ്ഞെടുക്കുക.');
+  const existing=$('accessExistingCode').value.trim().toUpperCase();
+  const code=$('accessNewCode').value.trim().toUpperCase();
+  const password=$('accessNewPassword').value.trim();
+  if(existing&&!/^VR1-[A-Z0-9]{5,12}$/.test(existing))throw new Error('Existing Access Code format ശരിയല്ല.');
+  if(!existing&&!/^VR1-[A-Z0-9]{5,12}$/.test(code))throw new Error('VR1 Access Code generate ചെയ്യുക.');
+  if(!existing&&!/^\d{6}$/.test(password))throw new Error('പുതിയ Login-ന് 6 അക്ക Password നൽകുക.');
+  const item=await functions.httpsCallable('createOrAttachMemberLogin')({
+   kuriId:accessSelectedMember.kuriId,memberId:accessSelectedMember.id,
+   memberName:accessSelectedMember.data.name||accessSelectedMember.id,
+   accessCode:existing||code,password
+  });
+  $('accessExistingCode').value='';$('accessNewPassword').value='';$('accessNewCode').value='';
+  msg('accessCreateStatus','Login saved. Access Code: '+item.data.accessCode+' | '+(item.data.attached?'Existing Login linked to this Kuri.':'New Login created.'),'success');
+  await loadSelectedMemberAccess();
+ }catch(e){msg('accessCreateStatus','Login create/link failed: '+(e.message||e),'error');}
+}
+async function resetVR1MemberPassword(){
+ try{
+  requireAdmin();
+  if(!accessSelectedAccount)throw new Error('ഈ അംഗത്തിന് Login നിലവിലില്ല.');
+  const password=$('accessResetPassword').value.trim();
+  if(!/^\d{6}$/.test(password))throw new Error('പുതിയ 6 അക്ക Password നൽകുക.');
+  await functions.httpsCallable('resetMemberLoginPassword')({uid:accessSelectedAccount.uid,password});
+  $('accessResetPassword').value='';
+  msg('accessControlStatus','Password reset ചെയ്തു. പുതിയ Password അംഗത്തിന് സുരക്ഷിതമായി നൽകുക.','success');
+ }catch(e){msg('accessControlStatus','Password reset failed: '+(e.message||e),'error');}
+}
+async function resetVR1MemberAccessCode(){
+ try{
+  requireAdmin();
+  if(!accessSelectedAccount)throw new Error('ഈ അംഗത്തിന് Login നിലവിലില്ല.');
+  const code='VR1-'+String(Math.floor(10000+Math.random()*90000));
+  if(!confirm('പഴയ Access Code മാറ്റി പുതിയ Code '+code+' നൽകട്ടേ?'))return;
+  const result=await functions.httpsCallable('resetMemberAccessCode')({uid:accessSelectedAccount.uid,newAccessCode:code});
+  msg('accessControlStatus','പുതിയ Access Code: '+result.data.accessCode+' | പഴയ Code ഇനി പ്രവർത്തിക്കില്ല.','success');
+  await loadSelectedMemberAccess();
+ }catch(e){msg('accessControlStatus','Access Code reset failed: '+(e.message||e),'error');}
+}
+async function toggleVR1MemberBlock(){
+ try{
+  requireAdmin();
+  if(!accessSelectedAccount)throw new Error('ഈ അംഗത്തിന് Login നിലവിലില്ല.');
+  const enabled=accessSelectedAccount.enabled!==true;
+  await functions.httpsCallable('setMemberLoginStatus')({uid:accessSelectedAccount.uid,enabled});
+  msg('accessControlStatus',enabled?'Account Activated.':'Account Blocked.','success');
+  await loadSelectedMemberAccess();
+ }catch(e){msg('accessControlStatus','Account status update failed: '+(e.message||e),'error');}
 }
 async function loadMemberAccountLink(){
  try{
