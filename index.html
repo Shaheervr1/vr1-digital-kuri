@@ -2160,7 +2160,7 @@ async function addPayment(){
    msg('paymentMessage','Paid saved. Payment ID: '+paymentId,'success');
   }
   $('paymentNote').value='';
-  await loadPaymentHistory(id);await loadReports();await loadAllMemberPaymentList(month);
+  await loadPaymentHistory(id);await loadReports();await loadAllMemberPaymentList(month);await loadPublic();
  }catch(e){msg('paymentMessage','Payment save failed: '+e.message,'error');}
 }
 /* All-member monthly status list. Unpaid members are displayed as Pending
