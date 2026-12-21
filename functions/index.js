@@ -133,11 +133,20 @@ exports.setMemberLoginStatus = onCall(async (request) => {
   const uid = cleanText(request.data && request.data.uid, 128);
   const enabled = request.data && request.data.enabled;
   if (!uid || typeof enabled !== "boolean") throw new HttpsError("invalid-argument", "UID and enabled status are required.");
+  const accountRef = db.collection("member_accounts").doc(uid);
+  const accountSnap = await accountRef.get();
+  if (!accountSnap.exists) throw new HttpsError("not-found", "Member account not found.");
+  const previousDisabled = (await auth.getUser(uid)).disabled === true;
   await auth.updateUser(uid, { disabled: !enabled });
-  await db.collection("member_accounts").doc(uid).set({
-    enabled,
-    updatedAt: admin.firestore.FieldValue.serverTimestamp()
-  }, { merge: true });
+  try {
+    await accountRef.set({
+      enabled,
+      updatedAt: admin.firestore.FieldValue.serverTimestamp()
+    }, { merge: true });
+  } catch (error) {
+    await auth.updateUser(uid, { disabled: previousDisabled }).catch(() => {});
+    throw new HttpsError("internal", "Login status update failed; the previous Auth status was restored.");
+  }
   return { success: true, enabled };
 });
 
@@ -146,8 +155,13 @@ exports.resetMemberLoginPassword = onCall(async (request) => {
   const uid = cleanText(request.data && request.data.uid, 128);
   const password = request.data && request.data.password;
   if (!uid || !validPassword(password)) throw new HttpsError("invalid-argument", "UID and a 6 to 8 digit password are required.");
+  const accountRef = db.collection("member_accounts").doc(uid);
+  const accountSnap = await accountRef.get();
+  if (!accountSnap.exists) throw new HttpsError("not-found", "Member account not found.");
   await auth.updateUser(uid, { password });
-  await db.collection("member_accounts").doc(uid).set({
+  // Revoke existing refresh tokens so old sessions must authenticate again.
+  await auth.revokeRefreshTokens(uid);
+  await accountRef.set({
     passwordResetAt: admin.firestore.FieldValue.serverTimestamp(),
     updatedAt: admin.firestore.FieldValue.serverTimestamp()
   }, { merge: true });
@@ -173,23 +187,38 @@ exports.resetMemberAccessCode = onCall(async (request) => {
     throw new HttpsError("already-exists", "This Access Code is already in use.");
   }
   const newEmail = newCode.toLowerCase() + "@members.vr1digital.com";
+  const oldEmail = oldCode ? oldCode.toLowerCase() + "@members.vr1digital.com" : null;
+  const currentAuthUser = await auth.getUser(uid);
   await auth.updateUser(uid, { email: newEmail });
-  await db.runTransaction(async (tx) => {
-    const latest = await tx.get(accountRef);
-    if (!latest.exists) throw new HttpsError("not-found", "Member account not found.");
-    const memberships = Array.isArray(latest.data().memberships) ? latest.data().memberships : [];
-    tx.set(newCodeRef, { uid, accessCode: newCode, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
-    if (oldCode && oldCode !== newCode) tx.delete(db.collection("member_access_codes").doc(oldCode));
-    tx.set(accountRef, {
-      accessCode: newCode, accessCodeLast4: newCode.slice(-4),
-      updatedAt: admin.firestore.FieldValue.serverTimestamp()
-    }, { merge: true });
-    memberships.forEach(m => {
-      tx.set(memberRef(m.kuriId, m.memberId), {
-        accountUid: uid, accessCodeLast4: newCode.slice(-4),
+  try {
+    await db.runTransaction(async (tx) => {
+      const [latest, reserved] = await Promise.all([
+        tx.get(accountRef),
+        tx.get(newCodeRef)
+      ]);
+      if (!latest.exists) throw new HttpsError("not-found", "Member account not found.");
+      if (reserved.exists && reserved.data().uid !== uid) {
+        throw new HttpsError("already-exists", "This Access Code is already in use.");
+      }
+      const memberships = Array.isArray(latest.data().memberships) ? latest.data().memberships : [];
+      tx.set(newCodeRef, { uid, accessCode: newCode, updatedAt: admin.firestore.FieldValue.serverTimestamp() });
+      if (oldCode && oldCode !== newCode) tx.delete(db.collection("member_access_codes").doc(oldCode));
+      tx.set(accountRef, {
+        accessCode: newCode, accessCodeLast4: newCode.slice(-4),
         updatedAt: admin.firestore.FieldValue.serverTimestamp()
       }, { merge: true });
+      memberships.forEach(m => {
+        tx.set(memberRef(m.kuriId, m.memberId), {
+          accountUid: uid, accessCodeLast4: newCode.slice(-4),
+          updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        }, { merge: true });
+      });
     });
-  });
+  } catch (error) {
+    // Restore the Auth email if the Firestore mapping transaction fails.
+    await auth.updateUser(uid, { email: currentAuthUser.email }).catch(() => {});
+    if (error instanceof HttpsError) throw error;
+    throw new HttpsError("internal", "Access Code mapping failed; the previous login email was restored.");
+  }
   return { success: true, accessCode: newCode };
 });
