@@ -41,7 +41,7 @@ exports.createOrAttachMemberLogin = onCall(async (request) => {
   const memberName = cleanText(data.memberName, 120);
   const password = data.password;
   if (!kuriId || !memberId) throw new HttpsError("invalid-argument", "Kuri and Member ID are required.");
-  if (!validPassword(password)) throw new HttpsError("invalid-argument", "Password must be 6 to 8 digits.");
+  if (!data.accessCode && !validPassword(password)) throw new HttpsError("invalid-argument", "Password must be 6 to 8 digits for a new login.");
   const mref = memberRef(kuriId, memberId);
   const ms = await mref.get();
   if (!ms.exists) throw new HttpsError("not-found", "Member record not found.");
@@ -80,7 +80,9 @@ exports.createOrAttachMemberLogin = onCall(async (request) => {
       throw new HttpsError("internal", "Firebase Auth account creation failed.");
     }
   } else {
-    await auth.updateUser(uid, { password, disabled: false, displayName: memberName || memberId });
+    // Reusing an existing Access Code only attaches another Kuri membership.
+    // It must not silently reset the member password or unblock a blocked account.
+    await auth.updateUser(uid, { displayName: memberName || memberId });
   }
 
   const accountRef = db.collection("member_accounts").doc(uid);
