@@ -104,6 +104,7 @@ exports.createOrAttachMemberLogin = onCall(async (request) => {
       tx.set(accountRef, {
         uid, accessCode, accessCodeLast4: accessCode.slice(-4), enabled: accountSnap.exists ? old.enabled === true : true,
         loginType: "access_code", memberships,
+        membershipKeys: Array.from(new Set([...(Array.isArray(old.membershipKeys) ? old.membershipKeys : []), `${kuriId}__${memberId}`])),
         // Legacy fields retained during the staged dashboard migration.
         kuriId: memberships[0].kuriId, memberId: memberships[0].memberId,
         memberName: memberships[0].memberName || memberName,
