@@ -1799,7 +1799,14 @@ window.addEventListener('popstate',async()=>{
  if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
  try{await auth.signOut();}catch(e){console.warn('Back navigation logout:',e);}
 });
+let vr1AuthHandledUid=null;
+let vr1AuthTransitionToken=0;
 auth.onAuthStateChanged(async user=>{
+ const nextUid=user?user.uid:null;
+ // Ignore duplicate Firebase notifications for the same session.
+ if(nextUid===vr1AuthHandledUid)return;
+ vr1AuthHandledUid=nextUid;
+ const transitionToken=++vr1AuthTransitionToken;
  if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
  currentUser=user;
  isAdmin=!!(user&&user.uid===ADMIN_UID);
@@ -1818,7 +1825,9 @@ auth.onAuthStateChanged(async user=>{
    if(!account||account.enabled!==true||!memberMemberships(account).length){await auth.signOut();msg('memberLoginMessage','ഈ Firebase account-ന് Member access നൽകിയിട്ടില്ല.','error');return;}
    currentMemberAccount=account;currentMemberMembership=memberMemberships(account)[0];
    resetVR1AutoLogoutTimer();
+   if(transitionToken!==vr1AuthTransitionToken)return;
    await showMemberWelcome(account.memberName||account.name||memberMemberships(account)[0].memberName||'Member');
+   if(transitionToken!==vr1AuthTransitionToken)return;
    await loadMemberDashboard();
   }catch(e){await auth.signOut().catch(()=>{});msg('memberLoginMessage','Member access പരിശോധിക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');}
   return;
