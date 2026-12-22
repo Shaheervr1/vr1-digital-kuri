@@ -97,7 +97,13 @@ service cloud.firestore {
               (settingId == "payment"
                 && resource.data.show == true)
               || (settingId == "payment_status"
-                && get(/databases/$(database)/documents/public_kuris/$(kuriId)).data.publicPaymentStatusVisible == true)
+                && (
+                  get(/databases/$(database)/documents/public_kuris/$(kuriId)).data.publicPaymentStatusVisible == true
+                  || (
+                    get(/databases/$(database)/documents/public_kuris/$(kuriId)).data.publicPaymentTotalsVisible == true
+                    && resource.data.aggregateOnly == true
+                  )
+                ))
               || settingId == "media"
             )
           );
