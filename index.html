@@ -894,23 +894,6 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 @media(max-width:430px){.member-profile-card{padding:15px 11px}.member-profile-card .member-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.member-profile-card .member-detail-grid>div{padding:10px 8px;min-height:76px}.member-profile-card .member-detail-grid strong{font-size:.8rem}.member-profile-card .member-detail-grid p{font-size:.9rem}}
 .member-session #footerAdminLoginButton{display:none!important}
 
- /* Full-screen premium VR1 opening and member welcome */
- #memberWelcomeOverlay{position:fixed;inset:0;z-index:999999;display:flex;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;padding:24px 18px;overflow:hidden;background:radial-gradient(ellipse at 50% 28%,#11633a 0%,#06351f 42%,#01140c 100%);opacity:0;visibility:hidden;transition:opacity .55s ease,visibility .55s ease}
- #memberWelcomeOverlay:before{content:"";position:absolute;inset:12px;border:1px solid #d9b94d88;pointer-events:none;box-shadow:inset 0 0 45px #d9b94d12}
- #memberWelcomeOverlay.show{opacity:1;visibility:visible}
- #memberWelcomeOverlay .welcome-card{position:relative;width:min(100%,520px);text-align:center;padding:clamp(30px,7vh,58px) 22px;border:2px solid #e4c65b;border-radius:30px;background:linear-gradient(150deg,#075332ee,#021b11f5 78%);box-shadow:0 0 0 5px #d8b64b18,0 18px 65px #0009,inset 0 0 35px #e7c65a18;transform:translateY(25px) scale(.94);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
- #memberWelcomeOverlay.show .welcome-card{transform:translateY(0) scale(1)}
- #memberWelcomeOverlay .welcome-logo{display:block;width:clamp(125px,35vw,190px);height:auto;max-height:180px;object-fit:contain;margin:0 auto 17px;filter:drop-shadow(0 6px 15px #0009);animation:vr1LogoFloat 2.2s ease-in-out infinite alternate}
- #memberWelcomeOverlay .welcome-heart{font-size:35px;line-height:1.2;color:#f5d56a;animation:vr1WelcomePulse 1.1s ease-in-out infinite alternate}
- #memberWelcomeOverlay h2{margin:12px 0;color:#f4d66e;font-size:clamp(27px,7vw,42px);letter-spacing:.035em;text-shadow:0 2px 12px #d9ae3155}
- #memberWelcomeOverlay p{margin:10px 0;color:#f6e9b7;font-size:clamp(15px,4vw,20px)}
- #memberWelcomeOverlay .welcome-name{font-size:clamp(19px,5vw,26px);font-weight:850;color:#fff2b4;overflow-wrap:anywhere}
- #memberWelcomeOverlay .welcome-line{width:75%;height:2px;margin:21px auto;background:linear-gradient(90deg,transparent,#e8c85d,transparent)}
- #memberWelcomeOverlay .welcome-subtitle{font-size:clamp(12px,3vw,15px);letter-spacing:.09em;color:#d8c783}
- @keyframes vr1WelcomePulse{from{transform:scale(.92);filter:drop-shadow(0 0 5px #f3d36b)}to{transform:scale(1.12);filter:drop-shadow(0 0 18px #f3d36b)}}
- @keyframes vr1LogoFloat{from{transform:translateY(0)}to{transform:translateY(-7px)}}
- @media(prefers-reduced-motion:reduce){#memberWelcomeOverlay .welcome-heart,#memberWelcomeOverlay .welcome-logo{animation:none}#memberWelcomeOverlay .welcome-card{transition:none}}
-
 </style>
 
 <style id="vr1-member-card-reference-layout">
@@ -966,7 +949,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 
 </head>
-<body class="signed-out">
+<body class="signed-out" data-vr1-build="stable-member-flow-20261222">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
@@ -1627,16 +1610,7 @@ async function memberLogin(){
  try{
   const cred=await auth.signInWithEmailAndPassword(email,password);
   if(cred.user.uid===ADMIN_UID)throw new Error('Admin account ആണിത്. Admin Login ഉപയോഗിക്കുക.');
-  const map=await db.collection('member_accounts').doc(cred.user.uid).get();
-  const account=map.exists?(map.data()||{}):null;
-  if(!account||account.enabled!==true||!memberMemberships(account).length){
-   await auth.signOut();
-   throw new Error('Member account link ചെയ്തിട്ടില്ല. Admin-നെ ബന്ധപ്പെടുക.');
-  }
-  currentMemberAccount=account;currentMemberMembership=memberMemberships(account)[0];
-  // Clear credentials immediately after successful authentication.
   $('memberLoginEmail').value='';$('memberLoginPassword').value='';
-  msg('memberLoginMessage','Login വിജയിച്ചു.','success');
  }catch(e){
   if(auth.currentUser&&auth.currentUser.uid!==ADMIN_UID)await auth.signOut().catch(()=>{});
   msg('memberLoginMessage','Login failed: '+(e.message||'Unknown error'),'error');
@@ -1743,7 +1717,7 @@ async function loadMemberDashboard(){
   if(!winnerRows.length)$('myWinnerRows').innerHTML='<tr><td colspan="3">Winner history ലഭ്യമല്ല.</td></tr>';
   $('memberDashboard').classList.remove('hidden');
   msg('memberDashboardStatus','നിങ്ങളുടെ അക്കൗണ്ടിലെ വിവരങ്ങൾ മാത്രം കാണിക്കുന്നു.','success');
- }catch(e){msg('memberDashboardStatus','Dashboard load failed: '+e.message,'error');}
+ }catch(e){msg('memberDashboardStatus','Dashboard load failed: '+e.message,'error');throw e;}
 }
 // Automatic inactivity logout for both Admin and Member sessions (15 minutes).
 const VR1_AUTO_LOGOUT_MS=15*60*1000;
@@ -1779,48 +1753,55 @@ let vr1AuthHandledUid=undefined;
 let vr1AuthTransitionToken=0;
 auth.onAuthStateChanged(async user=>{
  const nextUid=user?user.uid:null;
- if(vr1AuthHandledUid!==undefined&&nextUid===vr1AuthHandledUid)return;
+ if(vr1AuthHandledUid===nextUid)return;
  vr1AuthHandledUid=nextUid;
- const transitionToken=++vr1AuthTransitionToken;
+ const token=++vr1AuthTransitionToken;
  if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
  currentUser=user;
  isAdmin=!!(user&&user.uid===ADMIN_UID);
+ currentMemberAccount=null;currentMemberRecord=null;currentMemberMembership=null;
  document.body.classList.toggle('member-session',!!user&&!isAdmin);
- $('adminPanel').classList.toggle('hidden',!isAdmin);
  document.body.classList.toggle('signed-out',!user);
+ $('adminPanel').classList.toggle('hidden',!isAdmin);
  $('entrancePanel').classList.toggle('hidden',!!user);
  $('publicDashboardView').classList.add('hidden');
  $('memberDashboard').classList.add('hidden');
- currentMemberAccount=null;currentMemberRecord=null;currentMemberMembership=null;
- if(isAdmin){$('publicDashboardView').classList.remove('hidden');resetVR1AutoLogoutTimer();closeLogin();await loadKuris();await refreshAll();await loadAccessKuris();return;}
- if(user){
-  try{
-   const map=await db.collection('member_accounts').doc(user.uid).get();
-   const account=map.exists?(map.data()||{}):null;
-   if(transitionToken!==vr1AuthTransitionToken)return;
-   if(!account||account.enabled!==true||!memberMemberships(account).length){
-    await auth.signOut();
-    msg('memberLoginMessage','ഈ Firebase account-ന് Member access നൽകിയിട്ടില്ല.','error');
-    return;
-   }
-   currentMemberAccount=account;
-   currentMemberMembership=memberMemberships(account)[0];
-   resetVR1AutoLogoutTimer();
-   if(transitionToken!==vr1AuthTransitionToken)return;
-   await loadMemberDashboard();
-  }catch(e){
-   if(transitionToken===vr1AuthTransitionToken){
-    await auth.signOut().catch(()=>{});
-    msg('memberLoginMessage','Member access പരിശോധിക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');
-   }
-  }
+ if(!user){
+  $('entrancePanel').classList.remove('hidden');
+  try{await loadPublicKuriList();if(token!==vr1AuthTransitionToken)return;await loadPublic();}
+  catch(e){console.warn('Signed-out portal initialization:',e);}
   return;
  }
- $('entrancePanel').classList.remove('hidden');
- await loadPublicKuriList();
- await loadPublic();
+ if(isAdmin){
+  $('publicDashboardView').classList.remove('hidden');
+  resetVR1AutoLogoutTimer();
+  closeLogin();
+  try{await loadKuris();if(token!==vr1AuthTransitionToken)return;await refreshAll();if(token!==vr1AuthTransitionToken)return;await loadAccessKuris();}
+  catch(e){console.error('Admin dashboard initialization:',e);}
+  return;
+ }
+ try{
+  const accountSnap=await db.collection('member_accounts').doc(user.uid).get();
+  if(token!==vr1AuthTransitionToken)return;
+  const account=accountSnap.exists?(accountSnap.data()||{}):null;
+  if(!account||account.enabled!==true||!memberMemberships(account).length)
+   throw new Error('ഈ അക്കൗണ്ടിന് Member access നൽകിയിട്ടില്ല. Admin-നെ ബന്ധപ്പെടുക.');
+  currentMemberAccount=account;
+  currentMemberMembership=memberMemberships(account)[0];
+  resetVR1AutoLogoutTimer();
+  await loadMemberDashboard();
+  if(token!==vr1AuthTransitionToken)return;
+  $('memberDashboard').classList.remove('hidden');
+ }catch(e){
+  if(token!==vr1AuthTransitionToken)return;
+  console.error('Member dashboard initialization:',e);
+  currentMemberAccount=null;currentMemberMembership=null;
+  $('memberDashboard').classList.add('hidden');
+  await auth.signOut().catch(()=>{});
+  $('entrancePanel').classList.remove('hidden');
+  msg('memberLoginMessage','Member Dashboard തുറക്കാനായില്ല: '+(e.message||'വീണ്ടും Login ചെയ്യുക.'),'error');
+ }
 });
-
 /* Public Kuri directory:
    Public pages read only public_kuris. Admin publishes safe summary documents there.
    Private member and payment collections are never queried by public visitors. */
