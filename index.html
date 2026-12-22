@@ -1665,8 +1665,27 @@ async function loadMemberDashboard(){
   msg('memberDashboardStatus','നിങ്ങളുടെ അക്കൗണ്ടിലെ വിവരങ്ങൾ മാത്രം കാണിക്കുന്നു.','success');
  }catch(e){msg('memberDashboardStatus','Dashboard load failed: '+e.message,'error');}
 }
-async function logout(){await auth.signOut();}
+// Automatic inactivity logout for both Admin and Member sessions (15 minutes).
+const VR1_AUTO_LOGOUT_MS=15*60*1000;
+let vr1AutoLogoutTimer=null;
+function resetVR1AutoLogoutTimer(){
+ if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
+ const user=auth.currentUser;
+ if(!user)return;
+ if(user.uid!==ADMIN_UID&&!currentMemberAccount)return;
+ vr1AutoLogoutTimer=setTimeout(async()=>{
+  if(!auth.currentUser)return;
+  await auth.signOut().catch(()=>{});
+  const target=user.uid===ADMIN_UID?'loginMessage':'memberLoginMessage';
+  if($(target))msg(target,'സുരക്ഷയ്ക്കായി 15 മിനിറ്റ് പ്രവർത്തനമില്ലാത്തതിനാൽ സ്വയം Logout ചെയ്തു. വീണ്ടും Login ചെയ്യുക.','error');
+ },VR1_AUTO_LOGOUT_MS);
+}
+['click','keydown','touchstart','scroll','mousemove'].forEach(eventName=>{
+ document.addEventListener(eventName,resetVR1AutoLogoutTimer,{passive:true});
+});
+async function logout(){if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}await auth.signOut();}
 auth.onAuthStateChanged(async user=>{
+ if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
  currentUser=user;
  isAdmin=!!(user&&user.uid===ADMIN_UID);
  $('adminPanel').classList.toggle('hidden',!isAdmin);
@@ -1675,13 +1694,14 @@ auth.onAuthStateChanged(async user=>{
  $('publicDashboardView').classList.toggle('hidden',!user);
  $('memberDashboard').classList.add('hidden');
  currentMemberAccount=null;currentMemberRecord=null;currentMemberMembership=null;
- if(isAdmin){closeLogin();await loadKuris();await refreshAll();await loadAccessKuris();return;}
+ if(isAdmin){resetVR1AutoLogoutTimer();closeLogin();await loadKuris();await refreshAll();await loadAccessKuris();return;}
  if(user){
   try{
    const map=await db.collection('member_accounts').doc(user.uid).get();
    const account=map.exists?(map.data()||{}):null;
    if(!account||account.enabled!==true||!memberMemberships(account).length){await auth.signOut();msg('memberLoginMessage','ഈ Firebase account-ന് Member access നൽകിയിട്ടില്ല.','error');return;}
    currentMemberAccount=account;currentMemberMembership=memberMemberships(account)[0];
+   resetVR1AutoLogoutTimer();
    await loadMemberDashboard();
   }catch(e){await auth.signOut().catch(()=>{});msg('memberLoginMessage','Member access പരിശോധിക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');}
   return;
