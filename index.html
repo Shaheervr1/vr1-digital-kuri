@@ -949,7 +949,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 
 </head>
-<body class="signed-out" data-vr1-build="member-session-fast-login-back-logout-20261222">
+<body class="signed-out" data-vr1-build="member-shared-payment-summary-cards-20261222">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
@@ -1056,8 +1056,11 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
    <div class="card"><small>ആകെ അംഗങ്ങൾ / Total Members</small><strong class="metric" id="memberOverviewCount">—</strong></div>
    <div class="card"><small>പ്രതിമാസ അംഗത്വ തുക / Monthly Amount per Member</small><strong class="metric" id="memberOverviewAmount">—</strong></div>
    <div class="card"><small>ആകെ ലഭിച്ച തുക / Total Collection</small><strong class="metric" id="memberOverviewCollection">—</strong></div>
-   <div class="card"><small>💵 Total Cash Collection</small><strong class="metric" id="memberOverviewCash">—</strong></div>
-   <div class="card"><small>📱 Google Pay / Bank Transfer</small><strong class="metric" id="memberOverviewDigital">—</strong></div>
+   <div class="card"><small>💵 Total Cash</small><strong class="metric" id="memberOverviewCash">—</strong></div>
+   <div class="card"><small>📱 Total Google Pay</small><strong class="metric" id="memberOverviewGpay">—</strong></div>
+   <div class="card"><small>🏦 Total Bank Transfer</small><strong class="metric" id="memberOverviewBank">—</strong></div>
+   <div class="card"><small>💰 Total Paid</small><strong class="metric" id="memberOverviewPaid">—</strong></div>
+   <div class="card"><small>⏳ Pending Amount</small><strong class="metric" id="memberOverviewPending">—</strong></div>
   </div>
   <section class="panel" id="memberCollectionProgress">
    <h3>📊 Kuri Collection Progress / കുറി കളക്ഷൻ ഗ്രാഫ്</h3>
@@ -1096,10 +1099,18 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
  </section>
  <h3>💰 My Payment Summary / എന്റെ പേയ്‌മെന്റ് സംഗ്രഹം</h3>
  <div class="grid">
-  <div class="card"><small>💵 Total Cash</small><strong class="metric" id="myPayCash">—</strong></div>
-  <div class="card"><small>📱 Google Pay / Bank Transfer</small><strong class="metric" id="myPayDigital">—</strong></div>
-  <div class="card"><small>⏳ Pending Amount</small><strong class="metric" id="myPayPending">—</strong></div>
-  <div class="card"><small>💰 Total Paid</small><strong class="metric" id="myPayTotal">—</strong></div>
+  <div class="card"><small>💵 My Cash Paid</small><strong class="metric" id="myPayCash">—</strong></div>
+  <div class="card"><small>📱 My Google Pay / Bank</small><strong class="metric" id="myPayDigital">—</strong></div>
+  <div class="card"><small>⏳ My Pending Amount</small><strong class="metric" id="myPayPending">—</strong></div>
+  <div class="card"><small>💰 My Total Paid</small><strong class="metric" id="myPayTotal">—</strong></div>
+ </div>
+ <h3>📊 Kuri Total Payment Summary / കുറിയുടെ മൊത്തം പേയ്‌മെന്റ്</h3>
+ <div class="grid">
+  <div class="card"><small>💵 Total Cash</small><strong class="metric" id="myKuriCash">—</strong></div>
+  <div class="card"><small>📱 Total Google Pay</small><strong class="metric" id="myKuriGpay">—</strong></div>
+  <div class="card"><small>🏦 Total Bank Transfer</small><strong class="metric" id="myKuriBank">—</strong></div>
+  <div class="card"><small>💰 Total Paid</small><strong class="metric" id="myKuriPaid">—</strong></div>
+  <div class="card"><small>⏳ Pending Amount</small><strong class="metric" id="myKuriPending">—</strong></div>
  </div>
  <h3>My Payment History / എന്റെ പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
@@ -1705,7 +1716,15 @@ async function loadMemberDashboard(){
   const memberPercent=memberTarget>0?Math.min(100,Math.round(memberCollected/memberTarget*100)):0;
   $('memberOverviewCollection').textContent=memberCollectionIsCurrent?money(memberCollected):'—';
   $('memberOverviewCash').textContent=memberTotalsVisible?money(Number(publicPaymentData.cashTotal)||0):'—';
-  $('memberOverviewDigital').textContent=memberTotalsVisible?money(Number(publicPaymentData.digitalTotal)||0):'—';
+  $('memberOverviewGpay').textContent=memberTotalsVisible?money(Number(publicPaymentData.gpayTotal)||0):'—';
+  $('memberOverviewBank').textContent=memberTotalsVisible?money(Number(publicPaymentData.bankTotal)||0):'—';
+  $('memberOverviewPaid').textContent=memberTotalsVisible?money(memberCollected):'—';
+  $('memberOverviewPending').textContent=memberTotalsVisible?money(Number(publicPaymentData.pendingAmount)||0):'—';
+  $('myKuriCash').textContent=memberTotalsVisible?money(Number(publicPaymentData.cashTotal)||0):'—';
+  $('myKuriGpay').textContent=memberTotalsVisible?money(Number(publicPaymentData.gpayTotal)||0):'—';
+  $('myKuriBank').textContent=memberTotalsVisible?money(Number(publicPaymentData.bankTotal)||0):'—';
+  $('myKuriPaid').textContent=memberTotalsVisible?money(memberCollected):'—';
+  $('myKuriPending').textContent=memberTotalsVisible?money(Number(publicPaymentData.pendingAmount)||0):'—';
   $('memberCollectionMonth').textContent='Collection Month: '+(publicPaymentData.month||monthNow());
   $('memberCollectionBar').style.width=memberTotalsVisible&&memberTarget?memberPercent+'%':'0%';
   $('memberCollectionPercent').textContent=memberTotalsVisible?(memberPercent+'% of monthly target collected · '+money(memberCollected)+' / '+money(memberTarget)):'Admin payment totals publish ചെയ്തിട്ടില്ല.';
@@ -3104,7 +3123,7 @@ async function syncPublicPaymentRegister(month=$('paymentMonth').value||monthNow
  }));
  const paid=records.filter(x=>x.status==='paid'),pending=records.filter(x=>x.status!=='paid'),normalizeMethod=value=>String(value||'').toLowerCase().replace(/[\s_-]/g,''),sum=methods=>paid.filter(x=>methods.includes(normalizeMethod(x.method))).reduce((a,x)=>a+x.amount,0);
  const showTotals=root.publicPaymentTotalsVisible===true;
- const summary={month,totalMembers:records.length,paid:paid.length,pending:pending.length,...(showTotals?{digitalTotal:sum(['gpay','googlepay','googlepayupi','upi','phonepe','paytm','banktransfer','bank','transfer']),cashTotal:sum(['cash']),collected:paid.reduce((a,x)=>a+x.amount,0),pendingAmount:pending.reduce((a,x)=>a+x.amount,0)}:{}),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+ const summary={month,totalMembers:records.length,paid:paid.length,pending:pending.length,...(showTotals?{gpayTotal:sum(['gpay','googlepay','googlepayupi','upi','phonepe','paytm']),bankTotal:sum(['banktransfer','bank','transfer']),digitalTotal:sum(['gpay','googlepay','googlepayupi','upi','phonepe','paytm','banktransfer','bank','transfer']),cashTotal:sum(['cash']),collected:paid.reduce((a,x)=>a+x.amount,0),pendingAmount:pending.reduce((a,x)=>a+x.amount,0)}:{}),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
  const aggregateOnly=Number(root.monthlyContribution)>=5000;
  const publicRef=pub.collection('public_payment_status'),existing=await publicRef.get();
  for(let i=0;i<existing.docs.length;i+=400){const batch=db.batch();existing.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));await batch.commit();}
