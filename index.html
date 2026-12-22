@@ -967,18 +967,6 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 </head>
 <body class="signed-out">
-<div id="memberWelcomeOverlay" aria-live="polite" aria-hidden="true">
- <div class="welcome-card">
-  <img class="welcome-logo" src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri">
-  <div class="welcome-heart">💚</div>
-  <p>സ്വാഗതം • WELCOME TO</p>
-  <h2>VR1 DIGITAL KURI</h2>
-  <div class="welcome-line"></div>
-  <p class="welcome-name" id="memberWelcomeName">PREMIUM DIGITAL KURI PORTAL</p>
-  <p>നമ്മളൊന്ന് – WE ARE ONE ❤️</p>
-  <p class="welcome-subtitle">PREMIUM GREEN & GOLD • DIGITAL KURI PORTAL</p>
- </div>
-</div>
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
@@ -1629,18 +1617,6 @@ async function adminLogin(){
 }
  finally{$('loginBtn').disabled=false;}
 }
-async function showMemberWelcome(name){
- const overlay=document.getElementById('memberWelcomeOverlay');
- const nameNode=document.getElementById('memberWelcomeName');
- if(!overlay||!nameNode)return;
- nameNode.textContent=name||'Member';
- overlay.setAttribute('aria-hidden','false');
- overlay.classList.add('show');
- await new Promise(resolve=>setTimeout(resolve,5000));
- overlay.classList.remove('show');
- overlay.setAttribute('aria-hidden','true');
- await new Promise(resolve=>setTimeout(resolve,380));
-}
 let currentMemberAccount=null,currentMemberRecord=null,currentMemberMembership=null;
 async function memberLogin(){
  const accessNumber=$('memberLoginEmail').value.replace(/\D/g,'').trim(),password=$('memberLoginPassword').value;
@@ -1830,7 +1806,6 @@ auth.onAuthStateChanged(async user=>{
    currentMemberAccount=account;
    currentMemberMembership=memberMemberships(account)[0];
    resetVR1AutoLogoutTimer();
-   await showMemberWelcome(account.memberName||account.name||memberMemberships(account)[0].memberName||'Member');
    if(transitionToken!==vr1AuthTransitionToken)return;
    await loadMemberDashboard();
   }catch(e){
@@ -3321,14 +3296,8 @@ $('paymentMonth').value=monthNow();
 $('drawMonth').value=monthNow();
 $('winnerMonth').value=monthNow();
 
-(async function start(){
- // First show the Member Login Portal. The premium welcome animation is shown only
- // after a member successfully signs in, before opening that member's dashboard.
- try{
-  await loadPublicKuriList();
-  await loadPublic();
- }catch(e){console.warn(e);}
-})();
+// Startup UI is controlled only by the Firebase auth-state listener.
+;
 </script>
 </body>
 </html>
