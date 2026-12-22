@@ -949,24 +949,41 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 
 </head>
-<body class="signed-out" data-vr1-build="simple-member-portal-20261222">
+<body class="signed-out" data-vr1-build="member-login-with-logo-animation-20261222">
 <main class="wrap">
-<section class="entrance-screen" id="entrancePanel" style="min-height:auto;max-width:480px;margin:32px auto;padding:24px 16px;background:#fff;border:1px solid #d8e3dc;border-radius:18px;box-shadow:0 8px 24px #0001;color:#173d2b">
-  <div class="entrance-login" style="width:100%;margin:0">
-   <div class="entrance-member-card" style="padding:20px;background:#fff;border:0;box-shadow:none;color:#173d2b">
-    <h2 style="color:#173d2b">Member Login Portal</h2>
-    <label for="memberLoginEmail">Member Access Code / അംഗത്വ ആക്സസ് കോഡ്</label>
-    <div class="member-access-input" style="position:relative;width:100%">
-     <span aria-hidden="true" style="position:absolute;left:18px;top:50%;transform:translateY(-50%);z-index:2;color:#173d2b;font-weight:800;pointer-events:none">VR1-</span>
-     <input id="memberLoginEmail" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="off" placeholder="Enter numbers only" oninput="this.value=this.value.replace(/[^0-9]/g,'')" style="width:100%;box-sizing:border-box;padding-left:68px;border-radius:12px">
-    </div>
-    <label for="memberLoginPassword">Password</label>
-    <input id="memberLoginPassword" type="password" autocomplete="new-password" placeholder="Enter password">
-    <button id="memberLoginBtn" onclick="memberLogin()">Member Login</button>
-    <p id="memberLoginMessage" class="status" role="status" aria-live="polite">Firebase account ആവശ്യമാണ്. Admin നൽകുന്ന Login details ഉപയോഗിക്കുക.</p>
-   </div>
-  </div>
- </section>
+<section class="entrance-screen" id="entrancePanel">
+ <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
+ <div class="entrance-emblem" aria-label="VR1 golden heart emblem">
+  <svg viewBox="0 0 120 110" role="img" aria-hidden="true">
+   <defs>
+    <linearGradient id="entranceGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff9d5"/><stop offset=".22" stop-color="#ffe77a"/><stop offset=".48" stop-color="#d99a19"/><stop offset=".7" stop-color="#fff0a0"/><stop offset="1" stop-color="#98600b"/></linearGradient>
+    <linearGradient id="entranceGoldEdge" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff8c9"/><stop offset="1" stop-color="#9c650d"/></linearGradient>
+    <filter id="entranceGlow"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+   </defs>
+   <path d="M60 101S7 66 7 32C7 2 44 -8 60 20 76 -8 113 2 113 32 113 66 60 101 60 101Z" fill="url(#entranceGold)" stroke="url(#entranceGoldEdge)" stroke-width="4"/>
+   <path d="M60 88S18 60 18 34C18 13 43 7 60 30 77 7 102 13 102 34 102 60 60 88 60 88Z" fill="none" stroke="#fff4b4" stroke-width="2"/>
+   <text x="60" y="56" text-anchor="middle" font-size="25" font-weight="1000" fill="#543300" stroke="#ffe99b" stroke-width=".7" paint-order="stroke">VR1</text>
+  </svg>
+ </div>
+ <div class="entrance-brand">VR1 DIGITAL KURI</div>
+ <div class="entrance-heartline">ഒരുമയുടെ കരുത്തിൽ, വിശ്വാസത്തിന്റെ കൈപിടിച്ച്… നമ്മുടെ സ്വപ്നങ്ങൾ ഒന്നിച്ച് സാക്ഷാത്കരിക്കാം.</div>
+ <div class="entrance-tag">നമ്മളൊന്ന് <span>— WE ARE ONE</span></div>
+ <div class="entrance-caption">PREMIUM DIGITAL KURI PORTAL</div>
+ <div class="entrance-login"><div class="entrance-member-card">
+ <h2>👤 Member Login / അംഗങ്ങളുടെ ലോഗിൻ</h2>
+ <label for="memberLoginEmail">Member Access Code / അംഗത്വ ആക്സസ് കോഡ്</label>
+ <div class="member-access-input" style="position:relative;width:100%">
+  <span aria-hidden="true" style="position:absolute;left:18px;top:50%;transform:translateY(-50%);z-index:2;color:#173d2b;font-weight:800;pointer-events:none">VR1-</span>
+  <input id="memberLoginEmail" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="off" placeholder="Enter numbers only" oninput="this.value=this.value.replace(/[^0-9]/g,'')" style="width:100%;box-sizing:border-box;padding-left:68px;border-radius:12px">
+ </div>
+ <label for="memberLoginPassword">Password</label>
+ <input id="memberLoginPassword" type="password" autocomplete="new-password" placeholder="Enter password">
+ <button id="memberLoginBtn" onclick="memberLogin()">Member Login</button>
+ <p id="memberLoginMessage" class="status" role="status" aria-live="polite">Firebase account ആവശ്യമാണ്. Admin നൽകുന്ന Login details ഉപയോഗിക്കുക.</p>
+</div></div>
+ <button class="entrance-admin-button" type="button" onclick="openLogin()">🔐 Admin Login</button>
+ <div class="entrance-foot">SECURE MEMBER & ADMIN ACCESS</div>
+</section>
 
 
 
