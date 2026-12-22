@@ -1568,9 +1568,6 @@ const ADMIN_UID='hjbfVAxK1jd4G8krjJEaaFmgmFA2';
 
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
-// Prepare session persistence while the entrance page is loading, not after Login is tapped.
-const vr1AuthPersistenceReady=auth.setPersistence(firebase.auth.Auth.Persistence.SESSION)
- .catch(error=>{console.warn('Session persistence setup:',error.message);throw error;});
 const functions=firebase.app().functions("asia-south1");
 const memberProvisionApp=firebase.apps.find(a=>a.name==='vr1MemberProvisioning')||firebase.initializeApp(firebaseConfig,'vr1MemberProvisioning');
 const memberProvisionAuth=memberProvisionApp.auth();
@@ -1651,7 +1648,7 @@ async function adminLogin(){
  if(!email||!password){msg('loginMessage','Email and Password നൽകുക.','error');return;}
  $('loginBtn').disabled=true;
  try{
-  await vr1AuthPersistenceReady;
+  await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
   vr1ExplicitLoginStarted=true;
   const cred=await auth.signInWithEmailAndPassword(email,password);
   if(cred.user.uid!==ADMIN_UID){await auth.signOut();throw new Error('Firebase login വിജയിച്ചു, പക്ഷേ ഈ അക്കൗണ്ടിന്റെ UID-ക്ക് Admin access നൽകിയിട്ടില്ല. Firebase Authentication-ലെ User UID-യും index.html-ലെ ADMIN_UID-യും പരിശോധിക്കണം.');}
@@ -1677,7 +1674,7 @@ async function memberLogin(){
  $('memberLoginBtn').disabled=true;
  msg('memberLoginMessage','ലോഗിൻ ചെയ്യുന്നു… Please wait.','status');
  try{
-  await vr1AuthPersistenceReady;
+  await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
   // Mark this as an intentional member login before Firebase emits the auth-state event.
   vr1ExplicitLoginStarted=true;
   const cred=await auth.signInWithEmailAndPassword(email,password);
