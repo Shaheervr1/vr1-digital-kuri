@@ -1057,7 +1057,14 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
   <img class="member-detail-original-signature" src="./assets/shaheer-gold-signature.svg" alt="Organizer signature" onerror="this.style.display='none'">
  </div>
  </section>
- <h3>My Payment History</h3>
+ <h3>💰 My Payment Summary / എന്റെ പേയ്‌മെന്റ് സംഗ്രഹം</h3>
+ <div class="grid">
+  <div class="card"><small>💵 Total Cash</small><strong class="metric" id="myPayCash">—</strong></div>
+  <div class="card"><small>📱 Google Pay / UPI</small><strong class="metric" id="myPayDigital">—</strong></div>
+  <div class="card"><small>⏳ Pending Amount</small><strong class="metric" id="myPayPending">—</strong></div>
+  <div class="card"><small>💰 Total Paid</small><strong class="metric" id="myPayTotal">—</strong></div>
+ </div>
+ <h3>My Payment History / എന്റെ പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
  <h3>Monthly Status</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Status</th><th>Amount</th></tr></thead><tbody id="myMonthlyRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
@@ -1666,6 +1673,14 @@ async function loadMemberDashboard(){
   if(!payRows.length)$('myPaymentRows').innerHTML='<tr><td colspan="5">Payment records ലഭ്യമല്ല.</td></tr>';
   const statusRows=[];statusSnap.forEach(d=>statusRows.push({month:d.id,...(d.data()||{})}));
   statusRows.sort((x,y)=>String(y.month).localeCompare(String(x.month)));
+  const paidTotal=payRows.reduce((sum,p)=>sum+(String(p.status||'paid').toLowerCase()==='paid'?(Number(p.amount)||0):0),0);
+  const cashTotal=payRows.reduce((sum,p)=>{const method=String(p.method||'').toLowerCase().replace(/[\\s_-]/g,'');return sum+(String(p.status||'paid').toLowerCase()==='paid'&&method==='cash'?(Number(p.amount)||0):0);},0);
+  const digitalTotal=payRows.reduce((sum,p)=>{const method=String(p.method||'').toLowerCase().replace(/[\\s_-]/g,'');return sum+(String(p.status||'paid').toLowerCase()==='paid'&&['gpay','googlepay','upi','phonepe','paytm'].includes(method)?(Number(p.amount)||0):0);},0);
+  const pendingTotal=statusRows.reduce((sum,p)=>sum+(String(p.status||'').toLowerCase()==='pending'?(Number(p.amount)||0):0),0);
+  $('myPayCash').textContent=money(cashTotal);
+  $('myPayDigital').textContent=money(digitalTotal);
+  $('myPayPending').textContent=money(pendingTotal);
+  $('myPayTotal').textContent=money(paidTotal);
   $('myMonthlyRows').innerHTML='';
   statusRows.forEach(p=>{const tr=document.createElement('tr');[p.month,p.status||'Pending',money(p.amount)].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});$('myMonthlyRows').appendChild(tr);});
   if(!statusRows.length)$('myMonthlyRows').innerHTML='<tr><td colspan="3">Monthly status രേഖകളില്ല.</td></tr>';
