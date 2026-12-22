@@ -1799,12 +1799,13 @@ window.addEventListener('popstate',async()=>{
  if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
  try{await auth.signOut();}catch(e){console.warn('Back navigation logout:',e);}
 });
-let vr1AuthHandledUid=null;
+let vr1AuthHandledUid=undefined;
 let vr1AuthTransitionToken=0;
 auth.onAuthStateChanged(async user=>{
  const nextUid=user?user.uid:null;
- // Ignore duplicate Firebase notifications for the same session.
- if(nextUid===vr1AuthHandledUid)return;
+ // Ignore duplicate Firebase notifications for the same session, but always
+ // process the first startup state (including a signed-out visitor).
+ if(vr1AuthHandledUid!==undefined&&nextUid===vr1AuthHandledUid)return;
  vr1AuthHandledUid=nextUid;
  const transitionToken=++vr1AuthTransitionToken;
  if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
