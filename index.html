@@ -1771,6 +1771,16 @@ async function loadMemberDashboard(){
   $('myMemberStatus').textContent=m.status||'Active';
   const payRows=[];
   paySnap.forEach(d=>{const p=d.data()||{};payRows.push({id:d.id,...p});});
+  // If the member's private payment history is not populated but the admin-published
+  // register confirms this member's payment, use that published row as a safe fallback.
+  if(!payRows.length&&publicKuriData.publicPaymentStatusVisible===true){
+   publicPaymentRows.docs.forEach(doc=>{
+    const p=doc.data()||{};
+    if(String(p.memberId||doc.id)===memberId){
+     payRows.push({id:doc.id,month:publicPaymentData.month||monthNow(),amount:Number(p.amount)||0,status:p.status||'Pending',method:p.method||'',receiptNumber:p.receiptNumber||p.receiptId||''});
+    }
+   });
+  }
   payRows.sort((x,y)=>String(y.month||'').localeCompare(String(x.month||'')));
   $('myPaymentRows').innerHTML='';
   payRows.forEach(p=>{
