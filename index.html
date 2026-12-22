@@ -974,7 +974,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
  <label for="memberLoginEmail">Member Access Code / അംഗത്വ ആക്സസ് കോഡ്</label>
  <div class="member-access-input" style="position:relative;width:100%">
   <span aria-hidden="true" style="position:absolute;left:18px;top:50%;transform:translateY(-50%);z-index:2;color:#173d2b;font-weight:800;pointer-events:none">VR1-</span>
-  <input id="memberLoginEmail" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="off" placeholder="Enter numbers only" oninput="this.value=this.value.replace(/[^0-9]/g,'')" style="width:100%;box-sizing:border-box;padding-left:68px;border-radius:12px">
+  <input id="memberLoginEmail" type="text" inputmode="text" pattern="[A-Za-z0-9]*" maxlength="12" autocomplete="off" placeholder="Enter Access Code" oninput="this.value=this.value.replace(/[^a-zA-Z0-9]/g,'').toUpperCase()" style="width:100%;box-sizing:border-box;padding-left:68px;border-radius:12px">
  </div>
  <label for="memberLoginPassword">Password</label>
  <input id="memberLoginPassword" type="password" autocomplete="new-password" placeholder="Enter password">
@@ -1647,9 +1647,10 @@ async function adminLogin(){
 }
 let currentMemberAccount=null,currentMemberRecord=null,currentMemberMembership=null;
 async function memberLogin(){
- const accessNumber=$('memberLoginEmail').value.replace(/\D/g,'').trim(),password=$('memberLoginPassword').value;
- if(!accessNumber||!password){msg('memberLoginMessage','Access Code നമ്പറും Password-ഉം നൽകുക.','error');return;}
- const accessCode='VR1-'+accessNumber;
+ const accessSuffix=$('memberLoginEmail').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),password=$('memberLoginPassword').value;
+ if(!accessSuffix||!password){msg('memberLoginMessage','Access Code നമ്പറും Password-ഉം നൽകുക.','error');return;}
+ if(accessSuffix.length<5||accessSuffix.length>12){msg('memberLoginMessage','Access Code 5 മുതൽ 12 വരെ അക്ഷരങ്ങളോ അക്കങ്ങളോ ആയിരിക്കണം.','error');return;}
+ const accessCode='VR1-'+accessSuffix;
  const email=accessCode.toLowerCase().replace(/[^a-z0-9_-]/g,'')+'@members.vr1digital.com';
  $('memberLoginBtn').disabled=true;
  msg('memberLoginMessage','ലോഗിൻ ചെയ്യുന്നു… Please wait.','status');
