@@ -949,7 +949,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 
 </head>
-<body class="signed-out" data-vr1-build="explicit-login-required-no-auto-dashboard-20261222">
+<body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
@@ -1630,8 +1630,6 @@ async function adminLogin(){
  $('loginBtn').disabled=true;
  try{
   await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
-  await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
-  vr1ExplicitLoginStarted=true;
   vr1ExplicitLoginStarted=true;
   const cred=await auth.signInWithEmailAndPassword(email,password);
   if(cred.user.uid!==ADMIN_UID){await auth.signOut();throw new Error('Firebase login വിജയിച്ചു, പക്ഷേ ഈ അക്കൗണ്ടിന്റെ UID-ക്ക് Admin access നൽകിയിട്ടില്ല. Firebase Authentication-ലെ User UID-യും index.html-ലെ ADMIN_UID-യും പരിശോധിക്കണം.');}
@@ -1813,19 +1811,31 @@ async function logout(){
  if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
  await auth.signOut();
 }
-// Browser Back button: sign out a member and return to the login portal.
+// One Back action closes every authenticated dashboard session, for members and admins.
 let vr1BackLogoutBusy=false;
-function armMemberBackLogout(){
- if(currentUser&&currentUser.uid!==ADMIN_UID){
-  try{history.pushState({vr1MemberSession:true},'',location.href);}catch(e){console.warn('History guard unavailable:',e);}
+function armDashboardBackLogout(){
+ if(currentUser){
+  try{history.pushState({vr1DashboardSession:true},'',location.href);}catch(e){console.warn('History guard unavailable:',e);}
  }
 }
-window.addEventListener('popstate',async()=>{
- if(vr1BackLogoutBusy||!auth.currentUser||auth.currentUser.uid===ADMIN_UID)return;
+async function closeDashboardSession(reason){
+ if(vr1BackLogoutBusy)return;
  vr1BackLogoutBusy=true;
  if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
- try{await auth.signOut();}catch(e){console.warn('Back navigation logout:',e);}
+ $('memberDashboard').classList.add('hidden');
+ $('publicDashboardView').classList.add('hidden');
+ $('adminPanel').classList.add('hidden');
+ $('loginPanel').classList.add('hidden');
+ $('entrancePanel').classList.remove('hidden');
+ document.body.classList.add('signed-out');
+ document.body.classList.remove('member-session');
+ vr1ExplicitLoginStarted=false;
+ try{await auth.signOut();}catch(e){console.warn(reason,e);}
  finally{vr1BackLogoutBusy=false;}
+}
+window.addEventListener('popstate',()=>{if(auth.currentUser)closeDashboardSession('Back navigation logout failed:');});
+window.addEventListener('pageshow',event=>{
+ if(event.persisted&&auth.currentUser)closeDashboardSession('Restored page session cleanup:');
 });
 let vr1AuthHandledUid=undefined;
 let vr1AuthTransitionToken=0;
@@ -1859,6 +1869,7 @@ auth.onAuthStateChanged(async user=>{
  }
  if(isAdmin){
   $('publicDashboardView').classList.remove('hidden');
+  armDashboardBackLogout();
   resetVR1AutoLogoutTimer();
   closeLogin();
   try{await loadKuris();if(token!==vr1AuthTransitionToken)return;await refreshAll();if(token!==vr1AuthTransitionToken)return;await loadAccessKuris();}
@@ -1879,7 +1890,7 @@ auth.onAuthStateChanged(async user=>{
   $('entrancePanel').classList.add('hidden');
   $('memberDashboard').classList.remove('hidden');
   document.body.classList.remove('signed-out');
-  armMemberBackLogout();
+  armDashboardBackLogout();
  }catch(e){
   if(token!==vr1AuthTransitionToken)return;
   console.error('Member dashboard initialization:',e);
