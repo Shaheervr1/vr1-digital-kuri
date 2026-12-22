@@ -892,6 +892,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 .member-profile-card .member-detail-grid p{margin-top:7px;color:#fff9e8;font-size:1rem;font-weight:650;line-height:1.4}
 .member-profile-card .member-detail-signature{margin:17px 2px 0;padding-top:14px;border-top:1px solid #d0aa3d}
 @media(max-width:430px){.member-profile-card{padding:15px 11px}.member-profile-card .member-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.member-profile-card .member-detail-grid>div{padding:10px 8px;min-height:76px}.member-profile-card .member-detail-grid strong{font-size:.8rem}.member-profile-card .member-detail-grid p{font-size:.9rem}}
+.member-session main.wrap>header,.member-session main.wrap>footer,.member-session main.wrap>.bottom-nav{display:none!important}
 .member-session #footerAdminLoginButton{display:none!important}
 
 </style>
@@ -949,7 +950,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 
 </head>
-<body class="signed-out" data-vr1-build="member-login-with-logo-animation-20261222">
+<body class="signed-out" data-vr1-build="member-dashboard-no-intermediate-screen-20261222">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
@@ -1761,9 +1762,11 @@ auth.onAuthStateChanged(async user=>{
  isAdmin=!!(user&&user.uid===ADMIN_UID);
  currentMemberAccount=null;currentMemberRecord=null;currentMemberMembership=null;
  document.body.classList.toggle('member-session',!!user&&!isAdmin);
- document.body.classList.toggle('signed-out',!user);
+ // Hide the public shell throughout member authentication and dashboard loading.
+ document.body.classList.toggle('signed-out',!user||!!(user&&!isAdmin));
  $('adminPanel').classList.toggle('hidden',!isAdmin);
- $('entrancePanel').classList.toggle('hidden',!!user);
+ // Keep the existing login portal visible until the member dashboard is ready.
+ $('entrancePanel').classList.toggle('hidden',!!user&&isAdmin);
  $('publicDashboardView').classList.add('hidden');
  $('memberDashboard').classList.add('hidden');
  if(!user){
@@ -1791,7 +1794,9 @@ auth.onAuthStateChanged(async user=>{
   resetVR1AutoLogoutTimer();
   await loadMemberDashboard();
   if(token!==vr1AuthTransitionToken)return;
+  $('entrancePanel').classList.add('hidden');
   $('memberDashboard').classList.remove('hidden');
+  document.body.classList.remove('signed-out');
  }catch(e){
   if(token!==vr1AuthTransitionToken)return;
   console.error('Member dashboard initialization:',e);
