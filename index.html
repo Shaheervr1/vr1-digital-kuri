@@ -949,7 +949,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 
 </head>
-<body class="signed-out" data-vr1-build="member-shared-payment-summary-cards-20261222">
+<body class="signed-out" data-vr1-build="explicit-login-required-no-auto-dashboard-20261222">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
@@ -1555,6 +1555,7 @@ const memberProvisionAuth=memberProvisionApp.auth();
 const $=id=>document.getElementById(id);
 
 let isAdmin=false,currentUser=null,selectedKuri='main',kuriType='legacy',selectedKuriLocked=false;
+let vr1ExplicitLoginStarted=false;
 let kuriList=[],members=[],paymentCache=[],reportCache=[],currentReceipt=null,currentLang='ml',selectedKuriAmount=0;
 
 const legacyRef=()=>db.collection('kuri_settings').doc('main');
@@ -1630,6 +1631,8 @@ async function adminLogin(){
  try{
   await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
   await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+  vr1ExplicitLoginStarted=true;
+  vr1ExplicitLoginStarted=true;
   const cred=await auth.signInWithEmailAndPassword(email,password);
   if(cred.user.uid!==ADMIN_UID){await auth.signOut();throw new Error('Firebase login വിജയിച്ചു, പക്ഷേ ഈ അക്കൗണ്ടിന്റെ UID-ക്ക് Admin access നൽകിയിട്ടില്ല. Firebase Authentication-ലെ User UID-യും index.html-ലെ ADMIN_UID-യും പരിശോധിക്കണം.');}
   msg('loginMessage','Login successful','success');
@@ -1827,6 +1830,11 @@ window.addEventListener('popstate',async()=>{
 let vr1AuthHandledUid=undefined;
 let vr1AuthTransitionToken=0;
 auth.onAuthStateChanged(async user=>{
+ // Require a fresh, explicit login on every new page load; clear any restored Firebase session.
+ if(user&&!vr1ExplicitLoginStarted){
+  await auth.signOut().catch(e=>console.warn('Clearing restored session:',e));
+  return;
+ }
  const nextUid=user?user.uid:null;
  if(vr1AuthHandledUid===nextUid)return;
  vr1AuthHandledUid=nextUid;
