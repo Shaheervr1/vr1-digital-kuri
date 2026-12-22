@@ -1713,12 +1713,13 @@ async function loadMemberDashboard(){
   const rootRef=kuriId==='main'?legacyRef():db.collection('kuris').doc(kuriId);
   const publicKuriRef=db.collection('public_kuris').doc(kuriId);
   // Start all independent reads together to avoid serial network round trips.
-  const [rootSnap,memberSnap,paySnap,statusSnap,winnerSnap,publicKuriSnap]=await Promise.all([
+  // Load only data needed for the first dashboard render. Winner history is
+  // fetched after the dashboard is visible so a large history cannot delay login.
+  const [rootSnap,memberSnap,paySnap,statusSnap,publicKuriSnap]=await Promise.all([
    rootRef.get(),
    rootRef.collection('members').doc(memberId).get(),
    rootRef.collection('members').doc(memberId).collection('payments').get(),
    rootRef.collection('members').doc(memberId).collection('monthly_status').get(),
-   rootRef.collection('winners').get(),
    publicKuriRef.get().catch(error=>{
     console.warn('Optional public Kuri summary unavailable:',error.message);return null;
    })
@@ -1823,18 +1824,25 @@ async function loadMemberDashboard(){
   $('myMonthlyRows').innerHTML='';
   statusRows.forEach(p=>{const tr=document.createElement('tr');[p.month,p.status||'Pending',money(p.amount)].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});$('myMonthlyRows').appendChild(tr);});
   if(!statusRows.length)$('myMonthlyRows').innerHTML='<tr><td colspan="3">Monthly status രേഖകളില്ല.</td></tr>';
-  const winnerRows=[];
-  winnerSnap.forEach(d=>winnerRows.push({id:d.id,...(d.data()||{})}));
-  winnerRows.sort((x,y)=>String(y.month||'').localeCompare(String(x.month||'')));
-  $('myWinnerRows').innerHTML='';
-  winnerRows.forEach(w=>{
-   const tr=document.createElement('tr');
-   [w.month||'—',w.memberName||w.memberId||'Winner',w.note||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
-   $('myWinnerRows').appendChild(tr);
-  });
-  if(!winnerRows.length)$('myWinnerRows').innerHTML='<tr><td colspan="3">Winner history ലഭ്യമല്ല.</td></tr>';
+  // Show the usable dashboard first; load winner history in the background.
+  $('myWinnerRows').innerHTML='<tr><td colspan="3">Winner history ലോഡ് ചെയ്യുന്നു…</td></tr>';
   $('memberDashboard').classList.remove('hidden');
   msg('memberDashboardStatus','നിങ്ങളുടെ അക്കൗണ്ടിലെ വിവരങ്ങൾ മാത്രം കാണിക്കുന്നു.','success');
+  rootRef.collection('winners').get().then(winnerSnap=>{
+   const winnerRows=[];
+   winnerSnap.forEach(d=>winnerRows.push({id:d.id,...(d.data()||{})}));
+   winnerRows.sort((x,y)=>String(y.month||'').localeCompare(String(x.month||'')));
+   $('myWinnerRows').innerHTML='';
+   winnerRows.forEach(w=>{
+    const tr=document.createElement('tr');
+    [w.month||'—',w.memberName||w.memberId||'Winner',w.note||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
+    $('myWinnerRows').appendChild(tr);
+   });
+   if(!winnerRows.length)$('myWinnerRows').innerHTML='<tr><td colspan="3">Winner history ലഭ്യമല്ല.</td></tr>';
+  }).catch(error=>{
+   console.warn('Winner history could not be loaded:',error.message);
+   $('myWinnerRows').innerHTML='<tr><td colspan="3">Winner history ഇപ്പോൾ ലഭ്യമല്ല.</td></tr>';
+  });
  }catch(e){msg('memberDashboardStatus','Dashboard load failed: '+e.message,'error');throw e;}
 }
 // Automatic inactivity logout for both Admin and Member sessions (15 minutes).
@@ -1946,7 +1954,8 @@ auth.onAuthStateChanged(async user=>{
   await loadMemberDashboard();
   if(token!==vr1AuthTransitionToken)return;
   $('memberKuriOverview').removeAttribute('aria-busy');
-  await loadMemberAnnouncements(currentMemberMembership.kuriId);
+  // Announcements are supplementary; do not hold the login transition open for them.
+  loadMemberAnnouncements(currentMemberMembership.kuriId).catch(error=>console.warn('Announcements load:',error));
  }catch(e){
   if(token!==vr1AuthTransitionToken)return;
   console.error('Member dashboard initialization:',e);
