@@ -1636,7 +1636,7 @@ async function showMemberWelcome(name){
  nameNode.textContent=name||'Member';
  overlay.setAttribute('aria-hidden','false');
  overlay.classList.add('show');
- await new Promise(resolve=>setTimeout(resolve,2300));
+ await new Promise(resolve=>setTimeout(resolve,5000));
  overlay.classList.remove('show');
  overlay.setAttribute('aria-hidden','true');
  await new Promise(resolve=>setTimeout(resolve,380));
