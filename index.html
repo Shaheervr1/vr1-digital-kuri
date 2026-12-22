@@ -949,7 +949,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 
 </head>
-<body class="signed-out" data-vr1-build="member-dashboard-kuri-overview-restored-20261222">
+<body class="signed-out" data-vr1-build="member-kuri-collection-summary-sync-20261222">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
@@ -1056,7 +1056,17 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
    <div class="card"><small>ആകെ അംഗങ്ങൾ / Total Members</small><strong class="metric" id="memberOverviewCount">—</strong></div>
    <div class="card"><small>പ്രതിമാസ അംഗത്വ തുക / Monthly Amount per Member</small><strong class="metric" id="memberOverviewAmount">—</strong></div>
    <div class="card"><small>ആകെ ലഭിച്ച തുക / Total Collection</small><strong class="metric" id="memberOverviewCollection">—</strong></div>
+   <div class="card"><small>💵 Total Cash Collection</small><strong class="metric" id="memberOverviewCash">—</strong></div>
+   <div class="card"><small>📱 Google Pay / Bank Transfer</small><strong class="metric" id="memberOverviewDigital">—</strong></div>
   </div>
+  <section class="panel" id="memberCollectionProgress">
+   <h3>📊 Kuri Collection Progress / കുറി കളക്ഷൻ ഗ്രാഫ്</h3>
+   <p class="notice" id="memberCollectionMonth">ഈ മാസത്തെ കളക്ഷൻ</p>
+   <div style="height:20px;border:1px solid #c9a63d;border-radius:20px;overflow:hidden;background:#062719;margin:12px 0">
+    <div id="memberCollectionBar" style="height:100%;width:0%;background:linear-gradient(90deg,#16834d,#f1cf58);border-radius:20px;transition:width .5s ease"></div>
+   </div>
+   <p class="notice" id="memberCollectionPercent">Monthly collection summary is not published yet.</p>
+  </section>
   <div class="status" id="memberKuriName"></div>
  </section>
  <div class="nav"><button class="danger" onclick="logout()">Logout</button><button class="secondary" onclick="loadMemberDashboard()">↻ Refresh</button></div>
@@ -1686,7 +1696,16 @@ async function loadMemberDashboard(){
   $('memberOverviewCount').textContent=k.memberCount??'—';
   $('memberOverviewAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
   const memberCollectionIsCurrent=publicPaymentData.month===monthNow()&&Number.isFinite(Number(publicPaymentData.collected));
-  $('memberOverviewCollection').textContent=memberCollectionIsCurrent?money(Number(publicPaymentData.collected)):'—';
+  const memberTotalsVisible=publicKuriData.publicPaymentTotalsVisible===true&&memberCollectionIsCurrent;
+  const memberCollected=memberCollectionIsCurrent?Number(publicPaymentData.collected)||0:0;
+  const memberTarget=Math.max(0,Number(k.monthlyContribution||0)*Number(k.memberCount||0));
+  const memberPercent=memberTarget>0?Math.min(100,Math.round(memberCollected/memberTarget*100)):0;
+  $('memberOverviewCollection').textContent=memberCollectionIsCurrent?money(memberCollected):'—';
+  $('memberOverviewCash').textContent=memberTotalsVisible?money(Number(publicPaymentData.cashTotal)||0):'—';
+  $('memberOverviewDigital').textContent=memberTotalsVisible?money(Number(publicPaymentData.digitalTotal)||0):'—';
+  $('memberCollectionMonth').textContent='Collection Month: '+(publicPaymentData.month||monthNow());
+  $('memberCollectionBar').style.width=memberTotalsVisible&&memberTarget?memberPercent+'%':'0%';
+  $('memberCollectionPercent').textContent=memberTotalsVisible?(memberPercent+'% of monthly target collected · '+money(memberCollected)+' / '+money(memberTarget)):'Admin payment totals publish ചെയ്തിട്ടില്ല.';
   $('allMembersPaymentMonth').textContent='Payment Month: '+(publicPaymentData.month||monthNow());
   if(publicKuriData.publicPaymentStatusVisible===true&&publicPaymentSetting.exists&&publicPaymentData.aggregateOnly!==true&&publicPaymentRows.size){
    publicPaymentRows.docs.sort((x,y)=>String((x.data()||{}).memberId||x.id).localeCompare(String((y.data()||{}).memberId||y.id))).forEach(doc=>{
@@ -2415,7 +2434,9 @@ async function addPayment(){
    msg('paymentMessage','Paid saved. Payment ID: '+paymentId,'success');
   }
   $('paymentNote').value='';
-  await loadPaymentHistory(id);await loadReports();await loadAllMemberPaymentList(month);await loadPublic();
+  await loadPaymentHistory(id);await loadReports();await loadAllMemberPaymentList(month);
+  await syncPublicPaymentRegister(month);
+  await loadPublic();
  }catch(e){msg('paymentMessage','Payment save failed: '+e.message,'error');}
 }
 /* All-member monthly status list. Unpaid members are displayed as Pending
