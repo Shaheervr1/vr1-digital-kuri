@@ -1624,6 +1624,18 @@ async function adminLogin(){
 }
  finally{$('loginBtn').disabled=false;}
 }
+async function showMemberWelcome(name){
+ const overlay=document.getElementById('memberWelcomeOverlay');
+ const nameNode=document.getElementById('memberWelcomeName');
+ if(!overlay||!nameNode)return;
+ nameNode.textContent=name||'Member';
+ overlay.setAttribute('aria-hidden','false');
+ overlay.classList.add('show');
+ await new Promise(resolve=>setTimeout(resolve,2300));
+ overlay.classList.remove('show');
+ overlay.setAttribute('aria-hidden','true');
+ await new Promise(resolve=>setTimeout(resolve,380));
+}
 let currentMemberAccount=null,currentMemberRecord=null,currentMemberMembership=null;
 async function memberLogin(){
  const accessNumber=$('memberLoginEmail').value.replace(/\D/g,'').trim(),password=$('memberLoginPassword').value;
