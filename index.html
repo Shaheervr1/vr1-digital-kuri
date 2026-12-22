@@ -1691,37 +1691,38 @@ async function loadMemberDashboard(){
   if(!currentUser||!currentMemberAccount)throw new Error('Member session ലഭ്യമല്ല.');
   const a=currentMemberAccount,active=currentMemberMembership||memberMemberships(a)[0];if(!active)throw new Error('Kuri membership ലഭ്യമല്ല.');const kuriId=String(active.kuriId),memberId=String(active.memberId);
   const rootRef=kuriId==='main'?legacyRef():db.collection('kuris').doc(kuriId);
-  const [rootSnap,memberSnap,paySnap,statusSnap,winnerSnap]=await Promise.all([
+  const publicKuriRef=db.collection('public_kuris').doc(kuriId);
+  // Start all independent reads together to avoid serial network round trips.
+  const [rootSnap,memberSnap,paySnap,statusSnap,winnerSnap,publicKuriSnap]=await Promise.all([
    rootRef.get(),
    rootRef.collection('members').doc(memberId).get(),
    rootRef.collection('members').doc(memberId).collection('payments').get(),
    rootRef.collection('members').doc(memberId).collection('monthly_status').get(),
-   rootRef.collection('winners').get()
+   rootRef.collection('winners').get(),
+   publicKuriRef.get().catch(error=>{
+    console.warn('Optional public Kuri summary unavailable:',error.message);return null;
+   })
   ]);
   if(!memberSnap.exists)throw new Error('Member record കണ്ടെത്താനായില്ല.');
   const m=memberSnap.data()||{},k=rootSnap.exists?(rootSnap.data()||{}):{};
   currentMemberRecord=m;
   // Read only the administrator-published public-safe register; never expose private member fields.
   const allPayBody=$('allMembersPaymentRows');allPayBody.innerHTML='';
-  const publicKuriRef=db.collection('public_kuris').doc(kuriId);
-  // Public summaries are optional. A private/locked Kuri or disabled public
-  // settings must never prevent the member's private dashboard from loading.
-  const publicKuriSnap=await publicKuriRef.get().catch(error=>{
-   console.warn('Optional public Kuri summary unavailable:',error.message);return null;
-  });
   const publicKuriData=publicKuriSnap&&publicKuriSnap.exists?(publicKuriSnap.data()||{}):{};
   let publicPaymentSetting=null,publicPaymentRows={size:0,docs:[]};
   if(publicKuriData.visible===true&&publicKuriData.locked!==true){
+   const optionalReads=[];
    if(publicKuriData.publicPaymentStatusVisible===true||publicKuriData.publicPaymentTotalsVisible===true){
-    publicPaymentSetting=await publicKuriRef.collection('public_settings').doc('payment_status').get().catch(error=>{
+    optionalReads.push(publicKuriRef.collection('public_settings').doc('payment_status').get().catch(error=>{
      console.warn('Optional public payment summary unavailable:',error.message);return null;
-    });
+    }).then(snap=>{publicPaymentSetting=snap;}));
    }
    if(publicKuriData.publicPaymentStatusVisible===true){
-    publicPaymentRows=await publicKuriRef.collection('public_payment_status').get().catch(error=>{
+    optionalReads.push(publicKuriRef.collection('public_payment_status').get().catch(error=>{
      console.warn('Optional public payment rows unavailable:',error.message);return {size:0,docs:[]};
-    });
+    }).then(rows=>{publicPaymentRows=rows;}));
    }
+   await Promise.all(optionalReads);
   }
   const publicPaymentData=publicPaymentSetting&&publicPaymentSetting.exists?(publicPaymentSetting.data()||{}):{};
   $('memberOverviewName').textContent=(k.locked===true?'🔒 LOCKED · ':'')+(k.groupName||k.name||active.memberName||kuriId);
