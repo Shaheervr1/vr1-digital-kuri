@@ -2087,7 +2087,7 @@ async function createOrAttachVR1Login(){
     const old=accountSnap.exists?(accountSnap.data()||{}):{};
     const memberships=Array.isArray(old.memberships)?old.memberships.slice():[];
     const index=memberships.findIndex(x=>x&&x.kuriId===kuriId&&x.memberId===memberId);
-    const membership={kuriId,memberId,memberName,enabled:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    const membership={kuriId,memberId,memberName,enabled:true,updatedAt:new Date().toISOString()};
     if(index>=0)memberships[index]=membership;else memberships.push(membership);
     const keys=Array.isArray(old.membershipKeys)?old.membershipKeys.slice():[];
     const kuriIds=Array.isArray(old.kuriIds)?old.kuriIds.slice():[];
