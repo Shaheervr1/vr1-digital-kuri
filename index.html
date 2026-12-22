@@ -3298,14 +3298,17 @@ $('winnerMonth').value=monthNow();
 
 (async function start(){
  const intro=document.getElementById('memberWelcomeOverlay');
- // Show the VR1 welcome animation on every fresh website opening, before the entrance/login screen.
- setTimeout(()=>{
-  if(intro){intro.classList.remove('show');intro.setAttribute('aria-hidden','true');}
- },3200);
+ // Keep the intro visible while the public entrance data loads, then give the visitor a full welcome moment.
+ if(intro){intro.classList.add('show');intro.setAttribute('aria-hidden','false');}
  try{
   await loadPublicKuriList();
   await loadPublic();
  }catch(e){console.warn(e);}
+ finally{
+  setTimeout(()=>{
+   if(intro){intro.classList.remove('show');intro.setAttribute('aria-hidden','true');}
+  },4500);
+ }
 })();
 </script>
 </body>
