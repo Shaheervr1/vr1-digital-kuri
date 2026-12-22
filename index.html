@@ -1019,18 +1019,27 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
  <h2>👤 My Member Dashboard</h2>
  <div class="status">Signed in: <strong id="memberWelcome">Member</strong></div><label for="memberKuriSelector">My Kuri / എന്റെ കുറി തിരഞ്ഞെടുക്കുക</label><select id="memberKuriSelector" onchange="selectMemberKuri(this.value)"></select><div class="status" id="memberKuriName"></div>
  <div class="nav"><button class="danger" onclick="logout()">Logout</button><button class="secondary" onclick="loadMemberDashboard()">↻ Refresh</button></div>
- <h3>My Profile</h3>
- <div class="grid">
-  <div class="card"><small>Member ID</small><strong class="metric" id="myMemberId">—</strong></div>
-  <div class="card"><small>Name</small><strong class="metric" id="myMemberName">—</strong></div>
-  <div class="card"><small>Date of Birth</small><strong class="metric" id="myMemberDob">—</strong></div>
-  <div class="card"><small>Mobile Number</small><strong class="metric" id="myMemberPhone">—</strong></div>
-  <div class="card"><small>Gmail Address</small><strong class="metric" id="myMemberEmail">—</strong></div>
-  <div class="card"><small>Full Address</small><strong class="metric" id="myMemberAddress">—</strong></div>
-  <div class="card"><small>Place / Town</small><strong class="metric" id="myMemberPlace">—</strong></div>
-  <div class="card"><small>Reference Person</small><strong class="metric" id="myMemberReference">—</strong></div>
-  <div class="card"><small>Issue Date</small><strong class="metric" id="myMemberIssueDate">—</strong></div>
-  <div class="card"><small>Status</small><strong class="metric" id="myMemberStatus">—</strong></div>
+ <div class="member-detail-brand">
+  <img class="member-detail-logo" src="./assets/vr1-logo.png" alt="VR1 Digital Kuri Logo" onerror="this.style.display='none'">
+  <h3>VR1 DIGITAL KURI</h3><p>നമ്മളൊന്ന് – WE ARE ONE</p>
+ </div>
+ <h3>👤 Member Full Details</h3>
+ <div class="member-detail-grid">
+  <div><strong>Member ID</strong><p id="myMemberId">—</p></div>
+  <div><strong>Full Name</strong><p id="myMemberName">—</p></div>
+  <div><strong>Date of Birth</strong><p id="myMemberDob">—</p></div>
+  <div><strong>Mobile Number</strong><p id="myMemberPhone">—</p></div>
+  <div><strong>Gmail Address</strong><p id="myMemberEmail">—</p></div>
+  <div><strong>Full Address</strong><p id="myMemberAddress">—</p></div>
+  <div><strong>Place / Town</strong><p id="myMemberPlace">—</p></div>
+  <div><strong>Reference Person</strong><p id="myMemberReference">—</p></div>
+  <div><strong>Issue Date</strong><p id="myMemberIssueDate">—</p></div>
+  <div><strong>Member Status</strong><p id="myMemberStatus">—</p></div>
+ </div>
+ <div class="member-detail-signature">
+  <div class="signature-role">DIGITAL KURI ORGANIZER</div>
+  <div class="signature-organizer-name">MOHAMMED SHAHEER</div>
+  <img class="member-detail-original-signature" src="./assets/shaheer-gold-signature.svg" alt="Organizer signature" onerror="this.style.display='none'">
  </div>
  <h3>My Payment History</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
