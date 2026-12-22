@@ -1913,12 +1913,19 @@ auth.onAuthStateChanged(async user=>{
   currentMemberAccount=account;
   currentMemberMembership=memberMemberships(account)[0];
   resetVR1AutoLogoutTimer();
-  await loadMemberDashboard();
-  if(token!==vr1AuthTransitionToken)return;
+  // Open the authenticated member shell immediately; show an explicit loading state
+  // while Firestore dashboard data is fetched instead of leaving a blank login screen.
   $('entrancePanel').classList.add('hidden');
+  $('publicDashboardView').classList.add('hidden');
   $('memberDashboard').classList.remove('hidden');
   document.body.classList.remove('signed-out');
+  $('memberWelcome').textContent=currentMemberMembership.memberName||account.memberName||'Member';
+  $('memberKuriName').textContent='Dashboard വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…';
+  $('memberKuriOverview').setAttribute('aria-busy','true');
   armDashboardBackLogout();
+  await loadMemberDashboard();
+  if(token!==vr1AuthTransitionToken)return;
+  $('memberKuriOverview').removeAttribute('aria-busy');
  }catch(e){
   if(token!==vr1AuthTransitionToken)return;
   console.error('Member dashboard initialization:',e);
