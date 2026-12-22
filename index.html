@@ -971,9 +971,9 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
  <div class="entrance-login"><div class="entrance-member-card">
  <h2>👤 Member Login / അംഗങ്ങളുടെ ലോഗിൻ</h2>
  <label for="memberLoginEmail">Member Access Code / അംഗത്വ ആക്സസ് കോഡ്</label>
- <input id="memberLoginEmail" type="text" autocomplete="username" placeholder="Enter Access Code">
+ <input id="memberLoginEmail" type="text" autocomplete="off" placeholder="Enter Access Code">
  <label for="memberLoginPassword">Password</label>
- <input id="memberLoginPassword" type="password" autocomplete="current-password" placeholder="Enter password">
+ <input id="memberLoginPassword" type="password" autocomplete="new-password" placeholder="Enter password">
  <button id="memberLoginBtn" onclick="memberLogin()">Member Login</button>
  <p id="memberLoginMessage" class="status" role="status" aria-live="polite">Firebase account ആവശ്യമാണ്. Admin നൽകുന്ന Login details ഉപയോഗിക്കുക.</p>
 </div></div>
@@ -1612,6 +1612,8 @@ async function memberLogin(){
    throw new Error('Member account link ചെയ്തിട്ടില്ല. Admin-നെ ബന്ധപ്പെടുക.');
   }
   currentMemberAccount=account;currentMemberMembership=memberMemberships(account)[0];
+  // Clear credentials immediately after successful authentication.
+  $('memberLoginEmail').value='';$('memberLoginPassword').value='';
   msg('memberLoginMessage','Login വിജയിച്ചു.','success');
  }catch(e){
   if(auth.currentUser&&auth.currentUser.uid!==ADMIN_UID)await auth.signOut().catch(()=>{});
