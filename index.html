@@ -949,7 +949,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 
 </head>
-<body class="signed-out" data-vr1-build="member-kuri-collection-summary-sync-20261222">
+<body class="signed-out" data-vr1-build="member-session-fast-login-back-logout-20261222">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
@@ -1640,10 +1640,13 @@ async function memberLogin(){
  const accessCode='VR1-'+accessNumber;
  const email=accessCode.toLowerCase().replace(/[^a-z0-9_-]/g,'')+'@members.vr1digital.com';
  $('memberLoginBtn').disabled=true;
+ msg('memberLoginMessage','ലോഗിൻ ചെയ്യുന്നു… Please wait.','status');
  try{
+  await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
   const cred=await auth.signInWithEmailAndPassword(email,password);
   if(cred.user.uid===ADMIN_UID)throw new Error('Admin account ആണിത്. Admin Login ഉപയോഗിക്കുക.');
   $('memberLoginEmail').value='';$('memberLoginPassword').value='';
+  msg('memberLoginMessage','അക്കൗണ്ട് പരിശോധിക്കുന്നു… Dashboard തുറക്കുന്നു.','status');
  }catch(e){
   if(auth.currentUser&&auth.currentUser.uid!==ADMIN_UID)await auth.signOut().catch(()=>{});
   msg('memberLoginMessage','Login failed: '+(e.message||'Unknown error'),'error');
@@ -1788,13 +1791,19 @@ async function logout(){
  if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
  await auth.signOut();
 }
-// Browser Back button: end the authenticated session as the user leaves the dashboard.
+// Browser Back button: sign out a member and return to the login portal.
 let vr1BackLogoutBusy=false;
+function armMemberBackLogout(){
+ if(currentUser&&currentUser.uid!==ADMIN_UID){
+  try{history.pushState({vr1MemberSession:true},'',location.href);}catch(e){console.warn('History guard unavailable:',e);}
+ }
+}
 window.addEventListener('popstate',async()=>{
- if(vr1BackLogoutBusy||!auth.currentUser)return;
+ if(vr1BackLogoutBusy||!auth.currentUser||auth.currentUser.uid===ADMIN_UID)return;
  vr1BackLogoutBusy=true;
  if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
  try{await auth.signOut();}catch(e){console.warn('Back navigation logout:',e);}
+ finally{vr1BackLogoutBusy=false;}
 });
 let vr1AuthHandledUid=undefined;
 let vr1AuthTransitionToken=0;
@@ -1843,6 +1852,7 @@ auth.onAuthStateChanged(async user=>{
   $('entrancePanel').classList.add('hidden');
   $('memberDashboard').classList.remove('hidden');
   document.body.classList.remove('signed-out');
+  armMemberBackLogout();
  }catch(e){
   if(token!==vr1AuthTransitionToken)return;
   console.error('Member dashboard initialization:',e);
