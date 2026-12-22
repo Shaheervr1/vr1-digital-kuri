@@ -3048,7 +3048,7 @@ async function clearPublicPaymentRegister(){
 }
 async function syncPublicPaymentRegister(month=$('paymentMonth').value||monthNow()){
  requireAdmin();const rootSnap=await kuriRef().get(),root=rootSnap.exists?(rootSnap.data()||{}):{};
- if(root.locked===true||root.publicVisible!==true||root.publicPaymentStatusVisible!==true){await clearPublicPaymentRegister();return;}
+ if(root.locked===true||root.publicVisible!==true||(root.publicPaymentStatusVisible!==true&&root.publicPaymentTotalsVisible!==true)){await clearPublicPaymentRegister();return;}
  const pub=db.collection('public_kuris').doc(selectedKuri);
  const records=await Promise.all(members.map(async member=>{
   const [all,pendingSnap]=await Promise.all([paymentRef(member.id).get(),monthlyStatusRef(member.id).doc(month).get()]);
@@ -3061,7 +3061,7 @@ async function syncPublicPaymentRegister(month=$('paymentMonth').value||monthNow
  const aggregateOnly=Number(root.monthlyContribution)>=5000;
  const publicRef=pub.collection('public_payment_status'),existing=await publicRef.get();
  for(let i=0;i<existing.docs.length;i+=400){const batch=db.batch();existing.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));await batch.commit();}
- const publicRows=aggregateOnly?[]:records;
+ const publicRows=(aggregateOnly||root.publicPaymentStatusVisible!==true)?[]:records;
  for(let i=0;i<publicRows.length;i+=400){const batch=db.batch();publicRows.slice(i,i+400).forEach(x=>batch.set(publicRef.doc(x.memberId),{memberId:x.memberId,name:x.name,amount:x.amount,status:x.status,method:x.method,month,updatedAt:firebase.firestore.FieldValue.serverTimestamp()}));await batch.commit();}
  await pub.collection('public_settings').doc('payment_status').set({...summary,aggregateOnly,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
 }
@@ -3079,7 +3079,7 @@ async function saveKuriSettings(){
    await db.collection('public_kuris').doc(selectedKuri).set({visible:false,publicMembersVisible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }
   await syncPublicMemberDirectory();
-  if(locked)await clearPublicPaymentRegister();else if($('sPublicPaymentStatus').checked)await syncPublicPaymentRegister($('paymentMonth').value||monthNow());
+  if(locked)await clearPublicPaymentRegister();else if($('sPublicPaymentStatus').checked||$('sPublicPaymentTotals').checked)await syncPublicPaymentRegister($('paymentMonth').value||monthNow());
   selectedKuriLocked=locked;
   const currentKuri=kuriList.find(k=>k.id===selectedKuri);
   if(currentKuri){currentKuri.data={...(currentKuri.data||{}),...data};renderKuriList();}
