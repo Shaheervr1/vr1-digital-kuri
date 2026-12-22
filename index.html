@@ -1008,6 +1008,18 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 <div class="card"><small id="pAmountLabel">പ്രതിമാസ അംഗത്വ തുക / Monthly Amount per Member</small><strong class="metric" id="pAmount">—</strong></div>
 <div class="card"><small id="pCollectionLabel">ആകെ ലഭിച്ച തുക / Total Collection</small><strong class="metric" id="pCollection">—</strong></div>
 </div>
+<section class="panel" id="publicCollectionGraphPanel">
+ <h2>📊 Kuri Collection Progress / കുറി കളക്ഷൻ ഗ്രാഫ്</h2>
+ <p class="notice" id="publicCollectionGraphMonth">ഈ മാസത്തെ കളക്ഷൻ</p>
+ <div class="grid">
+  <div class="card"><small>Collected / ലഭിച്ചത്</small><strong class="metric" id="publicGraphCollected">₹0</strong></div>
+  <div class="card"><small>Target / ലക്ഷ്യം</small><strong class="metric" id="publicGraphTarget">—</strong></div>
+ </div>
+ <div style="height:22px;border:1px solid #c9a63d;border-radius:20px;overflow:hidden;background:#062719;margin:14px 0">
+  <div id="publicCollectionGraphBar" style="height:100%;width:0%;background:linear-gradient(90deg,#16834d,#f1cf58);border-radius:20px;transition:width .5s ease"></div>
+ </div>
+ <p class="notice" id="publicCollectionGraphPercent">Monthly collection summary is not published yet.</p>
+</section>
 <div class="status" id="publicStatus">വിവരങ്ങൾ പരിശോധിക്കുന്നു...</div>
 </section>
 
@@ -3205,7 +3217,21 @@ async function loadPublic(){
   $('pName').textContent=(k.locked===true?'🔒 LOCKED · ':'')+(k.name||k.groupName||'Main Kuri');
   $('pMembers').textContent=k.memberCount??'—';
   $('pAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
-  const collectionSnap=await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment_status').get();const collectionData=collectionSnap.exists?(collectionSnap.data()||{}):{};$('pCollection').textContent=collectionData.month===monthNow()&&collectionData.collected!=null?money(collectionData.collected):money(0);
+  let collectionData={};
+  try{
+   const collectionSnap=await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment_status').get();
+   collectionData=collectionSnap.exists?(collectionSnap.data()||{}):{};
+  }catch(collectionError){console.warn('Public aggregate collection is not published or readable:',collectionError.message);}
+  const hasCurrentSummary=collectionData.month===monthNow()&&Number.isFinite(Number(collectionData.collected));
+  const collected=hasCurrentSummary?Number(collectionData.collected):0;
+  const target=Math.max(0,Number(k.monthlyContribution||0)*Number(k.memberCount||0));
+  const percent=target>0?Math.min(100,Math.round(collected/target*100)):0;
+  $('pCollection').textContent=hasCurrentSummary?money(collected):'—';
+  $('publicGraphCollected').textContent=hasCurrentSummary?money(collected):'—';
+  $('publicGraphTarget').textContent=target?money(target):'—';
+  $('publicCollectionGraphMonth').textContent=(currentLang==='en'?'Collection month: ':'കളക്ഷൻ മാസം: ')+(collectionData.month||monthNow());
+  $('publicCollectionGraphBar').style.width=hasCurrentSummary&&target?percent+'%':'0%';
+  $('publicCollectionGraphPercent').textContent=hasCurrentSummary?(currentLang==='en'?percent+'% of monthly target collected':'മാസ ലക്ഷ്യത്തിന്റെ '+percent+'% ലഭിച്ചു'):(currentLang==='en'?'Monthly collection summary is not published yet.':'മാസത്തെ കളക്ഷൻ സംഗ്രഹം അഡ്മിൻ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.');
   $('pDraw').textContent=k.drawDate?(currentLang==='en'?'Draw Date: ':'നറുക്കെടുപ്പ് തീയതി: ')+k.drawDate+' | '+(currentLang==='en'?'Month: ':'മാസം: ')+(k.drawMonth||'—'):(currentLang==='en'?'Draw information is not available.':'നറുക്കെടുപ്പ് വിവരങ്ങൾ ലഭ്യമല്ല.');
   $('pWinner').textContent=k.winnerName?(k.winnerName+' – '+(k.winnerMonth||'')):(currentLang==='en'?'Winner information has not been published.':'വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.');
   $('pWinnerMedia').innerHTML='';
