@@ -1066,6 +1066,9 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
  </div>
  <h3>My Payment History / എന്റെ പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
+ <h3>👥 All Members Payment List / എല്ലാ അംഗങ്ങളുടെയും പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
+ <p class="notice" id="allMembersPaymentMonth">ഈ മാസത്തെ പ്രസിദ്ധീകരിച്ച പേയ്‌മെന്റ് വിവരങ്ങൾ</p>
+ <div class="tablewrap"><table><thead><tr><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody id="allMembersPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
  <h3>Monthly Status</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Status</th><th>Amount</th></tr></thead><tbody id="myMonthlyRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
  <h3>🏆 Winner History</h3>
@@ -1648,6 +1651,26 @@ async function loadMemberDashboard(){
   if(!memberSnap.exists)throw new Error('Member record കണ്ടെത്താനായില്ല.');
   const m=memberSnap.data()||{},k=rootSnap.exists?(rootSnap.data()||{}):{};
   currentMemberRecord=m;
+  // Read only the administrator-published public-safe register; never expose private member fields.
+  const allPayBody=$('allMembersPaymentRows');allPayBody.innerHTML='';
+  const publicKuriRef=db.collection('public_kuris').doc(kuriId);
+  const [publicKuriSnap,publicPaymentSetting,publicPaymentRows]=await Promise.all([
+   publicKuriRef.get(),
+   publicKuriRef.collection('public_settings').doc('payment_status').get(),
+   publicKuriRef.collection('public_payment_status').get()
+  ]);
+  const publicKuriData=publicKuriSnap.exists?(publicKuriSnap.data()||{}):{};
+  const publicPaymentData=publicPaymentSetting.exists?(publicPaymentSetting.data()||{}):{};
+  $('allMembersPaymentMonth').textContent='Payment Month: '+(publicPaymentData.month||monthNow());
+  if(publicKuriData.publicPaymentStatusVisible===true&&publicPaymentSetting.exists&&publicPaymentData.aggregateOnly!==true&&publicPaymentRows.size){
+   publicPaymentRows.docs.sort((x,y)=>String((x.data()||{}).memberId||x.id).localeCompare(String((y.data()||{}).memberId||y.id))).forEach(doc=>{
+    const p=doc.data()||{},tr=document.createElement('tr');
+    [p.memberId||doc.id,p.name||'Member',money(p.amount||0),p.status==='paid'?(p.method||'—'):'—',p.status==='paid'?'✅ Paid':'🟠 Pending'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
+    allPayBody.appendChild(tr);
+   });
+  }else{
+   allPayBody.innerHTML='<tr><td colspan="5">Admin ഇതുവരെ എല്ലാ അംഗങ്ങളുടെയും പേയ്‌മെന്റ് ലിസ്റ്റ് പ്രസിദ്ധീകരിച്ചിട്ടില്ല, അല്ലെങ്കിൽ വിശദമായ ലിസ്റ്റ് ലഭ്യമല്ല.</td></tr>';
+  }
   $('memberWelcome').textContent=m.name||active.memberName||'Member';
   $('memberKuriName').textContent=(k.groupName||kuriId)+' · '+memberId;
   renderMemberKuriSelector();
