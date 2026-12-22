@@ -949,7 +949,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 
 </head>
-<body class="signed-out" data-vr1-build="member-dashboard-branding-restored-20261222">
+<body class="signed-out" data-vr1-build="member-dashboard-kuri-overview-restored-20261222">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
@@ -1046,8 +1046,19 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 </div>
 
 <section class="panel hidden" id="memberDashboard">
- <h2>👤 My Member Dashboard</h2>
- <div class="status">Signed in: <strong id="memberWelcome">Member</strong></div><label for="memberKuriSelector">My Kuri / എന്റെ കുറി തിരഞ്ഞെടുക്കുക</label><select id="memberKuriSelector" onchange="selectMemberKuri(this.value)"></select><div class="status" id="memberKuriName"></div>
+ <h2>🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard</h2>
+ <div class="status">Signed in: <strong id="memberWelcome">Member</strong></div>
+ <section class="panel" id="memberKuriOverview">
+  <label for="memberKuriSelector">കുറി തിരഞ്ഞെടുക്കുക / Select Kuri</label>
+  <select id="memberKuriSelector" onchange="selectMemberKuri(this.value)"></select>
+  <div class="grid">
+   <div class="card"><small>കുറി / Kuri</small><strong class="metric" id="memberOverviewName">—</strong></div>
+   <div class="card"><small>ആകെ അംഗങ്ങൾ / Total Members</small><strong class="metric" id="memberOverviewCount">—</strong></div>
+   <div class="card"><small>പ്രതിമാസ അംഗത്വ തുക / Monthly Amount per Member</small><strong class="metric" id="memberOverviewAmount">—</strong></div>
+   <div class="card"><small>ആകെ ലഭിച്ച തുക / Total Collection</small><strong class="metric" id="memberOverviewCollection">—</strong></div>
+  </div>
+  <div class="status" id="memberKuriName"></div>
+ </section>
  <div class="nav"><button class="danger" onclick="logout()">Logout</button><button class="secondary" onclick="loadMemberDashboard()">↻ Refresh</button></div>
  <section class="member-profile-card" aria-label="Member Profile">
  <div class="member-detail-brand">
@@ -1671,6 +1682,11 @@ async function loadMemberDashboard(){
   ]);
   const publicKuriData=publicKuriSnap.exists?(publicKuriSnap.data()||{}):{};
   const publicPaymentData=publicPaymentSetting.exists?(publicPaymentSetting.data()||{}):{};
+  $('memberOverviewName').textContent=(k.locked===true?'🔒 LOCKED · ':'')+(k.groupName||k.name||active.memberName||kuriId);
+  $('memberOverviewCount').textContent=k.memberCount??'—';
+  $('memberOverviewAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
+  const memberCollectionIsCurrent=publicPaymentData.month===monthNow()&&Number.isFinite(Number(publicPaymentData.collected));
+  $('memberOverviewCollection').textContent=memberCollectionIsCurrent?money(Number(publicPaymentData.collected)):'—';
   $('allMembersPaymentMonth').textContent='Payment Month: '+(publicPaymentData.month||monthNow());
   if(publicKuriData.publicPaymentStatusVisible===true&&publicPaymentSetting.exists&&publicPaymentData.aggregateOnly!==true&&publicPaymentRows.size){
    publicPaymentRows.docs.sort((x,y)=>String((x.data()||{}).memberId||x.id).localeCompare(String((y.data()||{}).memberId||y.id))).forEach(doc=>{
