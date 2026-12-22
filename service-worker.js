@@ -1,4 +1,4 @@
-const CACHE_NAME = "vr1-kuri-cache-v4";
+const CACHE_NAME = "vr1-kuri-cache-v5";
 
 const APP_FILES = [
   "./",
