@@ -893,6 +893,20 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 .member-profile-card .member-detail-signature{margin:17px 2px 0;padding-top:14px;border-top:1px solid #d0aa3d}
 @media(max-width:430px){.member-profile-card{padding:15px 11px}.member-profile-card .member-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.member-profile-card .member-detail-grid>div{padding:10px 8px;min-height:76px}.member-profile-card .member-detail-grid strong{font-size:.8rem}.member-profile-card .member-detail-grid p{font-size:.9rem}}
 .member-session #footerAdminLoginButton{display:none!important}
+
+ /* Premium member welcome animation */
+ #memberWelcomeOverlay{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(circle at center,#0b5a36 0%,#032417 72%);opacity:0;visibility:hidden;transition:opacity .35s ease,visibility .35s ease}
+ #memberWelcomeOverlay.show{opacity:1;visibility:visible}
+ #memberWelcomeOverlay .welcome-card{width:min(100%,440px);text-align:center;padding:38px 24px;border:2px solid #d8b64b;border-radius:28px;background:linear-gradient(145deg,#07502f,#032719);box-shadow:0 0 35px #d9b64b55,inset 0 0 25px #e7c65a18;transform:translateY(22px) scale(.94);transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+ #memberWelcomeOverlay.show .welcome-card{transform:translateY(0) scale(1)}
+ #memberWelcomeOverlay .welcome-heart{font-size:64px;line-height:1.2;animation:vr1WelcomePulse 1.1s ease-in-out infinite alternate}
+ #memberWelcomeOverlay h2{margin:16px 0 8px;color:#f4d66e;font-size:clamp(27px,7vw,38px)}
+ #memberWelcomeOverlay p{margin:8px 0;color:#f6e9b7;font-size:18px}
+ #memberWelcomeOverlay .welcome-name{font-size:23px;font-weight:800;color:#fff2b4}
+ #memberWelcomeOverlay .welcome-line{width:68%;height:2px;margin:20px auto;background:linear-gradient(90deg,transparent,#e8c85d,transparent)}
+ @keyframes vr1WelcomePulse{from{transform:scale(.92);filter:drop-shadow(0 0 5px #f3d36b)}to{transform:scale(1.08);filter:drop-shadow(0 0 18px #f3d36b)}}
+ @media(prefers-reduced-motion:reduce){#memberWelcomeOverlay .welcome-heart{animation:none}#memberWelcomeOverlay .welcome-card{transition:none}}
+
 </style>
 
 <style id="vr1-member-card-reference-layout">
@@ -949,6 +963,17 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 </head>
 <body class="signed-out">
+<div id="memberWelcomeOverlay" aria-live="polite" aria-hidden="true">
+ <div class="welcome-card">
+  <div class="welcome-heart">💚</div>
+  <h2>സ്വാഗതം</h2>
+  <p>WELCOME TO</p>
+  <h2>VR1 DIGITAL KURI</h2>
+  <div class="welcome-line"></div>
+  <p class="welcome-name" id="memberWelcomeName">Member</p>
+  <p>നമ്മളൊന്ന് – WE ARE ONE</p>
+ </div>
+</div>
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"></div></div>
@@ -1776,6 +1801,7 @@ auth.onAuthStateChanged(async user=>{
    if(!account||account.enabled!==true||!memberMemberships(account).length){await auth.signOut();msg('memberLoginMessage','ഈ Firebase account-ന് Member access നൽകിയിട്ടില്ല.','error');return;}
    currentMemberAccount=account;currentMemberMembership=memberMemberships(account)[0];
    resetVR1AutoLogoutTimer();
+   await showMemberWelcome(account.memberName||account.name||memberMemberships(account)[0].memberName||'Member');
    await loadMemberDashboard();
   }catch(e){await auth.signOut().catch(()=>{});msg('memberLoginMessage','Member access പരിശോധിക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');}
   return;
