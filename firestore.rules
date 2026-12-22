@@ -65,7 +65,8 @@ service cloud.firestore {
     }
 
     match /public_kuris/{kuriId} {
-      allow get, list: if isAdmin() || resource.data.visible == true;
+      allow get, list: if isAdmin()
+        || (resource.data.visible == true && resource.data.locked != true);
       allow create, update, delete: if isAdmin();
 
       match /public_members/{memberId} {
