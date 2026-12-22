@@ -79,6 +79,15 @@ service cloud.firestore {
         allow create, update, delete: if isAdmin();
       }
 
+      match /public_announcements/{noticeId} {
+        allow get, list: if isAdmin()
+          || (
+            publicKuriVisible(kuriId)
+            && resource.data.keys().hasAll(['title', 'body'])
+          );
+        allow create, update, delete: if isAdmin();
+      }
+
       match /public_payment_status/{memberId} {
         allow get, list: if isAdmin()
           || (
