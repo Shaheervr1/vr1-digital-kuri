@@ -879,6 +879,19 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 .entrance-logo{animation:vr1LogoFullTurn 28s linear infinite!important;transform-style:preserve-3d;backface-visibility:visible}
 @keyframes vr1LogoFullTurn{0%{transform:perspective(900px) rotateY(0deg) rotateX(0deg)}50%{transform:perspective(900px) rotateY(180deg) rotateX(4deg)}100%{transform:perspective(900px) rotateY(360deg) rotateX(0deg)}}
 @media(prefers-reduced-motion:reduce){.entrance-logo-ring,.entrance-logo,.entrance-emblem,.entrance-brand{animation:none!important}}
+
+/* Dedicated premium Member Profile panel */
+.member-profile-card{position:relative;isolation:isolate;overflow:hidden;margin:18px 0 22px;padding:18px 16px 16px;border:1.5px solid #d8b447;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#17633b 0%,transparent 52%),linear-gradient(145deg,#062d1d 0%,#031a11 72%,#052b1a 100%);box-shadow:0 10px 28px #0005,inset 0 0 0 3px #d7b44a18,inset 0 0 20px #e6bf4b12}
+.member-profile-card:before{content:"";position:absolute;inset:7px;z-index:-1;border:1px solid #d7b44a66;border-radius:16px;pointer-events:none}
+.member-profile-card .member-detail-brand{padding:6px 8px 13px;margin-bottom:15px;border-bottom:1px solid #d6b34b}
+.member-profile-card .member-detail-logo{width:105px;height:78px;filter:drop-shadow(0 3px 7px #0008)}
+.member-profile-card .member-profile-heading{margin:0 0 18px;text-align:center;color:#ffe17b;font-size:clamp(1.2rem,4vw,1.55rem);letter-spacing:.06em;text-shadow:0 2px 8px #0008}
+.member-profile-card .member-detail-grid{gap:10px;padding:0 2px}
+.member-profile-card .member-detail-grid>div{padding:12px 11px;border:1px solid #ad8b32;border-radius:13px;background:linear-gradient(145deg,#0b5434cc,#031e14ee);box-shadow:inset 0 1px #ffffff12;min-height:78px}
+.member-profile-card .member-detail-grid strong{font-size:.9rem;color:#f6dc8b}
+.member-profile-card .member-detail-grid p{margin-top:7px;color:#fff9e8;font-size:1rem;font-weight:650;line-height:1.4}
+.member-profile-card .member-detail-signature{margin:17px 2px 0;padding-top:14px;border-top:1px solid #d0aa3d}
+@media(max-width:430px){.member-profile-card{padding:15px 11px}.member-profile-card .member-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.member-profile-card .member-detail-grid>div{padding:10px 8px;min-height:76px}.member-profile-card .member-detail-grid strong{font-size:.8rem}.member-profile-card .member-detail-grid p{font-size:.9rem}}
 </style>
 
 <style id="vr1-member-card-reference-layout">
@@ -1019,11 +1032,12 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
  <h2>👤 My Member Dashboard</h2>
  <div class="status">Signed in: <strong id="memberWelcome">Member</strong></div><label for="memberKuriSelector">My Kuri / എന്റെ കുറി തിരഞ്ഞെടുക്കുക</label><select id="memberKuriSelector" onchange="selectMemberKuri(this.value)"></select><div class="status" id="memberKuriName"></div>
  <div class="nav"><button class="danger" onclick="logout()">Logout</button><button class="secondary" onclick="loadMemberDashboard()">↻ Refresh</button></div>
+ <section class="member-profile-card" aria-label="Member Profile">
  <div class="member-detail-brand">
   <img class="member-detail-logo" src="./assets/vr1-logo.png" alt="VR1 Digital Kuri Logo" onerror="this.style.display='none'">
   <h3>VR1 DIGITAL KURI</h3><p>നമ്മളൊന്ന് – WE ARE ONE</p>
  </div>
- <h3>👤 Member Full Details</h3>
+ <h3 class="member-profile-heading">👤 MEMBER PROFILE</h3>
  <div class="member-detail-grid">
   <div><strong>Member ID</strong><p id="myMemberId">—</p></div>
   <div><strong>Full Name</strong><p id="myMemberName">—</p></div>
@@ -1041,6 +1055,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
   <div class="signature-organizer-name">MOHAMMED SHAHEER</div>
   <img class="member-detail-original-signature" src="./assets/shaheer-gold-signature.svg" alt="Organizer signature" onerror="this.style.display='none'">
  </div>
+ </section>
  <h3>My Payment History</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
  <h3>Monthly Status</h3>
