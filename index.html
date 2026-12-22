@@ -892,6 +892,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 .member-profile-card .member-detail-grid p{margin-top:7px;color:#fff9e8;font-size:1rem;font-weight:650;line-height:1.4}
 .member-profile-card .member-detail-signature{margin:17px 2px 0;padding-top:14px;border-top:1px solid #d0aa3d}
 @media(max-width:430px){.member-profile-card{padding:15px 11px}.member-profile-card .member-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.member-profile-card .member-detail-grid>div{padding:10px 8px;min-height:76px}.member-profile-card .member-detail-grid strong{font-size:.8rem}.member-profile-card .member-detail-grid p{font-size:.9rem}}
+.member-session #footerAdminLoginButton{display:none!important}
 </style>
 
 <style id="vr1-member-card-reference-layout">
@@ -1462,7 +1463,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 <footer class="footer"><span id="footerBrand" class="footer-brand">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE <span class="vr1-love" role="img" aria-label="VR1 gold heart emblem"><svg viewBox="0 0 64 58" aria-hidden="true"><defs><linearGradient id="vr1HeartGoldFooter" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".3" stop-color="#f6d45e"/><stop offset=".68" stop-color="#c58a16"/><stop offset="1" stop-color="#ffe99a"/></linearGradient></defs><path d="M32 55S3 36 3 18C3 2 23 -3 32 12 41 -3 61 2 61 18 61 36 32 55 32 55Z" fill="url(#vr1HeartGoldFooter)" stroke="#fff0a0" stroke-width="2.2"/><path d="M32 49S9 33 9 19C9 8 22 4 32 18 42 4 55 8 55 19 55 33 32 49 32 49Z" fill="none" stroke="#80560c" stroke-width="1.2"/></svg><span>VR1</span></span></span></footer>
 <div class="bottom-nav">
 <button class="secondary" onclick="toggleLanguage()">🌐 മലയാളം / English</button>
-<button onclick="openLogin()">🔐 Admin Login</button>
+<button id="footerAdminLoginButton" onclick="openLogin()">🔐 Admin Login</button>
 </div>
 </main>
 <div id="printArea" class="hidden"></div>
@@ -1703,6 +1704,7 @@ auth.onAuthStateChanged(async user=>{
  if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
  currentUser=user;
  isAdmin=!!(user&&user.uid===ADMIN_UID);
+ document.body.classList.toggle('member-session',!!user&&!isAdmin);
  $('adminPanel').classList.toggle('hidden',!isAdmin);
  document.body.classList.toggle('signed-out',!user);
  $('entrancePanel').classList.toggle('hidden',!!user);
