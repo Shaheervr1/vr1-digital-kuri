@@ -1125,6 +1125,10 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
  <div class="tablewrap"><table><thead><tr><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody id="allMembersPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
  <h3>Monthly Status</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Status</th><th>Amount</th></tr></thead><tbody id="myMonthlyRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
+ <section class="panel" id="memberAnnouncementPanel">
+  <h3>📢 Announcement / Notice Board</h3>
+  <div id="memberAnnouncementList" class="notice">No announcements published yet.</div>
+ </section>
  <h3>🏆 Winner History</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Winner</th><th>Announcement</th></tr></thead><tbody id="myWinnerRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
  <p id="memberDashboardStatus" class="status" role="status"></p>
@@ -1500,19 +1504,28 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 </details>
 
 <details>
-<summary>🎬 13. Poster & Video Management</summary>
+<summary>📢 13. Announcement & Notice Board</summary>
+<div class="sectionBody">
+<label>Notice Title</label><input id="noticeTitle" maxlength="120" placeholder="Notice title">
+<label>Notice Details</label><textarea id="noticeBody" rows="4" maxlength="2000" placeholder="Write an update for members"></textarea>
+<button type="button" onclick="publishKuriNotice()">Publish Notice</button>
+<div id="noticeAdminStatus" class="status"></div>
+<div id="adminNoticeList"></div>
+</div>
+</details>
+
+<details>
+<summary>🖼️ 14. Winner Poster Management</summary>
 <div class="sectionBody">
 <label>Upload Winner Poster</label><input type="file" id="posterFile" accept="image/*">
+<button type="button" onclick="uploadWinnerPoster()">Upload & Publish Winner Poster</button>
 <button type="button" class="btn-secondary" onclick="deleteWinnerMedia('poster')">Remove Poster</button>
-<label>Upload Winner Video</label><input type="file" id="videoFile" accept="video/*">
-<button type="button" class="btn-secondary" onclick="deleteWinnerMedia('video')">Remove Video</button>
-<button onclick="uploadWinnerMedia()">Upload Media</button>
 <div id="mediaStatus" class="status"></div>
 </div>
 </details>
 
 <details>
-<summary>📱 14. WhatsApp Reminders</summary>
+<summary>📱 15. WhatsApp Reminders</summary>
 <div class="sectionBody">
 <label>Reminder Message</label>
 <textarea id="waMessage">Dear Member, your VR1 Digital Kuri monthly payment is pending. Kindly complete your payment. Thank you.</textarea>
@@ -1691,6 +1704,7 @@ async function selectMemberKuri(index){
  if(!membership)return;
  currentMemberMembership=membership;
  await loadMemberDashboard();
+ await loadMemberAnnouncements(membership.kuriId);
 }
 async function loadMemberDashboard(){
  try{
@@ -1932,6 +1946,7 @@ auth.onAuthStateChanged(async user=>{
   await loadMemberDashboard();
   if(token!==vr1AuthTransitionToken)return;
   $('memberKuriOverview').removeAttribute('aria-busy');
+  await loadMemberAnnouncements(currentMemberMembership.kuriId);
  }catch(e){
   if(token!==vr1AuthTransitionToken)return;
   console.error('Member dashboard initialization:',e);
@@ -3269,8 +3284,49 @@ async function savePaymentSettings(){
  }catch(e){msg('paymentSettingsStatus','Save failed: '+e.message,'error');}
 }
 
-/* Media upload */
-async function uploadWinnerMedia(){
+/* Admin-published notices: members read only the public projection. */
+async function publishKuriNotice(){
+ try{
+  requireAdmin();
+  const title=$('noticeTitle').value.trim(),body=$('noticeBody').value.trim();
+  if(!title||!body)throw new Error('Notice title and details are required.');
+  const ref=db.collection('public_kuris').doc(selectedKuri).collection('public_announcements').doc();
+  await ref.set({title,body,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+  $('noticeTitle').value='';$('noticeBody').value='';
+  msg('noticeAdminStatus','Notice published to Member Dashboard.','success');
+  await loadMemberAnnouncements(selectedKuri);
+ }catch(e){msg('noticeAdminStatus','Publish failed: '+e.message,'error');}
+}
+async function loadMemberAnnouncements(kuriId){
+ const target=$('memberAnnouncementList');if(!target)return;
+ target.textContent='Loading announcements…';
+ try{
+  const snap=await db.collection('public_kuris').doc(kuriId).collection('public_announcements').orderBy('createdAt','desc').limit(30).get();
+  target.innerHTML='';
+  snap.forEach(doc=>{
+   const d=doc.data()||{},card=document.createElement('article');card.className='status';
+   const h=document.createElement('strong');h.textContent=d.title||'Notice';
+   const p=document.createElement('p');p.textContent=d.body||'';
+   const date=document.createElement('small');date.textContent=d.createdAt&&d.createdAt.toDate?d.createdAt.toDate().toLocaleDateString():'';
+   card.append(h,p,date);target.appendChild(card);
+  });
+  if(snap.empty)target.textContent='No announcements published yet.';
+ }catch(e){target.textContent='Announcements unavailable: '+e.message;}
+}
+async function uploadWinnerPoster(){
+ try{
+  requireAdmin();
+  const poster=$('posterFile').files[0];
+  if(!poster||!poster.type.startsWith('image/'))throw new Error('Choose a poster image.');
+  const ref=storage.ref('kuri-media/'+selectedKuri+'/'+Date.now()+'-'+poster.name);
+  const result=await ref.put(poster),url=await result.ref.getDownloadURL();
+  const data={posterUrl:url,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  await settingsRef().doc('media').set(data,{merge:true});
+  await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('media').set(data,{merge:true});
+  msg('mediaStatus','Winner poster uploaded and published.','success');await loadPublic();
+ }catch(e){msg('mediaStatus','Upload failed: '+e.message,'error');}
+}
+
  try{
   requireAdmin();
   const poster=$('posterFile').files[0],video=$('videoFile').files[0];
@@ -3424,10 +3480,6 @@ async function loadPublic(){
    if(m.posterUrl){
     const img=document.createElement('img');img.src=m.posterUrl;img.className='preview';img.alt='Winner announcement poster';
     $('pWinnerMedia').appendChild(img);
-   }
-   if(m.videoUrl){
-    const v=document.createElement('video');v.src=m.videoUrl;v.controls=true;v.autoplay=true;v.muted=true;v.loop=true;v.playsInline=true;
-    v.className='preview';v.setAttribute('aria-label','Winner announcement video');$('pWinnerMedia').appendChild(v);
    }
   }
   msg('publicStatus','Kuri information loaded.','success');
