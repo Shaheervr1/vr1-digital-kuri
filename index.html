@@ -967,7 +967,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 </head>
 <body class="signed-out">
-<div id="memberWelcomeOverlay" class="show" aria-live="polite" aria-hidden="false">
+<div id="memberWelcomeOverlay" aria-live="polite" aria-hidden="true">
  <div class="welcome-card">
   <img class="welcome-logo" src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri">
   <div class="welcome-heart">💚</div>
@@ -3302,18 +3302,12 @@ $('drawMonth').value=monthNow();
 $('winnerMonth').value=monthNow();
 
 (async function start(){
- const intro=document.getElementById('memberWelcomeOverlay');
- // Keep the intro visible while the public entrance data loads, then give the visitor a full welcome moment.
- if(intro){intro.classList.add('show');intro.setAttribute('aria-hidden','false');}
+ // First show the Member Login Portal. The premium welcome animation is shown only
+ // after a member successfully signs in, before opening that member's dashboard.
  try{
   await loadPublicKuriList();
   await loadPublic();
  }catch(e){console.warn(e);}
- finally{
-  setTimeout(()=>{
-   if(intro){intro.classList.remove('show');intro.setAttribute('aria-hidden','true');}
-  },6000);
- }
 })();
 </script>
 </body>
