@@ -2037,7 +2037,9 @@ async function createOrAttachVR1Login(){
   const kuriId=accessSelectedMember.kuriId;
   const memberId=accessSelectedMember.id;
   const memberName=accessSelectedMember.data.name||memberId;
-  let accessCode=existing;
+  const requestedCode=$('accessNewCode').value.trim().toUpperCase();
+  if(!existing&&requestedCode&&!/^VR1-[A-Z0-9]{5,12}$/.test(requestedCode))throw new Error('Access Code VR1- എന്നതോടെ തുടങ്ങി 5–12 അക്ഷരങ്ങൾ/അക്കങ്ങൾ വേണം.');
+  let accessCode=existing||requestedCode;
   let uid='';
   let createdAuthUser=null;
 
@@ -2047,13 +2049,18 @@ async function createOrAttachVR1Login(){
    uid=String((codeSnap.data()||{}).uid||'');
    if(!uid)throw new Error('ഈ Access Code-ന് Firebase UID ലഭ്യമല്ല.');
   }else{
-   let available=false;
-   for(let attempt=0;attempt<20;attempt++){
-    const candidate='VR1-'+String(Math.floor(10000+Math.random()*90000));
-    const codeSnap=await db.collection('member_access_codes').doc(candidate).get();
-    if(!codeSnap.exists){accessCode=candidate;available=true;break;}
+   if(accessCode){
+    const codeSnap=await db.collection('member_access_codes').doc(accessCode).get();
+    if(codeSnap.exists)throw new Error('ഈ Access Code ഇതിനകം ഉപയോഗത്തിലാണ്. മറ്റൊരു Code നൽകുക.');
+   }else{
+    let available=false;
+    for(let attempt=0;attempt<20;attempt++){
+     const candidate='VR1-'+String(Math.floor(10000+Math.random()*90000));
+     const codeSnap=await db.collection('member_access_codes').doc(candidate).get();
+     if(!codeSnap.exists){accessCode=candidate;available=true;break;}
+    }
+    if(!available)throw new Error('പുതിയ Access Code സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.');
    }
-   if(!available)throw new Error('പുതിയ Access Code സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.');
    const email=accessCode.toLowerCase()+'@members.vr1digital.com';
    try{
     const credential=await memberProvisionAuth.createUserWithEmailAndPassword(email,password);
@@ -2149,7 +2156,10 @@ async function toggleVR1MemberBlock(){
   requireAdmin();
   if(!accessSelectedAccount)throw new Error('ഈ അംഗത്തിന് Login നിലവിലില്ല.');
   const enabled=accessSelectedAccount.enabled!==true;
-  await functions.httpsCallable('setMemberLoginStatus')({uid:accessSelectedAccount.uid,enabled});
+  await db.collection('member_accounts').doc(accessSelectedAccount.uid).update({
+   enabled,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
   msg('accessControlStatus',enabled?'Account Activated.':'Account Blocked.','success');
   await loadSelectedMemberAccess();
  }catch(e){msg('accessControlStatus','Account status update failed: '+(e.message||e),'error');}
