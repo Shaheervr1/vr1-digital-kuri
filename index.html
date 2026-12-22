@@ -963,14 +963,14 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 </head>
 <body class="signed-out">
-<div id="memberWelcomeOverlay" aria-live="polite" aria-hidden="true">
+<div id="memberWelcomeOverlay" class="show" aria-live="polite" aria-hidden="false">
  <div class="welcome-card">
   <div class="welcome-heart">💚</div>
   <h2>സ്വാഗതം</h2>
   <p>WELCOME TO</p>
   <h2>VR1 DIGITAL KURI</h2>
   <div class="welcome-line"></div>
-  <p class="welcome-name" id="memberWelcomeName">Member</p>
+  <p class="welcome-name" id="memberWelcomeName">PREMIUM DIGITAL KURI PORTAL</p>
   <p>നമ്മളൊന്ന് – WE ARE ONE</p>
  </div>
 </div>
@@ -3297,6 +3297,11 @@ $('drawMonth').value=monthNow();
 $('winnerMonth').value=monthNow();
 
 (async function start(){
+ const intro=document.getElementById('memberWelcomeOverlay');
+ // Show the VR1 welcome animation on every fresh website opening, before the entrance/login screen.
+ setTimeout(()=>{
+  if(intro){intro.classList.remove('show');intro.setAttribute('aria-hidden','true');}
+ },3200);
  try{
   await loadPublicKuriList();
   await loadPublic();
