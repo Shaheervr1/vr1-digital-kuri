@@ -2030,15 +2030,13 @@ async function createOrAttachVR1Login(){
   requireAdmin();
   if(!accessSelectedMember)throw new Error('Kuri-യും Member-ഉം തിരഞ്ഞെടുക്കുക.');
   const existing=$('accessExistingCode').value.trim().toUpperCase();
-  const code=$('accessNewCode').value.trim().toUpperCase();
   const password=$('accessNewPassword').value.trim();
   if(existing&&!/^VR1-[A-Z0-9]{5,12}$/.test(existing))throw new Error('Existing Access Code format ശരിയല്ല.');
-  if(!existing&&!/^VR1-[A-Z0-9]{5,12}$/.test(code))throw new Error('VR1 Access Code generate ചെയ്യുക.');
   if(!existing&&!/^\d{6}$/.test(password))throw new Error('പുതിയ Login-ന് 6 അക്ക Password നൽകുക.');
   const item=await functions.httpsCallable('createOrAttachMemberLogin')({
    kuriId:accessSelectedMember.kuriId,memberId:accessSelectedMember.id,
    memberName:accessSelectedMember.data.name||accessSelectedMember.id,
-   accessCode:existing||code,password
+   accessCode:existing,password
   });
   $('accessExistingCode').value='';$('accessNewPassword').value='';$('accessNewCode').value='';
   msg('accessCreateStatus','Login saved. Access Code: '+item.data.accessCode+' | '+(item.data.attached?'Existing Login linked to this Kuri.':'New Login created.'),'success');
