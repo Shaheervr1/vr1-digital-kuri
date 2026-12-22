@@ -1699,7 +1699,18 @@ function resetVR1AutoLogoutTimer(){
 ['click','keydown','touchstart','scroll','mousemove'].forEach(eventName=>{
  document.addEventListener(eventName,resetVR1AutoLogoutTimer,{passive:true});
 });
-async function logout(){if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}await auth.signOut();}
+async function logout(){
+ if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
+ await auth.signOut();
+}
+// Browser Back button: end the authenticated session as the user leaves the dashboard.
+let vr1BackLogoutBusy=false;
+window.addEventListener('popstate',async()=>{
+ if(vr1BackLogoutBusy||!auth.currentUser)return;
+ vr1BackLogoutBusy=true;
+ if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
+ try{await auth.signOut();}catch(e){console.warn('Back navigation logout:',e);}
+});
 auth.onAuthStateChanged(async user=>{
  if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
  currentUser=user;
