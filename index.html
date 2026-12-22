@@ -2028,20 +2028,99 @@ async function loadSelectedMemberAccess(){
 async function createOrAttachVR1Login(){
  try{
   requireAdmin();
-  if(!accessSelectedMember)throw new Error('Kuri-യും Member-ഉം തിരഞ്ഞെടുക്കുക.');
+  if(!accessSelectedMember)throw new Error('കുറി-യും അംഗവും തിരഞ്ഞെടുക്കുക.');
   const existing=$('accessExistingCode').value.trim().toUpperCase();
   const password=$('accessNewPassword').value.trim();
   if(existing&&!/^VR1-[A-Z0-9]{5,12}$/.test(existing))throw new Error('Existing Access Code format ശരിയല്ല.');
-  if(!existing&&!/^\d{6}$/.test(password))throw new Error('പുതിയ Login-ന് 6 അക്ക Password നൽകുക.');
-  const item=await functions.httpsCallable('createOrAttachMemberLogin')({
-   kuriId:accessSelectedMember.kuriId,memberId:accessSelectedMember.id,
-   memberName:accessSelectedMember.data.name||accessSelectedMember.id,
-   accessCode:existing,password
-  });
-  $('accessExistingCode').value='';$('accessNewPassword').value='';$('accessNewCode').value='';
-  msg('accessCreateStatus','Login saved. Access Code: '+item.data.accessCode+' | '+(item.data.attached?'Existing Login linked to this Kuri.':'New Login created.'),'success');
+  if(!existing&&!/^\\d{6}$/.test(password))throw new Error('പുതിയ Login-ന് 6 അക്ക Password നൽകുക.');
+
+  const kuriId=accessSelectedMember.kuriId;
+  const memberId=accessSelectedMember.id;
+  const memberName=accessSelectedMember.data.name||memberId;
+  let accessCode=existing;
+  let uid='';
+  let createdAuthUser=null;
+
+  if(existing){
+   const codeSnap=await db.collection('member_access_codes').doc(existing).get();
+   if(!codeSnap.exists)throw new Error('ഈ Access Code നിലവിലില്ല. പുതിയ Login സൃഷ്ടിക്കാൻ Existing Code ഒഴിച്ചിടുക.');
+   uid=String((codeSnap.data()||{}).uid||'');
+   if(!uid)throw new Error('ഈ Access Code-ന് Firebase UID ലഭ്യമല്ല.');
+  }else{
+   let available=false;
+   for(let attempt=0;attempt<20;attempt++){
+    const candidate='VR1-'+String(Math.floor(10000+Math.random()*90000));
+    const codeSnap=await db.collection('member_access_codes').doc(candidate).get();
+    if(!codeSnap.exists){accessCode=candidate;available=true;break;}
+   }
+   if(!available)throw new Error('പുതിയ Access Code സൃഷ്ടിക്കാൻ കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.');
+   const email=accessCode.toLowerCase()+'@members.vr1digital.com';
+   try{
+    const credential=await memberProvisionAuth.createUserWithEmailAndPassword(email,password);
+    createdAuthUser=credential.user;
+    uid=credential.user.uid;
+    await credential.user.updateProfile({displayName:memberName});
+   }catch(error){
+    if(error.code==='auth/email-already-in-use')throw new Error('ഈ Access Code ഇതിനകം ഉപയോഗത്തിലാണ്. വീണ്ടും ശ്രമിക്കുക.');
+    throw error;
+   }
+  }
+
+  const accountRef=db.collection('member_accounts').doc(uid);
+  const codeRef=db.collection('member_access_codes').doc(accessCode);
+  const memberRef=kuriId==='main'
+   ?db.collection('kuri_settings').doc('main').collection('members').doc(memberId)
+   :db.collection('kuris').doc(kuriId).collection('members').doc(memberId);
+
+  try{
+   await db.runTransaction(async tx=>{
+    const [accountSnap,codeSnap,memberSnap]=await Promise.all([
+     tx.get(accountRef),tx.get(codeRef),tx.get(memberRef)
+    ]);
+    if(!memberSnap.exists)throw new Error('Member record not found.');
+    if(existing){
+     if(!codeSnap.exists||String((codeSnap.data()||{}).uid||'')!==uid)throw new Error('Existing Access Code mapping മാറിയിരിക്കുന്നു. വീണ്ടും പരിശോധിക്കുക.');
+     if(!accountSnap.exists)throw new Error('ഈ Access Code-ന് Member account mapping ലഭ്യമല്ല.');
+    }else if(codeSnap.exists){
+     throw new Error('Access Code ഇതിനകം ഉപയോഗത്തിലാണ്. വീണ്ടും ശ്രമിക്കുക.');
+    }
+    const old=accountSnap.exists?(accountSnap.data()||{}):{};
+    const memberships=Array.isArray(old.memberships)?old.memberships.slice():[];
+    const index=memberships.findIndex(x=>x&&x.kuriId===kuriId&&x.memberId===memberId);
+    const membership={kuriId,memberId,memberName,enabled:true,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+    if(index>=0)memberships[index]=membership;else memberships.push(membership);
+    const keys=Array.isArray(old.membershipKeys)?old.membershipKeys.slice():[];
+    const kuriIds=Array.isArray(old.kuriIds)?old.kuriIds.slice():[];
+    tx.set(accountRef,{
+     uid,accessCode,accessCodeLast4:accessCode.slice(-4),
+     enabled:accountSnap.exists?old.enabled===true:true,
+     loginType:'access_code',memberships,
+     membershipKeys:Array.from(new Set([...keys,kuriId+'__'+memberId])),
+     kuriIds:Array.from(new Set([...kuriIds,kuriId])),
+     kuriId:memberships[0].kuriId,memberId:memberships[0].memberId,
+     memberName:memberships[0].memberName||memberName,
+     updatedAt:firebase.firestore.FieldValue.serverTimestamp(),
+     createdAt:old.createdAt||firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+    if(!existing)tx.set(codeRef,{uid,accessCode,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    tx.set(memberRef,{
+     accountUid:uid,accessCodeLast4:accessCode.slice(-4),loginEnabled:true,
+     updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+   });
+  }catch(error){
+   if(createdAuthUser)await createdAuthUser.delete().catch(()=>{});
+   throw error;
+  }
+
+  $('accessExistingCode').value='';
+  $('accessNewPassword').value='';
+  $('accessNewCode').value=accessCode;
+  msg('accessCreateStatus','Login saved. Access Code: '+accessCode+' | '+(createdAuthUser?'New Login created.':'Existing Login linked to this Kuri.'),'success');
   await loadSelectedMemberAccess();
- }catch(e){msg('accessCreateStatus','Login create/link failed: '+(e.message||e),'error');}
+ }catch(e){
+  msg('accessCreateStatus','Login create/link failed: '+(e.message||e),'error');
+ }
 }
 async function resetVR1MemberPassword(){
  try{
