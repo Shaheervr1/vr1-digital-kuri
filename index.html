@@ -1001,8 +1001,8 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 <div class="grid">
 <div class="card"><small id="pNameLabel">കുറി / Kuri</small><strong class="metric" id="pName">Loading...</strong></div>
 <div class="card"><small id="pMembersLabel">ആകെ അംഗങ്ങൾ / Total Members</small><strong class="metric" id="pMembers">—</strong></div>
-<div class="card"><small id="pAmountLabel">പ്രതിമാസ തുക / Monthly Amount</small><strong class="metric" id="pAmount">—</strong></div>
-<div class="card"><small id="pCollectionLabel">മാസത്തെ കളക്ഷൻ / Monthly Collection</small><strong class="metric" id="pCollection">—</strong></div>
+<div class="card"><small id="pAmountLabel">പ്രതിമാസ അംഗത്വ തുക / Monthly Amount per Member</small><strong class="metric" id="pAmount">—</strong></div>
+<div class="card"><small id="pCollectionLabel">ആകെ ലഭിച്ച തുക / Total Collection</small><strong class="metric" id="pCollection">—</strong></div>
 </div>
 <div class="status" id="publicStatus">വിവരങ്ങൾ പരിശോധിക്കുന്നു...</div>
 </section>
@@ -3176,7 +3176,7 @@ async function loadPublic(){
   $('pName').textContent=(k.locked===true?'🔒 LOCKED · ':'')+(k.name||k.groupName||'Main Kuri');
   $('pMembers').textContent=k.memberCount??'—';
   $('pAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
-  $('pCollection').textContent=k.collectionMonth===monthNow()&&k.monthlyCollection!=null?money(k.monthlyCollection):money(0);
+  const collectionSnap=await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment_status').get();const collectionData=collectionSnap.exists?(collectionSnap.data()||{}):{};$('pCollection').textContent=collectionData.month===monthNow()&&collectionData.collected!=null?money(collectionData.collected):money(0);
   $('pDraw').textContent=k.drawDate?(currentLang==='en'?'Draw Date: ':'നറുക്കെടുപ്പ് തീയതി: ')+k.drawDate+' | '+(currentLang==='en'?'Month: ':'മാസം: ')+(k.drawMonth||'—'):(currentLang==='en'?'Draw information is not available.':'നറുക്കെടുപ്പ് വിവരങ്ങൾ ലഭ്യമല്ല.');
   $('pWinner').textContent=k.winnerName?(k.winnerName+' – '+(k.winnerMonth||'')):(currentLang==='en'?'Winner information has not been published.':'വിജയിയുടെ വിവരങ്ങൾ പ്രസിദ്ധീകരിച്ചിട്ടില്ല.');
   $('pWinnerMedia').innerHTML='';
