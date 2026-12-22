@@ -1023,7 +1023,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 <div id="pPayment" class="notice">പേയ്മെന്റ് വിവരങ്ങൾ ലഭ്യമല്ല.</div>
 </section>
 
-<section class="panel hidden" id="publicPaymentStatusPanel"><h2>📋 All Members Payment Status / എല്ലാ അംഗങ്ങളുടെയും പേയ്‌മെന്റ് സ്റ്റാറ്റസ്</h2><p class="notice" id="publicPaymentMonthLabel">ഈ മാസത്തെ പേയ്‌മെന്റ് വിവരങ്ങൾ</p><div class="grid"><div class="card"><small>💵 Total Cash</small><strong class="metric" id="pubPayCash">—</strong></div><div class="card"><small>📱 Google Pay / UPI</small><strong class="metric" id="pubPayDigital">—</strong></div><div class="card"><small>⏳ Pending Amount</small><strong class="metric" id="pubPayPendingAmount">—</strong></div><div class="card"><small>💰 Total Collection</small><strong class="metric" id="pubPayCollected">—</strong></div></div><div class="tablewrap" id="publicPaymentTableWrap"><table><thead><tr><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Payment Method</th><th>Status</th></tr></thead><tbody id="publicPaymentRows"></tbody></table></div></section>
+<section class="panel hidden" id="publicPaymentStatusPanel"><h2>📋 All Members Payment Status / എല്ലാ അംഗങ്ങളുടെയും പേയ്‌മെന്റ് സ്റ്റാറ്റസ്</h2><p class="notice" id="publicPaymentMonthLabel">ഈ മാസത്തെ പേയ്‌മെന്റ് വിവരങ്ങൾ</p><div class="grid"><div class="card"><small>💵 Total Cash</small><strong class="metric" id="pubPayCash">—</strong></div><div class="card"><small>📱 Digital / Bank Transfer</small><strong class="metric" id="pubPayDigital">—</strong></div><div class="card"><small>⏳ Pending Amount</small><strong class="metric" id="pubPayPendingAmount">—</strong></div><div class="card"><small>💰 Total Collection</small><strong class="metric" id="pubPayCollected">—</strong></div></div><div class="tablewrap" id="publicPaymentTableWrap"><table><thead><tr><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Payment Method</th><th>Status</th></tr></thead><tbody id="publicPaymentRows"></tbody></table></div></section>
 <section class="panel hidden" id="publicMembersPanel"><h2 id="publicMembersHeading">👥 അംഗങ്ങളുടെ വിവരങ്ങൾ</h2><div class="tablewrap"><table><thead><tr><th>Member ID</th><th>Name</th></tr></thead><tbody id="publicMembers"><tr><td colspan="2">Loading...</td></tr></tbody></table></div></section>
 
 
@@ -1060,7 +1060,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
  <h3>💰 My Payment Summary / എന്റെ പേയ്‌മെന്റ് സംഗ്രഹം</h3>
  <div class="grid">
   <div class="card"><small>💵 Total Cash</small><strong class="metric" id="myPayCash">—</strong></div>
-  <div class="card"><small>📱 Google Pay / UPI</small><strong class="metric" id="myPayDigital">—</strong></div>
+  <div class="card"><small>📱 Digital / Bank Transfer</small><strong class="metric" id="myPayDigital">—</strong></div>
   <div class="card"><small>⏳ Pending Amount</small><strong class="metric" id="myPayPending">—</strong></div>
   <div class="card"><small>💰 Total Paid</small><strong class="metric" id="myPayTotal">—</strong></div>
  </div>
@@ -1697,8 +1697,8 @@ async function loadMemberDashboard(){
   const statusRows=[];statusSnap.forEach(d=>statusRows.push({month:d.id,...(d.data()||{})}));
   statusRows.sort((x,y)=>String(y.month).localeCompare(String(x.month)));
   const paidTotal=payRows.reduce((sum,p)=>sum+(String(p.status||'paid').toLowerCase()==='paid'?(Number(p.amount)||0):0),0);
-  const cashTotal=payRows.reduce((sum,p)=>{const method=String(p.method||'').toLowerCase().replace(/[\\s_-]/g,'');return sum+(String(p.status||'paid').toLowerCase()==='paid'&&method==='cash'?(Number(p.amount)||0):0);},0);
-  const digitalTotal=payRows.reduce((sum,p)=>{const method=String(p.method||'').toLowerCase().replace(/[\\s_-]/g,'');return sum+(String(p.status||'paid').toLowerCase()==='paid'&&['gpay','googlepay','upi','phonepe','paytm'].includes(method)?(Number(p.amount)||0):0);},0);
+  const cashTotal=payRows.reduce((sum,p)=>{const method=String(p.method||'').toLowerCase().replace(/[\s_-]/g,'');return sum+(String(p.status||'paid').toLowerCase()==='paid'&&method==='cash'?(Number(p.amount)||0):0);},0);
+  const digitalTotal=payRows.reduce((sum,p)=>{const method=String(p.method||'').toLowerCase().replace(/[\s_-]/g,'');return sum+(String(p.status||'paid').toLowerCase()==='paid'&&['gpay','googlepay','upi','phonepe','paytm','banktransfer','bank','transfer'].includes(method)?(Number(p.amount)||0):0);},0);
   const pendingTotal=statusRows.reduce((sum,p)=>sum+(String(p.status||'').toLowerCase()==='pending'?(Number(p.amount)||0):0),0);
   $('myPayCash').textContent=money(cashTotal);
   $('myPayDigital').textContent=money(digitalTotal);
@@ -3014,9 +3014,9 @@ async function syncPublicPaymentRegister(month=$('paymentMonth').value||monthNow
   const docs=all.docs.filter(d=>monthKey((d.data()||{}).month)===monthKey(month)),paidDoc=docs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='paid'),oldPending=docs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='pending'),marker=pendingSnap.exists?pendingSnap.data()||{}:null,p=paidDoc?(paidDoc.data()||{}):{};
   return {memberId:member.id,name:member.publicVisible===true?String(member.name||'').slice(0,120):'Member',amount:Number((paidDoc?p:marker||oldPending?.data()||{}).amount)||Number(root.monthlyContribution)||0,status:paidDoc?'paid':'pending',method:paidDoc?String(p.method||''):''};
  }));
- const paid=records.filter(x=>x.status==='paid'),pending=records.filter(x=>x.status!=='paid'),sum=methods=>paid.filter(x=>methods.includes(String(x.method||'').toLowerCase().replace(/[\\s_-]/g,''))).reduce((a,x)=>a+x.amount,0);
+ const paid=records.filter(x=>x.status==='paid'),pending=records.filter(x=>x.status!=='paid'),normalizeMethod=value=>String(value||'').toLowerCase().replace(/[\s_-]/g,''),sum=methods=>paid.filter(x=>methods.includes(normalizeMethod(x.method))).reduce((a,x)=>a+x.amount,0);
  const showTotals=root.publicPaymentTotalsVisible===true;
- const summary={month,totalMembers:records.length,paid:paid.length,pending:pending.length,...(showTotals?{digitalTotal:sum(['gpay','googlepay','upi']),cashTotal:sum(['cash']),collected:paid.reduce((a,x)=>a+x.amount,0),pendingAmount:pending.reduce((a,x)=>a+x.amount,0)}:{}),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+ const summary={month,totalMembers:records.length,paid:paid.length,pending:pending.length,...(showTotals?{digitalTotal:sum(['gpay','googlepay','googlepayupi','upi','phonepe','paytm','banktransfer','bank','transfer']),cashTotal:sum(['cash']),collected:paid.reduce((a,x)=>a+x.amount,0),pendingAmount:pending.reduce((a,x)=>a+x.amount,0)}:{}),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
  const aggregateOnly=Number(root.monthlyContribution)>=5000;
  const publicRef=pub.collection('public_payment_status'),existing=await publicRef.get();
  for(let i=0;i<existing.docs.length;i+=400){const batch=db.batch();existing.docs.slice(i,i+400).forEach(d=>batch.delete(d.ref));await batch.commit();}
