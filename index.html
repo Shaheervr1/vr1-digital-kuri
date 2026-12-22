@@ -1655,12 +1655,15 @@ async function memberLogin(){
  msg('memberLoginMessage','ലോഗിൻ ചെയ്യുന്നു… Please wait.','status');
  try{
   await auth.setPersistence(firebase.auth.Auth.Persistence.SESSION);
+  // Mark this as an intentional member login before Firebase emits the auth-state event.
+  vr1ExplicitLoginStarted=true;
   const cred=await auth.signInWithEmailAndPassword(email,password);
   if(cred.user.uid===ADMIN_UID)throw new Error('Admin account ആണിത്. Admin Login ഉപയോഗിക്കുക.');
   $('memberLoginEmail').value='';$('memberLoginPassword').value='';
   msg('memberLoginMessage','അക്കൗണ്ട് പരിശോധിക്കുന്നു… Dashboard തുറക്കുന്നു.','status');
  }catch(e){
   if(auth.currentUser&&auth.currentUser.uid!==ADMIN_UID)await auth.signOut().catch(()=>{});
+  vr1ExplicitLoginStarted=false;
   msg('memberLoginMessage','Login failed: '+(e.message||'Unknown error'),'error');
  }finally{$('memberLoginBtn').disabled=false;}
 }
@@ -1700,13 +1703,26 @@ async function loadMemberDashboard(){
   // Read only the administrator-published public-safe register; never expose private member fields.
   const allPayBody=$('allMembersPaymentRows');allPayBody.innerHTML='';
   const publicKuriRef=db.collection('public_kuris').doc(kuriId);
-  const [publicKuriSnap,publicPaymentSetting,publicPaymentRows]=await Promise.all([
-   publicKuriRef.get(),
-   publicKuriRef.collection('public_settings').doc('payment_status').get(),
-   publicKuriRef.collection('public_payment_status').get()
-  ]);
-  const publicKuriData=publicKuriSnap.exists?(publicKuriSnap.data()||{}):{};
-  const publicPaymentData=publicPaymentSetting.exists?(publicPaymentSetting.data()||{}):{};
+  // Public summaries are optional. A private/locked Kuri or disabled public
+  // settings must never prevent the member's private dashboard from loading.
+  const publicKuriSnap=await publicKuriRef.get().catch(error=>{
+   console.warn('Optional public Kuri summary unavailable:',error.message);return null;
+  });
+  const publicKuriData=publicKuriSnap&&publicKuriSnap.exists?(publicKuriSnap.data()||{}):{};
+  let publicPaymentSetting=null,publicPaymentRows={size:0,docs:[]};
+  if(publicKuriData.visible===true&&publicKuriData.locked!==true){
+   if(publicKuriData.publicPaymentStatusVisible===true||publicKuriData.publicPaymentTotalsVisible===true){
+    publicPaymentSetting=await publicKuriRef.collection('public_settings').doc('payment_status').get().catch(error=>{
+     console.warn('Optional public payment summary unavailable:',error.message);return null;
+    });
+   }
+   if(publicKuriData.publicPaymentStatusVisible===true){
+    publicPaymentRows=await publicKuriRef.collection('public_payment_status').get().catch(error=>{
+     console.warn('Optional public payment rows unavailable:',error.message);return {size:0,docs:[]};
+    });
+   }
+  }
+  const publicPaymentData=publicPaymentSetting&&publicPaymentSetting.exists?(publicPaymentSetting.data()||{}):{};
   $('memberOverviewName').textContent=(k.locked===true?'🔒 LOCKED · ':'')+(k.groupName||k.name||active.memberName||kuriId);
   $('memberOverviewCount').textContent=k.memberCount??'—';
   $('memberOverviewAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
