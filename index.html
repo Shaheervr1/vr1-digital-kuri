@@ -1814,8 +1814,9 @@ async function loadMemberDashboard(){
   const statusRows=[];statusSnap.forEach(d=>statusRows.push({month:d.id,...(d.data()||{})}));
   statusRows.sort((x,y)=>String(y.month).localeCompare(String(x.month)));
   const paidTotal=payRows.reduce((sum,p)=>sum+(String(p.status||'paid').toLowerCase()==='paid'?(Number(p.amount)||0):0),0);
-  const cashTotal=payRows.reduce((sum,p)=>{const method=String(p.method||'').toLowerCase().replace(/[\s_-]/g,'');return sum+(String(p.status||'paid').toLowerCase()==='paid'&&method==='cash'?(Number(p.amount)||0):0);},0);
-  const digitalTotal=payRows.reduce((sum,p)=>{const method=String(p.method||'').toLowerCase().replace(/[\s_-]/g,'');return sum+(String(p.status||'paid').toLowerCase()==='paid'&&['gpay','googlepay','upi','phonepe','paytm','banktransfer','bank','transfer'].includes(method)?(Number(p.amount)||0):0);},0);
+  const methodKey=p=>String(p.method||p.paymentMethod||p.payment_method||p.mode||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+  const cashTotal=payRows.reduce((sum,p)=>sum+(String(p.status||'paid').toLowerCase()==='paid'&&methodKey(p).includes('cash')?(Number(p.amount)||0):0),0);
+  const digitalTotal=payRows.reduce((sum,p)=>{const method=methodKey(p),isDigital=method.includes('gpay')||method.includes('googlepay')||method==='upi'||method.includes('phonepe')||method.includes('paytm')||method.includes('bhim')||method.includes('bank')||method.includes('transfer')||['neft','imps','rtgs'].includes(method);return sum+(String(p.status||'paid').toLowerCase()==='paid'&&isDigital?(Number(p.amount)||0):0);},0);
   const pendingTotal=statusRows.reduce((sum,p)=>sum+(String(p.status||'').toLowerCase()==='pending'?(Number(p.amount)||0):0),0);
   $('myPayCash').textContent=money(cashTotal);
   $('myPayDigital').textContent=money(digitalTotal);
@@ -2058,7 +2059,7 @@ async function loadReports(){
  snapshots.forEach(({member,paidSnap,pendingSnap})=>{
   paidSnap.forEach(doc=>{
    const p=doc.data()||{};
-   rows.push({id:doc.id,memberId:member.id,memberName:member.name||member.id,month:p.month||'',amount:Number(p.amount)||0,status:String(p.status||'paid').toLowerCase(),method:p.method||'',paymentDate:p.paymentDate||null});
+   rows.push({id:doc.id,memberId:member.id,memberName:member.name||member.id,month:p.month||'',amount:Number(p.amount)||0,status:String(p.status||'paid').toLowerCase(),method:p.method||p.paymentMethod||p.payment_method||p.mode||'',paymentDate:p.paymentDate||null});
   });
   pendingSnap.forEach(doc=>{
    const p=doc.data()||{};
@@ -2071,10 +2072,12 @@ async function loadReports(){
  reportCache=rows.filter(p=>monthKey(p.month)===monthKey(month));
  const current=reportCache,paid=current.filter(p=>p.status==='paid'),pending=current.filter(p=>p.status==='pending');
  const paidAmount=paid.reduce((sum,p)=>sum+p.amount,0),pendingAmount=pending.reduce((sum,p)=>sum+p.amount,0);
- const methodKey=p=>String(p.method||'').trim().toLowerCase().replace(/[\s_-]/g,'');
- const digital=paid.filter(p=>['gpay','googlepay','upi','googlepayupi'].includes(methodKey(p))).reduce((s,p)=>s+p.amount,0);
- const cash=paid.filter(p=>methodKey(p)==='cash').reduce((s,p)=>s+p.amount,0);
- const bank=paid.filter(p=>['banktransfer','bank'].includes(methodKey(p))).reduce((s,p)=>s+p.amount,0);
+ const methodKey=p=>String(p.method||p.paymentMethod||p.payment_method||p.mode||'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ const isGpay=p=>{const m=methodKey(p);return m.includes('gpay')||m.includes('googlepay')||m==='upi'||m.includes('phonepe')||m.includes('paytm')||m.includes('bhim');};
+ const isBank=p=>{const m=methodKey(p);return m.includes('bank')||m.includes('transfer')||['neft','imps','rtgs'].includes(m);};
+ const digital=paid.filter(isGpay).reduce((s,p)=>s+p.amount,0);
+ const cash=paid.filter(p=>methodKey(p).includes('cash')).reduce((s,p)=>s+p.amount,0);
+ const bank=paid.filter(isBank).reduce((s,p)=>s+p.amount,0);
  const set=(id,value)=>{if($(id))$(id).textContent=String(value);};
  set('aMembers',members.length);set('aPaid',paid.length);set('aPending',pending.length);set('aCollection',money(paidAmount));
  set('aDigitalCollection',money(digital));set('aCashCollection',money(cash));set('aBankCollection',money(bank));
@@ -3203,7 +3206,7 @@ async function syncPublicPaymentRegister(month=$('paymentMonth').value||monthNow
  const records=await Promise.all(members.map(async member=>{
   const [all,pendingSnap]=await Promise.all([paymentRef(member.id).get(),monthlyStatusRef(member.id).doc(month).get()]);
   const docs=all.docs.filter(d=>monthKey((d.data()||{}).month)===monthKey(month)),paidDoc=docs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='paid'),oldPending=docs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='pending'),marker=pendingSnap.exists?pendingSnap.data()||{}:null,p=paidDoc?(paidDoc.data()||{}):{};
-  return {memberId:member.id,name:member.publicVisible===true?String(member.name||'').slice(0,120):'Member',amount:Number((paidDoc?p:marker||oldPending?.data()||{}).amount)||Number(root.monthlyContribution)||0,status:paidDoc?'paid':'pending',method:paidDoc?String(p.method||''):''};
+  return {memberId:member.id,name:member.publicVisible===true?String(member.name||'').slice(0,120):'Member',amount:Number((paidDoc?p:marker||oldPending?.data()||{}).amount)||Number(root.monthlyContribution)||0,status:paidDoc?'paid':'pending',method:paidDoc?String(p.method||p.paymentMethod||p.payment_method||p.mode||''):'};
  }));
  const paid=records.filter(x=>x.status==='paid'),pending=records.filter(x=>x.status!=='paid');
  const normalizeMethod=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
