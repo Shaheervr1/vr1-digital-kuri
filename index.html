@@ -1807,7 +1807,7 @@ async function loadMemberDashboard(){
   $('myPaymentRows').innerHTML='';
   payRows.forEach(p=>{
    const tr=document.createElement('tr');
-   [p.month||'—',money(p.amount),p.status||'Paid',p.method||'—',p.receiptNumber||p.receiptId||p.id].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
+   [p.month||'—',money(p.amount),p.status||'Paid',p.method||p.paymentMethod||p.payment_method||p.mode||'—',p.receiptNumber||p.receiptId||p.id].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
    $('myPaymentRows').appendChild(tr);
   });
   if(!payRows.length)$('myPaymentRows').innerHTML='<tr><td colspan="5">Payment records ലഭ്യമല്ല.</td></tr>';
@@ -2570,7 +2570,7 @@ async function loadAllMemberPaymentList(month=$('paymentMonth').value||monthNow(
    const legacyPending=monthDocs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='pending');
    const marker=pendingSnap.exists?pendingSnap.data()||{}:null;
    const isPaid=!!validPaid,paidData=isPaid?validPaid.data()||{}:{};
-   return {member,month,amount:Number((isPaid?paidData:marker||legacyPending?.data()||{}).amount)||amount,status:isPaid?'paid':'pending',paymentId:isPaid?validPaid.id:'',method:isPaid?paidData.method||'':'',note:marker?.note||legacyPending?.data()?.note||''};
+   return {member,month,amount:Number((isPaid?paidData:marker||legacyPending?.data()||{}).amount)||amount,status:isPaid?'paid':'pending',paymentId:isPaid?validPaid.id:'',method:isPaid?(paidData.method||paidData.paymentMethod||paidData.payment_method||paidData.mode||''):'',note:marker?.note||legacyPending?.data()?.note||''};
   }));
   let paid=0,pending=0;
   records.forEach((r,i)=>{
