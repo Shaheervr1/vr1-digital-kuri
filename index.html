@@ -2542,26 +2542,33 @@ async function addPayment(){
    });
    msg('paymentMessage','Pending saved. Payment ID സൃഷ്ടിച്ചിട്ടില്ല.','success');
   }else{
-   const monthPrefix='PAY'+month.replace(/[^0-9A-Za-z]/g,'');
-   // Keep a pre-existing unique transaction ID, but replace the old shared
-   // month-only ID with a fresh unique ID for this member's payment.
-   const keepExistingUniqueId=!!legacy&&legacy.id!==monthPrefix;
-   const paidRef=payments.doc(keepExistingUniqueId?legacy.id:(monthPrefix+'-'+payments.doc().id.toUpperCase()));
+   // Payment IDs use one global sequence across all Kuris: VR1PAY001, VR1PAY002...
+   // The counter and payment write happen in the same transaction to prevent duplicates.
+   const counterRef=db.collection('vr1_system').doc('paymentIdCounter');
+   const keepExistingUniqueId=!!legacy&&/^VR1PAY\\d{3,}$/.test(legacy.id);
    await db.runTransaction(async tx=>{
-    const [pendingSnap,paidSnap]=await Promise.all([tx.get(pendingRef),tx.get(paidRef)]);
-    const legacySnap=legacy&&legacy.id!==paidRef.id?await tx.get(legacy.ref):null;
-    if(paidSnap.exists&&!keepExistingUniqueId)
-     throw new Error('ഈ Payment ID ഇതിനകം ഉപയോഗത്തിലാണ്. വീണ്ടും Save ചെയ്യുക.');
+    const [counterSnap,pendingSnap]=await Promise.all([tx.get(counterRef),tx.get(pendingRef)]);
+    const legacySnap=legacy?await tx.get(legacy.ref):null;
     if(legacySnap&&legacySnap.exists&&String((legacySnap.data()||{}).status||'').toLowerCase()==='paid')
      throw new Error('ഈ മാസത്തെ Payment ഇതിനകം Paid ആണ്. Duplicate ഒഴിവാക്കി.');
+    let nextNumber=Number((counterSnap.data()||{}).lastNumber)||0;
+    let targetId=keepExistingUniqueId?legacy.id:'';
+    if(!keepExistingUniqueId){
+     nextNumber+=1;
+     targetId='VR1PAY'+String(nextNumber).padStart(3,'0');
+    }
+    const paidRef=payments.doc(targetId);
+    const paidSnap=await tx.get(paidRef);
+    if(paidSnap.exists&&!keepExistingUniqueId)
+     throw new Error('Payment ID ഇതിനകം നിലവിലുണ്ട്. വീണ്ടും ശ്രമിക്കുക.');
     const data={memberId:id,month,amount,method,status:'paid',note,paymentDate:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid};
     if(paidSnap.exists)tx.update(paidRef,data);
     else tx.set(paidRef,{...data,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
+    if(!keepExistingUniqueId)tx.set(counterRef,{lastNumber:nextNumber,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
     if(pendingSnap.exists)tx.delete(pendingRef);
-    // Remove the old month-only document after safely copying its data to
-    // this member's new unique payment document.
-    if(legacySnap&&legacySnap.exists)tx.delete(legacy.ref);
-    paymentId=paidRef.id;
+    // Replace older non-standard IDs only after the new transaction record is safely written.
+    if(legacySnap&&legacySnap.exists&&legacy.id!==targetId)tx.delete(legacy.ref);
+    paymentId=targetId;
    });
    msg('paymentMessage','Paid saved. Payment ID: '+paymentId,'success');
   }
