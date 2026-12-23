@@ -1592,6 +1592,14 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
  <div><label>Person / Child Name</label><input id="wishPerson" placeholder="Name" oninput="renderWish()"></div>
 </div>
 <label>Couple / Event Photo (optional)</label><input id="wishPhoto" type="file" accept="image/*" onchange="loadWishPhoto(event)">
+<div id="wishCropControls" class="card hidden" style="padding:12px;margin:8px 0">
+ <strong>Photo Crop / Adjust</strong>
+ <label for="wishCropZoom">Zoom</label><input id="wishCropZoom" type="range" min="100" max="250" step="5" value="100" oninput="updateWishPhotoCrop()">
+ <label for="wishCropX">Move Left / Right</label><input id="wishCropX" type="range" min="0" max="100" step="1" value="50" oninput="updateWishPhotoCrop()">
+ <label for="wishCropY">Move Up / Down</label><input id="wishCropY" type="range" min="0" max="100" step="1" value="50" oninput="updateWishPhotoCrop()">
+ <button type="button" onclick="resetWishPhotoCrop()">Reset Photo Crop</button>
+ <small>Zoom കൂട്ടി X, Y സ്ലൈഡറുകൾ നീക്കി ഫ്രെയിമിനുള്ളിലെ മുഖം/ഫോട്ടോ ശരിയാക്കുക. Preview, PDF എന്നിവയിൽ ഇതേ crop വരും.</small>
+</div>
 <label>Greeting Heading (editable)</label><input id="wishHeadline" oninput="renderWish()">
 <label>Greeting Message (editable)</label><textarea id="wishMessage" rows="4" oninput="renderWish()"></textarea>
 <label>Greeting Sender</label><input id="wishFrom" value="നമ്മളൊന്ന് – WE ARE ONE" oninput="renderWish()">
@@ -3085,6 +3093,20 @@ const wishTemplates={
  getwell:{en:'GET WELL SOON',ml:'വേഗം സുഖം പ്രാപിക്കട്ടെ',enMsg:'Wishing you strength, comfort and a speedy recovery. Take good care!',mlMsg:'വേഗത്തിൽ സുഖം പ്രാപിച്ച് ആരോഗ്യത്തോടെ തിരിച്ചെത്തട്ടെ. പ്രാർത്ഥനകളും ആശംസകളും.'}
 };
 let wishPhotoUrl='';
+function updateWishPhotoCrop(){
+ const img=$('wishPreviewPhoto');
+ if(!img||!wishPhotoUrl)return;
+ const zoom=Number($('wishCropZoom').value||100)/100;
+ const x=Number($('wishCropX').value||50);
+ const y=Number($('wishCropY').value||50);
+ img.style.objectPosition=x+'% '+y+'%';
+ img.style.transform='scale('+zoom+')';
+ img.style.transformOrigin=x+'% '+y+'%';
+}
+function resetWishPhotoCrop(){
+ $('wishCropZoom').value='100';$('wishCropX').value='50';$('wishCropY').value='50';
+ updateWishPhotoCrop();
+}
 function suggestWish(){
  const key=$('wishCategory').value,lang=$('wishLanguage').value,t=wishTemplates[key];
  $('wishCustomWrap').classList.toggle('hidden',key!=='custom');
@@ -3105,6 +3127,7 @@ function loadWishPhoto(event){
  if(wishPhotoUrl)URL.revokeObjectURL(wishPhotoUrl);
  wishPhotoUrl=URL.createObjectURL(file);
  $('wishPreviewPhoto').src=wishPhotoUrl;$('wishPreviewPhoto').classList.remove('hidden');
+ $('wishCropControls').classList.remove('hidden');resetWishPhotoCrop();
  renderWish();
 }
 function renderWish(){
