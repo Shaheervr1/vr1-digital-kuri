@@ -1266,7 +1266,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 <div class="row"><div><input id="accessResetPassword" type="password" inputmode="numeric" maxlength="6" placeholder="New 6 digit password"></div><div><button type="button" class="secondary" onclick="generateVR1Password('accessResetPassword')">Generate</button></div></div>
 <button type="button" onclick="resetVR1MemberPassword()">Reset Password</button>
 <button type="button" class="secondary" onclick="resetVR1MemberAccessCode()">Reset Access Code</button>
-<button type="button" class="danger" id="accessBlockBtn" onclick="toggleVR1MemberBlock()">Block Account</button>
+<button type="button" class="danger" id="accessBlockBtn" onclick="toggleVR1MemberBlock()" disabled>Select Member</button>
 <div id="accessControlStatus" class="status" role="status"></div>
 </div>
 </details>
@@ -2313,7 +2313,7 @@ async function loadAccessMembers(){
   accessSelectedMember=null;accessSelectedAccount=null;
   $('accessMemberInfo').textContent=snap.size+' members loaded. അംഗത്തെ തിരഞ്ഞെടുക്കുക.';
   $('accessLoginStatus').textContent='—';$('accessCodeLast4').textContent='—';
-  $('accessControlStatus').textContent='';$('accessBlockBtn').textContent='Block Account';
+  $('accessControlStatus').textContent='';$('accessBlockBtn').textContent='Select Member';$('accessBlockBtn').disabled=true;$('accessBlockBtn').className='danger';
  }catch(e){msg('accessCreateStatus',e.message,'error');}
 }
 async function loadSelectedMemberAccess(){
@@ -2334,7 +2334,9 @@ async function loadSelectedMemberAccess(){
   $('accessMemberInfo').textContent=(accessSelectedMember.data.name||id)+' | '+id+' | '+(accessSelectedAccount?'Login linked':'No Login linked');
   $('accessLoginStatus').textContent=accessSelectedAccount?(accessSelectedAccount.enabled===true?'ACTIVE':'BLOCKED'):'Not Created';
   $('accessCodeLast4').textContent=accessSelectedAccount?'••••'+(accessSelectedAccount.accessCodeLast4||'----'):'—';
-  $('accessBlockBtn').textContent=accessSelectedAccount&&accessSelectedAccount.enabled===true?'Block Account':'Activate Account';
+  $('accessBlockBtn').disabled=!accessSelectedAccount;
+  $('accessBlockBtn').textContent=accessSelectedAccount?(accessSelectedAccount.enabled===true?'Block Account':'Unblock Account'):'No Login Account';
+  $('accessBlockBtn').className=accessSelectedAccount&&accessSelectedAccount.enabled===true?'danger':'secondary';
  }catch(e){msg('accessControlStatus',e.message,'error');}
 }
 async function createOrAttachVR1Login(){
@@ -2472,7 +2474,7 @@ async function toggleVR1MemberBlock(){
    enabled,
    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
   });
-  msg('accessControlStatus',enabled?'Account Activated.':'Account Blocked.','success');
+  msg('accessControlStatus',enabled?'Account Unblocked. പഴയ Access Code + Password വീണ്ടും ഉപയോഗിക്കാം.':'Account Blocked. Member Login തടഞ്ഞു.','success');
   await loadSelectedMemberAccess();
  }catch(e){msg('accessControlStatus','Account status update failed: '+(e.message||e),'error');}
 }
