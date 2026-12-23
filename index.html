@@ -3336,25 +3336,6 @@ async function uploadWinnerPoster(){
  }catch(e){msg('mediaStatus','Upload failed: '+e.message,'error');}
 }
 
- try{
-  requireAdmin();
-  const poster=$('posterFile').files[0],video=$('videoFile').files[0];
-  if(!poster&&!video)throw new Error('Poster അല്ലെങ്കിൽ Video തിരഞ്ഞെടുക്കുക.');
-  if(poster&&!poster.type.startsWith('image/'))throw new Error('Poster image file ആയിരിക്കണം.');
-  if(video&&!video.type.startsWith('video/'))throw new Error('Video file ആയിരിക്കണം.');
-  const data={updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  for(const [key,file] of [['poster',poster],['video',video]]){
-   if(!file)continue;
-   const ref=storage.ref('kuri-media/'+selectedKuri+'/'+Date.now()+'-'+file.name);
-   const result=await ref.put(file);data[key+'Url']=await result.ref.getDownloadURL();
-  }
-  await settingsRef().doc('media').set(data,{merge:true});
-  // Publish only the uploaded winner poster/video URLs for public display.
-  await db.collection('public_kuris').doc(selectedKuri)
-   .collection('public_settings').doc('media').set(data,{merge:true});
-  msg('mediaStatus','Media uploaded and published to Public Dashboard.','success');await loadPublic();
- }catch(e){msg('mediaStatus','Upload failed: '+e.message,'error');}
-}
 
 /* Remove uploaded winner media without affecting the other media type. */
 async function deleteWinnerMedia(type){
