@@ -1139,9 +1139,9 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 
 <section class="panel hidden" id="loginPanel">
 <h2 id="loginTitle">🔐 Admin Login</h2>
-<label id="emailLabel" for="email">Username / Email</label><input id="email" type="email" autocomplete="username" placeholder="Enter admin email address">
+<label id="emailLabel" for="email">Username / Email</label><input id="email" type="email" name="vr1-admin-username" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Enter admin email address">
 <label id="passwordLabel" for="password">Password</label>
-<div class="password-wrap"><input id="password" type="password" autocomplete="current-password"><button class="secondary password-toggle" id="togglePasswordBtn" type="button" onclick="togglePasswordVisibility()" aria-label="Show password">Show</button></div>
+<div class="password-wrap"><input id="password" type="password" name="vr1-admin-password" autocomplete="new-password"><button class="secondary password-toggle" id="togglePasswordBtn" type="button" onclick="togglePasswordVisibility()" aria-label="Show password">Show</button></div>
 <button id="loginBtn" onclick="adminLogin()">Login</button>
 <button class="secondary" id="cancelLoginBtn" onclick="closeLogin()">Cancel</button>
 <p id="loginMessage" role="status" aria-live="polite"></p>
@@ -1644,7 +1644,8 @@ async function requireKuriUnlocked(){
  if((snap.data()||{}).locked===true)throw new Error('ഈ Kuri Lock ചെയ്തിരിക്കുന്നു. ആദ്യം Settings-ൽ നിന്ന് Unlock ചെയ്യുക.');
 }
 function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');$('adminPanel').scrollIntoView({behavior:'smooth'});}else{$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}}
-function closeLogin(){$('loginPanel').classList.add('hidden');}
+function clearLoginCredentials(){['email','password','memberLoginEmail','memberLoginPassword'].forEach(id=>{const el=$(id);if(el)el.value='';});const pw=$('password');if(pw)pw.type='password';const toggle=$('togglePasswordBtn');if(toggle)toggle.textContent='Show';}
+function closeLogin(){clearLoginCredentials();$('loginPanel').classList.add('hidden');}
 
 async function adminLogin(){
  const email=$('email').value.trim(),password=$('password').value;
@@ -1655,7 +1656,7 @@ async function adminLogin(){
   vr1ExplicitLoginStarted=true;
   const cred=await auth.signInWithEmailAndPassword(email,password);
   if(cred.user.uid!==ADMIN_UID){await auth.signOut();throw new Error('Firebase login വിജയിച്ചു, പക്ഷേ ഈ അക്കൗണ്ടിന്റെ UID-ക്ക് Admin access നൽകിയിട്ടില്ല. Firebase Authentication-ലെ User UID-യും index.html-ലെ ADMIN_UID-യും പരിശോധിക്കണം.');}
-  msg('loginMessage','Login successful. Admin Dashboard തുറക്കുന്നു…','success');
+  clearLoginCredentials();msg('loginMessage','Login successful. Admin Dashboard തുറക്കുന്നു…','success');
  }catch(e){
   let reason=e.message||'Unknown error';
   if(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential')reason='Email അല്ലെങ്കിൽ Password തെറ്റാണ് (Firebase: '+e.code+').';
@@ -1870,6 +1871,7 @@ function resetVR1AutoLogoutTimer(){
 });
 async function logout(){
  if(vr1AutoLogoutTimer){clearTimeout(vr1AutoLogoutTimer);vr1AutoLogoutTimer=null;}
+ clearLoginCredentials();
  await auth.signOut();
 }
 // One Back action closes every authenticated dashboard session, for members and admins.
@@ -1887,6 +1889,7 @@ async function closeDashboardSession(reason){
  $('publicDashboardView').classList.add('hidden');
  $('adminPanel').classList.add('hidden');
  $('loginPanel').classList.add('hidden');
+ clearLoginCredentials();
  $('entrancePanel').classList.remove('hidden');
  document.body.classList.add('signed-out');
  document.body.classList.remove('member-session');
