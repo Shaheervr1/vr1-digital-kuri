@@ -2545,7 +2545,7 @@ async function addPayment(){
    // Payment IDs use one global sequence across all Kuris: VR1PAY001, VR1PAY002...
    // The counter and payment write happen in the same transaction to prevent duplicates.
    const counterRef=db.collection('vr1_system').doc('paymentIdCounter');
-   const keepExistingUniqueId=!!legacy&&/^VR1PAY\\d{3,}$/.test(legacy.id);
+   const keepExistingUniqueId=!!legacy&&/^VR1PAY\d{3,}$/.test(legacy.id);
    await db.runTransaction(async tx=>{
     const [counterSnap,pendingSnap]=await Promise.all([tx.get(counterRef),tx.get(pendingRef)]);
     const legacySnap=legacy?await tx.get(legacy.ref):null;
