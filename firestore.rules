@@ -191,6 +191,13 @@ service cloud.firestore {
       }
     }
 
+    // Global appearance settings: theme is public-readable; only Admin can change it.
+    match /site_settings/{settingId} {
+      allow get: if settingId == "theme" || isAdmin();
+      allow list: if isAdmin();
+      allow create, update, delete: if isAdmin();
+    }
+
     // Everything else remains Admin-only.
     match /{document=**} {
       allow read, write: if isAdmin();
