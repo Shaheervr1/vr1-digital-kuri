@@ -883,6 +883,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 @media(prefers-reduced-motion:reduce){.entrance-logo-ring,.entrance-logo,.entrance-emblem,.entrance-brand{animation:none!important}}
 
 /* Dedicated premium Member Profile panel */
+.member-dashboard-photo-wrap{display:flex;justify-content:center;align-items:center;margin:12px auto 18px;width:124px;height:124px;border:4px solid #e4bd4c;border-radius:22px;overflow:hidden;background:linear-gradient(145deg,#0b6840,#031b12);box-shadow:0 5px 18px #0006}.member-dashboard-photo{width:100%;height:100%;object-fit:cover}.member-dashboard-photo-placeholder{font-size:54px;color:#ffe28a}.member-dashboard-photo.hidden{display:none}
 .member-profile-card{position:relative;isolation:isolate;overflow:hidden;margin:18px 0 22px;padding:18px 16px 16px;border:1.5px solid #d8b447;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#17633b 0%,transparent 52%),linear-gradient(145deg,#062d1d 0%,#031a11 72%,#052b1a 100%);box-shadow:0 10px 28px #0005,inset 0 0 0 3px #d7b44a18,inset 0 0 20px #e6bf4b12}
 .member-profile-card:before{content:"";position:absolute;inset:7px;z-index:-1;border:1px solid #d7b44a66;border-radius:16px;pointer-events:none}
 .member-profile-card .member-detail-brand{padding:6px 8px 13px;margin-bottom:15px;border-bottom:1px solid #d6b34b}
@@ -1085,6 +1086,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
   <h3>VR1 DIGITAL KURI</h3><p>നമ്മളൊന്ന് – WE ARE ONE</p>
  </div>
  <h3 class="member-profile-heading">👤 MEMBER PROFILE</h3>
+ <div class="member-dashboard-photo-wrap"><img id="myMemberPhoto" class="member-dashboard-photo hidden" alt="Your saved member photo"><span id="myMemberPhotoPlaceholder" class="member-dashboard-photo-placeholder">👤</span></div>
  <div class="member-id-highlight" aria-label="Your Member ID">
   <span>YOUR MEMBER ID</span>
   <strong id="myMemberIdTop">—</strong>
@@ -1786,6 +1788,10 @@ async function loadMemberDashboard(){
   $('memberKuriName').textContent=(k.groupName||kuriId)+' · '+memberId;
   renderMemberKuriSelector();
   $('myMemberIdTop').textContent=memberId;
+  const profilePhoto=$('myMemberPhoto'),profilePhotoPlaceholder=$('myMemberPhotoPlaceholder');
+  profilePhoto.onload=()=>{profilePhoto.classList.remove('hidden');profilePhotoPlaceholder.classList.add('hidden');};
+  profilePhoto.onerror=()=>{profilePhoto.removeAttribute('src');profilePhoto.classList.add('hidden');profilePhotoPlaceholder.classList.remove('hidden');};
+  if(m.photoUrl){profilePhoto.src=m.photoUrl;}else{profilePhoto.removeAttribute('src');profilePhoto.classList.add('hidden');profilePhotoPlaceholder.classList.remove('hidden');}
   $('myMemberName').textContent=m.name||'—';
   $('myMemberDob').textContent=m.dob?new Date(m.dob+'T00:00:00').toLocaleDateString('en-GB'):'—';
   $('myMemberPhone').textContent=m.phone||'—';
