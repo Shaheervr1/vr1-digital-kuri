@@ -96,28 +96,29 @@ body *{visibility:hidden}
 .wish-organizer-name{font-size:14px;font-weight:750;color:#fff4cf}
 .wish-organizer-label{font-size:11px;letter-spacing:1px;color:#d8b45a;text-transform:uppercase}
 
-/* Greeting card layout correction: keep logo, heading, photo and gold signature separate. */
-.wish-card{box-sizing:border-box;justify-content:flex-start;gap:14px;padding:28px 26px}
-.wish-photo-wrap{order:0;width:100%;max-width:500px;margin:0 auto 2px;min-height:0}
-.wish-card-photo{width:100%;height:190px;object-fit:cover}
-.wish-brand-row{order:1;width:100%;display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;column-gap:18px;min-height:112px}
-.wish-brand-row .wish-card-logo{position:static;display:block;width:104px;height:104px;max-width:none;margin:0;justify-self:start}
-.wish-brand-row .wish-card-brand{font-size:14px;letter-spacing:2px;text-align:left;line-height:1.5;overflow-wrap:anywhere}
+/* Greeting card final layout: logo on the side, separate centered photo, centered organizer signature stack. */
+.wish-card{box-sizing:border-box;justify-content:flex-start;gap:13px;padding:28px 26px}
+.wish-brand-row{order:0;width:100%;display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;column-gap:18px;min-height:130px}
+.wish-brand-row .wish-card-logo{position:static;display:block;width:96px;height:96px;max-width:none;margin:0;justify-self:center;object-fit:contain}
+.wish-photo-wrap{width:100%;max-width:285px;margin:0 auto;min-height:0;justify-self:center}
+.wish-card-photo{display:block;width:100%;height:155px;object-fit:cover;border-radius:13px;border:3px solid #d8b45a;box-shadow:0 5px 18px #0007}
+.wish-card-brand{order:1;width:100%;text-align:center;font-size:13px;letter-spacing:2px;color:#f3d98c}
 .wish-card-title{order:2;width:100%;text-align:center;margin:4px auto 0;line-height:1.2}
 .wish-card-name{order:3;width:100%;text-align:center}
 .wish-card-message{order:4;width:100%;text-align:center}
 .wish-card-from{order:5;width:100%;text-align:center}
-.wish-organizer{order:6;width:100%;margin-top:auto;padding-top:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center}
-.wish-organizer-signature{display:block;width:170px;max-width:62%;height:70px;max-height:70px;object-fit:contain;margin:0 auto;filter:none!important}
-.wish-organizer-name,.wish-organizer-label{width:100%;text-align:center}
+.wish-organizer{order:6;width:100%;margin-top:auto;padding-top:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border-top:1px solid #d8b45a}
+.wish-organizer-label{order:0;width:100%;text-align:center;color:#d8b45a;font-size:11px;letter-spacing:1.2px}
+.wish-organizer-name{order:1;width:100%;text-align:center;color:#fff4cf;font-size:14px;font-weight:750}
+.wish-organizer-signature{order:2;display:block;width:112px;max-width:45%;height:48px;max-height:48px;object-fit:contain;margin:0 auto;filter:none!important}
 @media(max-width:430px){
  .wish-card{padding:22px 16px;gap:12px}
- .wish-brand-row{grid-template-columns:86px minmax(0,1fr);column-gap:12px;min-height:92px}
- .wish-brand-row .wish-card-logo{width:86px;height:86px}
- .wish-brand-row .wish-card-brand{font-size:12px;letter-spacing:1.4px}
- .wish-card-photo{height:160px}
+ .wish-brand-row{grid-template-columns:82px minmax(0,1fr);column-gap:10px;min-height:112px}
+ .wish-brand-row .wish-card-logo{width:78px;height:78px}
+ .wish-photo-wrap{max-width:235px}
+ .wish-card-photo{height:125px}
+ .wish-organizer-signature{width:100px;height:42px}
 }
-
 .id-card-preview{display:grid;gap:14px;justify-items:start;margin:14px 0}
 .member-card-actions{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:12px 0}
 button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
@@ -1589,21 +1590,21 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
 <label>Greeting Sender</label><input id="wishFrom" value="നമ്മളൊന്ന് – WE ARE ONE" oninput="renderWish()">
 <label>Organizer Name</label><input id="wishOrganizerName" value="MOHAMMED SHAHEER" oninput="renderWish()">
 <div class="card wish-card" id="wishCardPreview">
- <div class="wish-photo-wrap">
-  <img id="wishPreviewPhoto" class="wish-card-photo hidden" alt="Greeting photo">
- </div>
  <div class="wish-brand-row">
   <img class="wish-card-logo" src="./vr1-logo-official-transparent.png" alt="VR1 Logo">
-  <div class="wish-card-brand">VR1 • WE ARE ONE</div>
+  <div class="wish-photo-wrap">
+   <img id="wishPreviewPhoto" class="wish-card-photo hidden" alt="Greeting photo">
+  </div>
  </div>
+ <div class="wish-card-brand">VR1 • WE ARE ONE</div>
  <div id="wishPreviewTitle" class="wish-card-title">HAPPY BIRTHDAY</div>
  <div id="wishPreviewName" class="wish-card-name"></div>
  <div id="wishPreviewMessage" class="wish-card-message">Wishing you happiness, good health and beautiful memories!</div>
  <div id="wishPreviewFrom" class="wish-card-from">നമ്മളൊന്ന് – WE ARE ONE</div>
  <div class="wish-organizer">
-  <img id="wishPreviewSignature" class="wish-organizer-signature" src="./assets/shaheer-gold-signature.svg" alt="Shaheer gold signature">
-  <div id="wishPreviewOrganizerName" class="wish-organizer-name">MOHAMMED SHAHEER</div>
   <div class="wish-organizer-label">ORGANIZER</div>
+  <div id="wishPreviewOrganizerName" class="wish-organizer-name">MOHAMMED SHAHEER</div>
+  <img id="wishPreviewSignature" class="wish-organizer-signature" src="./assets/shaheer-gold-signature.svg" alt="Shaheer gold signature">
  </div>
 </div>
 <button type="button" onclick="renderWish()">Create / Update Preview</button>
@@ -3170,6 +3171,15 @@ async function printWishCard(){
      #wishCardPreview .wish-organizer-signature{display:block!important;width:150px!important;max-width:62%!important;height:58px!important;max-height:58px!important;object-fit:contain!important;margin:0 auto!important;filter:none!important}
      #wishCardPreview .wish-organizer-name,
      #wishCardPreview .wish-organizer-label{text-align:center!important;width:100%!important}
+     #wishCardPreview .wish-brand-row{display:grid!important;grid-template-columns:104px minmax(0,1fr)!important;align-items:center!important;gap:14px!important;width:100%!important;min-height:130px!important}
+     #wishCardPreview .wish-brand-row .wish-card-logo{position:static!important;width:96px!important;height:96px!important;max-width:none!important;justify-self:center!important;filter:none!important}
+     #wishCardPreview .wish-brand-row .wish-photo-wrap{width:100%!important;max-width:285px!important;margin:0 auto!important}
+     #wishCardPreview .wish-brand-row .wish-card-photo{width:100%!important;height:155px!important;object-fit:cover!important}
+     #wishCardPreview .wish-card-brand{text-align:center!important;width:100%!important}
+     #wishCardPreview .wish-organizer{align-items:center!important;text-align:center!important;gap:4px!important}
+     #wishCardPreview .wish-organizer-label{order:0!important;text-align:center!important;width:100%!important}
+     #wishCardPreview .wish-organizer-name{order:1!important;text-align:center!important;width:100%!important}
+     #wishCardPreview .wish-organizer-signature{order:2!important;width:112px!important;height:48px!important;max-width:45%!important;max-height:48px!important;filter:none!important;object-fit:contain!important}
     `;
     doc.head.appendChild(style);
    }
