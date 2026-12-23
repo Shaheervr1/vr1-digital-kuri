@@ -1909,6 +1909,7 @@ auth.onAuthStateChanged(async user=>{
   await auth.signOut().catch(e=>console.warn('Clearing restored session:',e));
   return;
  }
+ if(!user)clearLoginCredentials();
  const nextUid=user?user.uid:null;
  if(vr1AuthHandledUid===nextUid)return;
  vr1AuthHandledUid=nextUid;
