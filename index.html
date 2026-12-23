@@ -922,6 +922,49 @@ body[data-vr1-theme] details>summary{border-color:var(--vr1-border)}
 body[data-vr1-theme] .status{border-color:var(--vr1-border)}
 .vr1-theme-preview{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.vr1-theme-swatch{width:34px;height:24px;border-radius:7px;border:2px solid #ffffff88}
 
+
+/* === VR1 MASTER COLOUR THEME: match approved Membership ID PDF === */
+#memberCardPreview .id-card-page{
+  border:3px solid #123d22!important;
+  background:
+    radial-gradient(ellipse at 50% 0%,#c49a3b 0%,transparent 58%),
+    linear-gradient(135deg,#987222 0%,#ad872f 48%,#927022 100%)!important;
+  color:#fff0b2!important;
+  box-shadow:0 8px 24px #0008,
+    inset 0 0 0 3px #e8c64f,
+    inset 0 0 0 7px #123d22,
+    inset 0 0 0 9px #e8c64f!important;
+  print-color-adjust:exact;
+  -webkit-print-color-adjust:exact;
+}
+#memberCardPreview .id-card-page:before{
+  border:1.5px solid #f1d36b!important;
+  box-shadow:inset 0 0 12px #f2cf5230!important;
+}
+#memberCardPreview .id-card-page:after{content:none!important}
+#memberCardPreview .id-card-brand,
+#memberCardPreview .id-card-info h3,
+#memberCardPreview .id-card-info p,
+#memberCardPreview .id-card-back-brand{
+  color:#fff0b2!important;
+  text-shadow:0 1px 2px #76551a!important;
+}
+#memberCardPreview .id-card-brand{border-bottom-color:#e8c64f!important}
+#memberCardPreview .id-card-photo{border-color:#e8c64f!important}
+#memberCardPreview .id-card-front .id-card-qr{border-color:#e8c64f!important}
+#memberCardPreview .id-card-back-title{
+  background:linear-gradient(90deg,#8d6b22 0%,#f1d36b 25%,#b88d2c 52%,#f5df91 78%,#8d6b22 100%)!important;
+}
+.receipt{
+  background:linear-gradient(135deg,#a27e2b,#927022)!important;
+  color:#fff0b2!important;
+  border:3px solid #123d22!important;
+  box-shadow:inset 0 0 0 2px #e8c64f!important;
+  print-color-adjust:exact;
+  -webkit-print-color-adjust:exact;
+}
+.receipt h2{color:#ffe17b!important}
+
 </style>
 
 <style id="vr1-member-card-reference-layout">
