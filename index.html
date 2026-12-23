@@ -77,14 +77,19 @@ body *{visibility:hidden}
 
 @page wishPage { size: A4 portrait; margin: 10mm; }
 @page memberCardPage { size: A4 portrait; margin: 10mm; }
-.wish-card{position:relative;overflow:hidden;max-width:620px;min-height:620px;margin:14px auto;padding:34px 26px;border:3px solid #d5ad38;border-radius:24px;background:radial-gradient(circle at top,#17613b,#052b19 62%,#03180f);color:#fff9e8;text-align:center;box-shadow:0 12px 30px #0005;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:15px}
-.wish-card-logo{width:112px;height:74px;object-fit:contain}
-.wish-card-photo{width:130px;height:130px;object-fit:cover;border-radius:50%;border:4px solid #e4bd4c;box-shadow:0 4px 15px #0006}
+.wish-card{position:relative;isolation:isolate;overflow:hidden;width:min(100%,620px);min-height:760px;margin:14px auto;padding:34px 26px;border:3px solid #d5ad38;border-radius:24px;background:radial-gradient(circle at top,#344d61,#26394a 58%,#182b3a);color:#fff9e8;text-align:center;box-shadow:0 12px 30px #0005;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:15px}
+.wish-card:before{content:"";position:absolute;z-index:-1;inset:8px;border:1px solid #d8b45a;border-radius:16px;pointer-events:none}
+.wish-card-photo{display:block;width:100%;max-width:500px;height:190px;object-fit:cover;border-radius:15px;border:3px solid #d8b45a;box-shadow:0 5px 18px #0007}
+.wish-card-logo{width:190px;height:132px;max-width:62%;object-fit:contain;filter:drop-shadow(0 5px 9px #0008)}
+.wish-card-brand{font-size:13px;letter-spacing:2px;color:#f3d98c}
 .wish-card-name{font-size:clamp(22px,4vw,32px);font-weight:900;color:#ffe28a;overflow-wrap:anywhere}
 .wish-card-title{font-size:clamp(25px,5vw,38px);font-weight:950;line-height:1.2;color:#ffdf75}
 .wish-card-message{font-size:clamp(16px,2.8vw,21px);line-height:1.65;white-space:pre-line;max-width:95%}
-.wish-card-from{margin-top:8px;font-size:15px;color:#f4dfa0}
-.wish-card-brand{font-size:12px;letter-spacing:1.2px;color:#e9ce79}
+.wish-card-from{margin-top:4px;font-size:15px;color:#f4dfa0}
+.wish-organizer{width:100%;margin-top:auto;padding-top:16px;border-top:1px solid #d8b45a;display:flex;flex-direction:column;align-items:flex-end;gap:5px;color:#f3d98c;text-align:right}
+.wish-organizer-signature{display:block;max-width:150px;max-height:62px;object-fit:contain;filter:brightness(0) invert(1)}
+.wish-organizer-name{font-size:14px;font-weight:750;color:#fff4cf}
+.wish-organizer-label{font-size:11px;letter-spacing:1px;color:#d8b45a;text-transform:uppercase}
 .id-card-preview{display:grid;gap:14px;justify-items:start;margin:14px 0}
 .member-card-actions{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:12px 0}
 button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
@@ -123,12 +128,14 @@ button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
  #printArea{display:block!important;position:static!important;left:auto!important;top:auto!important;width:auto!important;max-width:none!important;padding:0!important;margin:0!important;background:#fff!important}
  #printArea.print-wish{page:wishPage}
  #printArea.print-member{page:memberCardPage}
- #printArea.print-wish .wish-card{width:190mm;height:277mm;max-width:none;min-height:0;margin:0;padding:18mm 14mm;border-radius:0;box-shadow:none;gap:8mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
- #printArea.print-wish .wish-card-logo{width:38mm;height:25mm}
- #printArea.print-wish .wish-card-photo{width:42mm;height:42mm}
- #printArea.print-wish .wish-card-name{font-size:25pt}
- #printArea.print-wish .wish-card-title{font-size:30pt}
- #printArea.print-wish .wish-card-message{font-size:16pt}
+ #printArea.print-wish .wish-card{width:190mm;height:277mm;max-width:none;min-height:0;margin:0;padding:12mm 13mm;border-radius:0;box-shadow:none;gap:6mm;justify-content:flex-start;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #printArea.print-wish .wish-card-photo{width:100%;max-width:none;height:48mm;border-radius:4mm}
+  #printArea.print-wish .wish-card-logo{width:54mm;height:38mm}
+  #printArea.print-wish .wish-card-name{font-size:25pt}
+  #printArea.print-wish .wish-card-title{font-size:30pt}
+  #printArea.print-wish .wish-card-message{font-size:16pt}
+  #printArea.print-wish .wish-organizer{margin-top:auto}
+  #printArea.print-wish .wish-organizer-signature{max-width:42mm;max-height:18mm}
  #printArea.print-member .id-card-preview{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8mm;width:100%;margin:0}
  #printArea.print-member .id-card-page{flex:0 0 85.6mm;width:85.6mm;height:54mm;aspect-ratio:auto;margin:0;border-radius:3mm;box-shadow:none;break-after:auto;page-break-after:auto;print-color-adjust:exact;-webkit-print-color-adjust:exact}
  #printArea.print-member .id-card-page:last-child{break-after:auto;page-break-after:auto}
@@ -1547,18 +1554,25 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
  <div><label>Language</label><select id="wishLanguage" onchange="suggestWish()"><option value="both">മലയാളം + English</option><option value="ml">മലയാളം</option><option value="en">English</option></select></div>
  <div><label>Person / Child Name</label><input id="wishPerson" placeholder="Name" oninput="renderWish()"></div>
 </div>
-<label>Photo (optional)</label><input id="wishPhoto" type="file" accept="image/*" onchange="loadWishPhoto(event)">
+<label>Couple / Event Photo (optional)</label><input id="wishPhoto" type="file" accept="image/*" onchange="loadWishPhoto(event)">
 <label>Greeting Heading (editable)</label><input id="wishHeadline" oninput="renderWish()">
 <label>Greeting Message (editable)</label><textarea id="wishMessage" rows="4" oninput="renderWish()"></textarea>
-<label>From / Sender</label><input id="wishFrom" value="നമ്മളൊന്ന് – WE ARE ONE" oninput="renderWish()">
+<label>Greeting Sender</label><input id="wishFrom" value="നമ്മളൊന്ന് – WE ARE ONE" oninput="renderWish()">
+<label>Organizer Name</label><input id="wishOrganizerName" placeholder="Enter organizer name" oninput="renderWish()">
+<label>Organizer Signature (optional image)</label><input id="wishSignature" type="file" accept="image/*" onchange="loadWishSignature(event)">
 <div class="card wish-card" id="wishCardPreview">
- <img class="wish-card-logo" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="VR1 Logo">
  <img id="wishPreviewPhoto" class="wish-card-photo hidden" alt="Greeting photo">
+ <img class="wish-card-logo" src="https://raw.githubusercontent.com/Shaheervr1/vr1-digital-kuri/vr1-multi-kuri-dashboard/vr1-logo-official-transparent.png" alt="VR1 Logo">
  <div class="wish-card-brand">VR1 • WE ARE ONE</div>
  <div id="wishPreviewTitle" class="wish-card-title">HAPPY BIRTHDAY</div>
  <div id="wishPreviewName" class="wish-card-name"></div>
  <div id="wishPreviewMessage" class="wish-card-message">Wishing you happiness, good health and beautiful memories!</div>
  <div id="wishPreviewFrom" class="wish-card-from">നമ്മളൊന്ന് – WE ARE ONE</div>
+ <div class="wish-organizer">
+  <img id="wishPreviewSignature" class="wish-organizer-signature hidden" alt="Organizer signature">
+  <div id="wishPreviewOrganizerName" class="wish-organizer-name"></div>
+  <div class="wish-organizer-label">Organizer</div>
+ </div>
 </div>
 <button type="button" onclick="renderWish()">Create / Update Preview</button>
 <button type="button" onclick="printWishCard()">Print / Save Greeting Card PDF</button>
@@ -3031,6 +3045,7 @@ const wishTemplates={
  getwell:{en:'GET WELL SOON',ml:'വേഗം സുഖം പ്രാപിക്കട്ടെ',enMsg:'Wishing you strength, comfort and a speedy recovery. Take good care!',mlMsg:'വേഗത്തിൽ സുഖം പ്രാപിച്ച് ആരോഗ്യത്തോടെ തിരിച്ചെത്തട്ടെ. പ്രാർത്ഥനകളും ആശംസകളും.'}
 };
 let wishPhotoUrl='';
+let wishSignatureUrl='';
 function suggestWish(){
  const key=$('wishCategory').value,lang=$('wishLanguage').value,t=wishTemplates[key];
  $('wishCustomWrap').classList.toggle('hidden',key!=='custom');
@@ -3053,16 +3068,28 @@ function loadWishPhoto(event){
  $('wishPreviewPhoto').src=wishPhotoUrl;$('wishPreviewPhoto').classList.remove('hidden');
  renderWish();
 }
+function loadWishSignature(event){
+  const file=event.target.files&&event.target.files[0];if(!file)return;
+  if(!file.type.startsWith('image/')){alert('Signature image മാത്രം തിരഞ്ഞെടുക്കുക.');event.target.value='';return;}
+  if(file.size>5*1024*1024){alert('Signature image 5 MB-ൽ താഴെയാക്കുക.');event.target.value='';return;}
+  if(wishSignatureUrl)URL.revokeObjectURL(wishSignatureUrl);
+  wishSignatureUrl=URL.createObjectURL(file);
+  $('wishPreviewSignature').src=wishSignatureUrl;
+  $('wishPreviewSignature').classList.remove('hidden');
+  renderWish();
+}
 function renderWish(){
- const key=$('wishCategory').value,lang=$('wishLanguage').value,t=wishTemplates[key];
- const headline=$('wishHeadline').value.trim()||(key==='custom'?$('wishCustomOccasion').value.trim().toUpperCase():t?(lang==='ml'?t.ml:t.en):'SPECIAL WISHES');
- const message=$('wishMessage').value.trim();
- $('wishPreviewTitle').textContent=headline;
- $('wishPreviewName').textContent=$('wishPerson').value.trim();
- $('wishPreviewMessage').textContent=message;
- $('wishPreviewFrom').textContent=$('wishFrom').value.trim();
- $('wishPreviewPhoto').classList.toggle('hidden',!wishPhotoUrl&&!$('wishPreviewPhoto').getAttribute('src'));
- msg('wishStatus','Greeting card preview updated.','success');
+  const key=$('wishCategory').value,lang=$('wishLanguage').value,t=wishTemplates[key];
+  const headline=$('wishHeadline').value.trim()||(key==='custom'?$('wishCustomOccasion').value.trim().toUpperCase():t?(lang==='ml'?t.ml:t.en):'SPECIAL WISHES');
+  const message=$('wishMessage').value.trim();
+  $('wishPreviewTitle').textContent=headline;
+  $('wishPreviewName').textContent=$('wishPerson').value.trim();
+  $('wishPreviewMessage').textContent=message;
+  $('wishPreviewFrom').textContent=$('wishFrom').value.trim();
+  $('wishPreviewOrganizerName').textContent=$('wishOrganizerName').value.trim();
+  $('wishPreviewPhoto').classList.toggle('hidden',!wishPhotoUrl);
+  $('wishPreviewSignature').classList.toggle('hidden',!wishSignatureUrl);
+  msg('wishStatus','Greeting card preview updated.','success');
 }
 let wishPdfInProgress=false;
 async function printWishCard(){
