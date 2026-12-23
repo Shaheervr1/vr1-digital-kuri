@@ -3206,7 +3206,7 @@ async function syncPublicPaymentRegister(month=$('paymentMonth').value||monthNow
  const records=await Promise.all(members.map(async member=>{
   const [all,pendingSnap]=await Promise.all([paymentRef(member.id).get(),monthlyStatusRef(member.id).doc(month).get()]);
   const docs=all.docs.filter(d=>monthKey((d.data()||{}).month)===monthKey(month)),paidDoc=docs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='paid'),oldPending=docs.find(d=>String((d.data()||{}).status||'').toLowerCase()==='pending'),marker=pendingSnap.exists?pendingSnap.data()||{}:null,p=paidDoc?(paidDoc.data()||{}):{};
-  return {memberId:member.id,name:member.publicVisible===true?String(member.name||'').slice(0,120):'Member',amount:Number((paidDoc?p:marker||oldPending?.data()||{}).amount)||Number(root.monthlyContribution)||0,status:paidDoc?'paid':'pending',method:paidDoc?String(p.method||p.paymentMethod||p.payment_method||p.mode||''):'};
+  return {memberId:member.id,name:member.publicVisible===true?String(member.name||'').slice(0,120):'Member',amount:Number((paidDoc?p:marker||oldPending?.data()||{}).amount)||Number(root.monthlyContribution)||0,status:paidDoc?'paid':'pending',method:paidDoc?String(p.method||p.paymentMethod||p.payment_method||p.mode||''):'',};
  }));
  const paid=records.filter(x=>x.status==='paid'),pending=records.filter(x=>x.status!=='paid');
  const normalizeMethod=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'');
