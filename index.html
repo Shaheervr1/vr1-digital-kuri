@@ -1557,13 +1557,24 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 </details>
 
 <details>
-<summary>📱 15. WhatsApp Reminders</summary>
+<summary>📱 15. WhatsApp Messages & Reminders</summary>
 <div class="sectionBody">
-<label>Reminder Message</label>
-<textarea id="waMessage">Dear Member, your VR1 Digital Kuri monthly payment is pending. Kindly complete your payment. Thank you.</textarea>
-<label>Member Phone</label><select id="waMember"></select>
-<button onclick="sendWhatsApp()">Open WhatsApp Reminder</button>
-<p class="notice">WhatsApp തുറക്കും. സന്ദേശം അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിച്ച് Send അമർത്തുക.</p>
+<label>Message Type / സന്ദേശം തിരഞ്ഞെടുക്കുക</label>
+<select id="waTemplate" onchange="loadWhatsAppTemplate()">
+<option value="pending">Pending Payment Reminder</option>
+<option value="paid">Payment Received Confirmation</option>
+<option value="receipt">Payment Receipt Details</option>
+<option value="welcome">New Member Registration / Welcome</option>
+<option value="draw">Monthly Draw Reminder</option>
+<option value="winner">Winner Announcement</option>
+<option value="custom">Custom Message</option>
+</select>
+<label>Member / Recipient</label><select id="waMember" onchange="loadWhatsAppTemplate()"></select>
+<div id="waTemplateInfo" class="notice">അംഗത്തെയും സന്ദേശത്തിന്റെ തരവും തിരഞ്ഞെടുക്കുക. സന്ദേശം അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കാം.</div>
+<label>WhatsApp Message (editable)</label>
+<textarea id="waMessage" rows="6">Dear Member, your VR1 Digital Kuri monthly payment is pending. Kindly complete your payment. Thank you.</textarea>
+<button type="button" onclick="sendWhatsApp()">Open WhatsApp Message</button>
+<p class="notice">WhatsApp തുറക്കും. സന്ദേശം പരിശോധിച്ച് Send അമർത്തിയാൽ മാത്രം അയയ്ക്കപ്പെടും. Receipt Details-ൽ ലഭ്യമായ Payment ID, തുക, മാസം എന്നിവ ചേർക്കും; ഇത് PDF Receipt attachment അല്ല.</p>
 </div>
 </details>
 
@@ -3458,13 +3469,44 @@ async function deleteWinnerMedia(type){
 }
 
 /* WhatsApp */
+async function loadWhatsAppTemplate(){
+ try{
+  const id=$('waMember').value,m=members.find(x=>x.id===id),type=$('waTemplate').value;
+  if(type==='custom'){msg('waTemplateInfo','Custom message: നിങ്ങളുടെ സന്ദേശം ടൈപ്പ് ചെയ്യാം.','status');return;}
+  if(!m){$('waMessage').value='';msg('waTemplateInfo','ആദ്യം ഒരു Member തിരഞ്ഞെടുക്കുക.','status');return;}
+  const name=m.name||'Member',kuriName=$('selectedKuriLabel')?.textContent||'VR1 Digital Kuri';
+  let message='';
+  if(type==='pending'){
+   message='Dear '+name+', your monthly payment of ₹'+Number(selectedKuriAmount||0).toLocaleString('en-IN')+' for '+kuriName+' is pending. Kindly complete your payment. Thank you.';
+  }else if(type==='welcome'){
+   message='Welcome to '+kuriName+', '+name+'! Your Member ID is '+id+'. We are happy to have you with us.';
+  }else if(type==='draw'){
+   message='Dear '+name+', this is a reminder that the '+kuriName+' monthly draw is scheduled for '+($('sDrawDay')?.value||'the scheduled date')+'. Thank you.';
+  }else if(type==='winner'){
+   message='Dear '+name+', the latest winner announcement for '+kuriName+' is now available. Please check the Member/Public Dashboard. Congratulations to the winner!';
+  }else if(type==='paid'||type==='receipt'){
+   const snap=await paymentRef(id).orderBy('paymentDate','desc').limit(1).get();
+   if(snap.empty)throw new Error('ഈ Member-ന് Paid Payment Record ലഭ്യമല്ല.');
+   const doc=snap.docs[0],p=doc.data()||{};
+   if(String(p.status||'paid').toLowerCase()!=='paid')throw new Error('ഏറ്റവും പുതിയ Payment Paid status-ൽ അല്ല.');
+   const amount=Number(p.amount)||0,month=p.month||'—',paymentId=doc.id;
+   message=type==='paid'
+    ?'Dear '+name+', we have received your payment of ₹'+amount.toLocaleString('en-IN')+' for '+month+'. Payment ID: '+paymentId+'. Thank you.'
+    :'VR1 DIGITAL KURI – PAYMENT DETAILS\nMember: '+name+'\nMember ID: '+id+'\nMonth: '+month+'\nAmount: ₹'+amount.toLocaleString('en-IN')+'\nPayment ID: '+paymentId+'\nStatus: PAID\nThank you.';
+  }
+  $('waMessage').value=message;
+  msg('waTemplateInfo','സന്ദേശം തയ്യാറാക്കി. അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക.','success');
+ }catch(e){$('waMessage').value='';msg('waTemplateInfo',e.message||String(e),'error');}
+}
 function sendWhatsApp(){
  const id=$('waMember').value,m=members.find(x=>x.id===id);
  if(!m||!m.phone){alert('Phone Number ലഭ്യമല്ല.');return;}
+ const message=$('waMessage').value.trim();
+ if(!message){alert('WhatsApp message തയ്യാറാക്കുക.');return;}
  let phone=m.phone.replace(/\D/g,'');
  if(phone.startsWith('00'))phone=phone.slice(2);
  if(phone.length<8){alert('Phone number ശരിയാണെന്ന് പരിശോധിക്കുക. Country code ഉൾപ്പെടുത്തുക.');return;}
- window.open('https://wa.me/'+phone+'?text='+encodeURIComponent($('waMessage').value),'_blank','noopener');
+ window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
 }
 
 /* Public dashboard uses only public projection documents and explicit opt-in names.
