@@ -3064,9 +3064,68 @@ function renderWish(){
  $('wishPreviewPhoto').classList.toggle('hidden',!wishPhotoUrl&&!$('wishPreviewPhoto').getAttribute('src'));
  msg('wishStatus','Greeting card preview updated.','success');
 }
+let wishPdfInProgress=false;
 async function printWishCard(){
- renderWish();
- await printIsolatedArea($('wishCardPreview').outerHTML,'print-wish');
+ if(wishPdfInProgress)return;
+ wishPdfInProgress=true;
+ try{
+  renderWish();
+  const card=$('wishCardPreview');
+  const JsPDF=window.jspdf&&window.jspdf.jsPDF;
+  if(typeof html2canvas!=='function'||!JsPDF)throw new Error('PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.');
+  const images=[...card.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
+  for(const img of images){
+   if(!img.complete||img.naturalWidth===0){
+    if(typeof img.decode==='function')await img.decode();
+    else await new Promise((resolve,reject)=>{
+     img.addEventListener('load',resolve,{once:true});
+     img.addEventListener('error',()=>reject(new Error('Greeting card image load ആയില്ല: '+(img.alt||'image'))),{once:true});
+    });
+   }
+   if(img.naturalWidth===0)throw new Error('Greeting card image ലഭ്യമല്ല: '+(img.alt||'image'));
+  }
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const canvas=await html2canvas(card,{
+   scale:2,useCORS:true,allowTaint:false,backgroundColor:'#26394d',logging:false,
+   onclone:function(doc){
+    const clone=doc.getElementById('wishCardPreview');if(!clone)return;
+    clone.style.setProperty('width','794px','important');
+    clone.style.setProperty('max-width','794px','important');
+    clone.style.setProperty('height','1123px','important');
+    clone.style.setProperty('min-height','1123px','important');
+    clone.style.setProperty('margin','0','important');
+    clone.style.setProperty('border-radius','0','important');
+    clone.style.setProperty('box-shadow','none','important');
+    clone.style.setProperty('display','flex','important');
+    clone.style.setProperty('print-color-adjust','exact','important');
+    clone.style.setProperty('-webkit-print-color-adjust','exact','important');
+   }
+  });
+  if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Greeting card capture blank ആണ്.');
+  const imageData=canvas.toDataURL('image/jpeg',0.94);
+  if(!imageData||imageData.length<3000)throw new Error('Greeting card PDF ചിത്രം ശൂന്യമാണ്.');
+  const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+  const pageW=210,pageH=297,ratio=Math.min(pageW/canvas.width,pageH/canvas.height);
+  const w=canvas.width*ratio,h=canvas.height*ratio;
+  pdf.addImage(imageData,'JPEG',(pageW-w)/2,(pageH-h)/2,w,h,undefined,'FAST');
+  const blob=pdf.output('blob');
+  if(!blob||blob.size<3000)throw new Error('PDF-ൽ Greeting Card ലഭിച്ചില്ല.');
+  const name='VR1-Greeting-Card.pdf';
+  const file=new File([blob],name,{type:'application/pdf'});
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'VR1 Greeting Card',text:'VR1 Digital Kuri Greeting Card'});
+   msg('wishStatus','ഒറ്റ പേജ് Greeting Card PDF Share ചെയ്യാൻ തയ്യാറാണ്.','success');
+  }else{
+   const url=URL.createObjectURL(file),a=document.createElement('a');
+   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+   setTimeout(()=>URL.revokeObjectURL(url),60000);
+   msg('wishStatus','ഒറ്റ പേജ് Greeting Card PDF ഡൗൺലോഡ് ചെയ്തു.','success');
+  }
+ }catch(e){
+  if(e&&e.name==='AbortError')return;
+  console.error('Greeting card PDF failed:',e);
+  msg('wishStatus','PDF പ്രശ്നം: '+(e&&e.message?e.message:'Unknown error'),'error');
+ }finally{wishPdfInProgress=false;}
 }
 
 /* Keep the isolated print content available until the iOS print preview has finished. */
