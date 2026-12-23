@@ -870,6 +870,8 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 .entrance-foot{margin:20px 0 0;color:#d7c17b}
 @media(max-width:600px){.entrance-screen{padding:24px 14px 30px}.entrance-orbit{width:min(61vw,250px)}.entrance-member-card{padding:18px 15px}}
 @media(prefers-reduced-motion:reduce){.entrance-logo-ring,.entrance-logo,.entrance-emblem,.entrance-brand{animation:none}}
+@keyframes vr1LoginLoad{from{width:18%}to{width:92%}}
+@media(prefers-reduced-motion:reduce){#memberDashboardLoading div[role="presentation"]{animation:none}}
 
 
 /* Premium Malayalam identity and continuous logo rotation */
@@ -1049,6 +1051,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 </div>
 
 <section class="panel hidden" id="memberDashboard">
+ <div class="panel" id="memberDashboardLoading" role="status" aria-live="polite"><strong>ലോഗിൻ വിജയിച്ചു…</strong><p style="margin:8px 0 0">നിങ്ങളുടെ Member Dashboard വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു. ദയവായി കാത്തിരിക്കുക.</p><div style="height:5px;background:#234b36;border-radius:8px;overflow:hidden;margin-top:12px"><div style="height:100%;width:35%;background:linear-gradient(90deg,#e4b52f,#fff0a0);animation:vr1LoginLoad 1.2s ease-in-out infinite alternate"></div></div></div>
  <h2>🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard</h2>
  <div class="status">Signed in: <strong id="memberWelcome">Member</strong></div>
  <section class="panel" id="memberKuriOverview">
@@ -1828,6 +1831,7 @@ async function loadMemberDashboard(){
   // Show the usable dashboard first; load winner history in the background.
   $('myWinnerRows').innerHTML='<tr><td colspan="3">Winner history ലോഡ് ചെയ്യുന്നു…</td></tr>';
   $('memberDashboard').classList.remove('hidden');
+  $('memberDashboardLoading').classList.add('hidden');
   msg('memberDashboardStatus','നിങ്ങളുടെ അക്കൗണ്ടിലെ വിവരങ്ങൾ മാത്രം കാണിക്കുന്നു.','success');
   rootRef.collection('winners').get().then(winnerSnap=>{
    const winnerRows=[];
@@ -1950,6 +1954,7 @@ auth.onAuthStateChanged(async user=>{
   document.body.classList.remove('signed-out');
   $('memberWelcome').textContent=currentMemberMembership.memberName||account.memberName||'Member';
   $('memberKuriName').textContent='Dashboard വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…';
+  $('memberDashboardLoading').classList.remove('hidden');
   $('memberKuriOverview').setAttribute('aria-busy','true');
   armDashboardBackLogout();
   await loadMemberDashboard();
