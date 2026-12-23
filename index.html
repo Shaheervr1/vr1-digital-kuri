@@ -1478,16 +1478,43 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 <details>
 <summary>⚙️ 11. Kuri & System Settings</summary>
 <div class="sectionBody">
+<div class="status"><strong>Selected Kuri:</strong> <span id="settingsSelectedKuri">—</span><br><small>താഴെയുള്ള എല്ലാ മാറ്റങ്ങളും ഇപ്പോൾ തിരഞ്ഞെടുത്ത Kuri-യ്ക്ക് മാത്രം ബാധകമാണ്.</small></div>
+
+<details open><summary>11.1 Basic Kuri Configuration</summary><div class="sectionBody">
 <label>Kuri Display Name</label><input id="sName">
 <label>Monthly Amount (₹)</label><input id="sAmount" type="number" min="1">
+<label>Start Date</label><input id="sStartDate" type="date">
+<label>Duration (Months)</label><input id="sDuration" type="number" min="1" max="600" placeholder="e.g. 15">
 <label>Member Count (display)</label><input id="sCount" type="number" min="0">
-<label>Draw Day</label><input id="sDrawDay" type="number" min="1" max="28">
+<label>Maximum Member Limit</label><input id="sMemberLimit" type="number" min="0" placeholder="0 = no limit">
+</div></details>
+
+<details><summary>11.2 Payment Collection Schedule</summary><div class="sectionBody">
+<label>Collection Start Day</label><input id="sCollectionStartDay" type="number" min="1" max="31" placeholder="e.g. 1">
+<label>Collection End Day</label><input id="sCollectionEndDay" type="number" min="1" max="31" placeholder="e.g. 15">
+<label>Monthly Due / Draw Day</label><input id="sDrawDay" type="number" min="1" max="28">
+<label>Draw Time</label><input id="sDrawTime" type="time">
+<p class="notice">ഈ തീയതികൾ Kuri ക്രമീകരണമായി സേവ് ചെയ്യും. Payment reminder അയയ്ക്കുന്ന automation ഇതിലൂടെ സ്വയം ആരംഭിക്കില്ല.</p>
+</div></details>
+
+<details><summary>11.3 Member & Registration Controls</summary><div class="sectionBody">
+<label><input type="checkbox" id="sRegistrationOpen" style="width:auto"> Allow New Member Registration</label>
+<p class="notice">Member Limit നിലവിലുള്ള registration validation-ൽ പ്രയോഗിക്കും. Registration toggle ഇപ്പോൾ configuration ആയി മാത്രം സേവ് ചെയ്യും.</p>
+</div></details>
+
+<details><summary>11.4 Public Dashboard Visibility</summary><div class="sectionBody">
 <label><input type="checkbox" id="sPublic" style="width:auto"> Public Kuri Visible</label>
 <label><input type="checkbox" id="sPublicMembers" style="width:auto"> Public Member Names Visible (opt-in only)</label>
 <label><input type="checkbox" id="sPublicPaymentStatus" style="width:auto"> Show Monthly Payment Status on Public Dashboard</label>
 <label><input type="checkbox" id="sPublicPaymentTotals" style="width:auto"> Show Payment Summary Totals Publicly</label>
+</div></details>
+
+<details><summary>11.5 Kuri Access & Safety</summary><div class="sectionBody">
 <label><input type="checkbox" id="sKuriLocked" style="width:auto"> 🔒 Lock this Kuri (stop new members, payments, draws and winner updates)</label>
-<button onclick="saveKuriSettings()">Save Kuri Settings</button>
+<p class="notice">Lock നിലവിലുള്ള നിയന്ത്രണങ്ങൾ പോലെ തന്നെ തുടരും. നിലവിലുള്ള payment/member രേഖകൾ ഇല്ലാതാക്കില്ല.</p>
+</div></details>
+
+<button onclick="saveKuriSettings()">Save Selected Kuri Settings</button>
 <div id="settingsStatus" class="status"></div>
 </div>
 </details>
@@ -2117,11 +2144,19 @@ async function refreshAll(){
   $('sName').value=k.groupName||'';
   $('sAmount').value=k.monthlyContribution??'';
   $('sCount').value=k.memberCount??members.length;
+  $('sMemberLimit').value=k.memberLimit??'';
+  $('sStartDate').value=k.startDate||'';
+  $('sDuration').value=k.duration??'';
+  $('sCollectionStartDay').value=k.collectionStartDay??'';
+  $('sCollectionEndDay').value=k.collectionEndDay??'';
   $('sDrawDay').value=k.drawDay??'';
+  $('sDrawTime').value=k.drawTime||'';
+  $('sRegistrationOpen').checked=k.registrationOpen!==false;
   $('sPublic').checked=k.publicVisible===true;
   $('sPublicMembers').checked=k.publicMembersVisible===true;$('sPublicPaymentStatus').checked=k.publicPaymentStatusVisible===true;$('sPublicPaymentTotals').checked=k.publicPaymentTotalsVisible===true;
-   $('sKuriLocked').checked=k.locked===true;selectedKuriLocked=k.locked===true;
+  $('sKuriLocked').checked=k.locked===true;selectedKuriLocked=k.locked===true;
   $('selectedKuriLabel').textContent=k.groupName||selectedKuri;
+  $('settingsSelectedKuri').textContent=(k.groupName||selectedKuri)+' ('+selectedKuri+')';
   await loadReports();
   await loadAllMemberPaymentList($('paymentMonth').value||monthNow());
   await loadPaymentSettings();
@@ -3269,12 +3304,23 @@ async function saveKuriSettings(){
  try{
   requireAdmin();
   const name=$('sName').value.trim(),amount=Number($('sAmount').value),count=Number($('sCount').value),day=Number($('sDrawDay').value);
-  if(!name||!Number.isFinite(amount)||amount<=0||!Number.isInteger(count)||count<0||!Number.isInteger(day)||day<1||day>28)throw new Error('Settings ശരിയായി നൽകുക.');
+  const memberLimit=$('sMemberLimit').value===''?0:Number($('sMemberLimit').value);
+  const duration=$('sDuration').value===''?null:Number($('sDuration').value);
+  const startDate=$('sStartDate').value||'';
+  const collectionStartDay=$('sCollectionStartDay').value===''?null:Number($('sCollectionStartDay').value);
+  const collectionEndDay=$('sCollectionEndDay').value===''?null:Number($('sCollectionEndDay').value);
+  const drawTime=$('sDrawTime').value||'';
+  if(!name||!Number.isFinite(amount)||amount<=0||!Number.isInteger(count)||count<0||!Number.isInteger(memberLimit)||memberLimit<0||!Number.isInteger(day)||day<1||day>28)throw new Error('Settings ശരിയായി നൽകുക.');
+  if(duration!==null&&(!Number.isInteger(duration)||duration<1||duration>600))throw new Error('Duration 1–600 മാസത്തിനുള്ളിൽ നൽകുക.');
+  if(collectionStartDay!==null&&(!Number.isInteger(collectionStartDay)||collectionStartDay<1||collectionStartDay>31))throw new Error('Collection Start Day 1–31 നൽകുക.');
+  if(collectionEndDay!==null&&(!Number.isInteger(collectionEndDay)||collectionEndDay<1||collectionEndDay>31))throw new Error('Collection End Day 1–31 നൽകുക.');
+  if(collectionStartDay!==null&&collectionEndDay!==null&&collectionEndDay<collectionStartDay)throw new Error('Collection End Day, Start Day-നു മുമ്പാകരുത്.');
+  if(memberLimit>0&&count>memberLimit)throw new Error('Member Count, Maximum Member Limit-നെക്കാൾ കൂടുതലാകരുത്.');
   const locked=$('sKuriLocked').checked;
-   const data={groupName:name,monthlyContribution:amount,memberCount:count,drawDay:day,locked,publicVisible:$('sPublic').checked,publicMembersVisible:$('sPublicMembers').checked,publicPaymentStatusVisible:$('sPublicPaymentStatus').checked,publicPaymentTotalsVisible:$('sPublicPaymentTotals').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const data={groupName:name,monthlyContribution:amount,memberCount:count,memberLimit,startDate,duration,collectionStartDay,collectionEndDay,drawDay:day,drawTime,registrationOpen:$('sRegistrationOpen').checked,locked,publicVisible:$('sPublic').checked,publicMembersVisible:$('sPublicMembers').checked,publicPaymentStatusVisible:$('sPublicPaymentStatus').checked,publicPaymentTotalsVisible:$('sPublicPaymentTotals').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   await kuriRef().set(data,{merge:true});
   if($('sPublic').checked){
-   await db.collection('public_kuris').doc(selectedKuri).set({name,visible:true,legacy:kuriType==='legacy',monthlyContribution:amount,memberCount:count,locked,publicMembersVisible:$('sPublicMembers').checked,publicPaymentStatusVisible:$('sPublicPaymentStatus').checked,publicPaymentTotalsVisible:$('sPublicPaymentTotals').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   await db.collection('public_kuris').doc(selectedKuri).set({name,visible:true,legacy:kuriType==='legacy',monthlyContribution:amount,memberCount:count,memberLimit,startDate,duration,drawDay:day,locked,publicMembersVisible:$('sPublicMembers').checked,publicPaymentStatusVisible:$('sPublicPaymentStatus').checked,publicPaymentTotalsVisible:$('sPublicPaymentTotals').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }else{
    await db.collection('public_kuris').doc(selectedKuri).set({visible:false,publicMembersVisible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
   }
