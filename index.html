@@ -1652,7 +1652,7 @@ async function adminLogin(){
   vr1ExplicitLoginStarted=true;
   const cred=await auth.signInWithEmailAndPassword(email,password);
   if(cred.user.uid!==ADMIN_UID){await auth.signOut();throw new Error('Firebase login വിജയിച്ചു, പക്ഷേ ഈ അക്കൗണ്ടിന്റെ UID-ക്ക് Admin access നൽകിയിട്ടില്ല. Firebase Authentication-ലെ User UID-യും index.html-ലെ ADMIN_UID-യും പരിശോധിക്കണം.');}
-  msg('loginMessage','Login successful','success');
+  msg('loginMessage','Login successful. Admin Dashboard തുറക്കുന്നു…','success');
  }catch(e){
   let reason=e.message||'Unknown error';
   if(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential')reason='Email അല്ലെങ്കിൽ Password തെറ്റാണ് (Firebase: '+e.code+').';
@@ -1930,7 +1930,7 @@ auth.onAuthStateChanged(async user=>{
   resetVR1AutoLogoutTimer();
   closeLogin();
   try{await loadKuris();if(token!==vr1AuthTransitionToken)return;await refreshAll();if(token!==vr1AuthTransitionToken)return;await loadAccessKuris();}
-  catch(e){console.error('Admin dashboard initialization:',e);}
+  catch(e){console.error('Admin dashboard initialization:',e);msg('overviewStatus','Admin Dashboard ലോഡ് ചെയ്യാനായില്ല: '+(e.message||'Firebase/Firestore error'),'error');}
   return;
  }
  try{
