@@ -900,6 +900,28 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 @media(max-width:430px){.member-profile-card{padding:15px 11px}.member-profile-card .member-detail-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.member-profile-card .member-detail-grid>div{padding:10px 8px;min-height:76px}.member-profile-card .member-detail-grid strong{font-size:.8rem}.member-profile-card .member-detail-grid p{font-size:.9rem}}
 .member-session #footerAdminLoginButton{display:none!important}
 
+
+/* VR1 Global Theme System */
+body[data-vr1-theme="royal-gold"]{--vr1-bg:#03190f;--vr1-panel:#031d12;--vr1-card:#0b5430;--vr1-accent:#e4b52f;--vr1-text:#fff9e8;--vr1-muted:#d8d0ae;--vr1-border:#9b7922;--vr1-button:#c78a09}
+body[data-vr1-theme="silver-premium"]{--vr1-bg:#101923;--vr1-panel:#172432;--vr1-card:#26394b;--vr1-accent:#d5dce5;--vr1-text:#f7f9fc;--vr1-muted:#c2ccd7;--vr1-border:#9aa9b8;--vr1-button:#77899b}
+body[data-vr1-theme="pearl-white"]{--vr1-bg:#e9e5da;--vr1-panel:#fffdf7;--vr1-card:#f2eee4;--vr1-accent:#a77d32;--vr1-text:#263126;--vr1-muted:#665f50;--vr1-border:#c6a45b;--vr1-button:#d6b66c}
+body[data-vr1-theme="royal-black"]{--vr1-bg:#101010;--vr1-panel:#181818;--vr1-card:#252525;--vr1-accent:#e4bd55;--vr1-text:#fff8e6;--vr1-muted:#d2c9b5;--vr1-border:#a88636;--vr1-button:#b78b24}
+body[data-vr1-theme="midnight-dark"]{--vr1-bg:#111020;--vr1-panel:#1d1a32;--vr1-card:#292541;--vr1-accent:#c5a8ff;--vr1-text:#f8f4ff;--vr1-muted:#c9c0dc;--vr1-border:#8170aa;--vr1-button:#65518f}
+body[data-vr1-theme="rose-pink"]{--vr1-bg:#f2dce5;--vr1-panel:#fff5f8;--vr1-card:#f7e5ec;--vr1-accent:#a84770;--vr1-text:#402536;--vr1-muted:#76596a;--vr1-border:#c783a0;--vr1-button:#d68aaa}
+body[data-vr1-theme="fresh-green"]{--vr1-bg:#dcebdd;--vr1-panel:#f5fff4;--vr1-card:#e3f1e1;--vr1-accent:#34764c;--vr1-text:#203d2a;--vr1-muted:#56725e;--vr1-border:#83ad8b;--vr1-button:#8fbd98}
+body[data-vr1-theme]{background:linear-gradient(145deg,var(--vr1-bg),var(--vr1-card),var(--vr1-bg));color:var(--vr1-text)}
+body[data-vr1-theme] header,body[data-vr1-theme] .panel{background:var(--vr1-panel);border-color:var(--vr1-border);color:var(--vr1-text)}
+body[data-vr1-theme] .card{background:var(--vr1-card);border-color:var(--vr1-border);color:var(--vr1-text)}
+body[data-vr1-theme] h1,body[data-vr1-theme] h2,body[data-vr1-theme] h3,body[data-vr1-theme] .metric{color:var(--vr1-accent)}
+body[data-vr1-theme] label,body[data-vr1-theme] .tag{color:var(--vr1-accent)}
+body[data-vr1-theme] .notice,body[data-vr1-theme] .muted{color:var(--vr1-muted)}
+body[data-vr1-theme] button:not(.danger){background:linear-gradient(135deg,var(--vr1-accent),var(--vr1-button));color:var(--vr1-bg);border-color:var(--vr1-border)}
+body[data-vr1-theme] button.secondary{background:var(--vr1-card);color:var(--vr1-text);border:1px solid var(--vr1-accent)}
+body[data-vr1-theme] input,body[data-vr1-theme] select,body[data-vr1-theme] textarea{border-color:var(--vr1-border)}
+body[data-vr1-theme] details>summary{border-color:var(--vr1-border)}
+body[data-vr1-theme] .status{border-color:var(--vr1-border)}
+.vr1-theme-preview{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.vr1-theme-swatch{width:34px;height:24px;border-radius:7px;border:2px solid #ffffff88}
+
 </style>
 
 <style id="vr1-member-card-reference-layout">
@@ -1578,6 +1600,29 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 </div>
 </details>
 
+<details>
+<summary>🎨 16. Theme & Appearance Settings</summary>
+<div class="sectionBody">
+<p class="notice">Global Theme: ഇവിടെ തിരഞ്ഞെടുക്കുന്ന ഡിസൈൻ Public Dashboard, Admin Panel, എല്ലാ Member Dashboards എന്നിവയ്ക്കും ബാധകമാകും.</p>
+<label for="globalThemeSelect">Select Theme / തീം തിരഞ്ഞെടുക്കുക</label>
+<select id="globalThemeSelect" onchange="previewGlobalTheme()">
+<option value="royal-gold">Royal Gold – Green & Gold</option>
+<option value="silver-premium">Silver Premium – Silver & Platinum</option>
+<option value="pearl-white">Pearl White – White & Champagne</option>
+<option value="royal-black">Royal Black – Black & Gold</option>
+<option value="midnight-dark">Midnight Dark – Dark Purple</option>
+<option value="rose-pink">Rose Pink – Pink & Rose Gold</option>
+<option value="fresh-green">Fresh Green – Light Green & Gold</option>
+</select>
+<div class="vr1-theme-preview" aria-label="Theme palette preview">
+<span class="vr1-theme-swatch" style="background:#073c29"></span><span class="vr1-theme-swatch" style="background:#aab4c0"></span><span class="vr1-theme-swatch" style="background:#eee8d9"></span><span class="vr1-theme-swatch" style="background:#151515"></span><span class="vr1-theme-swatch" style="background:#211c37"></span><span class="vr1-theme-swatch" style="background:#f5dde7"></span><span class="vr1-theme-swatch" style="background:#dcebdd"></span>
+</div>
+<button type="button" onclick="saveGlobalTheme()">Save & Apply Theme / സേവ് ചെയ്യുക</button>
+<button type="button" class="secondary" onclick="loadSavedGlobalTheme()">Reset Saved Theme</button>
+<div id="globalThemeStatus" class="status"></div>
+</div>
+</details>
+
 </section>
 
 <footer class="footer"><span id="footerBrand" class="footer-brand">VR1 Digital Kuri • നമ്മളൊന്ന് – WE ARE ONE <span class="vr1-love" role="img" aria-label="VR1 gold heart emblem"><svg viewBox="0 0 64 58" aria-hidden="true"><defs><linearGradient id="vr1HeartGoldFooter" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff6c4"/><stop offset=".3" stop-color="#f6d45e"/><stop offset=".68" stop-color="#c58a16"/><stop offset="1" stop-color="#ffe99a"/></linearGradient></defs><path d="M32 55S3 36 3 18C3 2 23 -3 32 12 41 -3 61 2 61 18 61 36 32 55 32 55Z" fill="url(#vr1HeartGoldFooter)" stroke="#fff0a0" stroke-width="2.2"/><path d="M32 49S9 33 9 19C9 8 22 4 32 18 42 4 55 8 55 19 55 33 32 49 32 49Z" fill="none" stroke="#80560c" stroke-width="1.2"/></svg><span>VR1</span></span></span></footer>
@@ -1612,6 +1657,7 @@ const ADMIN_UID='hjbfVAxK1jd4G8krjJEaaFmgmFA2';
 if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
 const functions=firebase.app().functions("asia-south1");
+loadSavedGlobalTheme().catch(e=>console.warn('Global theme initialization:',e));
 const memberProvisionApp=firebase.apps.find(a=>a.name==='vr1MemberProvisioning')||firebase.initializeApp(firebaseConfig,'vr1MemberProvisioning');
 const memberProvisionAuth=memberProvisionApp.auth();
 const $=id=>document.getElementById(id);
@@ -1629,6 +1675,45 @@ const drawsRef=()=>kuriRef().collection('draws');
 const winnersRef=()=>kuriRef().collection('winners');
 const settingsRef=()=>kuriRef().collection('settings');
 
+const VR1_THEME_PALETTES={
+ 'royal-gold':{bg:'#03190f',panel:'#031d12',card:'#0b5430',accent:'#e4b52f',text:'#fff9e8',muted:'#d8d0ae',border:'#9b7922',button:'#c78a09'},
+ 'silver-premium':{bg:'#101923',panel:'#172432',card:'#26394b',accent:'#d5dce5',text:'#f7f9fc',muted:'#c2ccd7',border:'#9aa9b8',button:'#77899b'},
+ 'pearl-white':{bg:'#e9e5da',panel:'#fffdf7',card:'#f2eee4',accent:'#a77d32',text:'#263126',muted:'#665f50',border:'#c6a45b',button:'#d6b66c'},
+ 'royal-black':{bg:'#101010',panel:'#181818',card:'#252525',accent:'#e4bd55',text:'#fff8e6',muted:'#d2c9b5',border:'#a88636',button:'#b78b24'},
+ 'midnight-dark':{bg:'#111020',panel:'#1d1a32',card:'#292541',accent:'#c5a8ff',text:'#f8f4ff',muted:'#c9c0dc',border:'#8170aa',button:'#65518f'},
+ 'rose-pink':{bg:'#f2dce5',panel:'#fff5f8',card:'#f7e5ec',accent:'#a84770',text:'#402536',muted:'#76596a',border:'#c783a0',button:'#d68aaa'},
+ 'fresh-green':{bg:'#dcebdd',panel:'#f5fff4',card:'#e3f1e1',accent:'#34764c',text:'#203d2a',muted:'#56725e',border:'#83ad8b',button:'#8fbd98'}
+};
+let vr1GlobalTheme='royal-gold';
+function applyGlobalTheme(theme){
+ const chosen=VR1_THEME_PALETTES[theme]?theme:'royal-gold';
+ vr1GlobalTheme=chosen;document.body.dataset.vr1Theme=chosen;
+ const meta=document.querySelector('meta[name="theme-color"]');
+ if(meta)meta.setAttribute('content',VR1_THEME_PALETTES[chosen].bg);
+ if($('globalThemeSelect'))$('globalThemeSelect').value=chosen;
+}
+function previewGlobalTheme(){applyGlobalTheme($('globalThemeSelect').value);}
+async function loadSavedGlobalTheme(){
+ try{
+  const snap=await db.collection('site_settings').doc('theme').get();
+  const theme=snap.exists?(snap.data()||{}).theme:'royal-gold';
+  applyGlobalTheme(theme);
+  if($('globalThemeStatus'))msg('globalThemeStatus','Saved global theme loaded.','success');
+ }catch(e){
+  applyGlobalTheme('royal-gold');
+  if($('globalThemeStatus'))msg('globalThemeStatus','Theme setting വായിക്കാൻ കഴിഞ്ഞില്ല. Firestore Rules deploy ചെയ്തിട്ടുണ്ടോ പരിശോധിക്കുക: '+e.message,'error');
+ }
+}
+async function saveGlobalTheme(){
+ try{
+  requireAdmin();
+  const theme=$('globalThemeSelect').value;
+  if(!VR1_THEME_PALETTES[theme])throw new Error('Theme തിരഞ്ഞെടുക്കുക.');
+  await db.collection('site_settings').doc('theme').set({theme,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid},{merge:true});
+  applyGlobalTheme(theme);
+  msg('globalThemeStatus','Theme saved globally. Public, Admin, Member dashboards will use this theme.','success');
+ }catch(e){msg('globalThemeStatus','Theme save failed: '+e.message,'error');}
+}
 function money(n){const x=Number(n);return Number.isFinite(x)?'₹'+x.toLocaleString('en-IN'):'—';}
 function monthNow(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
 function monthKey(value){const s=String(value||'').trim();if(/^\d{4}-\d{2}$/.test(s))return s;const d=new Date(s+' 1');return Number.isNaN(d.getTime())?'':d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
