@@ -3093,8 +3093,7 @@ async function printWishCard(){
  try{
   renderWish();
   const card=$('wishCardPreview');
-  const officialSig=$('wishPreviewSignature');
-  if(officialSig&&typeof officialSig.decode==='function')await officialSig.decode();
+  if(!card)throw new Error('Greeting Card preview ലഭ്യമല്ല.');
   const JsPDF=window.jspdf&&window.jspdf.jsPDF;
   if(typeof html2canvas!=='function'||!JsPDF)throw new Error('PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.');
   const images=[...card.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
@@ -3109,41 +3108,64 @@ async function printWishCard(){
    if(img.naturalWidth===0)throw new Error('Greeting card image ലഭ്യമല്ല: '+(img.alt||'image'));
   }
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const canvas=await html2canvas(card,{
-   scale:2,useCORS:true,allowTaint:false,backgroundColor:'#26394d',logging:false,
+   scale:1.5,useCORS:true,allowTaint:false,backgroundColor:'#26394a',logging:false,
    onclone:function(doc){
     const clone=doc.getElementById('wishCardPreview');if(!clone)return;
     clone.style.setProperty('width','794px','important');
     clone.style.setProperty('max-width','794px','important');
     clone.style.setProperty('height','1123px','important');
     clone.style.setProperty('min-height','1123px','important');
+    clone.style.setProperty('box-sizing','border-box','important');
     clone.style.setProperty('margin','0','important');
+    clone.style.setProperty('padding','42px 48px','important');
     clone.style.setProperty('border-radius','0','important');
     clone.style.setProperty('box-shadow','none','important');
     clone.style.setProperty('display','flex','important');
+    clone.style.setProperty('flex-direction','column','important');
+    clone.style.setProperty('align-items','center','important');
+    clone.style.setProperty('justify-content','center','important');
+    clone.style.setProperty('text-align','center','important');
+    clone.style.setProperty('gap','16px','important');
     clone.style.setProperty('print-color-adjust','exact','important');
     clone.style.setProperty('-webkit-print-color-adjust','exact','important');
+    const style=doc.createElement('style');
+    style.textContent=`
+     #wishCardPreview:after{content:none!important;display:none!important}
+     #wishCardPreview .wish-photo-wrap{width:100%!important;max-width:520px!important;margin:0 auto 8px!important;flex:0 0 auto!important}
+     #wishCardPreview .wish-card-photo{display:block!important;width:100%!important;height:190px!important;object-fit:cover!important}
+     #wishCardPreview .wish-card-logo{left:16px!important;top:16px!important}
+     #wishCardPreview .wish-card-brand,
+     #wishCardPreview .wish-card-title,
+     #wishCardPreview .wish-card-name,
+     #wishCardPreview .wish-card-message,
+     #wishCardPreview .wish-card-from{display:block!important;width:100%!important;max-width:100%!important;text-align:center!important;margin-left:auto!important;margin-right:auto!important}
+     #wishCardPreview .wish-organizer{width:100%!important;margin:16px auto 0!important;padding-top:14px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;text-align:center!important;border-top:1px solid #d8b45a!important}
+     #wishCardPreview .wish-organizer-signature{display:block!important;width:150px!important;max-width:62%!important;height:58px!important;max-height:58px!important;object-fit:contain!important;margin:0 auto!important;filter:none!important}
+     #wishCardPreview .wish-organizer-name,
+     #wishCardPreview .wish-organizer-label{text-align:center!important;width:100%!important}
+    `;
+    doc.head.appendChild(style);
    }
   });
   if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Greeting card capture blank ആണ്.');
-  const imageData=canvas.toDataURL('image/jpeg',0.94);
+  const imageData=canvas.toDataURL('image/jpeg',0.84);
   if(!imageData||imageData.length<3000)throw new Error('Greeting card PDF ചിത്രം ശൂന്യമാണ്.');
   const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
-  const pageW=210,pageH=297,ratio=Math.min(pageW/canvas.width,pageH/canvas.height);
-  const w=canvas.width*ratio,h=canvas.height*ratio;
-  pdf.addImage(imageData,'JPEG',(pageW-w)/2,(pageH-h)/2,w,h,undefined,'FAST');
+  pdf.addImage(imageData,'JPEG',0,0,210,297,undefined,'FAST');
   const blob=pdf.output('blob');
   if(!blob||blob.size<3000)throw new Error('PDF-ൽ Greeting Card ലഭിച്ചില്ല.');
   const name='VR1-Greeting-Card.pdf';
   const file=new File([blob],name,{type:'application/pdf'});
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
    await navigator.share({files:[file],title:'VR1 Greeting Card',text:'VR1 Digital Kuri Greeting Card'});
-   msg('wishStatus','ഒറ്റ പേജ് Greeting Card PDF Share ചെയ്യാൻ തയ്യാറാണ്.','success');
+   msg('wishStatus','ഒറ്റ പേജ്, സെന്റർ ചെയ്ത Greeting Card PDF Share ചെയ്യാൻ തയ്യാറാണ്.','success');
   }else{
    const url=URL.createObjectURL(file),a=document.createElement('a');
    a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),60000);
-   msg('wishStatus','ഒറ്റ പേജ് Greeting Card PDF ഡൗൺലോഡ് ചെയ്തു.','success');
+   msg('wishStatus','ഒറ്റ പേജ്, സെന്റർ ചെയ്ത Greeting Card PDF ഡൗൺലോഡ് ചെയ്തു.','success');
   }
  }catch(e){
   if(e&&e.name==='AbortError')return;
@@ -3151,7 +3173,6 @@ async function printWishCard(){
   msg('wishStatus','PDF പ്രശ്നം: '+(e&&e.message?e.message:'Unknown error'),'error');
  }finally{wishPdfInProgress=false;}
 }
-
 /* Keep the isolated print content available until the iOS print preview has finished. */
 async function printIsolatedArea(html,printClass){
  const area=$('printArea');
