@@ -96,28 +96,35 @@ body *{visibility:hidden}
 .wish-organizer-name{font-size:14px;font-weight:750;color:#fff4cf}
 .wish-organizer-label{font-size:11px;letter-spacing:1px;color:#d8b45a;text-transform:uppercase}
 
-/* Greeting card final layout: logo on the side, separate centered photo, centered organizer signature stack. */
-.wish-card{box-sizing:border-box;justify-content:flex-start;gap:13px;padding:28px 26px}
-.wish-brand-row{order:0;width:100%;display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;column-gap:18px;min-height:130px}
-.wish-brand-row .wish-card-logo{position:static;display:block;width:96px;height:96px;max-width:none;margin:0;justify-self:center;object-fit:contain}
-.wish-photo-wrap{width:100%;max-width:285px;margin:0 auto;min-height:0;justify-self:center}
-.wish-card-photo{display:block;width:100%;height:155px;object-fit:cover;border-radius:13px;border:3px solid #d8b45a;box-shadow:0 5px 18px #0007}
-.wish-card-brand{order:1;width:100%;text-align:center;font-size:13px;letter-spacing:2px;color:#f3d98c}
-.wish-card-title{order:2;width:100%;text-align:center;margin:4px auto 0;line-height:1.2}
+/* Greeting card refined compact photo and full gold frame */
+.wish-card{
+ box-sizing:border-box;position:relative;isolation:isolate;overflow:hidden;
+ border:3px double #e2b943;border-radius:22px;
+ outline:1px solid #9d741b;outline-offset:-7px;
+ box-shadow:inset 0 0 0 2px #f5d878,inset 0 0 0 7px #26394a,0 10px 28px #0005;
+ background:radial-gradient(circle at top,#344d61,#26394a 58%,#182b3a);
+ justify-content:flex-start;gap:12px;padding:24px 22px;
+}
+.wish-card:before{content:"";position:absolute;z-index:-1;inset:9px;border:1.5px solid #e3bd54;border-radius:15px;pointer-events:none}
+.wish-brand-row{order:0;width:100%;display:grid;grid-template-columns:82px minmax(0,1fr);align-items:center;column-gap:14px;min-height:104px}
+.wish-brand-row .wish-card-logo{position:static;display:block;width:76px;height:76px;max-width:none;margin:0 auto;justify-self:center;object-fit:contain;border:2px solid #e8c65a;border-radius:50%;padding:3px;background:#26394a;box-shadow:0 3px 10px #0008}
+.wish-photo-wrap{width:104px;height:104px;max-width:none;margin:0 auto;justify-self:center;padding:5px;border:3px solid #e2b943;border-radius:13px;background:linear-gradient(135deg,#fff0a2,#bd8618 45%,#f7dc78 70%,#98640c);box-shadow:0 0 0 2px #26394a,0 0 0 4px #d8b45a,0 5px 14px #0007;overflow:hidden}
+.wish-card-photo{display:block;width:100%;height:100%;object-fit:cover;border:1px solid #ffe89b;border-radius:6px;box-shadow:none}
+.wish-card-brand{order:1;width:100%;text-align:center;font-size:12px;letter-spacing:2px;color:#f3d98c}
+.wish-card-title{order:2;width:100%;text-align:center;margin:3px auto 0;line-height:1.2}
 .wish-card-name{order:3;width:100%;text-align:center}
 .wish-card-message{order:4;width:100%;text-align:center}
 .wish-card-from{order:5;width:100%;text-align:center}
-.wish-organizer{order:6;width:100%;margin-top:auto;padding-top:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border-top:1px solid #d8b45a}
-.wish-organizer-label{order:0;width:100%;text-align:center;color:#d8b45a;font-size:11px;letter-spacing:1.2px}
+.wish-organizer{order:6;width:100%;margin-top:auto;padding-top:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center;border-top:2px solid #d8b45a}
+.wish-organizer-label{order:0;width:100%;text-align:center;color:#e2bd59;font-size:11px;letter-spacing:1.2px}
 .wish-organizer-name{order:1;width:100%;text-align:center;color:#fff4cf;font-size:14px;font-weight:750}
-.wish-organizer-signature{order:2;display:block;width:112px;max-width:45%;height:48px;max-height:48px;object-fit:contain;margin:0 auto;filter:none!important}
+.wish-organizer-signature{order:2;display:block;width:94px;max-width:42%;height:38px;max-height:38px;object-fit:contain;margin:0 auto;filter:none!important}
 @media(max-width:430px){
- .wish-card{padding:22px 16px;gap:12px}
- .wish-brand-row{grid-template-columns:82px minmax(0,1fr);column-gap:10px;min-height:112px}
- .wish-brand-row .wish-card-logo{width:78px;height:78px}
- .wish-photo-wrap{max-width:235px}
- .wish-card-photo{height:125px}
- .wish-organizer-signature{width:100px;height:42px}
+ .wish-card{padding:19px 14px;gap:10px;border-width:3px}
+ .wish-brand-row{grid-template-columns:70px minmax(0,1fr);column-gap:9px;min-height:88px}
+ .wish-brand-row .wish-card-logo{width:64px;height:64px}
+ .wish-photo-wrap{width:88px;height:88px;padding:4px;border-radius:11px}
+ .wish-organizer-signature{width:86px;height:34px}
 }
 .id-card-preview{display:grid;gap:14px;justify-items:start;margin:14px 0}
 .member-card-actions{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:12px 0}
@@ -3171,10 +3178,14 @@ async function printWishCard(){
      #wishCardPreview .wish-organizer-signature{display:block!important;width:150px!important;max-width:62%!important;height:58px!important;max-height:58px!important;object-fit:contain!important;margin:0 auto!important;filter:none!important}
      #wishCardPreview .wish-organizer-name,
      #wishCardPreview .wish-organizer-label{text-align:center!important;width:100%!important}
-     #wishCardPreview .wish-brand-row{display:grid!important;grid-template-columns:104px minmax(0,1fr)!important;align-items:center!important;gap:14px!important;width:100%!important;min-height:130px!important}
-     #wishCardPreview .wish-brand-row .wish-card-logo{position:static!important;width:96px!important;height:96px!important;max-width:none!important;justify-self:center!important;filter:none!important}
-     #wishCardPreview .wish-brand-row .wish-photo-wrap{width:100%!important;max-width:285px!important;margin:0 auto!important}
-     #wishCardPreview .wish-brand-row .wish-card-photo{width:100%!important;height:155px!important;object-fit:cover!important}
+     #wishCardPreview{border:3px double #e2b943!important;outline:1px solid #9d741b!important;outline-offset:-7px!important;box-shadow:inset 0 0 0 2px #f5d878,inset 0 0 0 7px #26394a!important}
+     #wishCardPreview:before{inset:9px!important;border:1.5px solid #e3bd54!important;border-radius:15px!important}
+     #wishCardPreview .wish-brand-row{display:grid!important;grid-template-columns:82px minmax(0,1fr)!important;align-items:center!important;gap:14px!important;width:100%!important;min-height:104px!important}
+     #wishCardPreview .wish-brand-row .wish-card-logo{position:static!important;width:76px!important;height:76px!important;max-width:none!important;justify-self:center!important;filter:none!important;border:2px solid #e8c65a!important;border-radius:50%!important;padding:3px!important}
+     #wishCardPreview .wish-brand-row .wish-photo-wrap{width:104px!important;height:104px!important;max-width:none!important;margin:0 auto!important;padding:5px!important;border:3px solid #e2b943!important;border-radius:13px!important;background:linear-gradient(135deg,#fff0a2,#bd8618 45%,#f7dc78 70%,#98640c)!important;overflow:hidden!important}
+     #wishCardPreview .wish-brand-row .wish-card-photo{width:100%!important;height:100%!important;object-fit:cover!important;border:1px solid #ffe89b!important;border-radius:6px!important}
+     #wishCardPreview .wish-organizer{border-top:2px solid #d8b45a!important}
+     #wishCardPreview .wish-organizer-signature{width:94px!important;height:38px!important;max-width:42%!important;max-height:38px!important;filter:none!important;object-fit:contain!important}
      #wishCardPreview .wish-card-brand{text-align:center!important;width:100%!important}
      #wishCardPreview .wish-organizer{align-items:center!important;text-align:center!important;gap:4px!important}
      #wishCardPreview .wish-organizer-label{order:0!important;text-align:center!important;width:100%!important}
