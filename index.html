@@ -4171,6 +4171,9 @@ $('paymentMonth').value=monthNow();
 $('drawMonth').value=monthNow();
 $('winnerMonth').value=monthNow();
 
+// Build the Greeting Studio template gallery and initial live preview.
+if($('wishCategory'))suggestWish();
+
 // Startup UI is controlled only by the Firebase auth-state listener.
 ;
 </script>
