@@ -1087,6 +1087,57 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
  #printArea.print-wish .wish-card-photo{width:100%!important;height:100%!important;max-width:none!important;border-radius:50%!important}
 }
 
+
+/* Greeting card: compact, vertically balanced preview on phones and desktop. */
+#wishCardPreview{
+ min-height:0!important;height:auto!important;
+ justify-content:center!important;gap:10px!important;
+ padding:24px 20px!important;
+}
+#wishCardPreview .wish-brand-row{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ gap:16px!important;min-height:0!important;margin:0 auto 2px!important;
+}
+#wishCardPreview .wish-brand-row .wish-card-logo{
+ position:static!important;flex:0 0 70px!important;width:70px!important;height:70px!important;
+ max-width:none!important;margin:0!important;
+}
+#wishCardPreview .wish-photo-wrap{
+ flex:0 0 74px!important;width:74px!important;height:74px!important;
+ max-width:none!important;margin:0!important;padding:4px!important;border-radius:50%!important;
+}
+#wishCardPreview .wish-card-photo{
+ width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;
+}
+#wishCardPreview .wish-card-brand{margin:0!important;font-size:12px!important;letter-spacing:2.2px!important}
+#wishCardPreview .wish-card-title{
+ margin:3px auto 0!important;font-size:clamp(23px,5vw,34px)!important;
+ line-height:1.22!important;text-wrap:balance;
+}
+#wishCardPreview .wish-card-name{
+ margin:0!important;font-size:clamp(21px,4.5vw,29px)!important;line-height:1.2!important;
+}
+#wishCardPreview .wish-card-message{
+ margin:0 auto!important;max-width:92%!important;font-size:clamp(15px,3vw,19px)!important;
+ line-height:1.55!important;text-wrap:pretty;
+}
+#wishCardPreview .wish-card-from{
+ margin:2px auto 0!important;padding-top:7px!important;
+ border-top:1px solid #d8b45a!important;font-size:14px!important;
+}
+#wishCardPreview .wish-organizer{
+ margin:12px auto 0!important;padding-top:10px!important;
+}
+#wishCardPreview .wish-organizer-signature{width:100px!important;height:42px!important}
+@media(max-width:600px){
+ #wishCardPreview{padding:20px 15px!important;gap:9px!important}
+ #wishCardPreview .wish-brand-row{gap:12px!important}
+ #wishCardPreview .wish-brand-row .wish-card-logo{flex-basis:62px!important;width:62px!important;height:62px!important}
+ #wishCardPreview .wish-photo-wrap{flex-basis:66px!important;width:66px!important;height:66px!important}
+ #wishCardPreview .wish-card-message{max-width:96%!important}
+ #wishCardPreview .wish-organizer{margin-top:10px!important}
+}
+
 </style>
 
 <style id="vr1-member-card-reference-layout">
@@ -3096,7 +3147,7 @@ const wishTemplates={
  marriage:{en:'HAPPY MARRIAGE ANNIVERSARY',ml:'വിവാഹ വാർഷിക ആശംസകൾ',enMsg:'May your life together continue to be filled with love, understanding and endless happiness.',mlMsg:'സ്നേഹവും പരസ്പര മനസ്സിലാക്കലും സന്തോഷവും നിറഞ്ഞ ദാമ്പത്യജീവിതം എന്നും തുടരട്ടെ.'},
  marriageday:{en:'HAPPY MARRIAGE DAY',ml:'വിവാഹ ദിനാശംസകൾ',enMsg:'Wishing you both a beautiful life together, filled with love, trust, laughter and countless blessings.',mlMsg:'സ്നേഹവും വിശ്വാസവും സന്തോഷവും അനുഗ്രഹങ്ങളും നിറഞ്ഞ മനോഹരമായ ദാമ്പത്യജീവിതം ആശംസിക്കുന്നു.'},
  wedding:{en:'HAPPY WEDDING',ml:'വിവാഹ മംഗളാശംസകൾ',enMsg:'Congratulations on your wedding! Wishing you a lifetime of love, joy and togetherness.',mlMsg:'വിവാഹ ജീവിതത്തിലേക്ക് കടക്കുന്ന നിങ്ങൾക്ക് സ്നേഹവും സന്തോഷവും നിറഞ്ഞ ആശംസകൾ.'},
- anniversary:{en:'HAPPY WEDDING ANNIVERSARY',ml:'സന്തോഷകരമായ വിവാഹ വാർഷികം',enMsg:'Celebrating your beautiful journey together. May every year bring more love and happiness.',mlMsg:'ഒരുമിച്ചുള്ള മനോഹരമായ യാത്രയിൽ ഓരോ വർഷവും കൂടുതൽ സ്നേഹവും സന്തോഷവും നിറയട്ടെ.'},
+ anniversary:{en:'HAPPY WEDDING ANNIVERSARY',ml:'സ്നേഹനിറഞ്ഞ വിവാഹ വാർഷിക ആശംസകൾ',enMsg:'Another year, another chapter, and a lifetime of memories still waiting to be made. May your love grow deeper, your smiles grow brighter, and every tomorrow bring you closer.',mlMsg:'ഒരുമിച്ചുള്ള ഓരോ വർഷവും പുതിയ ഓർമ്മകളും സന്തോഷവും സമ്മാനിക്കട്ടെ. പരസ്പര സ്നേഹവും വിശ്വാസവും കരുതലും എന്നും നിങ്ങളുടെ ജീവിതത്തെ മനോഹരമാക്കട്ടെ. ഇനിയും ഒരുപാട് സന്തോഷവർഷങ്ങൾ ആശംസിക്കുന്നു.'},
  newbaby:{en:'CONGRATULATIONS ON YOUR NEW BABY',ml:'പുതിയ അതിഥിക്ക് ഹൃദയം നിറഞ്ഞ സ്വാഗതം',enMsg:'A tiny new blessing has arrived! Wishing the baby and family a lifetime of love, health and happiness.',mlMsg:'കുടുംബത്തിലേക്ക് എത്തിയ ഈ കുഞ്ഞുമാലാഖയ്ക്ക് സ്നേഹപൂർവ്വം സ്വാഗതം. കുഞ്ഞിനും കുടുംബത്തിനും ആരോഗ്യവും സന്തോഷവും നേരുന്നു.'},
  babygirl:{en:'IT’S A BABY GIRL!',ml:'പെൺകുഞ്ഞിന്റെ ജനനത്തിന് ആശംസകൾ',enMsg:'Congratulations on your precious little princess. May her life be filled with love and blessings.',mlMsg:'നിങ്ങളുടെ കൊച്ചു രാജകുമാരിയുടെ വരവിന് ഹൃദയം നിറഞ്ഞ ആശംസകൾ. അവളുടെ ജീവിതം അനുഗ്രഹപൂർണ്ണമാകട്ടെ.'},
  babyboy:{en:'IT’S A BABY BOY!',ml:'ആൺകുഞ്ഞിന്റെ ജനനത്തിന് ആശംസകൾ',enMsg:'Congratulations on your adorable baby boy. Wishing him a healthy, joyful and blessed life.',mlMsg:'കുഞ്ഞുമോന്റെ വരവിന് ഹൃദയം നിറഞ്ഞ ആശംസകൾ. ആരോഗ്യവും സന്തോഷവും അനുഗ്രഹവും നിറഞ്ഞ ജീവിതമാകട്ടെ.'},
@@ -3251,6 +3302,17 @@ async function printWishCard(){
      #wishCardPreview .wish-organizer-label{order:0!important;text-align:center!important;width:100%!important}
      #wishCardPreview .wish-organizer-name{order:1!important;text-align:center!important;width:100%!important}
      #wishCardPreview .wish-organizer-signature{order:2!important;width:112px!important;height:48px!important;max-width:45%!important;max-height:48px!important;filter:none!important;object-fit:contain!important}
+     /* Keep PDF layout centered and compact; no oversized empty photo slot. */
+     #wishCardPreview .wish-brand-row{display:flex!important;justify-content:center!important;align-items:center!important;gap:18px!important;min-height:0!important;margin:0 auto 4px!important}
+     #wishCardPreview .wish-brand-row .wish-card-logo{position:static!important;flex:0 0 25mm!important;width:25mm!important;height:25mm!important;max-width:none!important;margin:0!important}
+     #wishCardPreview .wish-brand-row .wish-photo-wrap{flex:0 0 25mm!important;width:25mm!important;height:25mm!important;max-width:none!important;margin:0!important;padding:1mm!important;border-radius:50%!important}
+     #wishCardPreview .wish-brand-row .wish-card-photo{width:100%!important;height:100%!important;border-radius:50%!important}
+     #wishCardPreview .wish-card-brand{margin:0!important}
+     #wishCardPreview .wish-card-title{margin:4px auto!important;line-height:1.2!important}
+     #wishCardPreview .wish-card-name{margin:0!important}
+     #wishCardPreview .wish-card-message{margin:0 auto!important;line-height:1.5!important}
+     #wishCardPreview .wish-card-from{margin:4px auto 0!important;padding-top:8px!important;border-top:1px solid #d8b45a!important}
+     #wishCardPreview .wish-organizer{margin:18px auto 0!important;padding-top:12px!important}
     `;
     doc.head.appendChild(style);
    }
