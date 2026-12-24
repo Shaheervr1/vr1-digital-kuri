@@ -1194,6 +1194,22 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
 }
 
 
+
+/* Occasion-aware premium colour themes for greeting cards */
+#wishCardPreview{transition:background .2s ease,border-color .2s ease}
+#wishCardPreview.wish-theme-rose{--wc-bg:#4b183b;--wc-mid:#762b61;--wc-accent:#f1b7d4;--wc-gold:#ffd77a;--wc-text:#fff5fb;--wc-title:#ffe0a1;background:radial-gradient(circle at 50% 0%,var(--wc-mid),var(--wc-bg) 68%)!important;border-color:var(--wc-gold)!important;color:var(--wc-text)!important}
+#wishCardPreview.wish-theme-navy{--wc-bg:#10283e;--wc-mid:#29445c;--wc-accent:#d7bd73;--wc-gold:#e2b943;--wc-text:#fff9e8;--wc-title:#ffe28a;background:radial-gradient(circle at 50% 0%,var(--wc-mid),var(--wc-bg) 70%)!important;border-color:var(--wc-gold)!important;color:var(--wc-text)!important}
+#wishCardPreview.wish-theme-emerald{--wc-bg:#063c2c;--wc-mid:#08704b;--wc-accent:#b8e0b5;--wc-gold:#e8c65a;--wc-text:#f3fff4;--wc-title:#ffe28a;background:radial-gradient(circle at 50% 0%,var(--wc-mid),var(--wc-bg) 70%)!important;border-color:var(--wc-gold)!important;color:var(--wc-text)!important}
+#wishCardPreview.wish-theme-royal{--wc-bg:#102b59;--wc-mid:#24569a;--wc-accent:#b7d8ff;--wc-gold:#dceaff;--wc-text:#f5f9ff;--wc-title:#f5dc91;background:radial-gradient(circle at 50% 0%,var(--wc-mid),var(--wc-bg) 70%)!important;border-color:var(--wc-gold)!important;color:var(--wc-text)!important}
+#wishCardPreview.wish-theme-sunset{--wc-bg:#632b16;--wc-mid:#a84d1e;--wc-accent:#ffd29a;--wc-gold:#ffd36b;--wc-text:#fff8ed;--wc-title:#ffe6a0;background:radial-gradient(circle at 50% 0%,var(--wc-mid),var(--wc-bg) 70%)!important;border-color:var(--wc-gold)!important;color:var(--wc-text)!important}
+#wishCardPreview.wish-theme-lavender{--wc-bg:#33264f;--wc-mid:#66518a;--wc-accent:#e3d4ff;--wc-gold:#d9c8ff;--wc-text:#fbf8ff;--wc-title:#fff0bd;background:radial-gradient(circle at 50% 0%,var(--wc-mid),var(--wc-bg) 70%)!important;border-color:var(--wc-gold)!important;color:var(--wc-text)!important}
+#wishCardPreview[class*="wish-theme-"] .wish-card-title{color:var(--wc-title)!important}
+#wishCardPreview[class*="wish-theme-"] .wish-card-name{color:var(--wc-title)!important}
+#wishCardPreview[class*="wish-theme-"] .wish-card-brand,
+#wishCardPreview[class*="wish-theme-"] .wish-card-from,
+#wishCardPreview[class*="wish-theme-"] .wish-organizer-label{color:var(--wc-accent)!important}
+#wishCardPreview[class*="wish-theme-"] .wish-organizer{border-color:var(--wc-gold)!important}
+#wishCardPreview[class*="wish-theme-"]:before{border-color:var(--wc-gold)!important}
 </style>
 </head>
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
@@ -1681,6 +1697,17 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
  <div><label>Language</label><select id="wishLanguage" onchange="suggestWish()"><option value="both">മലയാളം + English</option><option value="ml">മലയാളം</option><option value="en">English</option></select></div>
  <div><label>Person / Child Name</label><input id="wishPerson" placeholder="Name" oninput="renderWish()"></div>
 </div>
+<label>Card Theme / Colour Style</label>
+<select id="wishTheme" onchange="renderWish()">
+ <option value="auto">Automatic – Occasion Based</option>
+ <option value="rose">Rose Pink & Gold</option>
+ <option value="navy">Royal Navy & Gold</option>
+ <option value="emerald">Emerald Green & Gold</option>
+ <option value="royal">Royal Blue & Silver</option>
+ <option value="sunset">Sunset Orange & Gold</option>
+ <option value="lavender">Lavender & Silver</option>
+</select>
+<small>ആഘോഷത്തിന് അനുയോജ്യമായ നിറം സ്വയം തിരഞ്ഞെടുക്കും. വേണമെങ്കിൽ ഇവിടെ നിന്ന് മാറ്റാം.</small>
 <label>Couple / Event Photo (optional)</label><input id="wishPhoto" type="file" accept="image/*" onchange="loadWishPhoto(event)">
 <div id="wishCropControls" class="card hidden" style="padding:12px;margin:8px 0">
  <strong>Photo Crop / Adjust</strong>
@@ -3220,6 +3247,24 @@ function loadWishPhoto(event){
  $('wishCropControls').classList.remove('hidden');resetWishPhotoCrop();
  renderWish();
 }
+function applyWishTheme(){
+ const key=$('wishCategory').value;
+ const selected=$('wishTheme')?$('wishTheme').value:'auto';
+ const occasionThemes={
+  birthday:'rose',newbaby:'rose',babygirl:'rose',babyboy:'royal',
+  marriage:'rose',marriageday:'rose',wedding:'rose',anniversary:'navy',
+  eidfitr:'emerald',eidadha:'emerald',ramadan:'emerald',hajj:'emerald',umrah:'emerald',islamicnewyear:'emerald',
+  school:'royal',admission:'royal',exam:'royal',graduation:'royal',rank:'royal',scholarship:'royal',competition:'royal',
+  job:'navy',promotion:'navy',award:'sunset',retirement:'lavender',house:'sunset',business:'emerald',
+  newyear:'sunset',onam:'sunset',vishu:'sunset',kerala:'sunset',saudi:'emerald',india:'sunset',
+  thanks:'lavender',getwell:'emerald'
+ };
+ const theme=selected==='auto'?(occasionThemes[key]||'navy'):selected;
+ const card=$('wishCardPreview');
+ if(!card)return;
+ card.classList.remove('wish-theme-rose','wish-theme-navy','wish-theme-emerald','wish-theme-royal','wish-theme-sunset','wish-theme-lavender');
+ card.classList.add('wish-theme-'+theme);
+}
 function renderWish(){
   const key=$('wishCategory').value,lang=$('wishLanguage').value,t=wishTemplates[key];
   const headline=$('wishHeadline').value.trim()||(key==='custom'?$('wishCustomOccasion').value.trim().toUpperCase():t?(lang==='ml'?t.ml:t.en):'SPECIAL WISHES');
@@ -3229,6 +3274,7 @@ function renderWish(){
   $('wishPreviewMessage').textContent=message;
   $('wishPreviewFrom').textContent=$('wishFrom').value.trim();
   $('wishPreviewOrganizerName').textContent=$('wishOrganizerName').value.trim();
+  applyWishTheme();
   $('wishPreviewPhoto').classList.toggle('hidden',!wishPhotoUrl);
   $('wishPhotoFrame').classList.toggle('hidden',!wishPhotoUrl);
   msg('wishStatus','Greeting card preview updated.','success');
