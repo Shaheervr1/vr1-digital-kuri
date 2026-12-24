@@ -1211,6 +1211,49 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
 #wishCardPreview[class*="wish-theme-"] .wish-organizer{border-color:var(--wc-gold)!important}
 #wishCardPreview[class*="wish-theme-"]:before{border-color:var(--wc-gold)!important}
 </style>
+<style id="vr1-greeting-studio-ui">
+.vr1-greeting-studio{background:linear-gradient(145deg,#061b16,#09291f 65%,#061b16);border:1px solid #b58b32;border-radius:18px;padding:16px!important;color:#f8f0d8}
+.wish-studio-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 4px 16px;border-bottom:1px solid #b58b3266}
+.wish-studio-heading h3{margin:3px 0;color:#f6d77c;font-size:clamp(22px,4vw,30px)}
+.wish-studio-heading p,.wish-studio-heading small{margin:0;color:#c6d2ca}
+.wish-studio-kicker{font-size:10px;letter-spacing:2px;color:#d9b85e;font-weight:800}
+.wish-studio-mark{color:#f5d77d;font-size:12px;letter-spacing:1px;white-space:nowrap}
+.wish-studio-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:14px 0}
+.wish-studio-steps span{padding:9px 5px;text-align:center;border:1px solid #b58b3266;border-radius:9px;color:#d3d9d4;font-size:11px}
+.wish-studio-steps span.active{background:linear-gradient(135deg,#f6d77c,#b88624);color:#14241b;font-weight:800}
+.wish-studio-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.92fr);gap:16px;align-items:start}
+.wish-studio-editor,.wish-studio-preview{min-width:0}
+.wish-editor-section{background:#0b3025;border:1px solid #b58b324d;border-radius:13px;padding:13px;margin-bottom:12px}
+.wish-section-title{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.wish-section-title>span{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#d7b45c;color:#10271c;font-weight:900}
+.wish-section-title strong,.wish-section-title small{display:block}
+.wish-section-title strong{color:#f7dda0}
+.wish-section-title small{font-size:11px;color:#b8c9be;margin-top:2px}
+.wish-category-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.wish-template-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.wish-template-tile{min-width:0;min-height:82px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #718a7d;border-radius:10px;background:linear-gradient(145deg,#183e32,#10291f);color:#f8f1dc;cursor:pointer}
+.wish-template-tile.selected{border:2px solid #f3cf67;background:linear-gradient(145deg,#5c4920,#183b2d);box-shadow:0 0 0 2px #e7c45b33}
+.wish-template-icon{font-size:23px;line-height:1.2}
+.wish-template-label{font-size:10px;line-height:1.25;text-align:center;overflow-wrap:anywhere}
+.wish-fields-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.vr1-greeting-studio label{display:block;margin:10px 0 5px;color:#f0dfb5;font-size:12px;font-weight:700}
+.vr1-greeting-studio input:not([type=file]):not([type=range]),.vr1-greeting-studio textarea,.vr1-greeting-studio select{width:100%;box-sizing:border-box;border:1px solid #b9a36b;border-radius:9px;padding:10px;background:#fff;color:#17231d;font:inherit;font-size:14px}
+.vr1-greeting-studio input[type=file]{width:100%;color:#e6e8df;font-size:12px}
+.vr1-greeting-studio textarea{resize:vertical;min-height:100px}
+.wish-theme-swatches{display:flex;gap:9px;margin:10px 0 3px}
+.wish-theme-swatches .swatch{width:32px;height:32px;border-radius:50%;border:2px solid #f4e6c4;box-shadow:0 2px 7px #0007}
+.swatch.rose{background:linear-gradient(135deg,#e9a4c8,#63234f)}.swatch.navy{background:linear-gradient(135deg,#d9b75d,#122a43)}.swatch.emerald{background:linear-gradient(135deg,#d8c16b,#07533a)}.swatch.royal{background:linear-gradient(135deg,#d7eaff,#174a9a)}.swatch.sunset{background:linear-gradient(135deg,#ffd178,#a33f1a)}.swatch.lavender{background:linear-gradient(135deg,#e8d7ff,#51406e)}
+.wish-preview-top{display:flex;align-items:center;justify-content:space-between;margin:2px 0 10px}
+.wish-preview-top strong,.wish-preview-top small{display:block}.wish-preview-top strong{color:#f7dda0}.wish-preview-top small{font-size:11px;color:#b9c8bf;margin-top:3px}
+.wish-live-dot{font-size:10px;color:#8ee1a7;letter-spacing:1px}
+.wish-studio-preview #wishCardPreview{width:100%;max-width:none;margin:0 auto;min-height:600px;height:auto;box-sizing:border-box}
+.wish-export-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.wish-export-actions button{padding:11px 8px;border:1px solid #d6b454;border-radius:9px;background:linear-gradient(135deg,#f3d77f,#b98a2b);color:#18251c;font-weight:800}
+.wish-studio-preview .notice{color:#c5d1c8;font-size:11px}
+@media(max-width:760px){.wish-studio-layout{grid-template-columns:1fr}.wish-studio-preview{grid-row:2}.wish-studio-editor{grid-row:1}.wish-studio-preview #wishCardPreview{min-height:540px}.wish-template-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:420px){.vr1-greeting-studio{padding:10px!important}.wish-template-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wish-studio-steps span{font-size:9px;padding:8px 2px}.wish-fields-two{grid-template-columns:1fr}.wish-studio-mark{font-size:10px}}
+@media print{#printArea.print-wish #wishCardPreview{max-width:none!important}}
+</style>
 </head>
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
 <main class="wrap">
@@ -1684,65 +1727,69 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
 </div>
 </details>
 
-<details>
-<summary>🎉 9. Special Day Wishes & Greeting Card Creator</summary>
-<div class="sectionBody">
-<p class="notice">ഓരോ ആഘോഷത്തിനും അനുയോജ്യമായ English + മലയാളം ആശംസകൾ തിരഞ്ഞെടുക്കാം. സ്വന്തം സന്ദേശവും എഴുതാം.</p>
-<label>Occasion / ആഘോഷം</label>
-<select id="wishCategory" onchange="suggestWish()">
-<option value="birthday">Birthday Wishes</option><option value="marriage">Marriage Anniversary</option><option value="marriageday">Marriage Day</option><option value="wedding">Wedding Wishes</option><option value="anniversary">Wedding Anniversary</option><option value="newbaby">New Baby Born</option><option value="babygirl">Baby Girl Born</option><option value="babyboy">Baby Boy Born</option><option value="school">First Day at School</option><option value="admission">School / College Admission</option><option value="exam">Exam Result / Success</option><option value="graduation">Graduation</option><option value="rank">Rank / Merit Achievement</option><option value="scholarship">Scholarship Achievement</option><option value="competition">Competition Winner</option><option value="job">New Job</option><option value="promotion">Job Promotion</option><option value="award">Achievement / Award</option><option value="retirement">Retirement</option><option value="house">Housewarming</option><option value="business">New Business</option><option value="eidfitr">Eid al-Fitr</option><option value="eidadha">Eid al-Adha</option><option value="ramadan">Ramadan Kareem</option><option value="hajj">Hajj Mubarak</option><option value="umrah">Umrah Mubarak</option><option value="islamicnewyear">Islamic New Year</option><option value="newyear">Happy New Year</option><option value="onam">Onam</option><option value="vishu">Vishu</option><option value="kerala">Kerala Piravi</option><option value="saudi">Saudi National Day</option><option value="india">India Independence Day</option><option value="thanks">Thank You</option><option value="getwell">Get Well Soon</option><option value="custom">Custom Wishes</option>
-</select>
-<div id="wishCustomWrap" class="hidden"><label>Custom Occasion</label><input id="wishCustomOccasion" placeholder="Type your occasion" oninput="renderWish()"></div>
-<div class="row">
- <div><label>Language</label><select id="wishLanguage" onchange="suggestWish()"><option value="both">മലയാളം + English</option><option value="ml">മലയാളം</option><option value="en">English</option></select></div>
- <div><label>Person / Child Name</label><input id="wishPerson" placeholder="Name" oninput="renderWish()"></div>
-</div>
-<label>Card Theme / Colour Style</label>
-<select id="wishTheme" onchange="renderWish()">
- <option value="auto">Automatic – Occasion Based</option>
- <option value="rose">Rose Pink & Gold</option>
- <option value="navy">Royal Navy & Gold</option>
- <option value="emerald">Emerald Green & Gold</option>
- <option value="royal">Royal Blue & Silver</option>
- <option value="sunset">Sunset Orange & Gold</option>
- <option value="lavender">Lavender & Silver</option>
-</select>
-<small>ആഘോഷത്തിന് അനുയോജ്യമായ നിറം സ്വയം തിരഞ്ഞെടുക്കും. വേണമെങ്കിൽ ഇവിടെ നിന്ന് മാറ്റാം.</small>
-<label>Couple / Event Photo (optional)</label><input id="wishPhoto" type="file" accept="image/*" onchange="loadWishPhoto(event)">
-<div id="wishCropControls" class="card hidden" style="padding:12px;margin:8px 0">
- <strong>Photo Crop / Adjust</strong>
- <label for="wishCropZoom">Zoom</label><input id="wishCropZoom" type="range" min="100" max="250" step="5" value="100" oninput="updateWishPhotoCrop()">
- <label for="wishCropX">Move Left / Right</label><input id="wishCropX" type="range" min="0" max="100" step="1" value="50" oninput="updateWishPhotoCrop()">
- <label for="wishCropY">Move Up / Down</label><input id="wishCropY" type="range" min="0" max="100" step="1" value="50" oninput="updateWishPhotoCrop()">
- <button type="button" onclick="resetWishPhotoCrop()">Reset Photo Crop</button>
- <small>Zoom കൂട്ടി X, Y സ്ലൈഡറുകൾ നീക്കി ഫ്രെയിമിനുള്ളിലെ മുഖം/ഫോട്ടോ ശരിയാക്കുക. Preview, PDF എന്നിവയിൽ ഇതേ crop വരും.</small>
-</div>
-<label>Greeting Heading (editable)</label><input id="wishHeadline" oninput="renderWish()">
-<label>Greeting Message (editable)</label><textarea id="wishMessage" rows="4" oninput="renderWish()"></textarea>
-<label>Greeting Sender</label><input id="wishFrom" value="നമ്മളൊന്ന് – WE ARE ONE" oninput="renderWish()">
-<label>Organizer Name</label><input id="wishOrganizerName" value="MOHAMMED SHAHEER" oninput="renderWish()">
-<div class="card wish-card" id="wishCardPreview">
- <div class="wish-brand-row">
-  <img class="wish-card-logo" src="./vr1-logo-official-transparent.png" alt="VR1 Logo">
-  <div class="wish-photo-wrap hidden" id="wishPhotoFrame">
-   <img id="wishPreviewPhoto" class="wish-card-photo hidden" alt="Greeting photo">
+<details id="vr1GreetingStudio" open>
+<summary>🎨 9. VR1 Greeting Card Studio</summary>
+<div class="sectionBody vr1-greeting-studio">
+ <div class="wish-studio-heading">
+  <div><span class="wish-studio-kicker">VR1 DIGITAL KURI</span><h3>Greeting Card Studio</h3><p>ഓരോ ആഘോഷത്തിനും മനോഹരമായ ആശംസാ കാർഡുകൾ തയ്യാറാക്കാം.</p></div>
+  <div class="wish-studio-mark">✦ WE ARE ONE ✦</div>
+ </div>
+ <div class="wish-studio-steps"><span class="active">1. Occasion</span><span>2. Details</span><span>3. Design</span><span>4. Preview & Share</span></div>
+ <div class="wish-studio-layout">
+  <div class="wish-studio-editor">
+   <section class="wish-editor-section">
+    <div class="wish-section-title"><span>01</span><div><strong>Choose an Occasion</strong><small>ആഘോഷം തിരഞ്ഞെടുക്കുക</small></div></div>
+    <label class="sr-only" for="wishCategory">Occasion / ആഘോഷം</label>
+    <select id="wishCategory" class="wish-category-native" onchange="suggestWish()">
+    <option value="birthday">Birthday Wishes</option><option value="marriage">Marriage Anniversary</option><option value="marriageday">Marriage Day</option><option value="wedding">Wedding Wishes</option><option value="anniversary">Wedding Anniversary</option><option value="newbaby">New Baby Born</option><option value="babygirl">Baby Girl Born</option><option value="babyboy">Baby Boy Born</option><option value="school">First Day at School</option><option value="admission">School / College Admission</option><option value="exam">Exam Result / Success</option><option value="graduation">Graduation</option><option value="rank">Rank / Merit Achievement</option><option value="scholarship">Scholarship Achievement</option><option value="competition">Competition Winner</option><option value="job">New Job</option><option value="promotion">Job Promotion</option><option value="award">Achievement / Award</option><option value="retirement">Retirement</option><option value="house">Housewarming</option><option value="business">New Business</option><option value="eidfitr">Eid al-Fitr</option><option value="eidadha">Eid al-Adha</option><option value="ramadan">Ramadan Kareem</option><option value="hajj">Hajj Mubarak</option><option value="umrah">Umrah Mubarak</option><option value="islamicnewyear">Islamic New Year</option><option value="newyear">Happy New Year</option><option value="onam">Onam</option><option value="vishu">Vishu</option><option value="kerala">Kerala Piravi</option><option value="saudi">Saudi National Day</option><option value="india">India Independence Day</option><option value="thanks">Thank You</option><option value="getwell">Get Well Soon</option><option value="custom">Custom Wishes</option>
+    </select>
+    <div id="wishTemplateGrid" class="wish-template-grid" aria-label="Greeting templates"></div>
+    <div id="wishCustomWrap" class="hidden"><label>Custom Occasion</label><input id="wishCustomOccasion" placeholder="Type your occasion" oninput="renderWish()"></div>
+   </section>
+   <section class="wish-editor-section">
+    <div class="wish-section-title"><span>02</span><div><strong>Personalize Your Greeting</strong><small>പേര്, ഭാഷ, സന്ദേശം എന്നിവ ചേർക്കുക</small></div></div>
+    <div class="wish-fields-two">
+     <div><label>Language / ഭാഷ</label><select id="wishLanguage" onchange="suggestWish()"><option value="both">മലയാളം + English</option><option value="ml">മലയാളം</option><option value="en">English</option></select></div>
+     <div><label>Person / Name</label><input id="wishPerson" placeholder="Enter name" oninput="renderWish()"></div>
+    </div>
+    <label>Greeting Heading / തലക്കെട്ട്</label><input id="wishHeadline" oninput="renderWish()">
+    <label>Greeting Message / ആശംസാ സന്ദേശം</label><textarea id="wishMessage" rows="4" oninput="renderWish()"></textarea>
+    <label>Greeting Sender / അയക്കുന്നയാൾ</label><input id="wishFrom" value="നമ്മളൊന്ന് – WE ARE ONE" oninput="renderWish()">
+   </section>
+   <section class="wish-editor-section">
+    <div class="wish-section-title"><span>03</span><div><strong>Design & Colours</strong><small>ആഘോഷത്തിന് അനുയോജ്യമായ തീം തിരഞ്ഞെടുക്കുക</small></div></div>
+    <label>Card Theme / Colour Style</label>
+    <select id="wishTheme" onchange="renderWish()">
+     <option value="auto">Automatic – Occasion Based</option><option value="rose">Rose Pink & Gold</option><option value="navy">Royal Navy & Gold</option><option value="emerald">Emerald Green & Gold</option><option value="royal">Royal Blue & Silver</option><option value="sunset">Sunset Orange & Gold</option><option value="lavender">Lavender & Silver</option>
+    </select>
+    <div class="wish-theme-swatches" aria-label="Theme preview"><button type="button" class="swatch rose" onclick="setWishTheme('rose')" aria-label="Rose Pink and Gold"></button><button type="button" class="swatch navy" onclick="setWishTheme('navy')" aria-label="Navy and Gold"></button><button type="button" class="swatch emerald" onclick="setWishTheme('emerald')" aria-label="Emerald and Gold"></button><button type="button" class="swatch royal" onclick="setWishTheme('royal')" aria-label="Royal Blue and Silver"></button><button type="button" class="swatch sunset" onclick="setWishTheme('sunset')" aria-label="Sunset Orange and Gold"></button><button type="button" class="swatch lavender" onclick="setWishTheme('lavender')" aria-label="Lavender and Silver"></button></div>
+    <label>Photo / ഫോട്ടോ ചേർക്കുക (Optional)</label><input id="wishPhoto" type="file" accept="image/*" onchange="loadWishPhoto(event)">
+    <div id="wishCropControls" class="card hidden" style="padding:12px;margin:8px 0">
+     <strong>Photo Crop / Adjust</strong>
+     <label for="wishCropZoom">Zoom</label><input id="wishCropZoom" type="range" min="100" max="250" step="5" value="100" oninput="updateWishPhotoCrop()">
+     <label for="wishCropX">Move Left / Right</label><input id="wishCropX" type="range" min="0" max="100" step="1" value="50" oninput="updateWishPhotoCrop()">
+     <label for="wishCropY">Move Up / Down</label><input id="wishCropY" type="range" min="0" max="100" step="1" value="50" oninput="updateWishPhotoCrop()">
+     <button type="button" onclick="resetWishPhotoCrop()">Reset Photo Crop</button>
+    </div>
+    <label>Organizer Name</label><input id="wishOrganizerName" value="MOHAMMED SHAHEER" oninput="renderWish()">
+   </section>
+  </div>
+  <div class="wish-studio-preview">
+   <div class="wish-preview-top"><div><strong>Live Preview</strong><small>നിങ്ങളുടെ കാർഡ് ഇവിടെ കാണാം</small></div><span class="wish-live-dot">● LIVE</span></div>
+   <div class="card wish-card" id="wishCardPreview">
+    <div class="wish-brand-row"><img class="wish-card-logo" src="./vr1-logo-official-transparent.png" alt="VR1 Logo"><div class="wish-photo-wrap hidden" id="wishPhotoFrame"><img id="wishPreviewPhoto" class="wish-card-photo hidden" alt="Greeting photo"></div></div>
+    <div class="wish-card-brand">VR1 • WE ARE ONE</div>
+    <div id="wishPreviewTitle" class="wish-card-title">HAPPY BIRTHDAY</div>
+    <div id="wishPreviewName" class="wish-card-name"></div>
+    <div id="wishPreviewMessage" class="wish-card-message">Wishing you happiness, good health and beautiful memories!</div>
+    <div id="wishPreviewFrom" class="wish-card-from">നമ്മളൊന്ന് – WE ARE ONE</div>
+    <div class="wish-organizer"><div class="wish-organizer-label">ORGANIZER</div><div id="wishPreviewOrganizerName" class="wish-organizer-name">MOHAMMED SHAHEER</div><img id="wishPreviewSignature" class="wish-organizer-signature" src="./assets/shaheer-gold-signature.svg" alt="Shaheer gold signature"></div>
+   </div>
+   <div class="wish-export-actions"><button type="button" onclick="renderWish()">↻ Update Preview</button><button type="button" onclick="printWishCard()">↓ Print / Save PDF</button></div>
+   <div id="wishStatus" class="status" aria-live="polite">Greeting card preview is ready.</div>
+   <p class="notice">PDF-ൽ Greeting Card മാത്രം ഒരു A4 പേജായി വരും. Dashboard, form, buttons എന്നിവ PDF-ൽ വരില്ല.</p>
   </div>
  </div>
- <div class="wish-card-brand">VR1 • WE ARE ONE</div>
- <div id="wishPreviewTitle" class="wish-card-title">HAPPY BIRTHDAY</div>
- <div id="wishPreviewName" class="wish-card-name"></div>
- <div id="wishPreviewMessage" class="wish-card-message">Wishing you happiness, good health and beautiful memories!</div>
- <div id="wishPreviewFrom" class="wish-card-from">നമ്മളൊന്ന് – WE ARE ONE</div>
- <div class="wish-organizer">
-  <div class="wish-organizer-label">ORGANIZER</div>
-  <div id="wishPreviewOrganizerName" class="wish-organizer-name">MOHAMMED SHAHEER</div>
-  <img id="wishPreviewSignature" class="wish-organizer-signature" src="./assets/shaheer-gold-signature.svg" alt="Shaheer gold signature">
- </div>
-</div>
-<button type="button" onclick="renderWish()">Create / Update Preview</button>
-<button type="button" onclick="printWishCard()">Print / Save Greeting Card PDF</button>
-<div id="wishStatus" class="status">Greeting card preview is ready.</div>
-<p class="notice">Print / Save PDF അമർത്തുമ്പോൾ മുകളിലെ Greeting Card മാത്രം ഒരു A4 പേജായി വരും. Dashboard, form, buttons എന്നിവ PDF-ൽ വരില്ല.</p>
 </div>
 </details>
 <details>
@@ -3224,8 +3271,24 @@ function resetWishPhotoCrop(){
  $('wishCropZoom').value='100';$('wishCropX').value='50';$('wishCropY').value='50';
  updateWishPhotoCrop();
 }
+const wishTemplateIcons={birthday:'🎂',marriage:'💍',marriageday:'💑',wedding:'💐',anniversary:'🥂',newbaby:'👶',babygirl:'🎀',babyboy:'🍼',school:'🎒',admission:'📚',exam:'🏆',graduation:'🎓',rank:'🥇',scholarship:'📜',competition:'🏅',job:'💼',promotion:'📈',award:'🏆',retirement:'🌷',house:'🏡',business:'🚀',eidfitr:'🌙',eidadha:'🕌',ramadan:'🌙',hajj:'🕋',umrah:'🕋',islamicnewyear:'✨',newyear:'🎆',onam:'🌼',vishu:'🌸',kerala:'🌴',saudi:'🇸🇦',india:'🇮🇳',thanks:'💛',getwell:'🌻',custom:'✍️'};
+function renderWishTemplates(){
+ const grid=$('wishTemplateGrid'),select=$('wishCategory');if(!grid||!select)return;
+ const active=select.value;
+ grid.replaceChildren();
+ Array.from(select.options).forEach(option=>{
+  const tile=document.createElement('button');tile.type='button';tile.className='wish-template-tile'+(option.value===active?' selected':'');
+  tile.setAttribute('aria-pressed',String(option.value===active));
+  const icon=document.createElement('span');icon.className='wish-template-icon';icon.textContent=wishTemplateIcons[option.value]||'✨';
+  const label=document.createElement('span');label.className='wish-template-label';label.textContent=option.textContent;
+  tile.append(icon,label);tile.addEventListener('click',()=>{select.value=option.value;suggestWish();});
+  grid.appendChild(tile);
+ });
+}
+function setWishTheme(theme){const select=$('wishTheme');if(select){select.value=theme;renderWish();}}
 function suggestWish(){
  const key=$('wishCategory').value,lang=$('wishLanguage').value,t=wishTemplates[key];
+ renderWishTemplates();
  $('wishCustomWrap').classList.toggle('hidden',key!=='custom');
  if(key==='custom'){
   const custom=$('wishCustomOccasion').value.trim();
@@ -3267,6 +3330,7 @@ function applyWishTheme(){
 }
 function renderWish(){
   const key=$('wishCategory').value,lang=$('wishLanguage').value,t=wishTemplates[key];
+  renderWishTemplates();
   const headline=$('wishHeadline').value.trim()||(key==='custom'?$('wishCustomOccasion').value.trim().toUpperCase():t?(lang==='ml'?t.ml:t.en):'SPECIAL WISHES');
   const message=$('wishMessage').value.trim();
   $('wishPreviewTitle').textContent=headline;
