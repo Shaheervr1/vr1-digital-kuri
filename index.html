@@ -1507,6 +1507,22 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
  </div>
  <h3>My Payment History / എന്റെ പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
+ <div id="myReceiptPanel" class="panel hidden" style="margin-top:14px">
+  <div id="myReceiptActions" class="nav">
+   <button type="button" onclick="downloadMyPaymentReceipt()">⬇️ Download Receipt PDF</button>
+   <button type="button" class="secondary" onclick="shareMyPaymentReceipt()">📲 Share / WhatsApp</button>
+   <button type="button" class="secondary" onclick="$('myReceiptPanel').classList.add('hidden')">Close</button>
+  </div>
+  <p class="notice" id="myReceiptStatus" role="status">Receipt ready.</p>
+  <div id="myReceiptPaper" style="box-sizing:border-box;width:100%;max-width:720px;margin:12px auto;padding:30px;background:#fffdf7;color:#263126;border:5px double #b58b35;border-radius:12px;font-family:Arial,sans-serif;line-height:1.5">
+   <div style="text-align:center"><img src="./vr1-logo-official-transparent.png" alt="VR1 Logo" style="width:92px;height:72px;object-fit:contain" onerror="this.style.display='none'"><div style="font-size:23px;font-weight:800;letter-spacing:1px;color:#145a3a">VR1 DIGITAL KURI</div><div style="font-size:12px;color:#96752c;font-weight:700">നമ്മളൊന്ന് – WE ARE ONE</div><div style="margin:18px auto 10px;font-size:21px;font-weight:800;color:#145a3a">PAYMENT RECEIPT</div><span style="display:inline-block;background:#e4f2e8;color:#17633a;border:1px solid #74ad83;border-radius:20px;padding:5px 18px;font-weight:800">✓ PAID</span></div>
+   <div id="myReceiptDetails" style="margin-top:22px"></div>
+   <div style="margin-top:18px;padding:16px;text-align:center;background:#f5f0df;border:1px solid #d7c28b;border-radius:8px"><div style="font-size:12px;color:#6b6045">AMOUNT RECEIVED</div><div id="myReceiptAmount" style="font-size:30px;font-weight:800;color:#145a3a"></div></div>
+   <div style="margin-top:22px;text-align:center;color:#145a3a;font-weight:700">PAYMENT SUCCESSFUL</div><div style="margin-top:8px;text-align:center;font-size:12px;color:#665f50">Thank you for your payment.</div>
+   <div style="margin-top:26px;text-align:right"><div style="font-size:10px;color:#96752c;font-weight:700">DIGITAL KURI ORGANIZER</div><div style="font-size:14px;font-weight:800;color:#145a3a">MOHAMMED SHAHEER</div><img src="./assets/shaheer-gold-signature.svg" alt="Organizer Signature" style="width:150px;height:55px;object-fit:contain" onerror="this.style.display='none'"></div>
+   <div style="margin-top:16px;border-top:1px solid #d7c28b;padding-top:10px;text-align:center;font-size:10px;color:#776b52">VR1 DIGITAL KURI · OFFICIAL PAYMENT RECEIPT</div>
+  </div>
+ </div>
  <div class="nav"><button type="button" onclick="preparePaymentListPDF('member')">📄 Prepare My Payment PDF</button><button type="button" class="secondary hidden" id="memberPaymentShareBtn" onclick="sharePaymentListPDF('member')">📲 Share PDF / WhatsApp</button></div>
  <p class="notice" id="memberPaymentPdfStatus" role="status">നിങ്ങളുടെ സ്വന്തം payment history മാത്രം PDF ആയി തയ്യാറാക്കാം.</p>
  <h3>👥 All Members Payment List / എല്ലാ അംഗങ്ങളുടെയും പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
@@ -2347,7 +2363,12 @@ async function loadMemberDashboard(){
   $('myPaymentRows').innerHTML='';
   payRows.forEach(p=>{
    const tr=document.createElement('tr');
-   [p.month||'—',money(p.amount),p.status||'Paid',p.method||p.paymentMethod||p.payment_method||p.mode||'—',p.receiptNumber||p.receiptId||p.id].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
+   [p.month||'—',money(p.amount),p.status||'Paid',p.method||p.paymentMethod||p.payment_method||p.mode||'—',p.receiptNumber||p.receiptId||p.id||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
+   const receiptCell=document.createElement('td');
+   if(String(p.status||'').toLowerCase()==='paid'&&p.id){
+    const receiptBtn=document.createElement('button');receiptBtn.type='button';receiptBtn.className='secondary';receiptBtn.textContent='View / Download Receipt';receiptBtn.onclick=()=>openMyPaymentReceipt(p.id);receiptCell.appendChild(receiptBtn);
+   }else{receiptCell.textContent='Pending';}
+   tr.appendChild(receiptCell);
    $('myPaymentRows').appendChild(tr);
   });
   if(!payRows.length)$('myPaymentRows').innerHTML='<tr><td colspan="5">Payment records ലഭ്യമല്ല.</td></tr>';
@@ -4355,6 +4376,64 @@ function enhanceVR1AdminMenus(root=document){
  });
 }
 enhanceVR1AdminMenus();
+
+
+// Member-only receipt view. Data is taken only from the authenticated member's own payment history.
+let preparedMyReceiptFile=null,currentMyReceipt=null;
+function openMyPaymentReceipt(paymentId){
+ const payment=currentMemberPaymentRows.find(p=>String(p.id)===String(paymentId));
+ if(!payment||String(payment.status||'').toLowerCase()!=='paid'||!currentMemberRecord||!currentMemberMembership){
+  msg('myReceiptStatus','ഈ അംഗത്തിന്റെ Paid Receipt ലഭ്യമല്ല.','error');return;
+ }
+ currentMyReceipt={...payment};
+ const member=currentMemberRecord, membership=currentMemberMembership;
+ const dateValue=payment.paymentDate&&typeof payment.paymentDate.toDate==='function'?payment.paymentDate.toDate():payment.paymentDate||payment.createdAt;
+ const dateText=dateValue instanceof Date?dateValue.toLocaleDateString('en-GB'):dateValue&&typeof dateValue.toDate==='function'?dateValue.toDate().toLocaleDateString('en-GB'):dateValue?String(dateValue):'—';
+ const rows=[
+  ['Receipt Number',payment.receiptNumber||payment.receiptId||payment.id],
+  ['Member Name',member.name||membership.memberName||'—'],
+  ['Member ID',membership.memberId||'—'],
+  ['Kuri',membership.kuriName||membership.groupName||membership.kuriId||'VR1 Digital Kuri'],
+  ['Payment Month',payment.month||'—'],
+  ['Payment Date',dateText],
+  ['Payment Method',payment.method||payment.paymentMethod||payment.payment_method||payment.mode||'—']
+ ];
+ $('myReceiptDetails').innerHTML=rows.map(([k,v])=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #e8dfc8"><strong style="color:#5c563f">'+esc(k)+'</strong><span style="text-align:right;color:#263126">'+esc(v)+'</span></div>').join('');
+ $('myReceiptAmount').textContent=money(payment.amount);
+ preparedMyReceiptFile=null;$('myReceiptPanel').classList.remove('hidden');
+ msg('myReceiptStatus','നിങ്ങളുടെ Paid Receipt തയ്യാറാണ്. Download അല്ലെങ്കിൽ Share തിരഞ്ഞെടുക്കുക.','success');
+ $('myReceiptPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function buildMyReceiptFile(){
+ if(!currentMyReceipt||!$('myReceiptPaper'))throw new Error('ആദ്യം നിങ്ങളുടെ Receipt തുറക്കുക.');
+ const JsPDF=window.jspdf&&window.jspdf.jsPDF;
+ if(typeof html2canvas!=='function'||!JsPDF)throw new Error('PDF library ലഭ്യമല്ല. Internet പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.');
+ const paper=$('myReceiptPaper');
+ const canvas=await html2canvas(paper,{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#fffdf7',logging:false});
+ if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Receipt image തയ്യാറാക്കാനായില്ല.');
+ const pdf=new JsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+ const image=canvas.toDataURL('image/jpeg',0.95),pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),margin=12;
+ const w=pageW-margin*2,h=canvas.height*w/canvas.width;
+ if(h>pageH-margin*2)throw new Error('Receipt content A4-ൽ ഒതുങ്ങുന്നില്ല; ഡിസൈൻ പരിശോധിക്കുക.');
+ pdf.addImage(image,'JPEG',margin,margin,w,h,undefined,'FAST');
+ const blob=pdf.output('blob');if(!blob||blob.size<3000)throw new Error('PDF ഫയൽ ശൂന്യമാണ്.');
+ const safe=String(currentMemberRecord.name||'Member').normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_');
+ const id=String(currentMyReceipt.id||'Receipt').replace(/[^a-zA-Z0-9_-]+/g,'_');
+ return new File([blob],'VR1_Receipt_'+(safe||'Member')+'_'+id+'.pdf',{type:'application/pdf'});
+}
+async function downloadMyPaymentReceipt(){
+ try{msg('myReceiptStatus','PDF തയ്യാറാക്കുന്നു…','status');const file=await buildMyReceiptFile();preparedMyReceiptFile=file;downloadReceiptFile(file);msg('myReceiptStatus','Receipt PDF download ആരംഭിച്ചു.','success');}
+ catch(e){msg('myReceiptStatus','Download പരാജയപ്പെട്ടു: '+e.message,'error');}
+}
+async function shareMyPaymentReceipt(){
+ try{
+  const file=preparedMyReceiptFile||await buildMyReceiptFile();preparedMyReceiptFile=file;
+  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({files:[file],title:'VR1 Digital Kuri Payment Receipt',text:'My VR1 Digital Kuri Payment Receipt'});
+   msg('myReceiptStatus','Share menu തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കാം.','success');
+  }else{downloadReceiptFile(file);msg('myReceiptStatus','ഈ ഉപകരണത്തിൽ നേരിട്ടുള്ള file share ലഭ്യമല്ല. PDF download ചെയ്തു; WhatsApp-ൽ attach ചെയ്യാം.','status');}
+ }catch(e){if(e&&e.name==='AbortError')msg('myReceiptStatus','Share റദ്ദാക്കി.','status');else msg('myReceiptStatus','Share പരാജയപ്പെട്ടു: '+e.message,'error');}
+}
 
 </script>
 </body>
