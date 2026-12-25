@@ -3197,7 +3197,7 @@ function downloadReceiptFile(file){
 
 /* Scoped PDF exports: members receive only their own records; Admin receives the selected monthly register. */
 function paymentPdfStatus(scope,message,isError=false){const el=$(scope==='member'?'memberPaymentPdfStatus':'adminPaymentPdfStatus');if(el){el.textContent=message;el.className='notice'+(isError?' error':'');}}
-async async function preparePaymentListPDF(scope){
+async function preparePaymentListPDF(scope){
  const isMember=scope==='member',rows=isMember?currentMemberPaymentRows:currentAdminMonthlyPaymentRows,shareBtn=$(isMember?'memberPaymentShareBtn':'adminPaymentShareBtn');
  try{
   if(!rows.length)throw new Error('PDF തയ്യാറാക്കാൻ payment records ലഭ്യമല്ല.');
