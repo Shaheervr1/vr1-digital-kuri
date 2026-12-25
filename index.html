@@ -1425,6 +1425,8 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
  </div>
  <h3>My Payment History / എന്റെ പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
+ <div class="nav"><button type="button" onclick="preparePaymentListPDF('member')">📄 Prepare My Payment PDF</button><button type="button" class="secondary hidden" id="memberPaymentShareBtn" onclick="sharePaymentListPDF('member')">📲 Share PDF / WhatsApp</button></div>
+ <p class="notice" id="memberPaymentPdfStatus" role="status">നിങ്ങളുടെ സ്വന്തം payment history മാത്രം PDF ആയി തയ്യാറാക്കാം.</p>
  <h3>👥 All Members Payment List / എല്ലാ അംഗങ്ങളുടെയും പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
  <p class="notice" id="allMembersPaymentMonth">ഈ മാസത്തെ പ്രസിദ്ധീകരിച്ച പേയ്‌മെന്റ് വിവരങ്ങൾ</p>
  <div class="tablewrap"><table><thead><tr><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody id="allMembersPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
@@ -1596,6 +1598,8 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
 <thead><tr><th>No.</th><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Payment Method</th><th>Status</th><th>Payment ID</th></tr></thead>
 <tbody id="allMemberPaymentRows"></tbody>
 </table></div>
+<div class="nav"><button type="button" onclick="preparePaymentListPDF('admin')">📄 Prepare Monthly Payment PDF</button><button type="button" class="secondary hidden" id="adminPaymentShareBtn" onclick="sharePaymentListPDF('admin')">📲 Share PDF / WhatsApp</button></div>
+<p class="notice" id="adminPaymentPdfStatus" role="status">തിരഞ്ഞെടുത്ത മാസത്തെ എല്ലാ അംഗങ്ങളുടെയും പേയ്മെന്റ് ലിസ്റ്റ് PDF ആക്കാം.</p>
 <hr><h3>Individual Payment History (Optional)</h3>
 <label>Choose Member</label><select id="historyMember" onchange="loadPaymentHistory(this.value)"></select>
 <div class="tablewrap"><table>
@@ -2105,6 +2109,7 @@ async function adminLogin(){
  finally{$('loginBtn').disabled=false;}
 }
 let currentMemberAccount=null,currentMemberRecord=null,currentMemberMembership=null;
+let currentMemberPaymentRows=[],currentAdminMonthlyPaymentRows=[],currentAdminPaymentMonth='',preparedMemberPaymentPDF=null,preparedAdminPaymentPDF=null;
 async function memberLogin(){
  const accessSuffix=$('memberLoginEmail').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''),password=$('memberLoginPassword').value;
  if(!accessSuffix||!password){msg('memberLoginMessage','Access Code നമ്പറും Password-ഉം നൽകുക.','error');return;}
@@ -2247,6 +2252,7 @@ async function loadMemberDashboard(){
     }
    });
   }
+  currentMemberPaymentRows=payRows.map(p=>({...p}));
   payRows.sort((x,y)=>String(y.month||'').localeCompare(String(x.month||'')));
   $('myPaymentRows').innerHTML='';
   payRows.forEach(p=>{
@@ -3052,6 +3058,7 @@ async function loadAllMemberPaymentList(month=$('paymentMonth').value||monthNow(
    const isPaid=!!validPaid,paidData=isPaid?validPaid.data()||{}:{};
    return {member,month,amount:Number((isPaid?paidData:marker||legacyPending?.data()||{}).amount)||amount,status:isPaid?'paid':'pending',paymentId:isPaid?validPaid.id:'',method:isPaid?(paidData.method||paidData.paymentMethod||paidData.payment_method||paidData.mode||''):'',note:marker?.note||legacyPending?.data()?.note||''};
   }));
+  currentAdminMonthlyPaymentRows=records.map(r=>({...r}));currentAdminPaymentMonth=month;
   let paid=0,pending=0;
   records.forEach((r,i)=>{
    if(r.status==='paid')paid++;else pending++;
@@ -3178,6 +3185,49 @@ function downloadReceiptFile(file){
  setTimeout(()=>URL.revokeObjectURL(url),60000);
  msg('receiptShareStatus','PDF ഡൗൺലോഡ് ചെയ്തു. Files / Downloads തുറന്ന് WhatsApp വഴി Share ചെയ്യാം.','success');
 }
+
+
+/* Scoped PDF exports: members receive only their own records; Admin receives the selected monthly register. */
+function paymentPdfStatus(scope,message,isError=false){const el=$(scope==='member'?'memberPaymentPdfStatus':'adminPaymentPdfStatus');if(el){el.textContent=message;el.className='notice'+(isError?' error':'');}}
+async function preparePaymentListPDF(scope){
+ const isMember=scope==='member',rows=isMember?currentMemberPaymentRows:currentAdminMonthlyPaymentRows,shareBtn=$(isMember?'memberPaymentShareBtn':'adminPaymentShareBtn');
+ try{
+  if(!rows.length)throw new Error('PDF തയ്യാറാക്കാൻ payment records ലഭ്യമല്ല.');
+  const JsPDF=window.jspdf&&window.jspdf.jsPDF;if(!JsPDF)throw new Error('PDF library load ആയിട്ടില്ല. Internet പരിശോധിക്കുക.');
+  if(isMember&&(!currentUser||!currentMemberAccount||!currentMemberMembership))throw new Error('Member login session ലഭ്യമല്ല.');
+  if(!isMember&&(!currentUser||currentUser.uid!==ADMIN_UID))throw new Error('Admin login ആവശ്യമാണ്.');
+  const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true}),w=pdf.internal.pageSize.getWidth(),h=pdf.internal.pageSize.getHeight(),left=12,right=w-12;
+  let y=17;const kuriName=kuriList.find(k=>k.id===(isMember?currentMemberMembership.kuriId:selectedKuri))?.name||'VR1 Digital Kuri';
+  const memberName=isMember?(currentMemberRecord?.name||currentMemberMembership.memberName||'Member'):'All Members';
+  const monthLabel=isMember?'All available months':(currentAdminPaymentMonth||monthNow());
+  pdf.setTextColor(22,65,42);pdf.setFont('helvetica','bold');pdf.setFontSize(17);pdf.text('VR1 DIGITAL KURI',w/2,y,{align:'center'});y+=8;
+  pdf.setFontSize(12);pdf.text(isMember?'MY PAYMENT HISTORY':'MONTHLY PAYMENT LIST',w/2,y,{align:'center'});y+=7;
+  pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.text('WE ARE ONE | '+String(kuriName),left,y);y+=5;pdf.text('Member: '+memberName+' | '+monthLabel,left,y);y+=8;
+  const headers=isMember?['Month','Amount','Status','Method','Reference']:['Member ID','Member Name','Amount','Status','Method'];
+  const cols=isMember?[left,left+37,left+69,left+99,left+135]:[left,left+32,left+82,left+119,left+151];
+  const drawHeader=()=>{pdf.setFillColor(231,222,188);pdf.rect(left,y-4,w-24,8,'F');pdf.setFont('helvetica','bold');pdf.setFontSize(8);headers.forEach((v,i)=>pdf.text(v,cols[i],y+1));y+=9;pdf.setFont('helvetica','normal');};
+  drawHeader();
+  const data=rows.map(p=>isMember?[p.month||'—',String(Number(p.amount)||0),String(p.status||'Paid'),p.method||p.paymentMethod||p.payment_method||p.mode||'—',p.receiptNumber||p.receiptId||p.id||'—']:[p.member?.id||'—',p.member?.name||'—',String(Number(p.amount)||0),p.status==='paid'?'PAID':'PENDING',p.method||'—']);
+  data.forEach(vals=>{if(y>h-18){pdf.addPage();y=17;drawHeader();}vals.forEach((v,i)=>pdf.text(pdf.splitTextToSize(String(v),i===1&&!isMember?43:31)[0],cols[i],y));pdf.setDrawColor(220,220,210);pdf.line(left,y+2,right,y+2);y+=8;});
+  const paid=rows.reduce((sum,p)=>sum+(String(p.status).toLowerCase()==='paid'?(Number(p.amount)||0):0),0),pending=rows.reduce((sum,p)=>sum+(String(p.status).toLowerCase()==='pending'?(Number(p.amount)||0):0),0);
+  if(y>h-24){pdf.addPage();y=17;}y+=5;pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.text('Paid Total: INR '+paid.toLocaleString('en-IN')+' | Pending Total: INR '+pending.toLocaleString('en-IN'),left,y);
+  pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.text('Generated from VR1 Digital Kuri',left,h-9);
+  const blob=pdf.output('blob');if(!blob||blob.size<1000)throw new Error('PDF content ശൂന്യമാണ്.');
+  const safe=memberName.normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_')||'Member';
+  const file=new File([blob],isMember?'VR1_My_Payment_History_'+safe+'.pdf':'VR1_Monthly_Payment_List_'+monthLabel+'.pdf',{type:'application/pdf'});
+  if(isMember)preparedMemberPaymentPDF=file;else preparedAdminPaymentPDF=file;
+  shareBtn.classList.remove('hidden');paymentPdfStatus(scope,'PDF തയ്യാറായി. Share PDF / WhatsApp അമർത്തുക.');
+ }catch(e){console.error('Payment list PDF failed:',e);if(shareBtn)shareBtn.classList.add('hidden');paymentPdfStatus(scope,'PDF തയ്യാറാക്കാനായില്ല: '+(e.message||'Unknown error'),true);}
+}
+function sharePaymentListPDF(scope){
+ const isMember=scope==='member',file=isMember?preparedMemberPaymentPDF:preparedAdminPaymentPDF;
+ if(!file){paymentPdfStatus(scope,'ആദ്യം PDF തയ്യാറാക്കുക.',true);return;}
+ if(isMember&&(!currentUser||!currentMemberAccount)){paymentPdfStatus(scope,'Member session അവസാനിച്ചു. വീണ്ടും Login ചെയ്യുക.',true);return;}
+ if(!isMember&&(!currentUser||currentUser.uid!==ADMIN_UID)){paymentPdfStatus(scope,'Admin login ആവശ്യമാണ്.',true);return;}
+ if(navigator.share&&navigator.canShare){try{if(navigator.canShare({files:[file]})){const promise=navigator.share({files:[file],title:'VR1 Digital Kuri Payment List',text:'VR1 Digital Kuri - Payment List'});promise.then(()=>paymentPdfStatus(scope,'Share തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കുക.')).catch(e=>{if(e&&e.name==='AbortError'){paymentPdfStatus(scope,'Share റദ്ദാക്കി.');return;}downloadPaymentListFile(file,scope);});return;}}catch(e){console.warn('Native share unavailable:',e);}}
+ downloadPaymentListFile(file,scope);
+}
+function downloadPaymentListFile(file,scope){const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);paymentPdfStatus(scope,'PDF ഡൗൺലോഡ് ചെയ്തു. Files തുറന്ന് WhatsApp വഴി Share ചെയ്യാം.');}
 
 /* Draw schedule */
 async function saveDraw(){
