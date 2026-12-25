@@ -3198,11 +3198,11 @@ async function preparePaymentListPDF(scope){
   if(!isMember&&(!currentUser||currentUser.uid!==ADMIN_UID))throw new Error('Admin login ആവശ്യമാണ്.');
   const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true}),w=pdf.internal.pageSize.getWidth(),h=pdf.internal.pageSize.getHeight(),left=12,right=w-12;
   let y=17;const kuriName=kuriList.find(k=>k.id===(isMember?currentMemberMembership.kuriId:selectedKuri))?.name||'VR1 Digital Kuri';
-  const memberName=isMember?(currentMemberRecord?.name||currentMemberMembership.memberName||'Member'):'All Members';
+  const memberName=isMember?'Member':'All Members';
   const monthLabel=isMember?'All available months':(currentAdminPaymentMonth||monthNow());
   pdf.setTextColor(22,65,42);pdf.setFont('helvetica','bold');pdf.setFontSize(17);pdf.text('VR1 DIGITAL KURI',w/2,y,{align:'center'});y+=8;
   pdf.setFontSize(12);pdf.text(isMember?'MY PAYMENT HISTORY':'MONTHLY PAYMENT LIST',w/2,y,{align:'center'});y+=7;
-  pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.text('WE ARE ONE | '+String(kuriName),left,y);y+=5;pdf.text('Member: '+memberName+' | '+monthLabel,left,y);y+=8;
+  pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.text('WE ARE ONE | '+String(kuriName),left,y);y+=5;pdf.text((isMember?'Member ID: '+currentMemberMembership.memberId:'Member: All Members')+' | '+monthLabel,left,y);y+=8;
   const headers=isMember?['Month','Amount','Status','Method','Reference']:['Member ID','Member Name','Amount','Status','Method'];
   const cols=isMember?[left,left+37,left+69,left+99,left+135]:[left,left+32,left+82,left+119,left+151];
   const drawHeader=()=>{pdf.setFillColor(231,222,188);pdf.rect(left,y-4,w-24,8,'F');pdf.setFont('helvetica','bold');pdf.setFontSize(8);headers.forEach((v,i)=>pdf.text(v,cols[i],y+1));y+=9;pdf.setFont('helvetica','normal');};
@@ -3213,7 +3213,7 @@ async function preparePaymentListPDF(scope){
   if(y>h-24){pdf.addPage();y=17;}y+=5;pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.text('Paid Total: INR '+paid.toLocaleString('en-IN')+' | Pending Total: INR '+pending.toLocaleString('en-IN'),left,y);
   pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.text('Generated from VR1 Digital Kuri',left,h-9);
   const blob=pdf.output('blob');if(!blob||blob.size<1000)throw new Error('PDF content ശൂന്യമാണ്.');
-  const safe=memberName.normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_')||'Member';
+  const safe=(isMember?String(currentMemberMembership.memberId||'Member'):memberName).normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_')||'Member';
   const file=new File([blob],isMember?'VR1_My_Payment_History_'+safe+'.pdf':'VR1_Monthly_Payment_List_'+monthLabel+'.pdf',{type:'application/pdf'});
   if(isMember)preparedMemberPaymentPDF=file;else preparedAdminPaymentPDF=file;
   shareBtn.classList.remove('hidden');paymentPdfStatus(scope,'PDF തയ്യാറായി. Share PDF / WhatsApp അമർത്തുക.');
