@@ -1506,7 +1506,7 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
   <div class="card"><small>⏳ Pending Amount</small><strong class="metric" id="myKuriPending">—</strong></div>
  </div>
  <h3>My Payment History / എന്റെ പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
- <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
+ <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt Number</th><th>Download / Share</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
  <div id="myReceiptPanel" class="panel hidden" style="margin-top:14px">
   <div id="myReceiptActions" class="nav">
    <button type="button" onclick="downloadMyPaymentReceipt()">⬇️ Download Receipt PDF</button>
@@ -2371,7 +2371,7 @@ async function loadMemberDashboard(){
    tr.appendChild(receiptCell);
    $('myPaymentRows').appendChild(tr);
   });
-  if(!payRows.length)$('myPaymentRows').innerHTML='<tr><td colspan="5">Payment records ലഭ്യമല്ല.</td></tr>';
+  if(!payRows.length)$('myPaymentRows').innerHTML='<tr><td colspan="6">Payment records ലഭ്യമല്ല.</td></tr>';
   const statusRows=[];statusSnap.forEach(d=>statusRows.push({month:d.id,...(d.data()||{})}));
   statusRows.sort((x,y)=>String(y.month).localeCompare(String(x.month)));
   const paidTotal=payRows.reduce((sum,p)=>sum+(String(p.status||'paid').toLowerCase()==='paid'?(Number(p.amount)||0):0),0);
