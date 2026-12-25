@@ -3197,34 +3197,50 @@ function downloadReceiptFile(file){
 
 /* Scoped PDF exports: members receive only their own records; Admin receives the selected monthly register. */
 function paymentPdfStatus(scope,message,isError=false){const el=$(scope==='member'?'memberPaymentPdfStatus':'adminPaymentPdfStatus');if(el){el.textContent=message;el.className='notice'+(isError?' error':'');}}
-async function preparePaymentListPDF(scope){
+async async function preparePaymentListPDF(scope){
  const isMember=scope==='member',rows=isMember?currentMemberPaymentRows:currentAdminMonthlyPaymentRows,shareBtn=$(isMember?'memberPaymentShareBtn':'adminPaymentShareBtn');
  try{
   if(!rows.length)throw new Error('PDF തയ്യാറാക്കാൻ payment records ലഭ്യമല്ല.');
-  const JsPDF=window.jspdf&&window.jspdf.jsPDF;if(!JsPDF)throw new Error('PDF library load ആയിട്ടില്ല. Internet പരിശോധിക്കുക.');
+  const JsPDF=window.jspdf&&window.jspdf.jsPDF;
+  if(!JsPDF||typeof html2canvas!=='function')throw new Error('PDF library load ആയിട്ടില്ല. Internet പരിശോധിക്കുക.');
   if(isMember&&(!currentUser||!currentMemberAccount||!currentMemberMembership))throw new Error('Member login session ലഭ്യമല്ല.');
   if(!isMember&&(!currentUser||currentUser.uid!==ADMIN_UID))throw new Error('Admin login ആവശ്യമാണ്.');
-  const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true}),w=pdf.internal.pageSize.getWidth(),h=pdf.internal.pageSize.getHeight(),left=12,right=w-12;
-  let y=17;const kuriName=kuriList.find(k=>k.id===(isMember?currentMemberMembership.kuriId:selectedKuri))?.name||'VR1 Digital Kuri';
-  const memberName=isMember?'Member':'All Members';
+  const escapeHtml=value=>String(value??'—').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+  const kuriName=kuriList.find(k=>k.id===(isMember?currentMemberMembership.kuriId:selectedKuri))?.name||'VR1 Digital Kuri';
   const monthLabel=isMember?'All available months':(currentAdminPaymentMonth||monthNow());
-  pdf.setTextColor(22,65,42);pdf.setFont('helvetica','bold');pdf.setFontSize(17);pdf.text('VR1 DIGITAL KURI',w/2,y,{align:'center'});y+=8;
-  pdf.setFontSize(12);pdf.text(isMember?'MY PAYMENT HISTORY':'MONTHLY PAYMENT LIST',w/2,y,{align:'center'});y+=7;
-  pdf.setFont('helvetica','normal');pdf.setFontSize(9);pdf.text('WE ARE ONE | '+String(kuriName),left,y);y+=5;pdf.text((isMember?'Member ID: '+currentMemberMembership.memberId:'Member: All Members')+' | '+monthLabel,left,y);y+=8;
   const headers=isMember?['Month','Amount','Status','Method','Reference']:['Member ID','Member Name','Amount','Status','Method'];
-  const cols=isMember?[left,left+37,left+69,left+99,left+135]:[left,left+32,left+82,left+119,left+151];
-  const drawHeader=()=>{pdf.setFillColor(231,222,188);pdf.rect(left,y-4,w-24,8,'F');pdf.setFont('helvetica','bold');pdf.setFontSize(8);headers.forEach((v,i)=>pdf.text(v,cols[i],y+1));y+=9;pdf.setFont('helvetica','normal');};
-  drawHeader();
-  const data=rows.map(p=>isMember?[p.month||'—',String(Number(p.amount)||0),String(p.status||'Paid'),p.method||p.paymentMethod||p.payment_method||p.mode||'—',p.receiptNumber||p.receiptId||p.id||'—']:[p.member?.id||'—',p.member?.name||'—',String(Number(p.amount)||0),p.status==='paid'?'PAID':'PENDING',p.method||'—']);
-  data.forEach(vals=>{if(y>h-18){pdf.addPage();y=17;drawHeader();}vals.forEach((v,i)=>pdf.text(pdf.splitTextToSize(String(v),i===1&&!isMember?43:31)[0],cols[i],y));pdf.setDrawColor(220,220,210);pdf.line(left,y+2,right,y+2);y+=8;});
-  const paid=rows.reduce((sum,p)=>sum+(String(p.status).toLowerCase()==='paid'?(Number(p.amount)||0):0),0),pending=rows.reduce((sum,p)=>sum+(String(p.status).toLowerCase()==='pending'?(Number(p.amount)||0):0),0);
-  if(y>h-24){pdf.addPage();y=17;}y+=5;pdf.setFont('helvetica','bold');pdf.setFontSize(9);pdf.text('Paid Total: INR '+paid.toLocaleString('en-IN')+' | Pending Total: INR '+pending.toLocaleString('en-IN'),left,y);
-  pdf.setFont('helvetica','normal');pdf.setFontSize(8);pdf.text('Generated from VR1 Digital Kuri',left,h-9);
-  const blob=pdf.output('blob');if(!blob||blob.size<1000)throw new Error('PDF content ശൂന്യമാണ്.');
-  const safe=(isMember?String(currentMemberMembership.memberId||'Member'):memberName).normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_')||'Member';
-  const file=new File([blob],isMember?'VR1_My_Payment_History_'+safe+'.pdf':'VR1_Monthly_Payment_List_'+monthLabel+'.pdf',{type:'application/pdf'});
-  if(isMember)preparedMemberPaymentPDF=file;else preparedAdminPaymentPDF=file;
-  shareBtn.classList.remove('hidden');paymentPdfStatus(scope,'PDF തയ്യാറായി. Share PDF / WhatsApp അമർത്തുക.');
+  const data=rows.map(p=>isMember?[p.month||'—',Number(p.amount)||0,p.status||'Paid',p.method||p.paymentMethod||p.payment_method||p.mode||'—',p.receiptNumber||p.receiptId||p.id||'—']:[p.member?.id||'—',p.member?.name||'—',Number(p.amount)||0,String(p.status).toLowerCase()==='paid'?'PAID':'PENDING',p.method||'—']);
+  const paid=rows.reduce((sum,p)=>sum+(String(p.status).toLowerCase()==='paid'?(Number(p.amount)||0):0),0);
+  const pending=rows.reduce((sum,p)=>sum+(String(p.status).toLowerCase()==='pending'?(Number(p.amount)||0):0),0);
+  const holder=document.createElement('div');
+  holder.style.cssText='position:fixed;left:-10000px;top:0;width:780px;padding:34px;background:#fff;color:#183b2b;font-family:Arial,sans-serif;box-sizing:border-box;';
+  holder.innerHTML='<div style="text-align:center;border-bottom:3px solid #b99a48;padding-bottom:16px;margin-bottom:18px"><div style="font-size:28px;font-weight:800;letter-spacing:1px">VR1 DIGITAL KURI</div><div style="font-size:16px;font-weight:700;margin-top:6px">WE ARE ONE</div><div style="font-size:19px;font-weight:700;margin-top:14px">'+(isMember?'MY PAYMENT HISTORY':'MONTHLY PAYMENT LIST')+'</div></div>'+
+   '<div style="font-size:14px;margin-bottom:6px"><b>Kuri:</b> '+escapeHtml(kuriName)+'</div>'+
+   '<div style="font-size:14px;margin-bottom:18px"><b>'+(isMember?'Member ID: '+escapeHtml(currentMemberMembership.memberId):'Members: All')+'</b> &nbsp; | &nbsp; '+escapeHtml(monthLabel)+'</div>'+
+   '<table style="width:100%;border-collapse:collapse;table-layout:fixed;font-size:12px"><thead><tr>'+headers.map(h=>'<th style="background:#eee4c6;border:1px solid #c9bd9b;padding:10px 6px;text-align:left">'+escapeHtml(h)+'</th>').join('')+'</tr></thead><tbody>'+
+   data.map(row=>'<tr>'+row.map((v,i)=>'<td style="border:1px solid #d9d9d0;padding:9px 6px;overflow-wrap:anywhere;'+(i===2?'font-weight:700;':'')+(String(v).toLowerCase()==='paid'||String(v)==='PAID'?'color:#16834d;':String(v).toLowerCase()==='pending'||String(v)==='PENDING'?'color:#b45309;':'')+'">'+escapeHtml(v)+'</td>').join('')+'</tr>').join('')+
+   '</tbody></table><div style="margin-top:22px;padding:14px;background:#f4f1e7;border-left:4px solid #b99a48;font-size:14px;font-weight:700">Paid Total: INR '+paid.toLocaleString('en-IN')+' &nbsp; | &nbsp; Pending Total: INR '+pending.toLocaleString('en-IN')+'</div><div style="margin-top:18px;font-size:11px;color:#666">Generated from VR1 Digital Kuri</div>';
+  document.body.appendChild(holder);
+  try{
+   const canvas=await html2canvas(holder,{scale:2,backgroundColor:'#ffffff',useCORS:true,logging:false});
+   const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
+   const pageWidth=186,pageHeight=270,sourcePageHeight=Math.floor(canvas.width*pageHeight/pageWidth);
+   let offset=0,page=0;
+   while(offset<canvas.height){
+    const sliceHeight=Math.min(sourcePageHeight,canvas.height-offset);
+    const slice=document.createElement('canvas');slice.width=canvas.width;slice.height=sliceHeight;
+    slice.getContext('2d').drawImage(canvas,0,offset,canvas.width,sliceHeight,0,0,canvas.width,sliceHeight);
+    if(page>0)pdf.addPage();
+    const image=slice.toDataURL('image/jpeg',0.92),renderHeight=sliceHeight*pageWidth/canvas.width;
+    pdf.addImage(image,'JPEG',12,12,pageWidth,renderHeight,undefined,'FAST');
+    offset+=sliceHeight;page++;
+   }
+   const blob=pdf.output('blob');if(!blob||blob.size<1000)throw new Error('PDF content ശൂന്യമാണ്.');
+   const safe=(isMember?String(currentMemberMembership.memberId||'Member'):'All_Members').normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_')||'Member';
+   const file=new File([blob],isMember?'VR1_My_Payment_History_'+safe+'.pdf':'VR1_Monthly_Payment_List_'+String(monthLabel).replace(/[^a-zA-Z0-9_-]+/g,'_')+'.pdf',{type:'application/pdf'});
+   if(isMember)preparedMemberPaymentPDF=file;else preparedAdminPaymentPDF=file;
+   shareBtn.classList.remove('hidden');paymentPdfStatus(scope,'PDF തയ്യാറായി. Share PDF / WhatsApp അമർത്തുക.');
+  }finally{holder.remove();}
  }catch(e){console.error('Payment list PDF failed:',e);if(shareBtn)shareBtn.classList.add('hidden');paymentPdfStatus(scope,'PDF തയ്യാറാക്കാനായില്ല: '+(e.message||'Unknown error'),true);}
 }
 function sharePaymentListPDF(scope){
