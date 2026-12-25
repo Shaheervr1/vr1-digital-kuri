@@ -1090,7 +1090,7 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
 
 
 /* VR1 Premium Admin Navigation — fully driven by the active global theme */
-#adminPanel > details{
+#adminPanel details{
   --menu-radius:16px;
   margin:12px 0;
   border:1px solid var(--vr1-border);
@@ -1100,11 +1100,11 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
   overflow:hidden;
   transition:border-color .22s ease,box-shadow .22s ease,transform .22s ease;
 }
-#adminPanel > details[open]{
+#adminPanel details[open]{
   border-color:var(--vr1-accent);
   box-shadow:0 10px 26px #0003,0 0 0 1px color-mix(in srgb,var(--vr1-accent) 22%,transparent);
 }
-#adminPanel > details > summary{
+#adminPanel details > summary{
   display:flex;
   align-items:center;
   gap:13px;
@@ -1120,8 +1120,8 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
   list-style:none;
   transition:background .2s ease,color .2s ease;
 }
-#adminPanel > details > summary::-webkit-details-marker{display:none}
-#adminPanel > details > summary:after{
+#adminPanel details > summary::-webkit-details-marker{display:none}
+#adminPanel details > summary:after{
   content:"＋";
   position:absolute;
   right:15px;
@@ -1136,8 +1136,8 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
   font-size:17px;
   line-height:1;
 }
-#adminPanel > details[open] > summary:after{content:"−";color:var(--vr1-bg);background:var(--vr1-accent);border-color:var(--vr1-accent)}
-#adminPanel > details > summary .admin-menu-icon{
+#adminPanel details[open] > summary:after{content:"−";color:var(--vr1-bg);background:var(--vr1-accent);border-color:var(--vr1-accent)}
+#adminPanel details > summary .admin-menu-icon{
   flex:0 0 39px;width:39px;height:39px;
   display:grid;place-items:center;
   border:1px solid color-mix(in srgb,var(--vr1-accent) 65%,var(--vr1-border));
@@ -1147,28 +1147,28 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
   box-shadow:inset 0 1px #ffffff22,0 3px 9px #0002;
   font-size:20px;
 }
-#adminPanel > details > summary .admin-menu-title{flex:1;min-width:0;font-weight:850}
+#adminPanel details > summary .admin-menu-title{flex:1;min-width:0;font-weight:850}
 #adminPanel > details > .sectionBody{
   border-top:1px solid color-mix(in srgb,var(--vr1-border) 72%,transparent);
   background:color-mix(in srgb,var(--vr1-panel) 88%,var(--vr1-bg));
   color:var(--vr1-text);
 }
-#adminPanel > details > summary:focus-visible{
+#adminPanel details > summary:focus-visible{
   outline:2px solid var(--vr1-accent);outline-offset:-3px;
 }
 @media(hover:hover){
- #adminPanel > details:not([open]) > summary:hover{
+ #adminPanel details:not([open]) > summary:hover{
   background:linear-gradient(105deg,color-mix(in srgb,var(--vr1-card) 76%,var(--vr1-accent) 24%),var(--vr1-panel));
  }
- #adminPanel > details:hover{transform:translateY(-1px)}
+ #adminPanel details:hover{transform:translateY(-1px)}
 }
 @media(max-width:480px){
- #adminPanel > details{margin:10px 0;border-radius:14px}
- #adminPanel > details > summary{min-height:58px;gap:10px;padding:9px 43px 9px 10px}
- #adminPanel > details > summary .admin-menu-icon{width:36px;height:36px;flex-basis:36px;border-radius:11px;font-size:19px}
- #adminPanel > details > summary:after{right:10px;width:25px;height:25px}
+ #adminPanel details{margin:10px 0;border-radius:14px}
+ #adminPanel details > summary{min-height:58px;gap:10px;padding:9px 43px 9px 10px}
+ #adminPanel details > summary .admin-menu-icon{width:36px;height:36px;flex-basis:36px;border-radius:11px;font-size:19px}
+ #adminPanel details > summary:after{right:10px;width:25px;height:25px}
 }
-@media(prefers-reduced-motion:reduce){#adminPanel > details,#adminPanel > details > summary{transition:none}}
+@media(prefers-reduced-motion:reduce){#adminPanel details,#adminPanel details > summary{transition:none}}
 
 </style>
 
@@ -4336,7 +4336,7 @@ if($('wishCategory'))suggestWish();
 /* Build premium icon/title rows for every top-level Admin menu.
    Existing menu labels, order, IDs and click/open behavior remain unchanged. */
 function enhanceVR1AdminMenus(root=document){
- const menus=root.querySelectorAll('#adminPanel > details > summary');
+ const menus=root.querySelectorAll('#adminPanel details > summary');
  menus.forEach(summary=>{
   if(summary.dataset.premiumMenuReady==='1')return;
   const raw=summary.textContent.trim();
