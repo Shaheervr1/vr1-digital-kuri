@@ -2252,6 +2252,14 @@ async function loadMemberDashboard(){
     }
    });
   }
+  // Include pending monthly-status entries as well as recorded payments.
+  // Avoid duplicating a month that already has a payment record.
+  statusSnap.forEach(doc=>{
+   const p=doc.data()||{},month=p.month||doc.id;
+   if(String(p.status||'').toLowerCase()==='pending'&&!payRows.some(row=>monthKey(row.month)===monthKey(month))){
+    payRows.push({id:'',month,amount:Number(p.amount)||0,status:'pending',method:'',receiptNumber:''});
+   }
+  });
   currentMemberPaymentRows=payRows.map(p=>({...p}));
   payRows.sort((x,y)=>String(y.month||'').localeCompare(String(x.month||'')));
   $('myPaymentRows').innerHTML='';
