@@ -3147,7 +3147,12 @@ async function addPayment(){
    msg('paymentMessage','Paid saved. Payment ID: '+paymentId,'success');
   }
   $('paymentNote').value='';
-  await loadPaymentHistory(id);await loadReports();await loadAllMemberPaymentList(month);
+  await loadPaymentHistory(id);
+  if(status==='paid'){
+   const savedReceipt=await paymentRef(id).doc(paymentId).get();
+   if(savedReceipt.exists){showReceipt({id:savedReceipt.id,...(savedReceipt.data()||{})});await shareReceiptPDF();}
+  }
+  await loadReports();await loadAllMemberPaymentList(month);
   await syncPublicPaymentRegister(month);
   await loadPublic();
  }catch(e){msg('paymentMessage','Payment save failed: '+e.message,'error');}
@@ -3209,16 +3214,17 @@ async function loadPaymentHistory(id){
 function showReceipt(p){
  if(String(p.status||'').toLowerCase()!=='paid'){msg('receiptShareStatus','Paid Payment-ന് മാത്രം Receipt ലഭിക്കും.','error');return;}
  currentReceipt=p;const m=members.find(x=>x.id===p.memberId)||{};
- const stamp=p.paymentDate&&typeof p.paymentDate.toDate==='function'?p.paymentDate.toDate():null;
- const paymentDate=stamp?stamp.toLocaleDateString('en-GB'):(p.paymentDate||p.createdAt||null);
- const dateText=paymentDate instanceof Date?paymentDate.toLocaleDateString('en-GB'):paymentDate?String(paymentDate):'—';
+ const stamp=p.paymentDate&&typeof p.paymentDate.toDate==='function'?p.paymentDate.toDate():p.paymentDate||p.createdAt;
+ const dateText=stamp instanceof Date?stamp.toLocaleDateString('en-GB'):stamp&&typeof stamp.toDate==='function'?stamp.toDate().toLocaleDateString('en-GB'):stamp?String(stamp):'—';
  const kuriName=kuriList.find(k=>k.id===selectedKuri)?.name||$('selectedKuriLabel').textContent||'VR1 Digital Kuri';
- $('receiptArea').innerHTML='<h2>VR1 DIGITAL KURI</h2><h3>PAYMENT RECEIPT</h3><p>നമ്മളൊന്ന് – WE ARE ONE</p><p><b>Kuri:</b> '+esc(kuriName)+'</p><hr>'+
- '<p><b>Receipt ID:</b> '+esc(p.id)+'</p><p><b>Payment Date:</b> '+esc(dateText)+'</p>'+
- '<p><b>Member ID:</b> '+esc(p.memberId)+'</p>'+
- '<p><b>Member Name:</b> '+esc(m.name||p.memberName||p.memberId)+'</p><p><b>Month:</b> '+esc(p.month)+'</p>'+
- '<p><b>Amount:</b> '+money(p.amount)+'</p><p><b>Method:</b> '+esc(p.method||'—')+'</p>'+
- '<p><b>Status:</b> '+esc(p.status||'—')+'</p><hr><p>Thank you for your payment.</p>';
+ const rows=[['Receipt Number',p.receiptNumber||p.receiptId||p.id],['Member Name',m.name||p.memberName||p.memberId],['Member ID',p.memberId],['Kuri',kuriName],['Payment Month',p.month||'—'],['Payment Date',dateText],['Payment Method',p.method||'—']];
+ $('receiptArea').innerHTML='<div style="text-align:center"><img src="./vr1-logo-official-transparent.png" alt="VR1 Logo" style="width:92px;height:72px;object-fit:contain" onerror="this.style.display=\'none\'"><div style="font-size:23px;font-weight:800;letter-spacing:1px;color:#145a3a">VR1 DIGITAL KURI</div><div style="font-size:12px;color:#96752c;font-weight:700">നമ്മളൊന്ന് – WE ARE ONE</div><h3 style="color:#145a3a">PAYMENT RECEIPT</h3><span style="display:inline-block;background:#e4f2e8;color:#17633a;border:1px solid #74ad83;border-radius:20px;padding:5px 18px;font-weight:800">✓ PAID</span></div>'+
+ '<div style="margin-top:22px">'+rows.map(([k,v])=>'<div style="display:flex;justify-content:space-between;gap:12px;padding:9px 2px;border-bottom:1px solid #e8dfc8"><strong>'+esc(k)+'</strong><span style="text-align:right">'+esc(v)+'</span></div>').join('')+'</div>'+
+ '<div style="margin-top:18px;padding:16px;text-align:center;background:#f5f0df;border:1px solid #d7c28b;border-radius:8px"><div style="font-size:12px;color:#6b6045">AMOUNT RECEIVED</div><div style="font-size:30px;font-weight:800;color:#145a3a">'+money(p.amount)+'</div></div>'+
+ '<div style="margin-top:22px;text-align:center;color:#145a3a;font-weight:700">PAYMENT SUCCESSFUL</div><div style="margin-top:8px;text-align:center;font-size:12px">Thank you for your payment.</div>'+
+ '<div style="margin-top:26px;text-align:right"><div style="font-size:10px;color:#96752c;font-weight:700">DIGITAL KURI ORGANIZER</div><div style="font-size:14px;font-weight:800;color:#145a3a">MOHAMMED SHAHEER</div><img src="./assets/shaheer-gold-signature.svg" alt="Organizer Signature" style="width:150px;height:55px;object-fit:contain" onerror="this.style.display=\'none\'"></div>'+
+ '<div style="margin-top:16px;border-top:1px solid #d7c28b;padding-top:10px;text-align:center;font-size:10px;color:#776b52">VR1 DIGITAL KURI · OFFICIAL PAYMENT RECEIPT</div>';
+ $('receiptArea').style.cssText='box-sizing:border-box;width:100%;max-width:720px;margin:12px auto;padding:30px;background:#fffdf7;color:#263126;border:5px double #b58b35;border-radius:12px;font-family:Arial,sans-serif;line-height:1.5';
  $('receiptArea').scrollIntoView({behavior:'smooth'});
 }
 let preparedReceiptFile=null;
