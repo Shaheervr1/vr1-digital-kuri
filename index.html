@@ -2438,7 +2438,7 @@ auth.onAuthStateChanged(async user=>{
  // Hide the public shell throughout member authentication and dashboard loading.
  document.body.classList.toggle('signed-out',!user||!!(user&&!isAdmin));
  $('adminPanel').classList.toggle('hidden',!isAdmin);
- if(isAdmin){document.querySelectorAll('#adminPanel details').forEach(section=>{section.open=false;});}
+ if(isAdmin){document.querySelectorAll('#adminPanel details').forEach(section=>{section.open=false;});requestAnimationFrame(()=>window.scrollTo(0,0));}
  // Keep the existing login portal visible until the member dashboard is ready.
  $('entrancePanel').classList.toggle('hidden',!!user&&isAdmin);
  $('publicDashboardView').classList.add('hidden');
