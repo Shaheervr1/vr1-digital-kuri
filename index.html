@@ -2808,19 +2808,23 @@ async function prepareMemberReceiptPDF(){
  if(typeof html2canvas!=='function'||!JsPDF){msg('memberReceiptStatus','PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിക്കുക.','error');return;}
  const name=String((currentMemberRecord||{}).name||'Member'),safeName=name.normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'')||'Member';
  const id=String(currentMemberReceipt.receiptNumber||currentMemberReceipt.receiptId||currentMemberReceipt.id||'Receipt').replace(/[^a-zA-Z0-9_-]+/g,'_');
- const page=document.createElement('div');page.className='receipt premium-receipt';page.style.cssText='display:block;box-sizing:border-box;width:700px;max-width:none;min-height:400px;background:#ffffff;color:#171717;padding:34px 38px;font-family:Arial,sans-serif;font-size:17px;line-height:1.65;border:1px solid #c49a25;border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #ead9a6;';
+ const page=document.createElement('div');page.className='receipt premium-receipt';page.style.cssText='display:block;box-sizing:border-box;width:700px;max-width:none;min-height:0;background:#ffffff!important;background-image:none!important;color:#171717!important;padding:16px 24px;font-family:Arial,sans-serif;font-size:13px;line-height:1.25;border:1px solid #c49a25;border-radius:7px;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #ead9a6;';
  page.innerHTML=source.innerHTML;
+ const compactStyle=document.createElement('style');
+ compactStyle.textContent='.receipt *{box-sizing:border-box!important;line-height:1.25!important}.receipt p{font-size:13px!important;margin:5px 0!important}.receipt h2{font-size:20px!important;margin:2px 0!important}.receipt h3{font-size:14px!important;margin:3px 0!important}.receipt hr{margin:6px 0!important}.receipt img{max-height:54px!important}.receipt img[alt*="signature"]{width:76px!important;height:26px!important;max-height:26px!important}.receipt div[style*="border-bottom"]{padding:2px 0 7px!important;margin-bottom:8px!important}.receipt div[style*="border-top"]{margin-top:8px!important;padding-top:6px!important}.receipt p[style*="text-align:center"]{margin:5px 0!important}';
+ page.appendChild(compactStyle);
  const holder=document.createElement('div');holder.style.cssText='position:fixed;left:0;top:0;width:720px;display:block;opacity:1;visibility:visible;pointer-events:none;z-index:2147483647;background:#ffffff;';holder.appendChild(page);document.body.appendChild(holder);
  button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';shareButton.classList.add('hidden');memberReceiptFile=null;
  try{
-  const images=Array.from(page.querySelectorAll('img'));await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,3500);})));
+  const images=Array.from(page.querySelectorAll('img'));await Promise.all(images.map(async img=>{try{if(!img.complete)await new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,5000);});if(img.decode)await img.decode();}catch(e){console.warn('Member receipt image decode:',img.alt,e);}}));
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const canvas=await html2canvas(page,{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900});
   if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Receipt capture ചെയ്യാൻ കഴിഞ്ഞില്ല.');
   const imageData=canvas.toDataURL('image/jpeg',0.96),pdf=new JsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
-  const pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),margin=12,drawW=pageW-margin*2,drawH=canvas.height*drawW/canvas.width;
-  if(drawH>pageH-margin*2)throw new Error('Receipt ഒരു പേജിൽ ഒതുങ്ങുന്നില്ല. വിവരങ്ങൾ കുറച്ച് വീണ്ടും ശ്രമിക്കുക.');
-  pdf.addImage(imageData,'JPEG',margin,margin,drawW,drawH,undefined,'FAST');
+  const pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),margin=9;
+  const maxW=pageW-margin*2,maxH=pageH-margin*2,ratio=Math.min(maxW/canvas.width,maxH/canvas.height);
+  const drawW=canvas.width*ratio,drawH=canvas.height*ratio,x=(pageW-drawW)/2,y=(pageH-drawH)/2;
+  pdf.addImage(imageData,'JPEG',x,y,drawW,drawH,undefined,'FAST');
   const blob=pdf.output('blob');if(!blob||blob.size<3000)throw new Error('PDF ഫയൽ ശൂന്യമാണ്.');
   memberReceiptFile=new File([blob],'VR1_Receipt_'+safeName+'_'+id+'.pdf',{type:'application/pdf'});
   shareButton.classList.remove('hidden');msg('memberReceiptStatus','VR1 White & Black Premium Receipt PDF തയ്യാറായി. ഇനി Share PDF / WhatsApp അമർത്തുക.','success');
@@ -3741,8 +3745,11 @@ async function shareReceiptPDF(){
  const fileName='VR1_Receipt_'+safeName+'_'+receiptId+'.pdf';
  const pdfPage=document.createElement('div');
  pdfPage.className='receipt premium-receipt';
- pdfPage.style.cssText='display:block;box-sizing:border-box;width:700px;max-width:none;min-height:400px;background:#ffffff!important;background-image:none!important;color:#171717!important;padding:34px 38px;font-family:Arial,sans-serif;font-size:17px;line-height:1.65;border:1px solid #c49a25;border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #ead9a6;';
+ pdfPage.style.cssText='display:block;box-sizing:border-box;width:700px;max-width:none;min-height:0;background:#ffffff!important;background-image:none!important;color:#171717!important;padding:16px 24px;font-family:Arial,sans-serif;font-size:13px;line-height:1.25;border:1px solid #c49a25;border-radius:7px;box-shadow:inset 0 0 0 2px #fff,inset 0 0 0 3px #ead9a6;';
  pdfPage.innerHTML=receiptSource.innerHTML;
+ const compactStyle=document.createElement('style');
+ compactStyle.textContent='.receipt *{box-sizing:border-box!important;line-height:1.25!important}.receipt p{font-size:13px!important;margin:5px 0!important}.receipt h2{font-size:20px!important;margin:2px 0!important}.receipt h3{font-size:14px!important;margin:3px 0!important}.receipt hr{margin:6px 0!important}.receipt img{max-height:54px!important}.receipt img[alt*="signature"]{width:76px!important;height:26px!important;max-height:26px!important}.receipt div[style*="border-bottom"]{padding:2px 0 7px!important;margin-bottom:8px!important}.receipt div[style*="border-top"]{margin-top:8px!important;padding-top:6px!important}.receipt p[style*="text-align:center"]{margin:5px 0!important}';
+ pdfPage.appendChild(compactStyle);
  const heading=pdfPage.querySelector('h2');if(heading){heading.style.color='#174c30';heading.style.textAlign='center';}
  const subheading=pdfPage.querySelector('h3');if(subheading){subheading.style.color='#174c30';subheading.style.textAlign='center';}
  const holder=document.createElement('div');
@@ -3760,10 +3767,10 @@ async function shareReceiptPDF(){
   const imageData=canvas.toDataURL('image/jpeg',0.96);
   if(!imageData||imageData.length<3000)throw new Error('Receipt ചിത്രം ശൂന്യമാണ്. വീണ്ടും ശ്രമിക്കുക.');
   const pdf=new JsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
-  const pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),margin=10;
-  const drawW=pageW-margin*2,drawH=canvas.height*drawW/canvas.width;
-  const finalH=Math.min(drawH,pageH-margin*2);
-  pdf.addImage(imageData,'JPEG',margin,margin,drawW,finalH,undefined,'FAST');
+  const pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),margin=9;
+  const maxW=pageW-margin*2,maxH=pageH-margin*2,ratio=Math.min(maxW/canvas.width,maxH/canvas.height);
+  const drawW=canvas.width*ratio,drawH=canvas.height*ratio,x=(pageW-drawW)/2,y=(pageH-drawH)/2;
+  pdf.addImage(imageData,'JPEG',x,y,drawW,drawH,undefined,'FAST');
   const blob=pdf.output('blob');
   if(!blob||blob.size<3000)throw new Error('PDF ഫയലിൽ ഉള്ളടക്കം ലഭിച്ചില്ല.');
   preparedReceiptFile=new File([blob],fileName,{type:'application/pdf'});
