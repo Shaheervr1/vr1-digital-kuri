@@ -1041,15 +1041,22 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
   -webkit-print-color-adjust:exact;
 }
 .receipt h2{color:#ffe17b!important}
-/* Premium white receipt overrides for both Admin and Member dashboards */
-#receiptArea.receipt,.receipt.premium-receipt{
- background:#fff!important;color:#171717!important;
- border:1px solid #c49a25!important;border-radius:8px!important;
+/* FINAL RECEIPT THEME: force white paper with black text in every dashboard and PDF clone */
+.receipt,#receiptArea.receipt,#memberReceiptArea.receipt,
+.receipt.premium-receipt,.receipt.premium-receipt{
+ background:#ffffff!important;background-image:none!important;
+ color:#171717!important;border:1px solid #c49a25!important;
+ border-radius:8px!important;
  box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #ead9a6!important;
  print-color-adjust:exact;-webkit-print-color-adjust:exact;
 }
-#receiptArea.receipt h2,.receipt.premium-receipt h2,
-#receiptArea.receipt h3,.receipt.premium-receipt h3{color:#171717!important}
+.receipt h2,.receipt h3,#receiptArea.receipt h2,#receiptArea.receipt h3,
+#memberReceiptArea.receipt h2,#memberReceiptArea.receipt h3{
+ color:#171717!important;
+}
+.receipt p,.receipt b,.receipt strong{color:#171717!important}
+.receipt .paid-status{color:#176b3a!important}
+
 
 
 
@@ -2770,7 +2777,7 @@ function showMemberPaymentReceipt(payment){
  const rawDate=stamp||payment.paymentDate||payment.createdAt||null;
  const dateText=rawDate instanceof Date?rawDate.toLocaleDateString('en-GB'):rawDate&&rawDate.toDate?rawDate.toDate().toLocaleDateString('en-GB'):rawDate?String(rawDate):'—';
  const kuriName=$('memberOverviewName')?.textContent||active.kuriId||'VR1 Digital Kuri';
- const signatureSrc=officialSignatureUrl||'./assets/shaheer-gold-signature.svg';
+ const signatureSrc='https://shaheervr1.github.io/vr1-digital-kuri/assets/shaheer-gold-signature.svg';
  $('memberReceiptArea').innerHTML=
  '<div style="text-align:center;padding:4px 0 14px;border-bottom:1px solid #c49a25;margin-bottom:16px">'+
  '<img src="./vr1-logo-official-transparent.png" alt="VR1 Logo" crossorigin="anonymous" style="display:block;width:132px;height:88px;object-fit:contain;margin:0 auto 5px">'+
@@ -2816,7 +2823,7 @@ async function prepareMemberReceiptPDF(){
   pdf.addImage(imageData,'JPEG',margin,margin,drawW,drawH,undefined,'FAST');
   const blob=pdf.output('blob');if(!blob||blob.size<3000)throw new Error('PDF ഫയൽ ശൂന്യമാണ്.');
   memberReceiptFile=new File([blob],'VR1_Receipt_'+safeName+'_'+id+'.pdf',{type:'application/pdf'});
-  shareButton.classList.remove('hidden');msg('memberReceiptStatus','Premium Gold VR1 Receipt PDF തയ്യാറായി. ഇനി Share PDF / WhatsApp അമർത്തുക.','success');
+  shareButton.classList.remove('hidden');msg('memberReceiptStatus','VR1 White & Black Premium Receipt PDF തയ്യാറായി. ഇനി Share PDF / WhatsApp അമർത്തുക.','success');
  }catch(e){console.error('Member receipt PDF:',e);msg('memberReceiptStatus','PDF തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല: '+(e.message||e),'error');}
  finally{holder.remove();button.disabled=false;button.textContent='📄 Download / Prepare PDF';}
 }
@@ -3693,7 +3700,7 @@ function showReceipt(p){
  const paymentDate=stamp?stamp.toLocaleDateString('en-GB'):(p.paymentDate||p.createdAt||null);
  const dateText=paymentDate instanceof Date?paymentDate.toLocaleDateString('en-GB'):paymentDate?String(paymentDate):'—';
  const kuriName=kuriList.find(k=>k.id===selectedKuri)?.name||$('selectedKuriLabel').textContent||'VR1 Digital Kuri';
- const signatureSrc=officialSignatureUrl||'./assets/shaheer-gold-signature.svg';
+ const signatureSrc='https://shaheervr1.github.io/vr1-digital-kuri/assets/shaheer-gold-signature.svg';
  $('receiptArea').innerHTML=
  '<div style="text-align:center;padding:4px 0 14px;border-bottom:1px solid #c49a25;margin-bottom:16px">'+
  '<img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri Logo" crossorigin="anonymous" style="display:block;width:112px;height:76px;object-fit:contain;margin:0 auto 5px">'+
@@ -3733,8 +3740,8 @@ async function shareReceiptPDF(){
  const receiptId=String(currentReceipt.id||'Receipt').replace(/[^a-zA-Z0-9_-]+/g,'_');
  const fileName='VR1_Receipt_'+safeName+'_'+receiptId+'.pdf';
  const pdfPage=document.createElement('div');
- pdfPage.className='receipt';
- pdfPage.style.cssText='display:block;box-sizing:border-box;width:700px;max-width:none;min-height:400px;background:#ffffff;color:#171717;padding:34px 38px;font-family:Arial,sans-serif;font-size:17px;line-height:1.65;border:1px solid #c49a25;border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #ead9a6;';
+ pdfPage.className='receipt premium-receipt';
+ pdfPage.style.cssText='display:block;box-sizing:border-box;width:700px;max-width:none;min-height:400px;background:#ffffff!important;background-image:none!important;color:#171717!important;padding:34px 38px;font-family:Arial,sans-serif;font-size:17px;line-height:1.65;border:1px solid #c49a25;border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #ead9a6;';
  pdfPage.innerHTML=receiptSource.innerHTML;
  const heading=pdfPage.querySelector('h2');if(heading){heading.style.color='#174c30';heading.style.textAlign='center';}
  const subheading=pdfPage.querySelector('h3');if(subheading){subheading.style.color='#174c30';subheading.style.textAlign='center';}
@@ -3743,6 +3750,10 @@ async function shareReceiptPDF(){
  holder.appendChild(pdfPage);document.body.appendChild(holder);
  button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';shareButton.classList.add('hidden');preparedReceiptFile=null;
  try{
+  const receiptImages=Array.from(pdfPage.querySelectorAll('img'));
+  await Promise.all(receiptImages.map(async img=>{
+   try{if(!img.complete)await new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,5000);});if(img.decode)await img.decode();}catch(e){console.warn('Receipt image did not decode:',img.alt,e);}
+  }));
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const canvas=await html2canvas(pdfPage,{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900});
   if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Receipt ചിത്രം capture ചെയ്യാൻ കഴിഞ്ഞില്ല.');
@@ -3757,7 +3768,7 @@ async function shareReceiptPDF(){
   if(!blob||blob.size<3000)throw new Error('PDF ഫയലിൽ ഉള്ളടക്കം ലഭിച്ചില്ല.');
   preparedReceiptFile=new File([blob],fileName,{type:'application/pdf'});
   shareButton.classList.remove('hidden');
-  msg('receiptShareStatus','Receipt PDF തയ്യാറായി. Share PDF / WhatsApp അമർത്തുക.','success');
+  msg('receiptShareStatus','VR1 White & Black Premium Receipt PDF തയ്യാറായി. Share PDF / WhatsApp അമർത്തുക.','success');
  }catch(e){
   console.error('Receipt PDF generation failed:',e);
   msg('receiptShareStatus','PDF തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല: '+(e&&e.message?e.message:'Unknown error'),'error');
