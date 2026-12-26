@@ -1754,7 +1754,7 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
 </div>
 </details>
 
-<details id="vr1GreetingStudio" open>
+<details id="vr1GreetingStudio">
 <summary>🎨 9. VR1 Greeting Card Studio</summary>
 <div class="sectionBody vr1-greeting-studio">
  <div class="wish-studio-heading">
@@ -2155,7 +2155,7 @@ async function requireKuriUnlocked(){
  if(!snap.exists)throw new Error('Selected Kuri record not found.');
  if((snap.data()||{}).locked===true)throw new Error('ഈ Kuri Lock ചെയ്തിരിക്കുന്നു. ആദ്യം Settings-ൽ നിന്ന് Unlock ചെയ്യുക.');
 }
-function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');$('adminPanel').scrollIntoView({behavior:'smooth'});}else{$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}}
+function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');}else{$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}}
 function clearLoginCredentials(){['email','password','memberLoginEmail','memberLoginPassword'].forEach(id=>{const el=$(id);if(el)el.value='';});const pw=$('password');if(pw)pw.type='password';const toggle=$('togglePasswordBtn');if(toggle)toggle.textContent='Show';}
 function closeLogin(){clearLoginCredentials();$('loginPanel').classList.add('hidden');}
 
