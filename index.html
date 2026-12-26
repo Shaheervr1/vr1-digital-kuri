@@ -1684,10 +1684,22 @@ body[data-vr1-fonts] :is(p,li,label,button,input,select,textarea,summary,td,th,s
 <div class="sectionBody">
 <label>Winner Member</label><select id="winnerMember"></select>
 <label>Winner Month</label><input id="winnerMonth" type="month">
-<label>Winner Announcement</label><textarea id="winnerNote"></textarea>
-<label>Winner Photo URL (optional)</label><input id="winnerPhoto" type="url">
+<label>Winner Announcement</label><textarea id="winnerNote" placeholder="Congratulations message"></textarea>
+<label>Winner Prize Amount (₹)</label><input id="winnerAmount" type="number" min="0" step="1" placeholder="e.g. 15000">
+<label>Winner Photo URL (optional; member profile photo used if blank)</label><input id="winnerPhoto" type="url">
 <button onclick="saveWinner()">Publish Winner</button>
 <div id="winnerStatus" class="status"></div>
+<hr><h3>🎉 Winner Congratulations Poster Studio</h3>
+<p class="notice">വിജയിയുടെ ഫോട്ടോ, പേര്, Member ID, Kuri മാസം, വിജയിച്ച തുക, അഭിനന്ദന സന്ദേശം എന്നിവ ചേർത്ത് പ്രത്യേക പോസ്റ്റർ തയ്യാറാക്കാം.</p>
+<div id="winnerPosterPreview" style="max-width:420px;margin:12px auto;padding:28px 22px;border:5px solid #d6b34b;border-radius:18px;background:linear-gradient(145deg,#073b2a,#0c573b);color:#fff;text-align:center;box-shadow:0 8px 24px #0002">
+<div style="font-size:13px;letter-spacing:3px;color:#f5d978">VR1 DIGITAL KURI</div><div style="font-size:27px;font-weight:900;color:#f8df8a;margin:18px 0 8px">CONGRATULATIONS!</div>
+<div style="width:116px;height:116px;border:4px solid #e8cb65;border-radius:50%;overflow:hidden;margin:12px auto;background:#fff3;display:flex;align-items:center;justify-content:center"><img id="winnerPosterPhoto" alt="Winner photo" style="width:100%;height:100%;object-fit:cover;display:none"><span id="winnerPosterInitial" style="font-size:42px;color:#f8df8a">★</span></div>
+<div id="winnerPosterName" style="font-size:25px;font-weight:800">Winner Name</div><div id="winnerPosterMemberId" style="margin-top:7px;color:#f5d978">Member ID: —</div>
+<div id="winnerPosterKuri" style="margin-top:12px;font-size:15px">VR1 Digital Kuri · —</div><div id="winnerPosterPrize" style="font-size:30px;font-weight:900;color:#f8df8a;margin:18px 0">₹ —</div>
+<div id="winnerPosterMessage" style="font-size:15px;line-height:1.6">Your success is our happiness. Best wishes!</div><div style="margin-top:24px;border-top:1px solid #d8bd68;padding-top:12px;font-size:12px;letter-spacing:2px;color:#f5d978">നമ്മളൊന്ന് · WE ARE ONE</div></div>
+<button type="button" onclick="previewWinnerPoster()">👁️ Preview Winner Poster</button><button type="button" onclick="publishWinnerPoster()">☁️ Generate & Publish Poster</button>
+<button type="button" class="secondary" onclick="downloadWinnerPosterPNG()">⬇️ Download PNG</button><button type="button" class="secondary" onclick="downloadWinnerPosterPDF()">📄 Download PDF</button>
+<div id="winnerPosterStatus" class="status" aria-live="polite"></div>
 </div>
 </details>
 
@@ -3468,21 +3480,54 @@ async function saveDraw(){
 async function saveWinner(){
  try{
   await requireKuriUnlocked();
-  const memberId=$('winnerMember').value,month=$('winnerMonth').value,note=$('winnerNote').value.trim(),photo=$('winnerPhoto').value.trim();
+  const memberId=$('winnerMember').value,month=$('winnerMonth').value,note=$('winnerNote').value.trim(),photo=$('winnerPhoto').value.trim(),amount=Number($('winnerAmount').value)||0;
   if(!memberId||!month)throw new Error('Winner and Month ആവശ്യമാണ്.');
   const m=members.find(x=>x.id===memberId&&String(x.status||'active').toLowerCase()==='active');if(!m)throw new Error('Active Member തിരഞ്ഞെടുക്കുക.');
-  const old=await winnersRef().where('month','==',month).get();
-  if(!old.empty)throw new Error('ഈ മാസത്തെ Winner നിലവിലുണ്ട്. Duplicate അനുവദിക്കില്ല.');
+  const old=await winnersRef().where('month','==',month).get();if(!old.empty)throw new Error('ഈ മാസത്തെ Winner നിലവിലുണ്ട്. Duplicate അനുവദിക്കില്ല.');
   if(!confirm('Winner ആയി പ്രസിദ്ധീകരിക്കണോ? '+(m.name||memberId)))return;
-  const winnerDoc=winnersRef().doc('WIN'+month.replace(/[^0-9A-Za-z]/g,''));
-  await db.runTransaction(async tx=>{
-   const current=await tx.get(winnerDoc);
-   if(current.exists)throw new Error('ഈ മാസത്തെ Winner നിലവിലുണ്ട്. Duplicate അനുവദിക്കില്ല.');
-   tx.set(winnerDoc,{memberId,memberName:m.name||memberId,month,note,photoUrl:photo,createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});
-  });
-  await db.collection('public_kuris').doc(selectedKuri).set({winnerName:m.name||memberId,winnerMonth:month,winnerNote:note,winnerPhotoUrl:photo,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  msg('winnerStatus','Winner published.','success');await loadPublic();
+  const safeMonth=month.replace(/[^0-9A-Za-z]/g,'');
+  const winnerDoc=winnersRef().doc('WIN'+safeMonth);
+  await db.runTransaction(async tx=>{const current=await tx.get(winnerDoc);if(current.exists)throw new Error('ഈ മാസത്തെ Winner ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട്. Duplicate അനുവദിക്കില്ല.');tx.set(winnerDoc,{memberId,memberName:m.name||memberId,month,note,amount,photoUrl:photo||m.photoUrl||'',createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});});
+  await db.collection('public_kuris').doc(selectedKuri).set({winnerName:m.name||memberId,winnerMemberId:memberId,winnerMonth:month,winnerNote:note,winnerAmount:amount,winnerPhotoUrl:photo||m.photoUrl||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  msg('winnerStatus','Winner published. Poster Studio-ൽ Preview ചെയ്ത് Generate & Publish അമർത്തുക.','success');await loadPublic();previewWinnerPoster();
  }catch(e){msg('winnerStatus','Winner save failed: '+e.message,'error');}
+}
+let winnerPosterCanvas=null;
+function previewWinnerPoster(){
+ const memberId=$('winnerMember').value,month=$('winnerMonth').value,m=members.find(x=>x.id===memberId)||{},photo=$('winnerPhoto').value.trim()||m.photoUrl||'';
+ $('winnerPosterName').textContent=m.name||'Winner Name';$('winnerPosterMemberId').textContent='Member ID: '+(memberId||'—');
+ $('winnerPosterKuri').textContent=(document.getElementById('selectedKuriLabel')?.textContent||'VR1 Digital Kuri')+' · '+(month||'—');
+ $('winnerPosterPrize').textContent='₹ '+(Number($('winnerAmount').value)||0).toLocaleString('en-IN');
+ $('winnerPosterMessage').textContent=$('winnerNote').value.trim()||'Your success is our happiness. Congratulations and best wishes!';
+ const img=$('winnerPosterPhoto'),initial=$('winnerPosterInitial');
+ if(photo){img.onload=()=>{img.style.display='block';initial.style.display='none';};img.onerror=()=>{img.style.display='none';initial.style.display='block';};img.src=photo;}
+ else{img.removeAttribute('src');img.style.display='none';initial.style.display='block';initial.textContent=(m.name||'★').trim().charAt(0).toUpperCase()||'★';}
+ return true;
+}
+async function captureWinnerPoster(){
+ previewWinnerPoster();if(typeof html2canvas!=='function')throw new Error('Poster image library load ആയിട്ടില്ല.');
+ const node=$('winnerPosterPreview');await new Promise(resolve=>setTimeout(resolve,350));
+ return await html2canvas(node,{scale:2,useCORS:true,allowTaint:false,backgroundColor:null,logging:false});
+}
+async function downloadWinnerPosterPNG(){
+ try{const canvas=await captureWinnerPoster(),blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('PNG തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='VR1_Winner_'+($('winnerMember').value||'Member')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);msg('winnerPosterStatus','Winner Poster PNG ഡൗൺലോഡ് ചെയ്തു.','success');}
+ catch(e){msg('winnerPosterStatus','PNG export failed: '+e.message,'error');}
+}
+async function downloadWinnerPosterPDF(){
+ try{const canvas=await captureWinnerPoster(),JsPDF=window.jspdf&&window.jspdf.jsPDF;if(!JsPDF)throw new Error('PDF library load ആയിട്ടില്ല.');const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4'}),data=canvas.toDataURL('image/png'),w=pdf.internal.pageSize.getWidth()-20,h=canvas.height*w/canvas.width;pdf.addImage(data,'PNG',10,10,w,Math.min(h,pdf.internal.pageSize.getHeight()-20));pdf.save('VR1_Winner_'+($('winnerMember').value||'Member')+'.pdf');msg('winnerPosterStatus','Winner Poster PDF ഡൗൺലോഡ് ചെയ്തു.','success');}
+ catch(e){msg('winnerPosterStatus','PDF export failed: '+e.message,'error');}
+}
+async function publishWinnerPoster(){
+ try{
+  await requireKuriUnlocked();const memberId=$('winnerMember').value,month=$('winnerMonth').value;if(!memberId||!month)throw new Error('ആദ്യം Winner, Month തിരഞ്ഞെടുക്കുക.');
+  const m=members.find(x=>x.id===memberId);if(!m)throw new Error('Member ലഭ്യമല്ല.');
+  const canvas=await captureWinnerPoster(),blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Poster image തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.');
+  const safeMonth=month.replace(/[^0-9A-Za-z]/g,''),path='kuri-media/'+selectedKuri+'/winner-'+safeMonth+'-'+memberId+'.png';
+  const uploaded=await storage.ref(path).put(blob,{contentType:'image/png'}),url=await uploaded.ref.getDownloadURL();
+  await winnersRef().doc('WIN'+safeMonth).set({memberId,memberName:m.name||memberId,month,amount:Number($('winnerAmount').value)||0,note:$('winnerNote').value.trim(),photoUrl:url,posterUrl:url,posterUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  await db.collection('public_kuris').doc(selectedKuri).set({winnerName:m.name||memberId,winnerMemberId:memberId,winnerMonth:month,winnerNote:$('winnerNote').value.trim(),winnerAmount:Number($('winnerAmount').value)||0,winnerPhotoUrl:url,winnerPosterUrl:url,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  msg('winnerPosterStatus','Winner poster വിജയകരമായി പ്രസിദ്ധീകരിച്ചു. Member Dashboard / Public Dashboard-ൽ ലഭ്യമാകും.','success');await loadPublic();
+ }catch(e){msg('winnerPosterStatus','Poster publish failed: '+e.message,'error');}
 }
 
 /* Special Day Wishes Creator – bilingual templates and isolated one-page PDF */
