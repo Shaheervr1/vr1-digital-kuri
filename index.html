@@ -1300,6 +1300,47 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
 /* Global independent English + Malayalam font controls. Each glyph falls back to the selected Malayalam family. */
 body[data-vr1-fonts] *:not(svg):not(svg *){font-family:var(--vr1-font-stack)!important}
 body[data-vr1-fonts] :is(p,li,label,button,input,select,textarea,summary,td,th,small,strong,span,a,h1,h2,h3,h4){font-size:calc(1em * var(--vr1-font-scale,1))}
+
+/* VR1 OFFICIAL LOGO — preserve artwork; add gold side ring only */
+.entrance-orbit{
+ width:min(66vw,300px)!important;aspect-ratio:1!important;
+ display:grid!important;place-items:center!important;
+ margin:0 auto 12px!important;filter:none!important;
+ background:radial-gradient(circle,#e9c34f18 0 58%,transparent 72%)!important;
+}
+.entrance-logo-ring{
+ position:relative!important;width:88%!important;height:88%!important;
+ display:grid!important;place-items:center!important;
+ padding:9px!important;border:3px solid #f4d36d!important;border-radius:50%!important;
+ background:radial-gradient(circle,#0a3a25 62%,#03190f 100%)!important;
+ box-shadow:0 0 0 3px #f4d36d55,0 0 0 8px #d6a52b22,
+ 0 0 26px 5px #f4d36d88,inset 0 0 15px #ffe9a455!important;
+ animation:none!important;overflow:visible!important;
+}
+.entrance-logo-ring:before{
+ content:"";position:absolute;inset:-10px;border:1px solid #ffe8a0aa;
+ border-radius:50%;box-shadow:0 0 12px #e9c34f55;pointer-events:none;
+}
+.entrance-logo-ring:after{
+ content:"";position:absolute;inset:-15px;border:1px solid #c99728aa;
+ border-radius:50%;pointer-events:none;
+}
+.entrance-logo{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;object-fit:contain!important;clip-path:none!important;
+ padding:0!important;margin:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+ animation:none!important;transform:none!important;filter:none!important;
+}
+header .logo{
+ display:block!important;width:178px!important;height:178px!important;
+ max-width:68%!important;max-height:none!important;object-fit:contain!important;
+ clip-path:none!important;transform:none!important;padding:6px!important;
+ margin:0 auto 9px!important;border:3px solid #f4d36d!important;border-radius:50%!important;
+ background:radial-gradient(circle,#0a3a25 62%,#03190f 100%)!important;
+ box-shadow:0 0 0 3px #f4d36d55,0 0 0 8px #d6a52b22,
+ 0 0 25px 4px #f4d36d77,inset 0 0 14px #ffe9a455!important;
+}
 </style>
 </head>
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
