@@ -1840,7 +1840,7 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
 <div class="sectionBody">
 <div class="status"><strong>Selected Kuri:</strong> <span id="settingsSelectedKuri">—</span><br><small>താഴെയുള്ള എല്ലാ മാറ്റങ്ങളും ഇപ്പോൾ തിരഞ്ഞെടുത്ത Kuri-യ്ക്ക് മാത്രം ബാധകമാണ്.</small></div>
 
-<details open><summary>11.1 Basic Kuri Configuration</summary><div class="sectionBody">
+<details><summary>11.1 Basic Kuri Configuration</summary><div class="sectionBody">
 <label>Kuri Display Name</label><input id="sName">
 <label>Monthly Amount (₹)</label><input id="sAmount" type="number" min="1">
 <label>Start Date</label><input id="sStartDate" type="date">
@@ -2438,6 +2438,7 @@ auth.onAuthStateChanged(async user=>{
  // Hide the public shell throughout member authentication and dashboard loading.
  document.body.classList.toggle('signed-out',!user||!!(user&&!isAdmin));
  $('adminPanel').classList.toggle('hidden',!isAdmin);
+ if(isAdmin){document.querySelectorAll('#adminPanel details').forEach(section=>{section.open=false;});}
  // Keep the existing login portal visible until the member dashboard is ready.
  $('entrancePanel').classList.toggle('hidden',!!user&&isAdmin);
  $('publicDashboardView').classList.add('hidden');
