@@ -2480,6 +2480,7 @@ async function requireKuriUnlocked(){
  if((snap.data()||{}).locked===true)throw new Error('ഈ Kuri Lock ചെയ്തിരിക്കുന്നു. ആദ്യം Settings-ൽ നിന്ന് Unlock ചെയ്യുക.');
 }
 function openMemberAccess(){
+ window.vr1MemberAccessReturnScrollY=window.scrollY||window.pageYOffset||0;
  const panel=$('memberAccessPanel');
  if(panel){panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth',block:'center'});}
  const input=$('memberLoginEmail');
@@ -2489,6 +2490,8 @@ function closeMemberAccess(){
  const panel=$('memberAccessPanel');
  if(panel)panel.classList.add('hidden');
  clearLoginCredentials();
+ const returnY=Number.isFinite(window.vr1MemberAccessReturnScrollY)?window.vr1MemberAccessReturnScrollY:0;
+ setTimeout(()=>window.scrollTo({top:returnY,behavior:'smooth'}),60);
 }
 function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');}else{$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}}
 function clearLoginCredentials(){['email','password','memberLoginEmail','memberLoginPassword'].forEach(id=>{const el=$(id);if(el)el.value='';});const pw=$('password');if(pw)pw.type='password';const toggle=$('togglePasswordBtn');if(toggle)toggle.textContent='Show';}
