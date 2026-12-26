@@ -1512,7 +1512,7 @@ header .tag .vr1-love span{
  #entrancePanel .entrance-logo-ring:after{animation:none!important;opacity:0!important}
 }
 
-/* Reliable visible moving gold highlight across the entrance logo */
+/* Gold Shine Sweep — animate the overlay itself; keep the official logo untouched */
 #entrancePanel .entrance-logo-ring{
  position:relative!important;isolation:isolate!important;overflow:hidden!important;
  border-radius:50%!important;
@@ -1520,23 +1520,22 @@ header .tag .vr1-love span{
 #entrancePanel .entrance-logo-ring:before{content:none!important;display:none!important}
 #entrancePanel .entrance-logo-ring:after{
  content:""!important;display:block!important;position:absolute!important;
- z-index:5!important;top:-12%!important;left:-48%!important;
- width:38%!important;height:124%!important;inset-block:auto!important;inset-inline:auto!important;
+ z-index:5!important;top:-12%!important;left:-48%;
+ width:42%!important;height:124%!important;
  border:0!important;border-radius:0!important;
- background:linear-gradient(90deg,transparent 0%,rgba(255,236,160,.08) 18%,rgba(255,246,205,.92) 48%,rgba(255,205,76,.34) 72%,transparent 100%)!important;
- box-shadow:0 0 18px 5px rgba(255,220,120,.42)!important;
- opacity:0!important;pointer-events:none!important;mix-blend-mode:screen!important;
- transform:skewX(-18deg)!important;
- animation:vr1GoldSweepVisible 3.6s ease-in-out infinite!important;
+ background:linear-gradient(90deg,transparent 0%,rgba(255,236,160,.18) 18%,rgba(255,246,205,.98) 48%,rgba(255,205,76,.48) 72%,transparent 100%)!important;
+ box-shadow:0 0 22px 7px rgba(255,220,120,.58)!important;
+ opacity:0;pointer-events:none!important;
+ transform:skewX(-18deg);
+ animation:vr1GoldSweepVisible 3.2s ease-in-out infinite!important;
 }
 #entrancePanel .entrance-logo{position:relative!important;z-index:1!important;animation:none!important;transform:none!important;filter:none!important}
 @keyframes vr1GoldSweepVisible{
  0%,8%{left:-48%;opacity:0}
  16%{opacity:1}
- 72%{left:112%;opacity:.92}
+ 72%{left:112%;opacity:1}
  84%,100%{left:112%;opacity:0}
 }
-@media(prefers-reduced-motion:reduce){#entrancePanel .entrance-logo-ring:after{animation:none!important;opacity:0!important}}
 </style>
 </head>
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
