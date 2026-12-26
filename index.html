@@ -1556,6 +1556,13 @@ header .tag .vr1-love span{
 .member-receipt-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .member-receipt-heading h3{margin:0;flex:1 1 180px}
 .member-receipt-close{flex:0 0 auto!important;margin:0!important;padding:9px 14px!important;border:1px solid #f0d36e!important;color:#fff4c2!important;background:#173b28!important}
+#memberReceiptArea.receipt{
+ background:#fff!important;color:#171717!important;border:1px solid #c49a25!important;
+ box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #ead9a6!important;
+ border-radius:8px!important;padding:22px!important;print-color-adjust:exact;-webkit-print-color-adjust:exact;
+}
+#memberReceiptArea.receipt h2,#memberReceiptArea.receipt h3{color:#171717!important}
+
 </style>
 </head>
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
@@ -2742,7 +2749,7 @@ async function loadMemberDashboard(){
  }catch(e){msg('memberDashboardStatus','Dashboard load failed: '+e.message,'error');throw e;}
 }
 
-/* Member receipt: reuse the existing VR1 Premium Gold receipt styling and create an isolated one-page PDF. */
+/* Member receipt: clean white-and-black premium layout with a compact gold signature. */
 let memberReceiptFile=null;
 let currentMemberReceipt=null;
 function showMemberPaymentReceipt(payment){
@@ -2753,9 +2760,28 @@ function showMemberPaymentReceipt(payment){
  const rawDate=stamp||payment.paymentDate||payment.createdAt||null;
  const dateText=rawDate instanceof Date?rawDate.toLocaleDateString('en-GB'):rawDate&&rawDate.toDate?rawDate.toDate().toLocaleDateString('en-GB'):rawDate?String(rawDate):'—';
  const kuriName=$('memberOverviewName')?.textContent||active.kuriId||'VR1 Digital Kuri';
- const photo=m.photoUrl?'<img src="'+esc(m.photoUrl)+'" crossorigin="anonymous" alt="Member Photo" style="width:76px;height:76px;object-fit:cover;border:2px solid #e8c64f;border-radius:10px;float:right;margin:0 0 12px 14px">':'';
- $('memberReceiptArea').innerHTML='<div style="text-align:center;border-bottom:2px solid #e8c64f;padding-bottom:12px"><img src="./vr1-logo-official-transparent.png" alt="VR1 Logo" crossorigin="anonymous" style="width:100px;height:70px;object-fit:contain"><h2 style="margin:4px 0;color:#ffe17b">VR1 DIGITAL KURI</h2><h3 style="margin:4px 0;color:#fff0b2">PAYMENT RECEIPT</h3><p>നമ്മളൊന്ന് – WE ARE ONE</p></div>'+photo+
- '<p><b>Kuri:</b> '+esc(kuriName)+'</p><p><b>Receipt Number:</b> '+esc(payment.receiptNumber||payment.receiptId||payment.id)+'</p><p><b>Payment Date:</b> '+esc(dateText)+'</p><p><b>Member ID:</b> '+esc(active.memberId||'—')+'</p><p><b>Member Name:</b> '+esc(m.name||active.memberName||'Member')+'</p><p><b>Month:</b> '+esc(payment.month||'—')+'</p><p><b>Amount:</b> '+money(payment.amount)+'</p><p><b>Payment Method:</b> '+esc(payment.method||payment.paymentMethod||payment.payment_method||payment.mode||'—')+'</p><p><b>Payment Status:</b> <span style="color:#b7f0c6;font-weight:900">PAID</span></p><hr><p style="text-align:center">Thank you for your payment.</p><p style="text-align:center;font-weight:800">VR1 DIGITAL KURI · WE ARE ONE</p>';
+ const signatureSrc=officialSignatureUrl||'./assets/shaheer-gold-signature.svg';
+ $('memberReceiptArea').innerHTML=
+ '<div style="text-align:center;padding:4px 0 14px;border-bottom:1px solid #c49a25;margin-bottom:16px">'+
+ '<img src="./vr1-logo-official-transparent.png" alt="VR1 Logo" crossorigin="anonymous" style="display:block;width:132px;height:88px;object-fit:contain;margin:0 auto 5px">'+
+ '<h2 style="margin:3px 0;color:#151515;font-size:25px;letter-spacing:1px">VR1 DIGITAL KURI</h2>'+
+ '<h3 style="margin:3px 0;color:#333;font-size:18px;letter-spacing:1.5px">PAYMENT RECEIPT</h3>'+
+ '<p style="margin:5px 0;color:#333">നമ്മളൊന്ന് – WE ARE ONE</p></div>'+
+ '<div style="font-size:17px;line-height:1.8;color:#171717">'+
+ '<p><b>Kuri:</b> '+esc(kuriName)+'</p><p><b>Receipt Number:</b> '+esc(payment.receiptNumber||payment.receiptId||payment.id)+'</p>'+
+ '<p><b>Payment Date:</b> '+esc(dateText)+'</p>'+
+ '<hr style="border:0;border-top:1px solid #d7d7d7;margin:12px 0"><h3 style="color:#171717;font-size:16px;margin:8px 0">MEMBER DETAILS</h3>'+
+ '<p><b>Member ID:</b> '+esc(active.memberId||'—')+'</p><p><b>Member Name:</b> '+esc(m.name||active.memberName||'Member')+'</p>'+
+ '<hr style="border:0;border-top:1px solid #d7d7d7;margin:12px 0"><h3 style="color:#171717;font-size:16px;margin:8px 0">PAYMENT DETAILS</h3>'+
+ '<p><b>Month:</b> '+esc(payment.month||'—')+'</p><p><b>Amount:</b> '+money(payment.amount)+'</p>'+
+ '<p><b>Payment Method:</b> '+esc(payment.method||payment.paymentMethod||payment.payment_method||payment.mode||'—')+'</p>'+
+ '<p><b>Payment Status:</b> <span style="color:#176b3a;font-weight:800">PAID</span></p></div>'+
+ '<div style="margin-top:18px;padding-top:10px;border-top:1px solid #c49a25;text-align:right">'+
+ '<img src="'+esc(signatureSrc)+'" alt="Mohammed Shaheer official gold signature" crossorigin="anonymous" style="display:block;width:92px;height:34px;object-fit:contain;margin:0 0 2px auto" onerror="this.style.display=\'none\'">'+
+ '<div style="font-size:13px;font-weight:800;color:#171717">MOHAMMED SHAHEER</div>'+
+ '<div style="font-size:10px;letter-spacing:1px;color:#9a741b;font-weight:700">ACCOUNTANT</div></div>'+
+ '<p style="text-align:center;margin:16px 0 0;color:#333">Thank you for your payment.</p>'+
+ '<p style="text-align:center;margin:5px 0 0;font-size:12px;font-weight:700;color:#9a741b">VR1 DIGITAL KURI · WE ARE ONE</p>';
  $('memberReceiptPanel').classList.remove('hidden');$('memberReceiptStatus').textContent='Receipt Preview തയ്യാറാണ്. PDF Download അല്ലെങ്കിൽ WhatsApp Share തിരഞ്ഞെടുക്കുക.';$('memberReceiptPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
 async function prepareMemberReceiptPDF(){
@@ -2765,14 +2791,14 @@ async function prepareMemberReceiptPDF(){
  if(typeof html2canvas!=='function'||!JsPDF){msg('memberReceiptStatus','PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിക്കുക.','error');return;}
  const name=String((currentMemberRecord||{}).name||'Member'),safeName=name.normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'')||'Member';
  const id=String(currentMemberReceipt.receiptNumber||currentMemberReceipt.receiptId||currentMemberReceipt.id||'Receipt').replace(/[^a-zA-Z0-9_-]+/g,'_');
- const page=document.createElement('div');page.className='receipt';page.style.cssText='display:block;box-sizing:border-box;width:700px;max-width:none;min-height:400px;background:linear-gradient(135deg,#a27e2b,#927022);color:#fff0b2;padding:32px;font-family:Arial,sans-serif;font-size:16px;line-height:1.55;border:3px solid #123d22;box-shadow:inset 0 0 0 2px #e8c64f;';
+ const page=document.createElement('div');page.className='receipt premium-receipt';page.style.cssText='display:block;box-sizing:border-box;width:700px;max-width:none;min-height:400px;background:#ffffff;color:#171717;padding:34px 38px;font-family:Arial,sans-serif;font-size:17px;line-height:1.65;border:1px solid #c49a25;border-radius:8px;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #ead9a6;';
  page.innerHTML=source.innerHTML;
- const holder=document.createElement('div');holder.style.cssText='position:fixed;left:0;top:0;width:720px;display:block;opacity:1;visibility:visible;pointer-events:none;z-index:2147483647;background:#927022;';holder.appendChild(page);document.body.appendChild(holder);
+ const holder=document.createElement('div');holder.style.cssText='position:fixed;left:0;top:0;width:720px;display:block;opacity:1;visibility:visible;pointer-events:none;z-index:2147483647;background:#ffffff;';holder.appendChild(page);document.body.appendChild(holder);
  button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';shareButton.classList.add('hidden');memberReceiptFile=null;
  try{
   const images=Array.from(page.querySelectorAll('img'));await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,3500);})));
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const canvas=await html2canvas(page,{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#927022',logging:false,windowWidth:900});
+  const canvas=await html2canvas(page,{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900});
   if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Receipt capture ചെയ്യാൻ കഴിഞ്ഞില്ല.');
   const imageData=canvas.toDataURL('image/jpeg',0.96),pdf=new JsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
   const pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),margin=12,drawW=pageW-margin*2,drawH=canvas.height*drawW/canvas.width;
