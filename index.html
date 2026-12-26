@@ -976,6 +976,18 @@ body[data-vr1-theme] .muted{color:var(--vr1-label,var(--vr1-text))!important}
 body[data-vr1-theme] .card,
 body[data-vr1-theme] .panel{color:var(--vr1-text)}
 body[data-vr1-theme] td{color:var(--vr1-text)}
+/* Consistent contrast across all 21 palettes, including newly added themes. */
+body[data-vr1-theme] h1,body[data-vr1-theme] h2,body[data-vr1-theme] h3,
+body[data-vr1-theme] .metric,body[data-vr1-theme] summary{color:var(--vr1-accent)!important}
+body[data-vr1-theme] p,body[data-vr1-theme] li,body[data-vr1-theme] td,
+body[data-vr1-theme] .card,body[data-vr1-theme] .panel{color:var(--vr1-text)}
+body[data-vr1-theme] label,body[data-vr1-theme] .tag,
+body[data-vr1-theme] .notice,body[data-vr1-theme] .muted,
+body[data-vr1-theme] small,body[data-vr1-theme] th{color:var(--vr1-label)!important}
+body[data-vr1-theme] button:not(.secondary):not(.danger){color:var(--vr1-button-text)!important}
+body[data-vr1-theme] button.secondary{background:var(--vr1-card)!important;color:var(--vr1-text)!important;border-color:var(--vr1-accent)!important}
+body[data-vr1-theme] input,body[data-vr1-theme] select,body[data-vr1-theme] textarea{background:#fff!important;color:#17211b!important}
+body[data-vr1-theme] a{color:var(--vr1-accent)}
 /* Official VR1 Signature brand treatment: retain the real logo and frame it in gold. */
 body[data-vr1-theme="vr1-signature"] header .logo{padding:7px;border:2px solid #d8b64c;border-radius:50%;background:radial-gradient(circle,#fff9e8 0%,#f2df9d 70%,#c39a32 100%);filter:drop-shadow(0 3px 9px #0008)}
 body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:0 8px 26px #0005,inset 0 0 0 2px #f2cf6340}
@@ -2039,12 +2051,32 @@ const VR1_THEME_PALETTES={
  'vr1-signature':{bg:'#03190f',panel:'#05291b',card:'#0b5430',accent:'#f2cf63',label:'#f8e8b2',text:'#fff9e8',muted:'#d8d0ae',border:'#c39a32',button:'#d09a18'}
 };
 let vr1GlobalTheme='royal-gold';
+function vr1ReadableText(hex){
+ const value=String(hex||'#000000').replace('#','');
+ const full=value.length===3?value.split('').map(x=>x+x).join(''):value;
+ const rgb=[0,2,4].map(i=>parseInt(full.slice(i,i+2),16)/255).map(v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2));
+ const luminance=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+ return luminance>0.42?'#17211b':'#ffffff';
+}
 function applyGlobalTheme(theme){
  const chosen=VR1_THEME_PALETTES[theme]?theme:'royal-gold';
- vr1GlobalTheme=chosen;document.body.dataset.vr1Theme=chosen;
- document.body.style.setProperty('--vr1-label',VR1_THEME_PALETTES[chosen].label||VR1_THEME_PALETTES[chosen].text);
+ const p=VR1_THEME_PALETTES[chosen];
+ vr1GlobalTheme=chosen;
+ document.body.dataset.vr1Theme=chosen;
+ // Set every palette token at runtime so all 21 themes style every dashboard consistently.
+ const root=document.body.style;
+ root.setProperty('--vr1-bg',p.bg);
+ root.setProperty('--vr1-panel',p.panel);
+ root.setProperty('--vr1-card',p.card);
+ root.setProperty('--vr1-accent',p.accent);
+ root.setProperty('--vr1-label',p.label||p.text);
+ root.setProperty('--vr1-text',p.text);
+ root.setProperty('--vr1-muted',p.muted);
+ root.setProperty('--vr1-border',p.border);
+ root.setProperty('--vr1-button',p.button);
+ root.setProperty('--vr1-button-text',vr1ReadableText(p.accent));
  const meta=document.querySelector('meta[name="theme-color"]');
- if(meta)meta.setAttribute('content',VR1_THEME_PALETTES[chosen].bg);
+ if(meta)meta.setAttribute('content',p.bg);
  if($('globalThemeSelect'))$('globalThemeSelect').value=chosen;
 }
 function previewGlobalTheme(){applyGlobalTheme($('globalThemeSelect').value);}
