@@ -2514,7 +2514,7 @@ async function sendMemberMessage(){
   if(!currentUser||!currentMemberMembership)throw new Error('Member session ലഭ്യമല്ല.');
   const textValue=$('memberMessageText').value.trim(),subject=$('memberMessageSubject').value;
   if(textValue.length<3)throw new Error('ദയവായി സന്ദേശം എഴുതുക.');
-  const active=currentMemberMembership,ref=db.collection('kuris').doc(active.kuriId).collection('member_messages');
+  const active=currentMemberMembership,root=active.kuriId==='main'?legacyRef():db.collection('kuris').doc(active.kuriId),ref=root.collection('member_messages');
   await ref.add({memberId:active.memberId,memberName:(currentMemberRecord||{}).name||active.memberName||'Member',subject,message:textValue,senderUid:currentUser.uid,status:'open',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   $('memberMessageText').value='';msg('memberMessageStatus','സന്ദേശം Admin-ന് അയച്ചു. മറുപടി ഇവിടെ കാണാം.','success');await loadMemberMessages(active.kuriId,active.memberId);
  }catch(e){msg('memberMessageStatus','Message അയയ്ക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');}
@@ -2522,7 +2522,7 @@ async function sendMemberMessage(){
 async function loadMemberMessages(kuriId,memberId){
  const target=$('memberMessageHistory');if(!target)return;target.textContent='Messages ലോഡ് ചെയ്യുന്നു…';
  try{
-  const snap=await db.collection('kuris').doc(kuriId).collection('member_messages').where('memberId','==',memberId).limit(50).get();
+  const root=kuriId==='main'?legacyRef():db.collection('kuris').doc(kuriId);const snap=await root.collection('member_messages').where('memberId','==',memberId).limit(50).get();
   const docs=snap.docs.slice().sort((a,b)=>{const x=a.data().createdAt,y=b.data().createdAt;return (y&&y.toMillis?y.toMillis():0)-(x&&x.toMillis?x.toMillis():0);});
   target.innerHTML='';docs.forEach(doc=>{const d=doc.data()||{},card=document.createElement('article');card.className='status';const title=document.createElement('strong');title.textContent=d.subject||'Message';const body=document.createElement('p');body.textContent=d.message||'';const reply=document.createElement('p');reply.textContent=d.adminReply?'Admin Reply: '+d.adminReply:'Awaiting Admin reply';const state=document.createElement('small');state.textContent=d.status||'open';card.append(title,body,reply,state);target.appendChild(card);});
   if(!docs.length)target.textContent='ഇതുവരെ സന്ദേശങ്ങൾ അയച്ചിട്ടില്ല.';
