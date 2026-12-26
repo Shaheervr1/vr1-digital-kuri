@@ -1534,6 +1534,24 @@ header .tag .vr1-love span{
  78%{transform:translateX(390%) skewX(-18deg);opacity:1}
  90%,100%{transform:translateX(390%) skewX(-18deg);opacity:0}
 }
+
+/* Member access opens as a fixed overlay: no page scrolling, so closing restores the exact logo position */
+#memberAccessPanel{
+ position:fixed!important;inset:0!important;z-index:10000!important;
+ width:auto!important;max-width:none!important;margin:0!important;
+ padding:20px!important;box-sizing:border-box!important;
+ display:flex;align-items:center;justify-content:center;
+ background:rgba(0,12,7,.78)!important;
+ overflow-y:auto!important;-webkit-overflow-scrolling:touch;
+}
+#memberAccessPanel.hidden{display:none!important}
+#memberAccessPanel .entrance-member-card{
+ width:min(100%,440px)!important;max-height:calc(100dvh - 40px);
+ overflow-y:auto;box-sizing:border-box;
+}
+@supports not (height:100dvh){
+ #memberAccessPanel .entrance-member-card{max-height:calc(100vh - 40px)}
+}
 </style>
 </head>
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
@@ -2481,20 +2499,14 @@ async function requireKuriUnlocked(){
 }
 function openMemberAccess(){
  const panel=$('memberAccessPanel');
- if(panel){panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth',block:'center'});}
+ if(panel)panel.classList.remove('hidden');
  const input=$('memberLoginEmail');
- if(input){setTimeout(()=>input.focus({preventScroll:true}),350);}
+ if(input){setTimeout(()=>input.focus({preventScroll:true}),250);}
 }
 function closeMemberAccess(){
  const panel=$('memberAccessPanel');
  if(panel)panel.classList.add('hidden');
  clearLoginCredentials();
- // Return the main logo to the center of the visible screen (more reliable on iPhone Safari).
- const logo=$('#entrancePanel .entrance-orbit');
- setTimeout(()=>{
-  if(logo)logo.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
-  else window.scrollTo({top:0,behavior:'smooth'});
- },120);
 }
 function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');}else{$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}}
 function clearLoginCredentials(){['email','password','memberLoginEmail','memberLoginPassword'].forEach(id=>{const el=$(id);if(el)el.value='';});const pw=$('password');if(pw)pw.type='password';const toggle=$('togglePasswordBtn');if(toggle)toggle.textContent='Show';}
