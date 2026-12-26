@@ -1552,6 +1552,10 @@ header .tag .vr1-love span{
 @supports not (height:100dvh){
  #memberAccessPanel .entrance-member-card{max-height:calc(100vh - 40px)}
 }
+
+.member-receipt-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.member-receipt-heading h3{margin:0;flex:1 1 180px}
+.member-receipt-close{flex:0 0 auto!important;margin:0!important;padding:9px 14px!important;border:1px solid #f0d36e!important;color:#fff4c2!important;background:#173b28!important}
 </style>
 </head>
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
@@ -1725,7 +1729,7 @@ header .tag .vr1-love span{
  <h3>My Payment History / എന്റെ പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
  <p class="notice">PAID ആയ പേയ്‌മെന്റുകൾക്ക് മാത്രം Premium Gold VR1 Receipt PDF തയ്യാറാക്കി Download / WhatsApp Share ചെയ്യാം.</p>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt / Share</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
- <section class="panel hidden" id="memberReceiptPanel"><h3>🧾 Premium Gold VR1 Payment Receipt</h3><div id="memberReceiptArea" class="receipt"></div><button id="memberReceiptPrepareButton" type="button" onclick="prepareMemberReceiptPDF()">📄 Download / Prepare PDF</button><button id="memberReceiptShareButton" class="secondary hidden" type="button" onclick="sendMemberReceiptPDF()">📲 Share PDF / WhatsApp</button><p id="memberReceiptStatus" class="status" aria-live="polite"></p></section>
+ <section class="panel hidden" id="memberReceiptPanel"><div class="member-receipt-heading"><h3>🧾 Premium Gold VR1 Payment Receipt</h3><button type="button" class="secondary member-receipt-close" onclick="closeMemberReceipt()" aria-label="Close receipt">✕ Close</button></div><div id="memberReceiptArea" class="receipt"></div><button id="memberReceiptPrepareButton" type="button" onclick="prepareMemberReceiptPDF()">📄 Download / Prepare PDF</button><button id="memberReceiptShareButton" class="secondary hidden" type="button" onclick="sendMemberReceiptPDF()">📲 Share PDF / WhatsApp</button><p id="memberReceiptStatus" class="status" aria-live="polite"></p></section>
  <h3>👥 All Members Payment List / എല്ലാ അംഗങ്ങളുടെയും പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
  <p class="notice" id="allMembersPaymentMonth">ഈ മാസത്തെ പ്രസിദ്ധീകരിച്ച പേയ്‌മെന്റ് വിവരങ്ങൾ</p>
  <div class="tablewrap"><table><thead><tr><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody id="allMembersPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
@@ -2496,6 +2500,16 @@ async function requireKuriUnlocked(){
  const snap=await kuriRef().get();
  if(!snap.exists)throw new Error('Selected Kuri record not found.');
  if((snap.data()||{}).locked===true)throw new Error('ഈ Kuri Lock ചെയ്തിരിക്കുന്നു. ആദ്യം Settings-ൽ നിന്ന് Unlock ചെയ്യുക.');
+}
+function closeMemberReceipt(){
+ const panel=$('memberReceiptPanel');
+ if(panel)panel.classList.add('hidden');
+ const area=$('memberReceiptArea');
+ if(area)area.innerHTML='';
+ const share=$('memberReceiptShareButton');
+ if(share)share.classList.add('hidden');
+ const status=$('memberReceiptStatus');
+ if(status)status.textContent='';
 }
 function openMemberAccess(){
  const panel=$('memberAccessPanel');
