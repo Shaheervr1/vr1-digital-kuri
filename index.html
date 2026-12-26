@@ -4,6 +4,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Roboto:wght@400;500;700;900&family=Montserrat:wght@400;500;600;700;800&family=Noto+Sans+Malayalam:wght@400;500;600;700;800&family=Manjari:wght@400;700&family=Anek+Malayalam:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <meta name="theme-color" content="#052b19">
 <meta name="description" content="VR1 Digital Kuri – Nammal Onnu">
 <title>VR1 Digital Kuri | നമ്മളൊന്ന്</title>
@@ -1290,6 +1293,9 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
  transition:none!important;
  scroll-behavior:auto!important;
 }
+
+/* Global independent English + Malayalam font controls. Each glyph falls back to the selected Malayalam family. */
+body[data-vr1-fonts] *:not(svg):not(svg *){font-family:var(--vr1-font-stack)!important}
 </style>
 </head>
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
@@ -1982,6 +1988,27 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
 <button type="button" onclick="saveGlobalTheme()">Save & Apply Theme / സേവ് ചെയ്യുക</button>
 <button type="button" class="secondary" onclick="loadSavedGlobalTheme()">Reset Saved Theme</button>
 <div id="globalThemeStatus" class="status"></div>
+<div class="sectionBody" style="margin-top:16px;border-top:1px solid var(--vr1-border,#b99b4c);padding-top:14px">
+<h3>🔤 Global Font Settings / ഫോണ്ട് ക്രമീകരണം</h3>
+<p class="notice">ഇവിടെ തിരഞ്ഞെടുക്കുന്ന English, Malayalam ഫോണ്ടുകൾ Public Dashboard, Admin Panel, Member Dashboard എന്നിവിടങ്ങളിലെ എഴുത്തുകൾക്ക് ബാധകമാകും.</p>
+<label for="globalEnglishFont">English Font / ഇംഗ്ലീഷ് ഫോണ്ട്</label>
+<select id="globalEnglishFont" onchange="previewGlobalFonts()">
+<option value="Inter">Inter – Modern & Clean</option><option value="Roboto">Roboto – Clear & Familiar</option><option value="Montserrat">Montserrat – Premium & Elegant</option><option value="system">System Default</option>
+</select>
+<label for="globalMalayalamFont">Malayalam Font / മലയാളം ഫോണ്ട്</label>
+<select id="globalMalayalamFont" onchange="previewGlobalFonts()">
+<option value="Noto Sans Malayalam">Noto Sans Malayalam – Clear Reading</option><option value="Manjari">Manjari – Elegant Malayalam</option><option value="Anek Malayalam">Anek Malayalam – Modern Malayalam</option>
+</select>
+<div class="card" style="margin:12px 0;padding:14px">
+<strong>Font Preview / ഫോണ്ട് മാതൃക</strong>
+<p style="margin:8px 0">VR1 Digital Kuri – Premium Digital Kuri Portal</p>
+<p style="margin:8px 0">നമ്മളൊന്ന് – വിശ്വാസത്തോടെ ഒരുമിച്ച് മുന്നോട്ട്</p>
+</div>
+<button type="button" onclick="saveGlobalFonts()">Save & Apply Fonts / ഫോണ്ട് സേവ് ചെയ്യുക</button>
+<button type="button" class="secondary" onclick="loadSavedGlobalFonts()">Reset Saved Fonts</button>
+<div id="globalFontStatus" class="status"></div>
+</div>
+
 </div>
 </details>
 
@@ -2020,6 +2047,7 @@ if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(),db=firebase.firestore(),storage=firebase.storage();
 const functions=firebase.app().functions("asia-south1");
 loadSavedGlobalTheme().catch(e=>console.warn('Global theme initialization:',e));
+loadSavedGlobalFonts().catch(e=>console.warn('Global font initialization:',e));
 const memberProvisionApp=firebase.apps.find(a=>a.name==='vr1MemberProvisioning')||firebase.initializeApp(firebaseConfig,'vr1MemberProvisioning');
 const memberProvisionAuth=memberProvisionApp.auth();
 const $=id=>document.getElementById(id);
@@ -2110,6 +2138,25 @@ async function saveGlobalTheme(){
   applyGlobalTheme(theme);
   msg('globalThemeStatus','Theme saved globally. Public, Admin, Member dashboards will use this theme.','success');
  }catch(e){msg('globalThemeStatus','Theme save failed: '+e.message,'error');}
+}
+const VR1_FONT_ENGLISH={Inter:'Inter, Arial, sans-serif',Roboto:'Roboto, Arial, sans-serif',Montserrat:'Montserrat, Arial, sans-serif',system:'system-ui, -apple-system, sans-serif'};
+const VR1_FONT_MALAYALAM={'Noto Sans Malayalam':'"Noto Sans Malayalam"',Manjari:'Manjari','Anek Malayalam':'"Anek Malayalam"'};
+function applyGlobalFonts(english,malayalam){
+ const en=VR1_FONT_ENGLISH[english]?english:'Inter';
+ const ml=VR1_FONT_MALAYALAM[malayalam]?malayalam:'Noto Sans Malayalam';
+ document.body.dataset.vr1Fonts='true';
+ document.body.style.setProperty('--vr1-font-stack',VR1_FONT_ENGLISH[en]+', '+VR1_FONT_MALAYALAM[ml]+', sans-serif');
+ if($('globalEnglishFont'))$('globalEnglishFont').value=en;
+ if($('globalMalayalamFont'))$('globalMalayalamFont').value=ml;
+}
+function previewGlobalFonts(){applyGlobalFonts($('globalEnglishFont').value,$('globalMalayalamFont').value);}
+async function loadSavedGlobalFonts(){
+ try{const snap=await db.collection('site_settings').doc('typography').get();const d=snap.exists?(snap.data()||{}):{};applyGlobalFonts(d.english||'Inter',d.malayalam||'Noto Sans Malayalam');}
+ catch(e){applyGlobalFonts('Inter','Noto Sans Malayalam');if($('globalFontStatus'))msg('globalFontStatus','Font settings വായിക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');}
+}
+async function saveGlobalFonts(){
+ try{requireAdmin();const english=$('globalEnglishFont').value,malayalam=$('globalMalayalamFont').value;if(!VR1_FONT_ENGLISH[english]||!VR1_FONT_MALAYALAM[malayalam])throw new Error('Font തിരഞ്ഞെടുക്കുക.');await db.collection('site_settings').doc('typography').set({english,malayalam,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid},{merge:true});applyGlobalFonts(english,malayalam);msg('globalFontStatus','Fonts saved globally. Public, Admin and Member pages updated.','success');}
+ catch(e){msg('globalFontStatus','Font save failed: '+e.message,'error');}
 }
 function money(n){const x=Number(n);return Number.isFinite(x)?'₹'+x.toLocaleString('en-IN'):'—';}
 function monthNow(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');}
