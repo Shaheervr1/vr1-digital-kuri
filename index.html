@@ -1942,9 +1942,11 @@ body[data-vr1-theme] td{color:var(--vr1-text)}
 <option value="burgundy">Burgundy – Wine & Rose</option>
 <option value="charcoal-rose">Charcoal Rose – Black & Pink</option>
 <option value="sunset-amber">Sunset Amber – Brown & Orange</option>
+<option value="ruby-crimson">Ruby Crimson – Deep Red & Blush</option>
+<option value="arctic-ice">Arctic Ice – Ocean Teal & Ice Blue</option>
 </select>
 <div class="vr1-theme-preview" aria-label="Theme palette preview">
-<span class="vr1-theme-swatch" style="background:#073c29" title="Royal Gold"></span><span class="vr1-theme-swatch" style="background:#aab4c0" title="Silver Premium"></span><span class="vr1-theme-swatch" style="background:#eee8d9" title="Pearl White"></span><span class="vr1-theme-swatch" style="background:#151515" title="Royal Black"></span><span class="vr1-theme-swatch" style="background:#211c37" title="Midnight Dark"></span><span class="vr1-theme-swatch" style="background:#f5dde7" title="Rose Pink"></span><span class="vr1-theme-swatch" style="background:#dcebdd" title="Fresh Green"></span><span class="vr1-theme-swatch" style="background:#123e68" title="Ocean Blue"></span><span class="vr1-theme-swatch" style="background:#12605a" title="Teal Mint"></span><span class="vr1-theme-swatch" style="background:#453363" title="Lavender"></span><span class="vr1-theme-swatch" style="background:#61203a" title="Burgundy"></span><span class="vr1-theme-swatch" style="background:#352d37" title="Charcoal Rose"></span><span class="vr1-theme-swatch" style="background:#633512" title="Sunset Amber"></span>
+<span class="vr1-theme-swatch" style="background:#073c29" title="Royal Gold"></span><span class="vr1-theme-swatch" style="background:#aab4c0" title="Silver Premium"></span><span class="vr1-theme-swatch" style="background:#eee8d9" title="Pearl White"></span><span class="vr1-theme-swatch" style="background:#151515" title="Royal Black"></span><span class="vr1-theme-swatch" style="background:#211c37" title="Midnight Dark"></span><span class="vr1-theme-swatch" style="background:#f5dde7" title="Rose Pink"></span><span class="vr1-theme-swatch" style="background:#dcebdd" title="Fresh Green"></span><span class="vr1-theme-swatch" style="background:#123e68" title="Ocean Blue"></span><span class="vr1-theme-swatch" style="background:#12605a" title="Teal Mint"></span><span class="vr1-theme-swatch" style="background:#453363" title="Lavender"></span><span class="vr1-theme-swatch" style="background:#61203a" title="Burgundy"></span><span class="vr1-theme-swatch" style="background:#352d37" title="Charcoal Rose"></span><span class="vr1-theme-swatch" style="background:#633512" title="Sunset Amber"></span><span class="vr1-theme-swatch" style="background:#591a30" title="Ruby Crimson"></span><span class="vr1-theme-swatch" style="background:#22566a" title="Arctic Ice"></span>
 </div>
 <button type="button" onclick="saveGlobalTheme()">Save & Apply Theme / സേവ് ചെയ്യുക</button>
 <button type="button" class="secondary" onclick="loadSavedGlobalTheme()">Reset Saved Theme</button>
@@ -2017,7 +2019,9 @@ const VR1_THEME_PALETTES={
  'lavender':{bg:'#211936',panel:'#30244a',card:'#453363',accent:'#d6baff',label:'#f0e4ff',text:'#fffaff',muted:'#d3c4e2',border:'#9274b6',button:'#7652a5'},
  'burgundy':{bg:'#2b0d1b',panel:'#421328',card:'#61203a',accent:'#ff9cbd',label:'#ffd4e2',text:'#fff4f7',muted:'#e4bdca',border:'#a94b70',button:'#a52c5b'},
  'charcoal-rose':{bg:'#17151a',panel:'#242027',card:'#352d37',accent:'#f18ab5',label:'#ffd5e6',text:'#fff7fb',muted:'#d8c5cf',border:'#98536f',button:'#a83f70'},
- 'sunset-amber':{bg:'#2b1708',panel:'#43240d',card:'#633512',accent:'#ffc36b',label:'#ffe0b0',text:'#fff8ed',muted:'#e5c9a5',border:'#b87935',button:'#c46a1c'}
+ 'sunset-amber':{bg:'#2b1708',panel:'#43240d',card:'#633512',accent:'#ffc36b',label:'#ffe0b0',text:'#fff8ed',muted:'#e5c9a5',border:'#b87935',button:'#c46a1c'},
+ 'ruby-crimson':{bg:'#260912',panel:'#3b1020',card:'#591a30',accent:'#ff6688',label:'#ffc2d0',text:'#fff4f6',muted:'#e4b8c2',border:'#a83d5a',button:'#c52f58'},
+ 'arctic-ice':{bg:'#102b38',panel:'#173d4d',card:'#22566a',accent:'#8ee7f2',label:'#d0f8fc',text:'#f4fdff',muted:'#bddde4',border:'#4d9caf',button:'#268da5'}
 };
 let vr1GlobalTheme='royal-gold';
 function applyGlobalTheme(theme){
