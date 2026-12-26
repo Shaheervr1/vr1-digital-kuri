@@ -2023,6 +2023,7 @@ let vr1GlobalTheme='royal-gold';
 function applyGlobalTheme(theme){
  const chosen=VR1_THEME_PALETTES[theme]?theme:'royal-gold';
  vr1GlobalTheme=chosen;document.body.dataset.vr1Theme=chosen;
+ document.body.style.setProperty('--vr1-label',VR1_THEME_PALETTES[chosen].label||VR1_THEME_PALETTES[chosen].text);
  const meta=document.querySelector('meta[name="theme-color"]');
  if(meta)meta.setAttribute('content',VR1_THEME_PALETTES[chosen].bg);
  if($('globalThemeSelect'))$('globalThemeSelect').value=chosen;
