@@ -964,6 +964,18 @@ body[data-vr1-theme] button.secondary{background:var(--vr1-card);color:var(--vr1
 body[data-vr1-theme] input,body[data-vr1-theme] select,body[data-vr1-theme] textarea{border-color:var(--vr1-border)}
 body[data-vr1-theme] details>summary{border-color:var(--vr1-border)}
 body[data-vr1-theme] .status{border-color:var(--vr1-border)}
+/* High-contrast theme text: keep dashboard metric labels readable on every palette. */
+body[data-vr1-theme] .card small,
+body[data-vr1-theme] .panel small,
+body[data-vr1-theme] .grid .card small,
+body[data-vr1-theme] label,
+body[data-vr1-theme] .tag,
+body[data-vr1-theme] th,
+body[data-vr1-theme] .notice,
+body[data-vr1-theme] .muted{color:var(--vr1-label,var(--vr1-text))!important}
+body[data-vr1-theme] .card,
+body[data-vr1-theme] .panel{color:var(--vr1-text)}
+body[data-vr1-theme] td{color:var(--vr1-text)}
 .vr1-theme-preview{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}.vr1-theme-swatch{width:34px;height:24px;border-radius:7px;border:2px solid #ffffff88}
 
 
@@ -1924,9 +1936,15 @@ body[data-vr1-theme] .status{border-color:var(--vr1-border)}
 <option value="midnight-dark">Midnight Dark – Dark Purple</option>
 <option value="rose-pink">Rose Pink – Pink & Rose Gold</option>
 <option value="fresh-green">Fresh Green – Light Green & Gold</option>
+<option value="ocean-blue">Ocean Blue – Deep Blue & Sky</option>
+<option value="teal-mint">Teal Mint – Teal & Aqua</option>
+<option value="lavender">Lavender – Purple & Lilac</option>
+<option value="burgundy">Burgundy – Wine & Rose</option>
+<option value="charcoal-rose">Charcoal Rose – Black & Pink</option>
+<option value="sunset-amber">Sunset Amber – Brown & Orange</option>
 </select>
 <div class="vr1-theme-preview" aria-label="Theme palette preview">
-<span class="vr1-theme-swatch" style="background:#073c29"></span><span class="vr1-theme-swatch" style="background:#aab4c0"></span><span class="vr1-theme-swatch" style="background:#eee8d9"></span><span class="vr1-theme-swatch" style="background:#151515"></span><span class="vr1-theme-swatch" style="background:#211c37"></span><span class="vr1-theme-swatch" style="background:#f5dde7"></span><span class="vr1-theme-swatch" style="background:#dcebdd"></span>
+<span class="vr1-theme-swatch" style="background:#073c29" title="Royal Gold"></span><span class="vr1-theme-swatch" style="background:#aab4c0" title="Silver Premium"></span><span class="vr1-theme-swatch" style="background:#eee8d9" title="Pearl White"></span><span class="vr1-theme-swatch" style="background:#151515" title="Royal Black"></span><span class="vr1-theme-swatch" style="background:#211c37" title="Midnight Dark"></span><span class="vr1-theme-swatch" style="background:#f5dde7" title="Rose Pink"></span><span class="vr1-theme-swatch" style="background:#dcebdd" title="Fresh Green"></span><span class="vr1-theme-swatch" style="background:#123e68" title="Ocean Blue"></span><span class="vr1-theme-swatch" style="background:#12605a" title="Teal Mint"></span><span class="vr1-theme-swatch" style="background:#453363" title="Lavender"></span><span class="vr1-theme-swatch" style="background:#61203a" title="Burgundy"></span><span class="vr1-theme-swatch" style="background:#352d37" title="Charcoal Rose"></span><span class="vr1-theme-swatch" style="background:#633512" title="Sunset Amber"></span>
 </div>
 <button type="button" onclick="saveGlobalTheme()">Save & Apply Theme / സേവ് ചെയ്യുക</button>
 <button type="button" class="secondary" onclick="loadSavedGlobalTheme()">Reset Saved Theme</button>
@@ -1987,13 +2005,19 @@ const winnersRef=()=>kuriRef().collection('winners');
 const settingsRef=()=>kuriRef().collection('settings');
 
 const VR1_THEME_PALETTES={
- 'royal-gold':{bg:'#03190f',panel:'#031d12',card:'#0b5430',accent:'#e4b52f',text:'#fff9e8',muted:'#d8d0ae',border:'#9b7922',button:'#c78a09'},
- 'silver-premium':{bg:'#101923',panel:'#172432',card:'#26394b',accent:'#d5dce5',text:'#f7f9fc',muted:'#c2ccd7',border:'#9aa9b8',button:'#77899b'},
- 'pearl-white':{bg:'#e9e5da',panel:'#fffdf7',card:'#f2eee4',accent:'#a77d32',text:'#263126',muted:'#665f50',border:'#c6a45b',button:'#d6b66c'},
- 'royal-black':{bg:'#101010',panel:'#181818',card:'#252525',accent:'#e4bd55',text:'#fff8e6',muted:'#d2c9b5',border:'#a88636',button:'#b78b24'},
- 'midnight-dark':{bg:'#111020',panel:'#1d1a32',card:'#292541',accent:'#c5a8ff',text:'#f8f4ff',muted:'#c9c0dc',border:'#8170aa',button:'#65518f'},
- 'rose-pink':{bg:'#f2dce5',panel:'#fff5f8',card:'#f7e5ec',accent:'#a84770',text:'#402536',muted:'#76596a',border:'#c783a0',button:'#d68aaa'},
- 'fresh-green':{bg:'#dcebdd',panel:'#f5fff4',card:'#e3f1e1',accent:'#34764c',text:'#203d2a',muted:'#56725e',border:'#83ad8b',button:'#8fbd98'}
+ 'royal-gold':{bg:'#03190f',panel:'#031d12',card:'#0b5430',accent:'#f0cf62',label:'#f8e8b2',text:'#fff9e8',muted:'#d8d0ae',border:'#9b7922',button:'#c78a09'},
+ 'silver-premium':{bg:'#101923',panel:'#172432',card:'#26394b',accent:'#d5dce5',label:'#eef3f8',text:'#f7f9fc',muted:'#c2ccd7',border:'#9aa9b8',button:'#77899b'},
+ 'pearl-white':{bg:'#e9e5da',panel:'#fffdf7',card:'#f2eee4',accent:'#94651f',label:'#60471f',text:'#263126',muted:'#665f50',border:'#c6a45b',button:'#d6b66c'},
+ 'royal-black':{bg:'#101010',panel:'#181818',card:'#252525',accent:'#f0cb69',label:'#f5e4b6',text:'#fff8e6',muted:'#d2c9b5',border:'#a88636',button:'#b78b24'},
+ 'midnight-dark':{bg:'#111020',panel:'#1d1a32',card:'#292541',accent:'#d2bdff',label:'#e7dcff',text:'#f8f4ff',muted:'#c9c0dc',border:'#8170aa',button:'#65518f'},
+ 'rose-pink':{bg:'#f2dce5',panel:'#fff5f8',card:'#f7e5ec',accent:'#a12f60',label:'#71304d',text:'#402536',muted:'#76596a',border:'#c783a0',button:'#d68aaa'},
+ 'fresh-green':{bg:'#dcebdd',panel:'#f5fff4',card:'#e3f1e1',accent:'#286b40',label:'#315a3d',text:'#203d2a',muted:'#56725e',border:'#83ad8b',button:'#8fbd98'},
+ 'ocean-blue':{bg:'#071c35',panel:'#0d2b4d',card:'#15436b',accent:'#79c8ff',label:'#c4e7ff',text:'#f2f8ff',muted:'#b5cde0',border:'#3978a8',button:'#176da8'},
+ 'teal-mint':{bg:'#062c2b',panel:'#0b403d',card:'#12605a',accent:'#72e0cb',label:'#c1f5e9',text:'#f1fffc',muted:'#b5d9d2',border:'#438f84',button:'#168b7d'},
+ 'lavender':{bg:'#211936',panel:'#30244a',card:'#453363',accent:'#d6baff',label:'#f0e4ff',text:'#fffaff',muted:'#d3c4e2',border:'#9274b6',button:'#7652a5'},
+ 'burgundy':{bg:'#2b0d1b',panel:'#421328',card:'#61203a',accent:'#ff9cbd',label:'#ffd4e2',text:'#fff4f7',muted:'#e4bdca',border:'#a94b70',button:'#a52c5b'},
+ 'charcoal-rose':{bg:'#17151a',panel:'#242027',card:'#352d37',accent:'#f18ab5',label:'#ffd5e6',text:'#fff7fb',muted:'#d8c5cf',border:'#98536f',button:'#a83f70'},
+ 'sunset-amber':{bg:'#2b1708',panel:'#43240d',card:'#633512',accent:'#ffc36b',label:'#ffe0b0',text:'#fff8ed',muted:'#e5c9a5',border:'#b87935',button:'#c46a1c'}
 };
 let vr1GlobalTheme='royal-gold';
 function applyGlobalTheme(theme){
