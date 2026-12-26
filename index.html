@@ -976,6 +976,9 @@ body[data-vr1-theme] .muted{color:var(--vr1-label,var(--vr1-text))!important}
 body[data-vr1-theme] .card,
 body[data-vr1-theme] .panel{color:var(--vr1-text)}
 body[data-vr1-theme] td{color:var(--vr1-text)}
+/* Official VR1 Signature brand treatment: retain the real logo and frame it in gold. */
+body[data-vr1-theme="vr1-signature"] header .logo{padding:7px;border:2px solid #d8b64c;border-radius:50%;background:radial-gradient(circle,#fff9e8 0%,#f2df9d 70%,#c39a32 100%);filter:drop-shadow(0 3px 9px #0008)}
+body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:0 8px 26px #0005,inset 0 0 0 2px #f2cf6340}
 .vr1-theme-preview{display:grid;grid-template-columns:repeat(5,34px);gap:8px;margin:8px 0 14px;max-width:100%}.vr1-theme-swatch{display:block;width:34px;height:24px;border-radius:7px;border:2px solid #ffffff88;box-shadow:0 1px 4px #0003}
 
 
@@ -1949,9 +1952,10 @@ body[data-vr1-theme] td{color:var(--vr1-text)}
 <option value="coral-bloom">Coral Bloom – Deep Coral & Blush</option>
 <option value="sandstone">Sandstone – Earth & Champagne</option>
 <option value="forest-emerald">Forest Emerald – Deep Green & Mint</option>
+<option value="vr1-signature">VR1 Signature – Official Green & Gold</option>
 </select>
 <div class="vr1-theme-preview" aria-label="Theme palette preview">
-<span class="vr1-theme-swatch" style="background:#073c29" title="Royal Gold"></span><span class="vr1-theme-swatch" style="background:#aab4c0" title="Silver Premium"></span><span class="vr1-theme-swatch" style="background:#eee8d9" title="Pearl White"></span><span class="vr1-theme-swatch" style="background:#151515" title="Royal Black"></span><span class="vr1-theme-swatch" style="background:#211c37" title="Midnight Dark"></span><span class="vr1-theme-swatch" style="background:#f5dde7" title="Rose Pink"></span><span class="vr1-theme-swatch" style="background:#dcebdd" title="Fresh Green"></span><span class="vr1-theme-swatch" style="background:#123e68" title="Ocean Blue"></span><span class="vr1-theme-swatch" style="background:#12605a" title="Teal Mint"></span><span class="vr1-theme-swatch" style="background:#453363" title="Lavender"></span><span class="vr1-theme-swatch" style="background:#61203a" title="Burgundy"></span><span class="vr1-theme-swatch" style="background:#352d37" title="Charcoal Rose"></span><span class="vr1-theme-swatch" style="background:#633512" title="Sunset Amber"></span><span class="vr1-theme-swatch" style="background:#591a30" title="Ruby Crimson"></span><span class="vr1-theme-swatch" style="background:#22566a" title="Arctic Ice"></span><span class="vr1-theme-swatch" style="background:#573522" title="Copper Luxe"></span><span class="vr1-theme-swatch" style="background:#1b3768" title="Sapphire Night"></span><span class="vr1-theme-swatch" style="background:#71313c" title="Coral Bloom"></span><span class="vr1-theme-swatch" style="background:#695338" title="Sandstone"></span><span class="vr1-theme-swatch" style="background:#14523c" title="Forest Emerald"></span>
+<span class="vr1-theme-swatch" style="background:#073c29" title="Royal Gold"></span><span class="vr1-theme-swatch" style="background:#aab4c0" title="Silver Premium"></span><span class="vr1-theme-swatch" style="background:#eee8d9" title="Pearl White"></span><span class="vr1-theme-swatch" style="background:#151515" title="Royal Black"></span><span class="vr1-theme-swatch" style="background:#211c37" title="Midnight Dark"></span><span class="vr1-theme-swatch" style="background:#f5dde7" title="Rose Pink"></span><span class="vr1-theme-swatch" style="background:#dcebdd" title="Fresh Green"></span><span class="vr1-theme-swatch" style="background:#123e68" title="Ocean Blue"></span><span class="vr1-theme-swatch" style="background:#12605a" title="Teal Mint"></span><span class="vr1-theme-swatch" style="background:#453363" title="Lavender"></span><span class="vr1-theme-swatch" style="background:#61203a" title="Burgundy"></span><span class="vr1-theme-swatch" style="background:#352d37" title="Charcoal Rose"></span><span class="vr1-theme-swatch" style="background:#633512" title="Sunset Amber"></span><span class="vr1-theme-swatch" style="background:#591a30" title="Ruby Crimson"></span><span class="vr1-theme-swatch" style="background:#22566a" title="Arctic Ice"></span><span class="vr1-theme-swatch" style="background:#573522" title="Copper Luxe"></span><span class="vr1-theme-swatch" style="background:#1b3768" title="Sapphire Night"></span><span class="vr1-theme-swatch" style="background:#71313c" title="Coral Bloom"></span><span class="vr1-theme-swatch" style="background:#695338" title="Sandstone"></span><span class="vr1-theme-swatch" style="background:#14523c" title="Forest Emerald"></span><span class="vr1-theme-swatch" style="background:#0b5430" title="VR1 Signature"></span>
 </div>
 <button type="button" onclick="saveGlobalTheme()">Save & Apply Theme / സേവ് ചെയ്യുക</button>
 <button type="button" class="secondary" onclick="loadSavedGlobalTheme()">Reset Saved Theme</button>
@@ -2031,7 +2035,8 @@ const VR1_THEME_PALETTES={
  'sapphire-night':{bg:'#08152f',panel:'#10234a',card:'#1b3768',accent:'#82aaff',label:'#d1e0ff',text:'#f5f8ff',muted:'#b9c9e8',border:'#496ca8',button:'#315fae'},
  'coral-bloom':{bg:'#35151a',panel:'#4d2027',card:'#71313c',accent:'#ff9b91',label:'#ffd5cf',text:'#fff7f5',muted:'#eac3bd',border:'#ba6b68',button:'#d15e62'},
  'sandstone':{bg:'#302619',panel:'#493a27',card:'#695338',accent:'#e8c58a',label:'#f7e6c6',text:'#fffaf0',muted:'#e2d2b5',border:'#b39462',button:'#a77b3d'},
- 'forest-emerald':{bg:'#061f18',panel:'#0b3528',card:'#14523c',accent:'#76d6a5',label:'#c6f0d9',text:'#f2fff7',muted:'#b5d8c5',border:'#438b69',button:'#25845a'}
+ 'forest-emerald':{bg:'#061f18',panel:'#0b3528',card:'#14523c',accent:'#76d6a5',label:'#c6f0d9',text:'#f2fff7',muted:'#b5d8c5',border:'#438b69',button:'#25845a'},
+ 'vr1-signature':{bg:'#03190f',panel:'#05291b',card:'#0b5430',accent:'#f2cf63',label:'#f8e8b2',text:'#fff9e8',muted:'#d8d0ae',border:'#c39a32',button:'#d09a18'}
 };
 let vr1GlobalTheme='royal-gold';
 function applyGlobalTheme(theme){
