@@ -868,7 +868,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 .entrance-screen:before,.entrance-screen:after{content:"";position:absolute;border:1px solid #d9b74655;border-radius:50%;pointer-events:none}
 .entrance-screen:before{width:390px;height:390px;top:-245px;left:calc(50% - 195px);box-shadow:0 0 50px #d9b74622}
 .entrance-screen:after{width:520px;height:520px;bottom:-420px;left:calc(50% - 260px)}
-.entrance-orbit{width:min(62vw,270px);aspect-ratio:1;display:grid;place-items:center;margin:8px auto 20px;position:relative;border-radius:50%;background:radial-gradient(circle,#f6d76a18 0 45%,transparent 70%)}
+.entrance-orbit{width:min(62vw,270px);aspect-ratio:1;display:grid;place-items:center;margin:24px auto 22px;position:relative;border-radius:50%;background:radial-gradient(circle,#f6d76a18 0 45%,transparent 70%);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .entrance-logo-ring{width:82%;height:82%;display:grid;place-items:center;border-radius:50%;border:3px solid #e9c34f;padding:7px;box-shadow:0 0 0 5px #e9c34f30,0 0 28px #e9c34f55,inset 0 0 16px #f8df8a30;background:radial-gradient(circle,#0b3c25 58%,#03190f 100%);animation:none;overflow:visible}
 .entrance-logo{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;clip-path:none;filter:drop-shadow(0 5px 12px #0009);animation:none;transform:none}
 @keyframes vr1LogoSpin{to{transform:rotateY(360deg)}}
@@ -1539,7 +1539,7 @@ header .tag .vr1-love span{
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
- <div class="entrance-orbit"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"><span class="entrance-gold-sweep" aria-hidden="true"></span></div></div>
+ <div class="entrance-orbit" role="button" tabindex="0" aria-label="Open Member Access" title="Member Access" onclick="openMemberAccess()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMemberAccess()}"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"><span class="entrance-gold-sweep" aria-hidden="true"></span></div></div>
  <div class="entrance-emblem" role="button" tabindex="0" aria-label="Open Admin Access" title="Admin Access" onclick="openLogin()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openLogin()}">
   <svg viewBox="0 0 120 110" role="img" aria-hidden="true">
    <defs>
@@ -2477,6 +2477,12 @@ async function requireKuriUnlocked(){
  const snap=await kuriRef().get();
  if(!snap.exists)throw new Error('Selected Kuri record not found.');
  if((snap.data()||{}).locked===true)throw new Error('ഈ Kuri Lock ചെയ്തിരിക്കുന്നു. ആദ്യം Settings-ൽ നിന്ന് Unlock ചെയ്യുക.');
+}
+function openMemberAccess(){
+ const card=document.querySelector('#entrancePanel .entrance-member-card');
+ const input=$('memberLoginEmail');
+ if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
+ if(input){input.focus({preventScroll:true});}
 }
 function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');}else{$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}}
 function clearLoginCredentials(){['email','password','memberLoginEmail','memberLoginPassword'].forEach(id=>{const el=$(id);if(el)el.value='';});const pw=$('password');if(pw)pw.type='password';const toggle=$('togglePasswordBtn');if(toggle)toggle.textContent='Show';}
