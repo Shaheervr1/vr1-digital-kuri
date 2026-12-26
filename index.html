@@ -1556,7 +1556,8 @@ header .tag .vr1-love span{
  <div class="entrance-heartline">ഒരുമയുടെ കരുത്തിൽ, വിശ്വാസത്തിന്റെ കൈപിടിച്ച്… നമ്മുടെ സ്വപ്നങ്ങൾ ഒന്നിച്ച് സാക്ഷാത്കരിക്കാം.</div>
  <div class="entrance-tag">നമ്മളൊന്ന് <span>— WE ARE ONE</span></div>
  <div class="entrance-caption">PREMIUM DIGITAL KURI PORTAL</div>
- <div class="entrance-login"><div class="entrance-member-card">
+ <div class="entrance-login hidden" id="memberAccessPanel"><div class="entrance-member-card">
+ <button type="button" class="secondary" onclick="closeMemberAccess()" style="float:right">✕</button>
  <h2>👤 Member Login / അംഗങ്ങളുടെ ലോഗിൻ</h2>
  <label for="memberLoginEmail">Member Access Code / അംഗത്വ ആക്സസ് കോഡ്</label>
  <div class="member-access-input" style="position:relative;width:100%">
@@ -2479,10 +2480,15 @@ async function requireKuriUnlocked(){
  if((snap.data()||{}).locked===true)throw new Error('ഈ Kuri Lock ചെയ്തിരിക്കുന്നു. ആദ്യം Settings-ൽ നിന്ന് Unlock ചെയ്യുക.');
 }
 function openMemberAccess(){
- const card=document.querySelector('#entrancePanel .entrance-member-card');
+ const panel=$('memberAccessPanel');
+ if(panel){panel.classList.remove('hidden');panel.scrollIntoView({behavior:'smooth',block:'center'});}
  const input=$('memberLoginEmail');
- if(card)card.scrollIntoView({behavior:'smooth',block:'center'});
- if(input){input.focus({preventScroll:true});}
+ if(input){setTimeout(()=>input.focus({preventScroll:true}),350);}
+}
+function closeMemberAccess(){
+ const panel=$('memberAccessPanel');
+ if(panel)panel.classList.add('hidden');
+ clearLoginCredentials();
 }
 function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');}else{$('loginPanel').classList.remove('hidden');$('loginPanel').scrollIntoView({behavior:'smooth'});}}
 function clearLoginCredentials(){['email','password','memberLoginEmail','memberLoginPassword'].forEach(id=>{const el=$(id);if(el)el.value='';});const pw=$('password');if(pw)pw.type='password';const toggle=$('togglePasswordBtn');if(toggle)toggle.textContent='Show';}
