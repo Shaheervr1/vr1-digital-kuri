@@ -2382,6 +2382,16 @@ auth.onAuthStateChanged(async user=>{
   return;
  }
  try{
+  // Show the member dashboard loading shell immediately after Firebase Auth succeeds.
+  // Keep all member data hidden until the member_accounts permission/link check passes.
+  $('entrancePanel').classList.add('hidden');
+  $('publicDashboardView').classList.add('hidden');
+  $('memberDashboard').classList.remove('hidden');
+  document.body.classList.remove('signed-out');
+  $('memberWelcome').textContent='Member';
+  $('memberKuriName').textContent='Verifying member access…';
+  $('memberDashboardLoading').classList.remove('hidden');
+  $('memberKuriOverview').setAttribute('aria-busy','true');
   const accountSnap=await db.collection('member_accounts').doc(user.uid).get();
   if(token!==vr1AuthTransitionToken)return;
   const account=accountSnap.exists?(accountSnap.data()||{}):null;
