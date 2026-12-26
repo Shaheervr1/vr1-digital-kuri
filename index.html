@@ -1753,7 +1753,7 @@ header .tag .vr1-love span{
  <h3>My Payment History / എന്റെ പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
  <p class="notice">PAID ആയ പേയ്‌മെന്റുകൾക്ക് മാത്രം Premium Gold VR1 Receipt PDF തയ്യാറാക്കി Download / WhatsApp Share ചെയ്യാം.</p>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt / Share</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
- <section class="panel hidden" id="memberReceiptPanel"><div class="member-receipt-heading"><h3>🧾 VR1 Premium Payment Receipt</h3><button type="button" class="secondary member-receipt-close" onclick="closeMemberReceipt()" aria-label="Close receipt">✕ Close</button></div><div id="memberReceiptArea" class="receipt"></div><button id="memberReceiptPrepareButton" type="button" onclick="prepareMemberReceiptPDF()">📄 Download / Prepare PDF</button><button id="memberReceiptShareButton" class="secondary hidden" type="button" onclick="sendMemberReceiptPDF()">📲 Share PDF / WhatsApp</button><p id="memberReceiptStatus" class="status" aria-live="polite"></p></section>
+ <section class="panel hidden" id="memberReceiptPanel"><div class="member-receipt-heading"><h3>🧾 VR1 Premium Payment Receipt</h3><button type="button" class="secondary member-receipt-close" onclick="closeMemberReceipt()" aria-label="Close receipt">✕ Close</button></div><div id="memberReceiptArea" class="receipt"></div><button id="memberReceiptPrepareButton" type="button" onclick="prepareMemberReceiptPDF()">📲 Share to WhatsApp</button><p id="memberReceiptStatus" class="status" aria-live="polite"></p></section>
  <h3>👥 All Members Payment List / എല്ലാ അംഗങ്ങളുടെയും പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
  <p class="notice" id="allMembersPaymentMonth">ഈ മാസത്തെ പ്രസിദ്ധീകരിച്ച പേയ്‌മെന്റ് വിവരങ്ങൾ</p>
  <div class="tablewrap"><table><thead><tr><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody id="allMembersPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
@@ -1944,8 +1944,7 @@ header .tag .vr1-love span{
 <h2>VR1 DIGITAL KURI</h2><p>നമ്മളൊന്ന് – WE ARE ONE</p><hr>
 <p>Receipt Details ഇവിടെ കാണിക്കും.</p>
 </div>
-<button id="shareReceiptButton" onclick="shareReceiptPDF()">📄 Prepare Receipt PDF</button>
-<button id="sendReceiptButton" class="secondary hidden" type="button" onclick="sendReceiptPDF()">📲 Share PDF / WhatsApp</button>
+<button id="shareReceiptButton" onclick="shareReceiptPDF()">📲 Share to WhatsApp</button>
 <div id="receiptShareStatus" class="status" aria-live="polite">ആദ്യം Receipt തിരഞ്ഞെടുക്കുക, PDF തയ്യാറാക്കുക; ശേഷം Share അമർത്തുക.</div>
 </div>
 </details>
@@ -2769,6 +2768,39 @@ async function loadMemberDashboard(){
 /* Member receipt: clean white-and-black premium layout with a compact gold signature. */
 let memberReceiptFile=null;
 let currentMemberReceipt=null;
+async function prepareReceiptImagesForCanvas(root){
+ const urls=[];
+ const imgs=Array.from(root.querySelectorAll('img'));
+ await Promise.all(imgs.map(async img=>{
+  try{
+   const source=img.currentSrc||img.src;
+   if(!source)return;
+   const response=await fetch(source,{mode:'cors',cache:'no-store'});
+   if(!response.ok)throw new Error('Image HTTP '+response.status);
+   const blob=await response.blob();
+   const objectUrl=URL.createObjectURL(blob);
+   urls.push(objectUrl);img.src=objectUrl;
+   if(typeof img.decode==='function')await img.decode();
+   else await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;});
+   if(!img.naturalWidth)throw new Error('Image has no dimensions');
+  }catch(e){console.warn('Receipt image preparation failed:',img.alt,e);}
+ }));
+ return ()=>urls.forEach(url=>URL.revokeObjectURL(url));
+}
+async function shareReceiptFileToWhatsApp(file,statusId,title,shareText){
+ if(!file)throw new Error('PDF ഫയൽ തയ്യാറായിട്ടില്ല.');
+ if(!navigator.share||!navigator.canShare||!navigator.canShare({files:[file]})){
+  msg(statusId,'ഈ ബ്രൗസറിൽ നേരിട്ട് PDF Share പിന്തുണയില്ല. Safari-യിൽ വീണ്ടും ശ്രമിക്കുക.','error');return false;
+ }
+ try{
+  await navigator.share({files:[file],title,text:shareText});
+  msg(statusId,'Share തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കുക.','success');return true;
+ }catch(e){
+  if(e&&e.name==='AbortError'){msg(statusId,'Share റദ്ദാക്കി. വീണ്ടും ശ്രമിക്കാം.','status');return false;}
+  console.error('WhatsApp file share failed:',e);
+  msg(statusId,'WhatsApp Share തുറക്കാൻ കഴിഞ്ഞില്ല. Safari-യിൽ വീണ്ടും ശ്രമിക്കുക.','error');return false;
+ }
+}
 function showMemberPaymentReceipt(payment){
  if(!payment||String(payment.status||'paid').toLowerCase()!=='paid'){msg('memberReceiptStatus','Paid Payment-ന് മാത്രം Receipt ലഭിക്കും.','error');return;}
  currentMemberReceipt=payment;memberReceiptFile=null;
@@ -2794,7 +2826,7 @@ function showMemberPaymentReceipt(payment){
  '<p><b>Payment Method:</b> '+esc(payment.method||payment.paymentMethod||payment.payment_method||payment.mode||'—')+'</p>'+
  '<p><b>Payment Status:</b> <span style="color:#176b3a;font-weight:800">PAID</span></p></div>'+
  '<div style="margin-top:18px;padding-top:10px;border-top:1px solid #c49a25;text-align:right">'+
- '<img src="'+esc(signatureSrc)+'" alt="Mohammed Shaheer official gold signature" crossorigin="anonymous" style="display:block;width:92px;height:34px;object-fit:contain;margin:0 0 2px auto" onerror="this.style.display=\'none\'">'+
+ '<img src="'+esc(signatureSrc)+'" alt="Mohammed Shaheer official gold signature" crossorigin="anonymous" style="display:block;width:100px;height:42px;object-fit:contain;object-position:right center;margin:0 0 2px auto" onerror="this.style.display=\'none\'">'+
  '<div style="font-size:13px;font-weight:800;color:#171717">MOHAMMED SHAHEER</div>'+
  '<div style="font-size:10px;letter-spacing:1px;color:#9a741b;font-weight:700">ACCOUNTANT</div></div>'+
  '<p style="text-align:center;margin:16px 0 0;color:#333">Thank you for your payment.</p>'+
@@ -2816,9 +2848,9 @@ async function prepareMemberReceiptPDF(){
  const holder=document.createElement('div');holder.style.cssText='position:fixed;left:0;top:0;width:720px;display:block;opacity:1;visibility:visible;pointer-events:none;z-index:2147483647;background:#ffffff;';holder.appendChild(page);document.body.appendChild(holder);
  button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';shareButton.classList.add('hidden');memberReceiptFile=null;
  try{
-  const images=Array.from(page.querySelectorAll('img'));await Promise.all(images.map(async img=>{try{if(!img.complete)await new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,5000);});if(img.decode)await img.decode();}catch(e){console.warn('Member receipt image decode:',img.alt,e);}}));
+  const releaseReceiptImages=await prepareReceiptImagesForCanvas(page);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const canvas=await html2canvas(page,{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900});
+  const canvas=await html2canvas(page,{scale:3,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900});
   if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Receipt capture ചെയ്യാൻ കഴിഞ്ഞില്ല.');
   const imageData=canvas.toDataURL('image/jpeg',0.96),pdf=new JsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
   const pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),margin=9;
@@ -2827,9 +2859,9 @@ async function prepareMemberReceiptPDF(){
   pdf.addImage(imageData,'JPEG',x,y,drawW,drawH,undefined,'FAST');
   const blob=pdf.output('blob');if(!blob||blob.size<3000)throw new Error('PDF ഫയൽ ശൂന്യമാണ്.');
   memberReceiptFile=new File([blob],'VR1_Receipt_'+safeName+'_'+id+'.pdf',{type:'application/pdf'});
-  shareButton.classList.remove('hidden');msg('memberReceiptStatus','VR1 White & Black Premium Receipt PDF തയ്യാറായി. ഇനി Share PDF / WhatsApp അമർത്തുക.','success');
+  await shareReceiptFileToWhatsApp(memberReceiptFile,'memberReceiptStatus','VR1 Digital Kuri Payment Receipt','VR1 Digital Kuri payment receipt');
  }catch(e){console.error('Member receipt PDF:',e);msg('memberReceiptStatus','PDF തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല: '+(e.message||e),'error');}
- finally{holder.remove();button.disabled=false;button.textContent='📄 Download / Prepare PDF';}
+ finally{if(typeof releaseReceiptImages==='function')releaseReceiptImages();holder.remove();button.disabled=false;button.textContent='📲 Share to WhatsApp';}
 }
 function sendMemberReceiptPDF(){
  const file=memberReceiptFile;if(!file){msg('memberReceiptStatus','ആദ്യം PDF തയ്യാറാക്കുക.','error');return;}
@@ -3721,7 +3753,7 @@ function showReceipt(p){
  '<p><b>Method:</b> '+esc(p.method||'—')+'</p>'+
  '<p><b>Status:</b> <span style="color:#176b3a;font-weight:800">PAID</span></p></div>'+
  '<div style="margin-top:18px;padding-top:10px;border-top:1px solid #c49a25;text-align:right">'+
- '<img src="'+esc(signatureSrc)+'" alt="Mohammed Shaheer official gold signature" crossorigin="anonymous" style="display:block;width:92px;height:34px;object-fit:contain;margin:0 0 2px auto" onerror="this.style.display=\'none\'">'+
+ '<img src="'+esc(signatureSrc)+'" alt="Mohammed Shaheer official gold signature" crossorigin="anonymous" style="display:block;width:100px;height:42px;object-fit:contain;object-position:right center;margin:0 0 2px auto" onerror="this.style.display=\'none\'">'+
  '<div style="font-size:13px;font-weight:800;color:#171717">MOHAMMED SHAHEER</div>'+
  '<div style="font-size:10px;letter-spacing:1px;color:#9a741b;font-weight:700">ACCOUNTANT</div></div>'+
  '<p style="text-align:center;margin:16px 0 0;color:#333">Thank you for your payment.</p>'+
@@ -3757,12 +3789,9 @@ async function shareReceiptPDF(){
  holder.appendChild(pdfPage);document.body.appendChild(holder);
  button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';shareButton.classList.add('hidden');preparedReceiptFile=null;
  try{
-  const receiptImages=Array.from(pdfPage.querySelectorAll('img'));
-  await Promise.all(receiptImages.map(async img=>{
-   try{if(!img.complete)await new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,5000);});if(img.decode)await img.decode();}catch(e){console.warn('Receipt image did not decode:',img.alt,e);}
-  }));
+  const releaseReceiptImages=await prepareReceiptImagesForCanvas(pdfPage);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const canvas=await html2canvas(pdfPage,{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900});
+  const canvas=await html2canvas(pdfPage,{scale:3,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900});
   if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Receipt ചിത്രം capture ചെയ്യാൻ കഴിഞ്ഞില്ല.');
   const imageData=canvas.toDataURL('image/jpeg',0.96);
   if(!imageData||imageData.length<3000)throw new Error('Receipt ചിത്രം ശൂന്യമാണ്. വീണ്ടും ശ്രമിക്കുക.');
@@ -3774,12 +3803,11 @@ async function shareReceiptPDF(){
   const blob=pdf.output('blob');
   if(!blob||blob.size<3000)throw new Error('PDF ഫയലിൽ ഉള്ളടക്കം ലഭിച്ചില്ല.');
   preparedReceiptFile=new File([blob],fileName,{type:'application/pdf'});
-  shareButton.classList.remove('hidden');
-  msg('receiptShareStatus','VR1 White & Black Premium Receipt PDF തയ്യാറായി. Share PDF / WhatsApp അമർത്തുക.','success');
+  await shareReceiptFileToWhatsApp(preparedReceiptFile,'receiptShareStatus','VR1 Digital Kuri Payment Receipt',(memberName||currentReceipt.memberId)+' - VR1 Digital Kuri Payment Receipt');
  }catch(e){
   console.error('Receipt PDF generation failed:',e);
   msg('receiptShareStatus','PDF തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല: '+(e&&e.message?e.message:'Unknown error'),'error');
- }finally{holder.remove();button.disabled=false;button.textContent='📄 Prepare Receipt PDF';}
+ }finally{if(typeof releaseReceiptImages==='function')releaseReceiptImages();holder.remove();button.disabled=false;button.textContent='📲 Share to WhatsApp';}
 }
 
 function sendReceiptPDF(){
