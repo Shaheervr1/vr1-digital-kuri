@@ -1429,6 +1429,28 @@ header .tag .vr1-love span{
  #entrancePanel .entrance-logo{animation:none!important;will-change:auto}
  #entrancePanel .entrance-logo-ring{animation:none!important}
 }
+
+/* Selected entrance animation: Premium Gold Glow — no rotation */
+#entrancePanel .entrance-logo{
+ animation:vr1PremiumGoldGlow 4.2s ease-in-out infinite!important;
+ transform:none!important;transform-style:flat!important;
+ will-change:filter;
+}
+#entrancePanel .entrance-logo-ring{
+ animation:vr1PremiumRingGlow 4.2s ease-in-out infinite!important;
+ transform:none!important;
+}
+@keyframes vr1PremiumGoldGlow{
+ 0%,100%{filter:drop-shadow(0 0 3px #e6bd4a55) drop-shadow(0 5px 10px #0005)}
+ 50%{filter:drop-shadow(0 0 12px #f8d86eaa) drop-shadow(0 0 22px #d9a52c66) drop-shadow(0 5px 10px #0005)}
+}
+@keyframes vr1PremiumRingGlow{
+ 0%,100%{filter:drop-shadow(0 0 2px #e9c34f33)}
+ 50%{filter:drop-shadow(0 0 12px #f5d66b99)}
+}
+@media(prefers-reduced-motion:reduce){
+ #entrancePanel .entrance-logo,#entrancePanel .entrance-logo-ring{animation:none!important;will-change:auto}
+}
 </style>
 </head>
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
