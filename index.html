@@ -1280,6 +1280,16 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
 @media(max-width:760px){.wish-studio-layout{grid-template-columns:1fr}.wish-studio-preview{grid-row:2}.wish-studio-editor{grid-row:1}.wish-studio-preview #wishCardPreview{min-height:0!important}.wish-template-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:420px){.vr1-greeting-studio{padding:10px!important}.wish-template-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wish-studio-steps span{font-size:9px;padding:8px 2px}.wish-fields-two{grid-template-columns:1fr}.wish-studio-mark{font-size:10px}}
 @media print{#printArea.print-wish #wishCardPreview{max-width:none!important}}
+
+/* Admin Control Center is intentionally static: no entrance, pulse, shimmer, or transition effects. */
+#adminPanel,
+#adminPanel *,
+#adminPanel *::before,
+#adminPanel *::after{
+ animation:none!important;
+ transition:none!important;
+ scroll-behavior:auto!important;
+}
 </style>
 </head>
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
@@ -2438,7 +2448,7 @@ auth.onAuthStateChanged(async user=>{
  // Hide the public shell throughout member authentication and dashboard loading.
  document.body.classList.toggle('signed-out',!user||!!(user&&!isAdmin));
  $('adminPanel').classList.toggle('hidden',!isAdmin);
- if(isAdmin){document.querySelectorAll('#adminPanel details').forEach(section=>{section.open=false;});requestAnimationFrame(()=>window.scrollTo(0,0));}
+ if(isAdmin){document.querySelectorAll('#adminPanel details').forEach(section=>{section.open=false;});}
  // Keep the existing login portal visible until the member dashboard is ready.
  $('entrancePanel').classList.toggle('hidden',!!user&&isAdmin);
  $('publicDashboardView').classList.add('hidden');
