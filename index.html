@@ -2773,17 +2773,23 @@ async function prepareReceiptImagesForCanvas(root){
  const imgs=Array.from(root.querySelectorAll('img'));
  await Promise.all(imgs.map(async img=>{
   try{
-   const source=img.currentSrc||img.src;
-   if(!source)return;
+   const source=img.currentSrc||img.src;if(!source)return;
    const response=await fetch(source,{mode:'cors',cache:'no-store'});
    if(!response.ok)throw new Error('Image HTTP '+response.status);
-   const blob=await response.blob();
-   const objectUrl=URL.createObjectURL(blob);
-   urls.push(objectUrl);img.src=objectUrl;
+   const blob=await response.blob(),objectUrl=URL.createObjectURL(blob);urls.push(objectUrl);
+   if((img.alt||'').toLowerCase().includes('signature')){
+    const signatureImage=new Image();signatureImage.src=objectUrl;
+    if(typeof signatureImage.decode==='function')await signatureImage.decode();
+    else await new Promise((resolve,reject)=>{signatureImage.onload=resolve;signatureImage.onerror=reject;});
+    if(!signatureImage.naturalWidth)throw new Error('Signature SVG has no dimensions');
+    const canvas=document.createElement('canvas');canvas.width=signatureImage.naturalWidth*2;canvas.height=signatureImage.naturalHeight*2;
+    const context=canvas.getContext('2d');if(!context)throw new Error('Signature canvas unavailable');
+    context.drawImage(signatureImage,0,0,canvas.width,canvas.height);img.src=canvas.toDataURL('image/png');
+   }else img.src=objectUrl;
    if(typeof img.decode==='function')await img.decode();
    else await new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;});
    if(!img.naturalWidth)throw new Error('Image has no dimensions');
-  }catch(e){console.warn('Receipt image preparation failed:',img.alt,e);}
+  }catch(e){console.warn('Receipt image preparation failed:',img.alt,e);throw e;}
  }));
  return ()=>urls.forEach(url=>URL.revokeObjectURL(url));
 }
@@ -2826,9 +2832,9 @@ function showMemberPaymentReceipt(payment){
  '<p><b>Payment Method:</b> '+esc(payment.method||payment.paymentMethod||payment.payment_method||payment.mode||'—')+'</p>'+
  '<p><b>Payment Status:</b> <span style="color:#176b3a;font-weight:800">PAID</span></p></div>'+
  '<div style="margin-top:18px;padding-top:10px;border-top:1px solid #c49a25;text-align:right">'+
- '<img src="'+esc(signatureSrc)+'" alt="Mohammed Shaheer official signature" crossorigin="anonymous" style="display:block;width:112px;height:46px;object-fit:contain;object-position:right center;margin:0 0 2px auto;filter:grayscale(1) brightness(0) contrast(2.2)" onerror="this.style.display=\'none\'">'+
- '<div style="font-size:13px;font-weight:800;color:#171717">MOHAMMED SHAHEER</div>'+
- '<div style="font-size:10px;letter-spacing:1px;color:#9a741b;font-weight:700">ACCOUNTANT</div></div>'+
+ '<div style="font-size:15px;font-weight:900;letter-spacing:.5px;color:#111;margin:0 0 3px auto">MOHAMMED SHAHEER</div>'+
+ '<img src="'+esc(signatureSrc)+'" alt="Mohammed Shaheer official signature" crossorigin="anonymous" style="display:block;width:150px;height:70px;object-fit:contain;object-position:right center;margin:0 0 1px auto" onerror="this.style.display=\'none\'">'+
+ '<div style="font-size:10px;letter-spacing:1px;color:#333;font-weight:700">ACCOUNTANT</div></div>'+
  '<p style="text-align:center;margin:16px 0 0;color:#333">Thank you for your payment.</p>'+
  '<p style="text-align:center;margin:5px 0 0;font-size:12px;font-weight:700;color:#9a741b">VR1 DIGITAL KURI · WE ARE ONE</p>';
  $('memberReceiptPanel').classList.remove('hidden');$('memberReceiptStatus').textContent='Receipt Preview തയ്യാറാണ്. PDF Download അല്ലെങ്കിൽ WhatsApp Share തിരഞ്ഞെടുക്കുക.';$('memberReceiptPanel').scrollIntoView({behavior:'smooth',block:'start'});
@@ -3754,9 +3760,9 @@ function showReceipt(p){
  '<p><b>Method:</b> '+esc(p.method||'—')+'</p>'+
  '<p><b>Status:</b> <span style="color:#176b3a;font-weight:800">PAID</span></p></div>'+
  '<div style="margin-top:18px;padding-top:10px;border-top:1px solid #c49a25;text-align:right">'+
- '<img src="'+esc(signatureSrc)+'" alt="Mohammed Shaheer official signature" crossorigin="anonymous" style="display:block;width:112px;height:46px;object-fit:contain;object-position:right center;margin:0 0 2px auto;filter:grayscale(1) brightness(0) contrast(2.2)" onerror="this.style.display=\'none\'">'+
- '<div style="font-size:13px;font-weight:800;color:#171717">MOHAMMED SHAHEER</div>'+
- '<div style="font-size:10px;letter-spacing:1px;color:#9a741b;font-weight:700">ACCOUNTANT</div></div>'+
+ '<div style="font-size:15px;font-weight:900;letter-spacing:.5px;color:#111;margin:0 0 3px auto">MOHAMMED SHAHEER</div>'+
+ '<img src="'+esc(signatureSrc)+'" alt="Mohammed Shaheer official signature" crossorigin="anonymous" style="display:block;width:150px;height:70px;object-fit:contain;object-position:right center;margin:0 0 1px auto" onerror="this.style.display=\'none\'">'+
+ '<div style="font-size:10px;letter-spacing:1px;color:#333;font-weight:700">ACCOUNTANT</div></div>'+
  '<p style="text-align:center;margin:16px 0 0;color:#333">Thank you for your payment.</p>'+
  '<p style="text-align:center;margin:5px 0 0;font-size:12px;font-weight:700;color:#9a741b">VR1 DIGITAL KURI · WE ARE ONE</p>';
  $('receiptArea').scrollIntoView({behavior:'smooth'});
