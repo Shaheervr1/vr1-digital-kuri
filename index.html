@@ -1296,6 +1296,7 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
 
 /* Global independent English + Malayalam font controls. Each glyph falls back to the selected Malayalam family. */
 body[data-vr1-fonts] *:not(svg):not(svg *){font-family:var(--vr1-font-stack)!important}
+body[data-vr1-fonts] :is(p,li,label,button,input,select,textarea,summary,td,th,small,strong,span,a,h1,h2,h3,h4){font-size:calc(1em * var(--vr1-font-scale,1))}
 </style>
 </head>
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
@@ -2006,6 +2007,9 @@ body[data-vr1-fonts] *:not(svg):not(svg *){font-family:var(--vr1-font-stack)!imp
 </div>
 <button type="button" onclick="saveGlobalFonts()">Save & Apply Fonts / ഫോണ്ട് സേവ് ചെയ്യുക</button>
 <button type="button" class="secondary" onclick="loadSavedGlobalFonts()">Reset Saved Fonts</button>
+<label for="globalFontScale">Overall Text Size / എല്ലാ ഭാഷകളിലെയും ഫോണ്ട് വലുപ്പം</label>
+<input id="globalFontScale" type="range" min="90" max="125" step="5" value="110" oninput="previewGlobalFonts()">
+<p class="notice">ഇത് മലയാളം, English ഉൾപ്പെടെ എല്ലാ ഭാഷകളിലെയും സാധാരണ എഴുത്തുകൾ വലുതാക്കും. Current size: <strong id="globalFontScaleValue">110%</strong></p>
 <div id="globalFontStatus" class="status"></div>
 </div>
 
@@ -2141,21 +2145,25 @@ async function saveGlobalTheme(){
 }
 const VR1_FONT_ENGLISH={Inter:'Inter, Arial, sans-serif',Roboto:'Roboto, Arial, sans-serif',Montserrat:'Montserrat, Arial, sans-serif',system:'system-ui, -apple-system, sans-serif'};
 const VR1_FONT_MALAYALAM={'Noto Sans Malayalam':'"Noto Sans Malayalam"',Manjari:'Manjari','Anek Malayalam':'"Anek Malayalam"'};
-function applyGlobalFonts(english,malayalam){
+function applyGlobalFonts(english,malayalam,scale=110){
  const en=VR1_FONT_ENGLISH[english]?english:'Inter';
  const ml=VR1_FONT_MALAYALAM[malayalam]?malayalam:'Noto Sans Malayalam';
+ const size=Math.min(125,Math.max(90,Number(scale)||110));
  document.body.dataset.vr1Fonts='true';
  document.body.style.setProperty('--vr1-font-stack',VR1_FONT_ENGLISH[en]+', '+VR1_FONT_MALAYALAM[ml]+', sans-serif');
+ document.body.style.setProperty('--vr1-font-scale',String(size/100));
  if($('globalEnglishFont'))$('globalEnglishFont').value=en;
  if($('globalMalayalamFont'))$('globalMalayalamFont').value=ml;
+ if($('globalFontScale'))$('globalFontScale').value=String(size);
+ if($('globalFontScaleValue'))$('globalFontScaleValue').textContent=size+'%';
 }
-function previewGlobalFonts(){applyGlobalFonts($('globalEnglishFont').value,$('globalMalayalamFont').value);}
+function previewGlobalFonts(){applyGlobalFonts($('globalEnglishFont').value,$('globalMalayalamFont').value,$('globalFontScale').value);}
 async function loadSavedGlobalFonts(){
- try{const snap=await db.collection('site_settings').doc('typography').get();const d=snap.exists?(snap.data()||{}):{};applyGlobalFonts(d.english||'Inter',d.malayalam||'Noto Sans Malayalam');}
- catch(e){applyGlobalFonts('Inter','Noto Sans Malayalam');if($('globalFontStatus'))msg('globalFontStatus','Font settings വായിക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');}
+ try{const snap=await db.collection('site_settings').doc('typography').get();const d=snap.exists?(snap.data()||{}):{};applyGlobalFonts(d.english||'Inter',d.malayalam||'Noto Sans Malayalam',d.scale||110);}
+ catch(e){applyGlobalFonts('Inter','Noto Sans Malayalam',110);if($('globalFontStatus'))msg('globalFontStatus','Font settings വായിക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');}
 }
 async function saveGlobalFonts(){
- try{requireAdmin();const english=$('globalEnglishFont').value,malayalam=$('globalMalayalamFont').value;if(!VR1_FONT_ENGLISH[english]||!VR1_FONT_MALAYALAM[malayalam])throw new Error('Font തിരഞ്ഞെടുക്കുക.');await db.collection('site_settings').doc('typography').set({english,malayalam,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid},{merge:true});applyGlobalFonts(english,malayalam);msg('globalFontStatus','Fonts saved globally. Public, Admin and Member pages updated.','success');}
+ try{requireAdmin();const english=$('globalEnglishFont').value,malayalam=$('globalMalayalamFont').value;if(!VR1_FONT_ENGLISH[english]||!VR1_FONT_MALAYALAM[malayalam])throw new Error('Font തിരഞ്ഞെടുക്കുക.');const scale=Number($('globalFontScale').value)||110;await db.collection('site_settings').doc('typography').set({english,malayalam,scale,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:currentUser.uid},{merge:true});applyGlobalFonts(english,malayalam,scale);msg('globalFontStatus','Fonts saved globally. Public, Admin and Member pages updated.','success');}
  catch(e){msg('globalFontStatus','Font save failed: '+e.message,'error');}
 }
 function money(n){const x=Number(n);return Number.isFinite(x)?'₹'+x.toLocaleString('en-IN'):'—';}
