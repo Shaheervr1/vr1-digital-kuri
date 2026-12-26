@@ -1376,6 +1376,32 @@ header .tag .vr1-love span,.footer .vr1-love span{
  color:#4a3000!important;text-shadow:0 1px 0 #fff2b5!important;
  white-space:nowrap!important;overflow:hidden!important;
 }
+
+/* Compact VR1 heart emblem: keep the letters fully inside the heart */
+header .tag .vr1-love{
+ width:34px!important;height:31px!important;min-width:34px!important;
+ flex:0 0 34px!important;display:inline-grid!important;place-items:center!important;
+ position:relative!important;overflow:hidden!important;vertical-align:middle!important;
+}
+header .tag .vr1-love svg{
+ position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+ overflow:hidden!important;display:block!important;
+}
+header .tag .vr1-love span{
+ position:absolute!important;left:50%!important;top:51%!important;
+ transform:translate(-50%,-50%)!important;width:72%!important;max-width:72%!important;
+ display:block!important;text-align:center!important;font-size:5.5px!important;
+ line-height:1!important;letter-spacing:-.45px!important;font-weight:1000!important;
+ white-space:nowrap!important;overflow:hidden!important;padding:0!important;margin:0!important;
+ color:#4a3000!important;text-shadow:0 1px 0 #fff2b5!important;
+}
+.footer .vr1-love{width:34px!important;height:31px!important;min-width:34px!important;flex:0 0 34px!important;overflow:hidden!important}
+.footer .vr1-love svg{overflow:hidden!important}
+.footer .vr1-love span{
+ position:absolute!important;left:50%!important;top:51%!important;transform:translate(-50%,-50%)!important;
+ width:72%!important;max-width:72%!important;text-align:center!important;font-size:5.5px!important;
+ line-height:1!important;letter-spacing:-.45px!important;white-space:nowrap!important;overflow:hidden!important;
+}
 </style>
 </head>
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
