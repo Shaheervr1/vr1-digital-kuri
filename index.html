@@ -1041,6 +1041,16 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
   -webkit-print-color-adjust:exact;
 }
 .receipt h2{color:#ffe17b!important}
+/* Premium white receipt overrides for both Admin and Member dashboards */
+#receiptArea.receipt,.receipt.premium-receipt{
+ background:#fff!important;color:#171717!important;
+ border:1px solid #c49a25!important;border-radius:8px!important;
+ box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 4px #ead9a6!important;
+ print-color-adjust:exact;-webkit-print-color-adjust:exact;
+}
+#receiptArea.receipt h2,.receipt.premium-receipt h2,
+#receiptArea.receipt h3,.receipt.premium-receipt h3{color:#171717!important}
+
 
 
 /* === FINAL PRINT ISOLATION FIX: print only the selected artifact === */
@@ -1736,7 +1746,7 @@ header .tag .vr1-love span{
  <h3>My Payment History / എന്റെ പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
  <p class="notice">PAID ആയ പേയ്‌മെന്റുകൾക്ക് മാത്രം Premium Gold VR1 Receipt PDF തയ്യാറാക്കി Download / WhatsApp Share ചെയ്യാം.</p>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt / Share</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
- <section class="panel hidden" id="memberReceiptPanel"><div class="member-receipt-heading"><h3>🧾 Premium Gold VR1 Payment Receipt</h3><button type="button" class="secondary member-receipt-close" onclick="closeMemberReceipt()" aria-label="Close receipt">✕ Close</button></div><div id="memberReceiptArea" class="receipt"></div><button id="memberReceiptPrepareButton" type="button" onclick="prepareMemberReceiptPDF()">📄 Download / Prepare PDF</button><button id="memberReceiptShareButton" class="secondary hidden" type="button" onclick="sendMemberReceiptPDF()">📲 Share PDF / WhatsApp</button><p id="memberReceiptStatus" class="status" aria-live="polite"></p></section>
+ <section class="panel hidden" id="memberReceiptPanel"><div class="member-receipt-heading"><h3>🧾 VR1 Premium Payment Receipt</h3><button type="button" class="secondary member-receipt-close" onclick="closeMemberReceipt()" aria-label="Close receipt">✕ Close</button></div><div id="memberReceiptArea" class="receipt"></div><button id="memberReceiptPrepareButton" type="button" onclick="prepareMemberReceiptPDF()">📄 Download / Prepare PDF</button><button id="memberReceiptShareButton" class="secondary hidden" type="button" onclick="sendMemberReceiptPDF()">📲 Share PDF / WhatsApp</button><p id="memberReceiptStatus" class="status" aria-live="polite"></p></section>
  <h3>👥 All Members Payment List / എല്ലാ അംഗങ്ങളുടെയും പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
  <p class="notice" id="allMembersPaymentMonth">ഈ മാസത്തെ പ്രസിദ്ധീകരിച്ച പേയ്‌മെന്റ് വിവരങ്ങൾ</p>
  <div class="tablewrap"><table><thead><tr><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody id="allMembersPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
