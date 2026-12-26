@@ -2846,9 +2846,10 @@ async function prepareMemberReceiptPDF(){
  compactStyle.textContent='.receipt *{box-sizing:border-box!important;line-height:1.25!important}.receipt p{font-size:13px!important;margin:5px 0!important}.receipt h2{font-size:20px!important;margin:2px 0!important}.receipt h3{font-size:14px!important;margin:3px 0!important}.receipt hr{margin:6px 0!important}.receipt img[alt*="Logo"]{display:block!important;width:140px!important;height:76px!important;max-height:none!important;object-fit:contain!important;margin:0 auto 5px!important}.receipt img[alt*="signature"]{display:block!important;width:104px!important;height:44px!important;max-height:none!important;object-fit:contain!important;object-position:right center!important;margin:0 0 2px auto!important}.receipt div[style*="border-bottom"]{padding:2px 0 7px!important;margin-bottom:8px!important}.receipt div[style*="border-top"]{margin-top:8px!important;padding-top:6px!important}.receipt p[style*="text-align:center"]{margin:5px 0!important}';
  page.appendChild(compactStyle);
  const holder=document.createElement('div');holder.style.cssText='position:fixed;left:0;top:0;width:720px;display:block;opacity:1;visibility:visible;pointer-events:none;z-index:2147483647;background:#ffffff;';holder.appendChild(page);document.body.appendChild(holder);
- button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';shareButton.classList.add('hidden');memberReceiptFile=null;
+ button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';memberReceiptFile=null;
+ let releaseReceiptImages=()=>{};
  try{
-  const releaseReceiptImages=await prepareReceiptImagesForCanvas(page);
+  releaseReceiptImages=await prepareReceiptImagesForCanvas(page);
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
   const canvas=await html2canvas(page,{scale:3,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,windowWidth:900});
   if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Receipt capture ചെയ്യാൻ കഴിഞ്ഞില്ല.');
