@@ -1468,7 +1468,9 @@ body[data-vr1-fonts] :is(p,li,label,button,input,select,textarea,summary,td,th,s
   <div class="card"><small>⏳ Pending Amount</small><strong class="metric" id="myKuriPending">—</strong></div>
  </div>
  <h3>My Payment History / എന്റെ പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
- <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
+ <p class="notice">PAID ആയ പേയ്‌മെന്റുകൾക്ക് മാത്രം Premium Gold VR1 Receipt PDF തയ്യാറാക്കി Download / WhatsApp Share ചെയ്യാം.</p>
+ <div class="tablewrap"><table><thead><tr><th>Month</th><th>Amount</th><th>Status</th><th>Method</th><th>Receipt / Share</th></tr></thead><tbody id="myPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
+ <section class="panel hidden" id="memberReceiptPanel"><h3>🧾 Premium Gold VR1 Payment Receipt</h3><div id="memberReceiptArea" class="receipt"></div><button id="memberReceiptPrepareButton" type="button" onclick="prepareMemberReceiptPDF()">📄 Download / Prepare PDF</button><button id="memberReceiptShareButton" class="secondary hidden" type="button" onclick="sendMemberReceiptPDF()">📲 Share PDF / WhatsApp</button><p id="memberReceiptStatus" class="status" aria-live="polite"></p></section>
  <h3>👥 All Members Payment List / എല്ലാ അംഗങ്ങളുടെയും പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
  <p class="notice" id="allMembersPaymentMonth">ഈ മാസത്തെ പ്രസിദ്ധീകരിച്ച പേയ്‌മെന്റ് വിവരങ്ങൾ</p>
  <div class="tablewrap"><table><thead><tr><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Method</th><th>Status</th></tr></thead><tbody id="allMembersPaymentRows"><tr><td colspan="5">Loading...</td></tr></tbody></table></div>
@@ -1478,6 +1480,8 @@ body[data-vr1-fonts] :is(p,li,label,button,input,select,textarea,summary,td,th,s
   <h3>📢 Announcement / Notice Board</h3>
   <div id="memberAnnouncementList" class="notice">No announcements published yet.</div>
  </section>
+ <section class="panel" id="memberMediaPanel"><h3>🖼️ Posters, Greetings & Videos</h3><div id="memberMediaGallery" class="grid"><p class="notice">Published media ലോഡ് ചെയ്യുന്നു…</p></div></section>
+ <section class="panel" id="memberContactPanel"><h3>✉️ Contact Admin / അഡ്മിനുമായി ബന്ധപ്പെടുക</h3><label for="memberMessageSubject">Message Type</label><select id="memberMessageSubject"><option value="General Enquiry">General Enquiry</option><option value="Payment Issue">Payment Issue</option><option value="Receipt Issue">Receipt Issue</option><option value="Profile Update">Profile Update</option><option value="Other">Other</option></select><label for="memberMessageText">Your Message</label><textarea id="memberMessageText" rows="3" maxlength="1500" placeholder="Write your message to Admin"></textarea><button type="button" onclick="sendMemberMessage()">Send Message</button><p id="memberMessageStatus" class="status" aria-live="polite"></p><h3>My Messages & Admin Replies</h3><div id="memberMessageHistory" class="notice">Messages ലോഡ് ചെയ്യുന്നു…</div></section>
  <h3>🏆 Winner History</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Winner</th><th>Announcement</th></tr></thead><tbody id="myWinnerRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
  <p id="memberDashboardStatus" class="status" role="status"></p>
@@ -1913,7 +1917,12 @@ body[data-vr1-fonts] :is(p,li,label,button,input,select,textarea,summary,td,th,s
 </details>
 
 <details>
-<summary>📢 13. Announcement & Notice Board</summary>
+<summary>✉️ 13. Member Message Inbox</summary>
+<div class="sectionBody"><p class="notice">Members അയക്കുന്ന സന്ദേശങ്ങൾ ഇവിടെ കാണാം. Reply നൽകിയാൽ Member Dashboard-ൽ കാണിക്കും.</p><button type="button" onclick="loadAdminMemberMessages()">↻ Refresh Inbox</button><div id="adminMemberMessageInbox" class="status">Inbox ലോഡ് ചെയ്യാൻ Refresh അമർത്തുക.</div></div>
+</details>
+
+<details>
+<summary>📢 14. Announcement & Notice Board</summary>
 <div class="sectionBody">
 <label>Notice Title</label><input id="noticeTitle" maxlength="120" placeholder="Notice title">
 <label>Notice Details</label><textarea id="noticeBody" rows="4" maxlength="2000" placeholder="Write an update for members"></textarea>
@@ -1924,7 +1933,7 @@ body[data-vr1-fonts] :is(p,li,label,button,input,select,textarea,summary,td,th,s
 </details>
 
 <details>
-<summary>🖼️ 14. Winner Poster Management</summary>
+<summary>🖼️ 15. Winner Poster Management</summary>
 <div class="sectionBody">
 <label>Upload Winner Poster</label><input type="file" id="posterFile" accept="image/*">
 <button type="button" onclick="uploadWinnerPoster()">Upload & Publish Winner Poster</button>
@@ -1934,7 +1943,7 @@ body[data-vr1-fonts] :is(p,li,label,button,input,select,textarea,summary,td,th,s
 </details>
 
 <details>
-<summary>📱 15. WhatsApp Messages & Reminders</summary>
+<summary>📱 16. WhatsApp Messages & Reminders</summary>
 <div class="sectionBody">
 <label>Message Type / സന്ദേശം തിരഞ്ഞെടുക്കുക</label>
 <select id="waTemplate" onchange="loadWhatsAppTemplate()">
@@ -2392,8 +2401,12 @@ async function loadMemberDashboard(){
   $('myPaymentRows').innerHTML='';
   payRows.forEach(p=>{
    const tr=document.createElement('tr');
-   [p.month||'—',money(p.amount),p.status||'Paid',p.method||p.paymentMethod||p.payment_method||p.mode||'—',p.receiptNumber||p.receiptId||p.id].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
-   $('myPaymentRows').appendChild(tr);
+   [p.month||'—',money(p.amount),p.status||'Paid',p.method||p.paymentMethod||p.payment_method||p.mode||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
+   const receiptCell=document.createElement('td');
+   if(String(p.status||'paid').toLowerCase()==='paid'){
+    const receiptButton=document.createElement('button');receiptButton.type='button';receiptButton.textContent='📄 View Receipt';receiptButton.onclick=()=>showMemberPaymentReceipt(p);receiptCell.appendChild(receiptButton);
+   }else{const pending=document.createElement('span');pending.className='notice';pending.textContent='Pending';receiptCell.appendChild(pending);}
+   tr.appendChild(receiptCell);$('myPaymentRows').appendChild(tr);
   });
   if(!payRows.length)$('myPaymentRows').innerHTML='<tr><td colspan="5">Payment records ലഭ്യമല്ല.</td></tr>';
   const statusRows=[];statusSnap.forEach(d=>statusRows.push({month:d.id,...(d.data()||{})}));
@@ -2415,6 +2428,8 @@ async function loadMemberDashboard(){
   $('memberDashboard').classList.remove('hidden');
   $('memberDashboardLoading').classList.add('hidden');
   msg('memberDashboardStatus','നിങ്ങളുടെ അക്കൗണ്ടിലെ വിവരങ്ങൾ മാത്രം കാണിക്കുന്നു.','success');
+  loadMemberMedia(kuriId).catch(error=>console.warn('Member media load:',error));
+  loadMemberMessages(kuriId,memberId).catch(error=>console.warn('Member messages load:',error));
   rootRef.collection('winners').get().then(winnerSnap=>{
    const winnerRows=[];
    winnerSnap.forEach(d=>winnerRows.push({id:d.id,...(d.data()||{})}));
@@ -2423,6 +2438,7 @@ async function loadMemberDashboard(){
    winnerRows.forEach(w=>{
     const tr=document.createElement('tr');
     [w.month||'—',w.memberName||w.memberId||'Winner',w.note||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
+    if(w.photoUrl){const td=document.createElement('td'),a=document.createElement('a');a.href=w.photoUrl;a.target='_blank';a.rel='noopener';a.textContent='View Poster';td.appendChild(a);tr.appendChild(td);}
     $('myWinnerRows').appendChild(tr);
    });
    if(!winnerRows.length)$('myWinnerRows').innerHTML='<tr><td colspan="3">Winner history ലഭ്യമല്ല.</td></tr>';
@@ -2432,6 +2448,105 @@ async function loadMemberDashboard(){
   });
  }catch(e){msg('memberDashboardStatus','Dashboard load failed: '+e.message,'error');throw e;}
 }
+
+/* Member receipt: reuse the existing VR1 Premium Gold receipt styling and create an isolated one-page PDF. */
+let memberReceiptFile=null;
+let currentMemberReceipt=null;
+function showMemberPaymentReceipt(payment){
+ if(!payment||String(payment.status||'paid').toLowerCase()!=='paid'){msg('memberReceiptStatus','Paid Payment-ന് മാത്രം Receipt ലഭിക്കും.','error');return;}
+ currentMemberReceipt=payment;memberReceiptFile=null;
+ $('memberReceiptShareButton').classList.add('hidden');
+ const m=currentMemberRecord||{},active=currentMemberMembership||{},stamp=payment.paymentDate&&typeof payment.paymentDate.toDate==='function'?payment.paymentDate.toDate():null;
+ const rawDate=stamp||payment.paymentDate||payment.createdAt||null;
+ const dateText=rawDate instanceof Date?rawDate.toLocaleDateString('en-GB'):rawDate&&rawDate.toDate?rawDate.toDate().toLocaleDateString('en-GB'):rawDate?String(rawDate):'—';
+ const kuriName=$('memberOverviewName')?.textContent||active.kuriId||'VR1 Digital Kuri';
+ const photo=m.photoUrl?'<img src="'+esc(m.photoUrl)+'" crossorigin="anonymous" alt="Member Photo" style="width:76px;height:76px;object-fit:cover;border:2px solid #e8c64f;border-radius:10px;float:right;margin:0 0 12px 14px">':'';
+ $('memberReceiptArea').innerHTML='<div style="text-align:center;border-bottom:2px solid #e8c64f;padding-bottom:12px"><img src="./vr1-logo-official-transparent.png" alt="VR1 Logo" crossorigin="anonymous" style="width:100px;height:70px;object-fit:contain"><h2 style="margin:4px 0;color:#ffe17b">VR1 DIGITAL KURI</h2><h3 style="margin:4px 0;color:#fff0b2">PAYMENT RECEIPT</h3><p>നമ്മളൊന്ന് – WE ARE ONE</p></div>'+photo+
+ '<p><b>Kuri:</b> '+esc(kuriName)+'</p><p><b>Receipt Number:</b> '+esc(payment.receiptNumber||payment.receiptId||payment.id)+'</p><p><b>Payment Date:</b> '+esc(dateText)+'</p><p><b>Member ID:</b> '+esc(active.memberId||'—')+'</p><p><b>Member Name:</b> '+esc(m.name||active.memberName||'Member')+'</p><p><b>Month:</b> '+esc(payment.month||'—')+'</p><p><b>Amount:</b> '+money(payment.amount)+'</p><p><b>Payment Method:</b> '+esc(payment.method||payment.paymentMethod||payment.payment_method||payment.mode||'—')+'</p><p><b>Payment Status:</b> <span style="color:#b7f0c6;font-weight:900">PAID</span></p><hr><p style="text-align:center">Thank you for your payment.</p><p style="text-align:center;font-weight:800">VR1 DIGITAL KURI · WE ARE ONE</p>';
+ $('memberReceiptPanel').classList.remove('hidden');$('memberReceiptStatus').textContent='Receipt Preview തയ്യാറാണ്. PDF Download അല്ലെങ്കിൽ WhatsApp Share തിരഞ്ഞെടുക്കുക.';$('memberReceiptPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function prepareMemberReceiptPDF(){
+ const button=$('memberReceiptPrepareButton'),shareButton=$('memberReceiptShareButton'),source=$('memberReceiptArea');
+ if(!currentMemberReceipt||String(currentMemberReceipt.status||'paid').toLowerCase()!=='paid'){msg('memberReceiptStatus','Paid Payment-ന് മാത്രം PDF ലഭിക്കും.','error');return;}
+ const JsPDF=window.jspdf&&window.jspdf.jsPDF;
+ if(typeof html2canvas!=='function'||!JsPDF){msg('memberReceiptStatus','PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിക്കുക.','error');return;}
+ const name=String((currentMemberRecord||{}).name||'Member'),safeName=name.normalize('NFKD').replace(/[^a-zA-Z0-9_-]+/g,'_').replace(/^_+|_+$/g,'')||'Member';
+ const id=String(currentMemberReceipt.receiptNumber||currentMemberReceipt.receiptId||currentMemberReceipt.id||'Receipt').replace(/[^a-zA-Z0-9_-]+/g,'_');
+ const page=document.createElement('div');page.className='receipt';page.style.cssText='display:block;box-sizing:border-box;width:700px;max-width:none;min-height:400px;background:linear-gradient(135deg,#a27e2b,#927022);color:#fff0b2;padding:32px;font-family:Arial,sans-serif;font-size:16px;line-height:1.55;border:3px solid #123d22;box-shadow:inset 0 0 0 2px #e8c64f;';
+ page.innerHTML=source.innerHTML;
+ const holder=document.createElement('div');holder.style.cssText='position:fixed;left:0;top:0;width:720px;display:block;opacity:1;visibility:visible;pointer-events:none;z-index:2147483647;background:#927022;';holder.appendChild(page);document.body.appendChild(holder);
+ button.disabled=true;button.textContent='PDF തയ്യാറാക്കുന്നു…';shareButton.classList.add('hidden');memberReceiptFile=null;
+ try{
+  const images=Array.from(page.querySelectorAll('img'));await Promise.all(images.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,3500);})));
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const canvas=await html2canvas(page,{scale:2,useCORS:true,allowTaint:false,backgroundColor:'#927022',logging:false,windowWidth:900});
+  if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Receipt capture ചെയ്യാൻ കഴിഞ്ഞില്ല.');
+  const imageData=canvas.toDataURL('image/jpeg',0.96),pdf=new JsPDF({unit:'mm',format:'a4',orientation:'portrait',compress:true});
+  const pageW=pdf.internal.pageSize.getWidth(),pageH=pdf.internal.pageSize.getHeight(),margin=12,drawW=pageW-margin*2,drawH=canvas.height*drawW/canvas.width;
+  if(drawH>pageH-margin*2)throw new Error('Receipt ഒരു പേജിൽ ഒതുങ്ങുന്നില്ല. വിവരങ്ങൾ കുറച്ച് വീണ്ടും ശ്രമിക്കുക.');
+  pdf.addImage(imageData,'JPEG',margin,margin,drawW,drawH,undefined,'FAST');
+  const blob=pdf.output('blob');if(!blob||blob.size<3000)throw new Error('PDF ഫയൽ ശൂന്യമാണ്.');
+  memberReceiptFile=new File([blob],'VR1_Receipt_'+safeName+'_'+id+'.pdf',{type:'application/pdf'});
+  shareButton.classList.remove('hidden');msg('memberReceiptStatus','Premium Gold VR1 Receipt PDF തയ്യാറായി. ഇനി Share PDF / WhatsApp അമർത്തുക.','success');
+ }catch(e){console.error('Member receipt PDF:',e);msg('memberReceiptStatus','PDF തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല: '+(e.message||e),'error');}
+ finally{holder.remove();button.disabled=false;button.textContent='📄 Download / Prepare PDF';}
+}
+function sendMemberReceiptPDF(){
+ const file=memberReceiptFile;if(!file){msg('memberReceiptStatus','ആദ്യം PDF തയ്യാറാക്കുക.','error');return;}
+ if(navigator.share&&navigator.canShare){try{if(navigator.canShare({files:[file]})){const promise=navigator.share({files:[file],title:'VR1 Digital Kuri Payment Receipt',text:'VR1 Digital Kuri payment receipt'});promise.then(()=>msg('memberReceiptStatus','Share തുറന്നു. WhatsApp തിരഞ്ഞെടുക്കുക.','success')).catch(e=>{if(e&&e.name==='AbortError'){msg('memberReceiptStatus','Share റദ്ദാക്കി.','status');return;}downloadMemberReceiptFile(file);});return;}}catch(e){console.warn('Member receipt share:',e);}}
+ downloadMemberReceiptFile(file);
+}
+function downloadMemberReceiptFile(file){const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);msg('memberReceiptStatus','PDF Download ചെയ്തു. Files / Downloads-ൽ നിന്ന് WhatsApp വഴി Share ചെയ്യാം.','success');}
+
+/* Member-visible media published by Admin. */
+async function loadMemberMedia(kuriId){
+ const target=$('memberMediaGallery');if(!target)return;target.innerHTML='';
+ const snap=await db.collection('public_kuris').doc(kuriId).collection('public_settings').doc('media').get();
+ const media=snap.exists?(snap.data()||{}):{};let count=0;
+ if(media.posterUrl){const card=document.createElement('div');card.className='card';const img=document.createElement('img');img.src=media.posterUrl;img.alt='Published winner poster';img.className='preview';img.style.width='100%';const link=document.createElement('a');link.href=media.posterUrl;link.target='_blank';link.rel='noopener';link.textContent='Open / Download Poster';card.append(img,link);target.appendChild(card);count++;}
+ if(media.videoUrl){const card=document.createElement('div');card.className='card';const video=document.createElement('video');video.src=media.videoUrl;video.controls=true;video.playsInline=true;video.style.width='100%';video.style.maxHeight='300px';const link=document.createElement('a');link.href=media.videoUrl;link.target='_blank';link.rel='noopener';link.textContent='Open Video';card.append(video,link);target.appendChild(card);count++;}
+ if(!count)target.textContent='Admin ഇതുവരെ Poster / Video പ്രസിദ്ധീകരിച്ചിട്ടില്ല.';
+}
+
+/* Member-to-Admin messages are stored under the selected Kuri; Admin replies appear in the member's own history. */
+async function sendMemberMessage(){
+ try{
+  if(!currentUser||!currentMemberMembership)throw new Error('Member session ലഭ്യമല്ല.');
+  const textValue=$('memberMessageText').value.trim(),subject=$('memberMessageSubject').value;
+  if(textValue.length<3)throw new Error('ദയവായി സന്ദേശം എഴുതുക.');
+  const active=currentMemberMembership,ref=db.collection('kuris').doc(active.kuriId).collection('member_messages');
+  await ref.add({memberId:active.memberId,memberName:(currentMemberRecord||{}).name||active.memberName||'Member',subject,message:textValue,senderUid:currentUser.uid,status:'open',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  $('memberMessageText').value='';msg('memberMessageStatus','സന്ദേശം Admin-ന് അയച്ചു. മറുപടി ഇവിടെ കാണാം.','success');await loadMemberMessages(active.kuriId,active.memberId);
+ }catch(e){msg('memberMessageStatus','Message അയയ്ക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');}
+}
+async function loadMemberMessages(kuriId,memberId){
+ const target=$('memberMessageHistory');if(!target)return;target.textContent='Messages ലോഡ് ചെയ്യുന്നു…';
+ try{
+  const snap=await db.collection('kuris').doc(kuriId).collection('member_messages').where('memberId','==',memberId).limit(50).get();
+  const docs=snap.docs.slice().sort((a,b)=>{const x=a.data().createdAt,y=b.data().createdAt;return (y&&y.toMillis?y.toMillis():0)-(x&&x.toMillis?x.toMillis():0);});
+  target.innerHTML='';docs.forEach(doc=>{const d=doc.data()||{},card=document.createElement('article');card.className='status';const title=document.createElement('strong');title.textContent=d.subject||'Message';const body=document.createElement('p');body.textContent=d.message||'';const reply=document.createElement('p');reply.textContent=d.adminReply?'Admin Reply: '+d.adminReply:'Awaiting Admin reply';const state=document.createElement('small');state.textContent=d.status||'open';card.append(title,body,reply,state);target.appendChild(card);});
+  if(!docs.length)target.textContent='ഇതുവരെ സന്ദേശങ്ങൾ അയച്ചിട്ടില്ല.';
+ }catch(e){target.textContent='Messages ലഭ്യമല്ല: '+e.message;}
+}
+async function loadAdminMemberMessages(){
+ try{
+  requireAdmin();const target=$('adminMemberMessageInbox');target.textContent='Loading inbox…';
+  const ref=selectedKuri==='main'?legacyRef():db.collection('kuris').doc(selectedKuri);
+  const snap=await ref.collection('member_messages').limit(100).get();
+  const docs=snap.docs.slice().sort((a,b)=>{const x=a.data().createdAt,y=b.data().createdAt;return (y&&y.toMillis?y.toMillis():0)-(x&&x.toMillis?x.toMillis():0);});
+  target.innerHTML='';docs.forEach(doc=>{const d=doc.data()||{},card=document.createElement('article');card.className='status';const heading=document.createElement('strong');heading.textContent=(d.memberName||d.memberId||'Member')+' · '+(d.subject||'Message');const message=document.createElement('p');message.textContent=d.message||'';const reply=document.createElement('textarea');reply.rows=2;reply.maxLength=1500;reply.placeholder='Write reply to member';reply.value=d.adminReply||'';const status=document.createElement('small');status.textContent='Status: '+(d.status||'open');const button=document.createElement('button');button.type='button';button.textContent='Send Reply';button.onclick=()=>replyToMemberMessage(doc.id,reply.value);card.append(heading,message,reply,button,status);target.appendChild(card);});
+  if(!docs.length)target.textContent='ഇപ്പോൾ പുതിയ മെമ്പർ മെസേജുകൾ ഇല്ല.';
+ }catch(e){msg('adminMemberMessageInbox','Inbox load failed: '+e.message,'error');}
+}
+async function replyToMemberMessage(messageId,replyText){
+ try{
+  requireAdmin();const reply=String(replyText||'').trim();if(!reply)throw new Error('Reply എഴുതുക.');
+  const ref=(selectedKuri==='main'?legacyRef():db.collection('kuris').doc(selectedKuri)).collection('member_messages').doc(messageId);
+  await ref.update({adminReply:reply,repliedAt:firebase.firestore.FieldValue.serverTimestamp(),repliedBy:currentUser.uid,status:'replied',updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  msg('adminMemberMessageInbox','Reply member dashboard-ലേക്ക് അയച്ചു.','success');await loadAdminMemberMessages();
+ }catch(e){msg('adminMemberMessageInbox','Reply അയയ്ക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');}
+}
+
 // Automatic inactivity logout for both Admin and Member sessions (15 minutes).
 const VR1_AUTO_LOGOUT_MS=15*60*1000;
 let vr1AutoLogoutTimer=null;
