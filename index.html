@@ -1402,6 +1402,33 @@ header .tag .vr1-love span{
  width:72%!important;max-width:72%!important;text-align:center!important;font-size:5.5px!important;
  line-height:1!important;letter-spacing:-.45px!important;white-space:nowrap!important;overflow:hidden!important;
 }
+
+/* Entrance-only 360 degree official logo animation restored */
+#entrancePanel .entrance-logo{
+ animation:vr1EntranceFullTurn 18s linear infinite!important;
+ transform-origin:50% 50%!important;
+ transform-style:preserve-3d!important;
+ backface-visibility:visible!important;
+ will-change:transform;
+}
+@keyframes vr1EntranceFullTurn{
+ 0%{transform:perspective(1000px) rotateY(0deg) rotateX(0deg) scale(1)}
+ 25%{transform:perspective(1000px) rotateY(90deg) rotateX(2deg) scale(1.015)}
+ 50%{transform:perspective(1000px) rotateY(180deg) rotateX(0deg) scale(1.025)}
+ 75%{transform:perspective(1000px) rotateY(270deg) rotateX(-2deg) scale(1.015)}
+ 100%{transform:perspective(1000px) rotateY(360deg) rotateX(0deg) scale(1)}
+}
+#entrancePanel .entrance-logo-ring{
+ animation:vr1EntranceGoldPulse 3.6s ease-in-out infinite!important;
+}
+@keyframes vr1EntranceGoldPulse{
+ 0%,100%{filter:drop-shadow(0 0 3px #e9c34f35)}
+ 50%{filter:drop-shadow(0 0 11px #f5d66b99)}
+}
+@media(prefers-reduced-motion:reduce){
+ #entrancePanel .entrance-logo{animation:none!important;will-change:auto}
+ #entrancePanel .entrance-logo-ring{animation:none!important}
+}
 </style>
 </head>
 <body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
