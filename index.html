@@ -17,7 +17,7 @@ body{margin:0;min-height:100vh;color:var(--cream);font-family:system-ui,-apple-s
 .wrap{max-width:1150px;margin:auto;padding:12px}
 header,.panel{background:#031d12f5;border:1px solid var(--line);border-radius:19px;padding:17px;margin-bottom:14px;box-shadow:0 8px 25px #0003}
 header{text-align:center}
-.logo{width:220px;max-width:72%;height:160px;max-height:160px;object-fit:contain;clip-path:circle(36% at 50% 50%);transform:scale(1.38)}
+.logo{display:block;width:178px;height:178px;max-width:68%;max-height:none;object-fit:contain;clip-path:none;transform:none;padding:5px;margin:0 auto 8px;border:3px solid #e9c34f;border-radius:50%;background:radial-gradient(circle,#0b3c25 58%,#03190f 100%);box-shadow:0 0 0 4px #e9c34f35,0 0 24px #e9c34f55, inset 0 0 12px #f9df8a35}
 h1,h2,h3{color:var(--gold)}
 h1{margin:8px 0}.tag{color:#f0dfa0}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
@@ -199,8 +199,8 @@ body{background:radial-gradient(ellipse at 50% -10%,#17643c 0,#062b1a 42%,#02130
 header{position:relative;overflow:hidden;padding:30px 20px 26px;border:1px solid #d4ad3c;border-radius:26px;background:linear-gradient(145deg,#0b5834 0%,#032417 62%,#02170f 100%);box-shadow:0 18px 50px #0006}
 header:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 0%,#f0c43f22,transparent 55%);pointer-events:none}
 header>*{position:relative}
-.logo{width:190px;max-height:150px;filter:drop-shadow(0 7px 14px #0008)}
-h1{font-size:clamp(1.65rem,5vw,2.5rem);letter-spacing:.035em}
+.logo{width:178px;height:178px;max-height:none;filter:drop-shadow(0 7px 14px #0008)}
+h1{font-size:clamp(1.65rem,5vw,2.5rem);letter-spacing:.055em;color:#f4d36c;text-shadow:0 1px 0 #fff1ad,0 3px 10px #d49c2866}
 header .tag{font-size:1.15rem;font-weight:650;display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap}
 .vr1-love{width:48px;height:44px;display:inline-grid;place-items:center;position:relative;flex:0 0 auto;filter:drop-shadow(0 3px 5px #0009);vertical-align:middle}
 .vr1-love svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
@@ -869,8 +869,8 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 .entrance-screen:before{width:390px;height:390px;top:-245px;left:calc(50% - 195px);box-shadow:0 0 50px #d9b74622}
 .entrance-screen:after{width:520px;height:520px;bottom:-420px;left:calc(50% - 260px)}
 .entrance-orbit{width:min(62vw,270px);aspect-ratio:1;display:grid;place-items:center;margin:8px auto 20px;position:relative;border-radius:50%;background:radial-gradient(circle,#f6d76a18 0 45%,transparent 70%)}
-.entrance-logo-ring{width:82%;height:82%;display:grid;place-items:center;border-radius:50%;border:0;box-shadow:none;background:transparent;animation:none;overflow:hidden}
-.entrance-logo{width:138%;height:138%;max-width:none;object-fit:contain;clip-path:circle(36% at 50% 50%);filter:drop-shadow(0 8px 18px #0009);animation:none;transform:none}
+.entrance-logo-ring{width:82%;height:82%;display:grid;place-items:center;border-radius:50%;border:3px solid #e9c34f;padding:7px;box-shadow:0 0 0 5px #e9c34f30,0 0 28px #e9c34f55,inset 0 0 16px #f8df8a30;background:radial-gradient(circle,#0b3c25 58%,#03190f 100%);animation:none;overflow:visible}
+.entrance-logo{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;clip-path:none;filter:drop-shadow(0 5px 12px #0009);animation:none;transform:none}
 @keyframes vr1LogoSpin{to{transform:rotateY(360deg)}}
 @keyframes vr1Orbit{to{transform:rotate(360deg)}}
 .entrance-brand{font-size:clamp(25px,6vw,43px);font-weight:1000;letter-spacing:.09em;color:#ffdf72;text-shadow:0 3px 15px #d49c28aa}
