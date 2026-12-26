@@ -2809,7 +2809,7 @@ function showMemberPaymentReceipt(payment){
  const rawDate=stamp||payment.paymentDate||payment.createdAt||null;
  const dateText=rawDate instanceof Date?rawDate.toLocaleDateString('en-GB'):rawDate&&rawDate.toDate?rawDate.toDate().toLocaleDateString('en-GB'):rawDate?String(rawDate):'—';
  const kuriName=$('memberOverviewName')?.textContent||active.kuriId||'VR1 Digital Kuri';
- const signatureSrc='https://shaheervr1.github.io/vr1-digital-kuri/assets/shaheer-gold-signature.svg';
+ const signatureSrc='./assets/shaheer-gold-signature.svg';
  $('memberReceiptArea').innerHTML=
  '<div style="text-align:center;padding:4px 0 14px;border-bottom:1px solid #c49a25;margin-bottom:16px">'+
  '<img src="./vr1-logo-official-transparent.png" alt="VR1 Logo" crossorigin="anonymous" style="display:block;width:132px;height:88px;object-fit:contain;margin:0 auto 5px">'+
@@ -2826,7 +2826,7 @@ function showMemberPaymentReceipt(payment){
  '<p><b>Payment Method:</b> '+esc(payment.method||payment.paymentMethod||payment.payment_method||payment.mode||'—')+'</p>'+
  '<p><b>Payment Status:</b> <span style="color:#176b3a;font-weight:800">PAID</span></p></div>'+
  '<div style="margin-top:18px;padding-top:10px;border-top:1px solid #c49a25;text-align:right">'+
- '<img src="'+esc(signatureSrc)+'" alt="Mohammed Shaheer official gold signature" crossorigin="anonymous" style="display:block;width:100px;height:42px;object-fit:contain;object-position:right center;margin:0 0 2px auto" onerror="this.style.display=\'none\'">'+
+ '<img src="'+esc(signatureSrc)+'" alt="Mohammed Shaheer official signature" crossorigin="anonymous" style="display:block;width:112px;height:46px;object-fit:contain;object-position:right center;margin:0 0 2px auto;filter:grayscale(1) brightness(0) contrast(2.2)" onerror="this.style.display=\'none\'">'+
  '<div style="font-size:13px;font-weight:800;color:#171717">MOHAMMED SHAHEER</div>'+
  '<div style="font-size:10px;letter-spacing:1px;color:#9a741b;font-weight:700">ACCOUNTANT</div></div>'+
  '<p style="text-align:center;margin:16px 0 0;color:#333">Thank you for your payment.</p>'+
@@ -3737,7 +3737,7 @@ function showReceipt(p){
  const paymentDate=stamp?stamp.toLocaleDateString('en-GB'):(p.paymentDate||p.createdAt||null);
  const dateText=paymentDate instanceof Date?paymentDate.toLocaleDateString('en-GB'):paymentDate?String(paymentDate):'—';
  const kuriName=kuriList.find(k=>k.id===selectedKuri)?.name||$('selectedKuriLabel').textContent||'VR1 Digital Kuri';
- const signatureSrc='https://shaheervr1.github.io/vr1-digital-kuri/assets/shaheer-gold-signature.svg';
+ const signatureSrc='./assets/shaheer-gold-signature.svg';
  $('receiptArea').innerHTML=
  '<div style="text-align:center;padding:4px 0 14px;border-bottom:1px solid #c49a25;margin-bottom:16px">'+
  '<img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri Logo" crossorigin="anonymous" style="display:block;width:112px;height:76px;object-fit:contain;margin:0 auto 5px">'+
@@ -3754,7 +3754,7 @@ function showReceipt(p){
  '<p><b>Method:</b> '+esc(p.method||'—')+'</p>'+
  '<p><b>Status:</b> <span style="color:#176b3a;font-weight:800">PAID</span></p></div>'+
  '<div style="margin-top:18px;padding-top:10px;border-top:1px solid #c49a25;text-align:right">'+
- '<img src="'+esc(signatureSrc)+'" alt="Mohammed Shaheer official gold signature" crossorigin="anonymous" style="display:block;width:100px;height:42px;object-fit:contain;object-position:right center;margin:0 0 2px auto" onerror="this.style.display=\'none\'">'+
+ '<img src="'+esc(signatureSrc)+'" alt="Mohammed Shaheer official signature" crossorigin="anonymous" style="display:block;width:112px;height:46px;object-fit:contain;object-position:right center;margin:0 0 2px auto;filter:grayscale(1) brightness(0) contrast(2.2)" onerror="this.style.display=\'none\'">'+
  '<div style="font-size:13px;font-weight:800;color:#171717">MOHAMMED SHAHEER</div>'+
  '<div style="font-size:10px;letter-spacing:1px;color:#9a741b;font-weight:700">ACCOUNTANT</div></div>'+
  '<p style="text-align:center;margin:16px 0 0;color:#333">Thank you for your payment.</p>'+
