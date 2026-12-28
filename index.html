@@ -3410,7 +3410,6 @@ function renderMemberSelectors(){
   members.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=(m.name||m.id)+' ('+m.id+')';s.appendChild(o);});
   if(members.some(m=>m.id===old))s.value=old;
  });
-}
  renderMessengerRecipients();
 }
 function renderMessengerRecipients(){
