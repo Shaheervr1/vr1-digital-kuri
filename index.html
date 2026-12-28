@@ -3411,6 +3411,7 @@ function renderMemberSelectors(){
   if(members.some(m=>m.id===old))s.value=old;
  });
  renderMessengerRecipients();
+ renderWhatsAppHistory();
 }
 function renderMessengerRecipients(){
  const box=$('waRecipientList');if(!box)return;box.replaceChildren();
@@ -4844,16 +4845,19 @@ function waPhoneForMember(m){
 }
 function waOpenForMember(m){
  const phone=waPhoneForMember(m);if(!phone)return false;
- const message=$('waMessage').value.trim();if(!message)return false;
+ const source=members.find(x=>x.id===$('waMember').value);
+ let message=$('waMessage').value.trim();if(!message)return false;
+ if(source&&source.name)message=message.split(source.name).join(m.name||m.id);
+ if(source)message=message.split(source.id).join(m.id);
  const url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
  window.open(url,'_blank','noopener');
- saveWhatsAppHistory(m,'Prepared / WhatsApp opened');
+ saveWhatsAppHistory(m,'Prepared / WhatsApp opened',message);
  return true;
 }
-function saveWhatsAppHistory(m,status){
+function saveWhatsAppHistory(m,status,messageText){
  const key='vr1WhatsAppMessageHistory';let rows=[];
  try{rows=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){rows=[];}
- rows.unshift({memberId:m.id,name:m.name||m.id,phone:m.phone||'',message:$('waMessage').value.trim(),status,createdAt:new Date().toISOString()});
+ rows.unshift({memberId:m.id,name:m.name||m.id,phone:m.phone||'',message:messageText||$('waMessage').value.trim(),status,createdAt:new Date().toISOString()});
  localStorage.setItem(key,JSON.stringify(rows.slice(0,100)));renderWhatsAppHistory();
 }
 function renderWhatsAppHistory(){
