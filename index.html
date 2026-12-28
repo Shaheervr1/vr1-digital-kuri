@@ -2236,25 +2236,37 @@ header .tag .vr1-love span{
 </div>
 </details>
 
-<details>
-<summary>📱 16. WhatsApp Messages & Reminders</summary>
+<details id="adminMessenger">
+<summary>📱 16. Messenger – WhatsApp Member Messages</summary>
 <div class="sectionBody">
-<label>Message Type / സന്ദേശം തിരഞ്ഞെടുക്കുക</label>
+<p class="notice">Registered Member Mobile Number ഉപയോഗിച്ച് സന്ദേശം തയ്യാറാക്കാം. WhatsApp തുറന്ന ശേഷം Send അമർത്തേണ്ടത് Admin തന്നെയാണ്.</p>
+<label>Message Template / ഭാഷ</label>
 <select id="waTemplate" onchange="loadWhatsAppTemplate()">
-<option value="pending">Pending Payment Reminder</option>
-<option value="paid">Payment Received Confirmation</option>
-<option value="receipt">Payment Receipt Details</option>
-<option value="welcome">New Member Registration / Welcome</option>
-<option value="draw">Monthly Draw Reminder</option>
-<option value="winner">Winner Announcement</option>
-<option value="custom">Custom Message</option>
+<optgroup label="Payment Messages">
+<option value="pending">Pending Payment Reminder</option><option value="dueToday">Payment Due Today</option><option value="threeDays">Payment Reminder – 3 Days Remaining</option><option value="twoDays">2 Days Remaining</option><option value="lastDay">Last Day Reminder</option><option value="overdue">Payment Overdue</option><option value="paid">Payment Received Confirmation</option><option value="receipt">Payment Receipt Details</option><option value="failed">Payment Not Received / Failed</option>
+</optgroup>
+<optgroup label="Kuri Announcements">
+<option value="welcome">Welcome New Member</option><option value="registration">Registration Completed</option><option value="newMonth">New Month Started</option><option value="schedule">Monthly Payment Schedule</option><option value="dateChanged">Payment Date Changed</option><option value="notice">Important Notice</option><option value="general">General Announcement</option>
+</optgroup>
+<optgroup label="Lottery & Winner">
+<option value="draw">Lottery Reminder</option><option value="drawTomorrow">Lottery Tomorrow</option><option value="drawToday">Lottery Today</option><option value="winner">Winner Announcement</option><option value="congrats">Congratulations Winner</option>
+</optgroup>
+<optgroup label="Member & Support">
+<option value="memberId">Member ID Generated</option><option value="updated">Member Details Updated</option><option value="support">Member Support Reply</option><option value="ramadan">Ramadan Wishes</option><option value="eid">Eid Mubarak</option><option value="newYear">New Year Wishes</option><option value="custom">Custom Message</option>
+</optgroup>
 </select>
-<label>Member / Recipient</label><select id="waMember" onchange="loadWhatsAppTemplate()"></select>
-<div id="waTemplateInfo" class="notice">അംഗത്തെയും സന്ദേശത്തിന്റെ തരവും തിരഞ്ഞെടുക്കുക. സന്ദേശം അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കാം.</div>
+<label>Language / ഭാഷ</label><select id="waLanguage" onchange="loadWhatsAppTemplate()"><option value="en">English</option><option value="ml">മലയാളം</option></select>
+<label>Individual Recipient</label><select id="waMember" onchange="loadWhatsAppTemplate()"></select>
+<label>Multiple / All Members</label>
+<div class="nav"><button type="button" class="secondary" onclick="toggleMessengerRecipients(true)">Select All Active</button><button type="button" class="secondary" onclick="toggleMessengerRecipients(false)">Clear Selection</button></div>
+<div id="waRecipientList" class="card" style="max-height:230px;overflow:auto">Members will appear here.</div>
+<div id="waTemplateInfo" class="notice">മെമ്പറെ തിരഞ്ഞെടുക്കുക; തുടർന്ന് സന്ദേശം പരിശോധിക്കുക.</div>
 <label>WhatsApp Message (editable)</label>
 <textarea id="waMessage" rows="6">Dear Member, your VR1 Digital Kuri monthly payment is pending. Kindly complete your payment. Thank you.</textarea>
-<button type="button" onclick="sendWhatsApp()">Open WhatsApp Message</button>
-<p class="notice">WhatsApp തുറക്കും. സന്ദേശം പരിശോധിച്ച് Send അമർത്തിയാൽ മാത്രം അയയ്ക്കപ്പെടും. Receipt Details-ൽ ലഭ്യമായ Payment ID, തുക, മാസം എന്നിവ ചേർക്കും; ഇത് PDF Receipt attachment അല്ല.</p>
+<div class="nav"><button type="button" onclick="sendWhatsApp()">Open Individual WhatsApp</button><button type="button" onclick="startWhatsAppBatch()">Prepare Selected / All</button><button type="button" class="secondary" onclick="sendNextWhatsApp()">Open Next Recipient</button></div>
+<p id="waBatchStatus" class="status" aria-live="polite">No batch prepared.</p>
+<h3>Message History</h3><div id="waHistory" class="card">No messages prepared yet.</div>
+<p class="notice">ശ്രദ്ധിക്കുക: WhatsApp സാധാരണ ലിങ്ക് വഴി സ്വയം bulk send ചെയ്യുകയോ Delivered/Read status ഉറപ്പാക്കുകയോ ചെയ്യില്ല. ഓരോ chat-ലും WhatsApp തുറന്ന് Send അമർത്തണം. History-ൽ തയ്യാറാക്കിയ / WhatsApp തുറന്ന നില മാത്രമേ രേഖപ്പെടുത്തൂ.</p>
 </div>
 </details>
 
@@ -3398,6 +3410,22 @@ function renderMemberSelectors(){
   members.forEach(m=>{const o=document.createElement('option');o.value=m.id;o.textContent=(m.name||m.id)+' ('+m.id+')';s.appendChild(o);});
   if(members.some(m=>m.id===old))s.value=old;
  });
+}
+ renderMessengerRecipients();
+}
+function renderMessengerRecipients(){
+ const box=$('waRecipientList');if(!box)return;box.replaceChildren();
+ const active=members.filter(m=>String(m.status||'active').toLowerCase()==='active');
+ if(!active.length){box.textContent='No active members found.';return;}
+ active.forEach(m=>{
+  const label=document.createElement('label');label.style.cssText='display:flex;gap:9px;align-items:center;padding:7px;border-bottom:1px solid #8885';
+  const cb=document.createElement('input');cb.type='checkbox';cb.className='wa-recipient';cb.value=m.id;cb.style.width='auto';
+  const span=document.createElement('span');span.textContent=(m.name||m.id)+' · '+(m.phone||'Phone missing');
+  label.append(cb,span);box.append(label);
+ });
+}
+function toggleMessengerRecipients(checked){
+ document.querySelectorAll('.wa-recipient').forEach(cb=>{cb.checked=checked;});
 }
 // Dedicated Member Login & Access Management menu.
 let accessSelectedMember=null, accessSelectedAccount=null;
@@ -4762,8 +4790,30 @@ async function loadWhatsAppTemplate(){
    message='Welcome to '+kuriName+', '+name+'! Your Member ID is '+id+'. We are happy to have you with us.';
   }else if(type==='draw'){
    message='Dear '+name+', this is a reminder that the '+kuriName+' monthly draw is scheduled for '+($('sDrawDay')?.value||'the scheduled date')+'. Thank you.';
-  }else if(type==='winner'){
+  }else if(type==='winner'||type==='congrats'){
    message='Dear '+name+', the latest winner announcement for '+kuriName+' is now available. Please check the Member/Public Dashboard. Congratulations to the winner!';
+  }else if(type==='dueToday'||type==='threeDays'||type==='twoDays'||type==='lastDay'||type==='overdue'){
+   const labels={dueToday:'due today',threeDays:'due in 3 days',twoDays:'due in 2 days',lastDay:'due tomorrow',overdue:'overdue'};
+   message='Dear '+name+', your monthly payment of ₹'+Number(selectedKuriAmount||0).toLocaleString('en-IN')+' for '+kuriName+' is '+labels[type]+'. Kindly complete the payment. Thank you.';
+  }else if(type==='registration'||type==='newMonth'||type==='schedule'||type==='dateChanged'||type==='notice'||type==='general'||type==='drawTomorrow'||type==='drawToday'||type==='memberId'||type==='updated'||type==='support'||type==='ramadan'||type==='eid'||type==='newYear'){
+   const templates={
+    registration:'Your registration with '+kuriName+' is completed. Member ID: '+id+'. Welcome!',
+    newMonth:'A new month has started in '+kuriName+'. Kindly check your monthly payment details.',
+    schedule:'Monthly payment collection for '+kuriName+' is now open. Please follow the announced schedule.',
+    dateChanged:'Please note: the payment collection date for '+kuriName+' has been updated. Kindly check the latest notice.',
+    notice:'Important notice from '+kuriName+': Please check the Member Dashboard for the latest update.',
+    general:'Announcement from '+kuriName+': Please check the Member Dashboard for details.',
+    drawTomorrow:'Reminder: '+kuriName+' lottery is scheduled for tomorrow.',
+    drawToday:'Reminder: '+kuriName+' lottery is scheduled for today.',
+    memberId:'Your Member ID for '+kuriName+' is '+id+'. Please keep it safe.',
+    updated:'Your member details have been updated in '+kuriName+'.',
+    support:'Dear '+name+', thank you for contacting '+kuriName+'. [Admin reply]',
+    ramadan:'Ramadan Kareem, '+name+'! May this blessed month bring peace and blessings to you and your family.',
+    eid:'Eid Mubarak, '+name+'! Wishing you and your family happiness and blessings.',
+    newYear:'Happy New Year, '+name+'! Best wishes to you and your family.'
+   };
+   message=templates[type]||'Dear '+name+', message from '+kuriName+'.';
+   if($('waLanguage')?.value==='ml')message='പ്രിയ '+name+', '+kuriName+' സംബന്ധിച്ച അറിയിപ്പ്. കൂടുതൽ വിവരങ്ങൾക്ക് Member Dashboard പരിശോധിക്കുക. നന്ദി.';
   }else if(type==='paid'||type==='receipt'){
    const snap=await paymentRef(id).orderBy('paymentDate','desc').limit(1).get();
    if(snap.empty)throw new Error('ഈ Member-ന് Paid Payment Record ലഭ്യമല്ല.');
@@ -4788,6 +4838,50 @@ function sendWhatsApp(){
  if(phone.length<8){alert('Phone number ശരിയാണെന്ന് പരിശോധിക്കുക. Country code ഉൾപ്പെടുത്തുക.');return;}
  window.open('https://wa.me/'+phone+'?text='+encodeURIComponent(message),'_blank','noopener');
 }
+let waBatchQueue=[],waBatchIndex=0;
+function waPhoneForMember(m){
+ let phone=String(m.phone||'').replace(/\D/g,'');if(phone.startsWith('00'))phone=phone.slice(2);
+ return phone.length>=8?phone:'';
+}
+function waOpenForMember(m){
+ const phone=waPhoneForMember(m);if(!phone)return false;
+ const message=$('waMessage').value.trim();if(!message)return false;
+ const url='https://wa.me/'+phone+'?text='+encodeURIComponent(message);
+ window.open(url,'_blank','noopener');
+ saveWhatsAppHistory(m,'Prepared / WhatsApp opened');
+ return true;
+}
+function saveWhatsAppHistory(m,status){
+ const key='vr1WhatsAppMessageHistory';let rows=[];
+ try{rows=JSON.parse(localStorage.getItem(key)||'[]');}catch(e){rows=[];}
+ rows.unshift({memberId:m.id,name:m.name||m.id,phone:m.phone||'',message:$('waMessage').value.trim(),status,createdAt:new Date().toISOString()});
+ localStorage.setItem(key,JSON.stringify(rows.slice(0,100)));renderWhatsAppHistory();
+}
+function renderWhatsAppHistory(){
+ const box=$('waHistory');if(!box)return;let rows=[];
+ try{rows=JSON.parse(localStorage.getItem('vr1WhatsAppMessageHistory')||'[]');}catch(e){rows=[];}
+ box.replaceChildren();
+ if(!rows.length){box.textContent='No messages prepared yet.';return;}
+ rows.slice(0,20).forEach(r=>{const item=document.createElement('div');item.style.cssText='padding:8px;border-bottom:1px solid #8885';
+ const title=document.createElement('strong');title.textContent=(r.name||r.memberId)+' · '+r.status;
+ const detail=document.createElement('p');detail.textContent=new Date(r.createdAt).toLocaleString()+' · '+(r.phone||'No phone')+' · '+String(r.message||'').slice(0,110);
+ item.append(title,detail);box.append(item);});
+}
+function startWhatsAppBatch(){
+ const ids=[...document.querySelectorAll('.wa-recipient:checked')].map(x=>x.value);
+ if(!ids.length){msg('waBatchStatus','ആദ്യം അംഗങ്ങളെ തിരഞ്ഞെടുക്കുക.','error');return;}
+ if(!$('waMessage').value.trim()){msg('waBatchStatus','Message തയ്യാറാക്കുക.','error');return;}
+ waBatchQueue=ids.map(id=>members.find(m=>m.id===id)).filter(Boolean);waBatchIndex=0;
+ sendNextWhatsApp();
+}
+function sendNextWhatsApp(){
+ if(!waBatchQueue.length||waBatchIndex>=waBatchQueue.length){msg('waBatchStatus','Batch പൂർത്തിയായി. WhatsApp-ൽ ഓരോ സന്ദേശവും Send ചെയ്തിട്ടുണ്ടെന്ന് ഉറപ്പാക്കുക.','success');waBatchQueue=[];waBatchIndex=0;return;}
+ const m=waBatchQueue[waBatchIndex];
+ if(!waOpenForMember(m)){saveWhatsAppHistory(m,'Skipped – invalid/missing phone');}
+ waBatchIndex++;
+ msg('waBatchStatus','Opened '+waBatchIndex+' / '+waBatchQueue.length+'. WhatsApp-ൽ Send ചെയ്ത് ശേഷം Open Next അമർത്തുക.','status');
+}
+
 
 /* Public dashboard uses only public projection documents and explicit opt-in names.
    Do not expose private phone numbers or query the private member collection here. */
