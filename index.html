@@ -2150,12 +2150,12 @@ header .tag .vr1-love span{
 </div>
 </details>
 
-<details>
+<details id="kuriSystemSettings">
 <summary>⚙️ 11. Kuri & System Settings</summary>
 <div class="sectionBody">
 <div class="status"><strong>Selected Kuri:</strong> <span id="settingsSelectedKuri">—</span><br><small>താഴെയുള്ള എല്ലാ മാറ്റങ്ങളും ഇപ്പോൾ തിരഞ്ഞെടുത്ത Kuri-യ്ക്ക് മാത്രം ബാധകമാണ്.</small></div>
 
-<details><summary>11.1 Basic Kuri Configuration</summary><div class="sectionBody">
+<details id="kuriBasicSettings"><summary>11.1 Basic Kuri Configuration</summary><div class="sectionBody">
 <label>Kuri Display Name</label><input id="sName">
 <label>Monthly Amount (₹)</label><input id="sAmount" type="number" min="1">
 <label>Start Date</label><input id="sStartDate" type="date">
@@ -3104,7 +3104,28 @@ function renderKuriSelects(list){
  });
 }
 function renderKuriList(){
- $('kuriList').innerHTML=kuriList.map(k=>'<div class="status"><b>'+(k.data?.locked===true?'🔒 LOCKED · ':'🔓 ACTIVE · ')+esc(k.name)+'</b><br>ID: '+esc(k.id)+'<br>Members: '+esc(k.data?.memberCount??'—')+'</div>').join('');
+ const list=$('kuriList');
+ list.innerHTML=kuriList.map((k,index)=>{
+  const d=k.data||{};
+  const amount=d.monthlyContribution==null?'—':money(d.monthlyContribution);
+  const duration=d.duration==null?'—':String(d.duration)+' months';
+  const limit=d.memberLimit==null||Number(d.memberLimit)===0?'No limit':String(d.memberLimit);
+  return '<div class="status kuri-list-item"><b>'+(d.locked===true?'🔒 LOCKED · ':'🔓 ACTIVE · ')+esc(k.name)+'</b><br>ID: '+esc(k.id)+'<br>Members: '+esc(d.memberCount??'—')+'<br>Monthly Amount: '+esc(amount)+'<br>Duration: '+esc(duration)+'<br>Maximum Members: '+esc(limit)+'<br><button type="button" class="secondary" data-kuri-index="'+index+'">Open / Edit Kuri</button></div>';
+ }).join('');
+ list.querySelectorAll('button[data-kuri-index]').forEach(button=>{
+  button.addEventListener('click',()=>openKuriEditor(Number(button.dataset.kuriIndex)));
+ });
+}
+async function openKuriEditor(index){
+ requireAdmin();
+ const item=kuriList[Number(index)];
+ if(!item)return;
+ await selectKuri(item.id);
+ const settings=$('kuriSystemSettings'),basic=$('kuriBasicSettings');
+ if(settings)settings.open=true;
+ if(basic)basic.open=true;
+ if(settings)settings.scrollIntoView({behavior:'smooth',block:'start'});
+ msg('settingsStatus','Selected '+item.name+'. Review the details, make your changes, then press Save Selected Kuri Settings.','success');
 }
 async function selectKuri(id){
  const item=kuriList.find(k=>k.id===id);
