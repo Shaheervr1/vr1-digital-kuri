@@ -151,6 +151,74 @@ service cloud.firestore {
         allow write: if isAdmin();
       }
 
+
+      // Member-to-Admin inbox: members can create and read only their own messages.
+      match /member_messages/{messageId} {
+        allow get, list: if isAdmin()
+          || (
+            resource.data.memberId is string
+            && isLinkedMember("main", resource.data.memberId)
+          );
+
+        allow create: if signedIn()
+          && request.resource.data.keys().hasAll([
+            'memberId', 'memberName', 'subject', 'message',
+            'senderUid', 'status', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'memberId', 'memberName', 'subject', 'message',
+            'senderUid', 'status', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.memberId is string
+          && isLinkedMember("main", request.resource.data.memberId)
+          && request.resource.data.memberName is string
+          && request.resource.data.subject is string
+          && request.resource.data.message is string
+          && request.resource.data.message.size() >= 3
+          && request.resource.data.message.size() <= 1500
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.status == 'open'
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        // Only Admin may add/change replies or remove inbox messages.
+        allow update, delete: if isAdmin();
+      }
+
+
+      // Member-to-Admin inbox: members can create and read only their own messages.
+      match /member_messages/{messageId} {
+        allow get, list: if isAdmin()
+          || (
+            resource.data.memberId is string
+            && isLinkedMember(kuriId, resource.data.memberId)
+          );
+
+        allow create: if signedIn()
+          && request.resource.data.keys().hasAll([
+            'memberId', 'memberName', 'subject', 'message',
+            'senderUid', 'status', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.keys().hasOnly([
+            'memberId', 'memberName', 'subject', 'message',
+            'senderUid', 'status', 'createdAt', 'updatedAt'
+          ])
+          && request.resource.data.memberId is string
+          && isLinkedMember(kuriId, request.resource.data.memberId)
+          && request.resource.data.memberName is string
+          && request.resource.data.subject is string
+          && request.resource.data.message is string
+          && request.resource.data.message.size() >= 3
+          && request.resource.data.message.size() <= 1500
+          && request.resource.data.senderUid == request.auth.uid
+          && request.resource.data.status == 'open'
+          && request.resource.data.createdAt == request.time
+          && request.resource.data.updatedAt == request.time;
+
+        // Only Admin may add/change replies or remove inbox messages.
+        allow update, delete: if isAdmin();
+      }
+
       match /settings/{settingId} {
         allow read, write: if isAdmin();
       }
