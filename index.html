@@ -1195,6 +1195,13 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
  #adminPanel>.admin-wall-banner .admin-wall-motto{margin-bottom:30px!important}
 }
 
+/* Admin payment month picker: keep label and input in a clean vertical flow */
+#adminTopLists .admin-payment-month-filter{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:7px!important;width:100%!important;max-width:440px!important;margin:16px 0 22px!important;position:relative!important;clear:both!important}
+#adminTopLists .admin-payment-month-filter label{display:block!important;position:static!important;float:none!important;width:100%!important;margin:0!important;padding:0 2px!important;line-height:1.45!important;font-size:15px!important;text-align:left!important}
+#adminTopLists #adminTopPaymentMonth{display:block!important;position:static!important;float:none!important;box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;height:54px!important;min-height:54px!important;margin:0!important;padding:10px 14px!important;line-height:1.3!important;border:1px solid #d5b447!important;border-radius:12px!important;background:#fff!important;color:#17251c!important}
+#adminTopLists .admin-payment-month-filter+.grid{margin-top:0!important}
+@media(max-width:600px){#adminTopLists .admin-payment-month-filter{max-width:none!important;margin:14px 0 20px!important}#adminTopLists #adminTopPaymentMonth{height:52px!important;min-height:52px!important;font-size:16px!important}}
+
 /* Premium Admin Control Center header and larger official wall logo */
 #adminPanel>.admin-brand{
  display:block!important;
@@ -1974,7 +1981,7 @@ header .tag .vr1-love span{
  </table></div>
  <hr>
  <h3>💳 Payment List / പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
- <label>Payment Month</label><input id="adminTopPaymentMonth" type="month" onchange="loadAllMemberPaymentList(this.value)">
+ <div class="admin-payment-month-filter"><label for="adminTopPaymentMonth">Payment Month / പണമടച്ച മാസം</label><input id="adminTopPaymentMonth" type="month" onchange="loadAllMemberPaymentList(this.value)"></div>
  <div class="grid">
   <div class="card"><small>Total</small><strong class="metric" id="adminTopPayTotal">0</strong></div>
   <div class="card"><small>Paid</small><strong class="metric" id="adminTopPayPaid">0</strong></div>
