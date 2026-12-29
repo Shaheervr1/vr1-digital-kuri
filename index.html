@@ -38,6 +38,7 @@ label{display:block;color:#f1df9c;font-weight:650}
 .nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
 .nav button{flex:1 1 125px}
 .status{background:#092d1c;border:1px solid #80651e;padding:11px;border-radius:10px;margin:10px 0;overflow-wrap:anywhere}
+.vr1-chat-history{display:flex;flex-direction:column;gap:9px;max-height:360px;overflow-y:auto;padding:10px;background:#031b11;border:1px solid #80651e;border-radius:12px;margin:10px 0}.vr1-chat-bubble{max-width:86%;padding:9px 12px;border-radius:13px;overflow-wrap:anywhere}.vr1-chat-bubble p{margin:5px 0}.vr1-chat-bubble small{display:block;opacity:.7;font-size:.72rem}.vr1-chat-bubble.member{align-self:flex-end;background:#145b36;border:1px solid #b89537}.vr1-chat-bubble.admin{align-self:flex-start;background:#183b2b;border:1px solid #56765a}.vr1-chat-thread{margin:12px 0}.vr1-chat-thread textarea{margin:8px 0}
 details{border:1px solid #99751e;border-radius:13px;margin:11px 0;background:#062719;overflow:hidden}
 summary{cursor:pointer;padding:15px;font-weight:800;color:var(--gold);background:linear-gradient(90deg,#0b5430,#031d12);list-style:none}
 summary:after{content:"＋";float:right}
@@ -1965,7 +1966,7 @@ header .tag .vr1-love span{
   <div id="memberAnnouncementList" class="notice">No announcements published yet.</div>
  </section>
  <section class="panel" id="memberMediaPanel"><h3>🖼️ Posters, Greetings & Videos</h3><div id="memberMediaGallery" class="grid"><p class="notice">Published media ലോഡ് ചെയ്യുന്നു…</p></div></section>
- <section class="panel" id="memberContactPanel"><h3>✉️ Contact Admin / അഡ്മിനുമായി ബന്ധപ്പെടുക</h3><label for="memberMessageSubject">Message Type</label><select id="memberMessageSubject"><option value="General Enquiry">General Enquiry</option><option value="Payment Issue">Payment Issue</option><option value="Receipt Issue">Receipt Issue</option><option value="Profile Update">Profile Update</option><option value="Other">Other</option></select><label for="memberMessageText">Your Message</label><textarea id="memberMessageText" rows="3" maxlength="1500" placeholder="Write your message to Admin"></textarea><button type="button" onclick="sendMemberMessage()">Send Message</button><p id="memberMessageStatus" class="status" aria-live="polite"></p><h3>My Messages & Admin Replies</h3><div id="memberMessageHistory" class="notice">Messages ലോഡ് ചെയ്യുന്നു…</div></section>
+ <section class="panel" id="memberContactPanel"><h3>✉️ Contact Admin / അഡ്മിനുമായി ബന്ധപ്പെടുക</h3><label for="memberMessageSubject">Message Type</label><select id="memberMessageSubject"><option value="General Enquiry">General Enquiry</option><option value="Payment Issue">Payment Issue</option><option value="Receipt Issue">Receipt Issue</option><option value="Profile Update">Profile Update</option><option value="Other">Other</option></select><label for="memberMessageText">Message / സന്ദേശം</label><textarea id="memberMessageText" rows="3" maxlength="1500" placeholder="Type your message to Admin…"></textarea><button type="button" onclick="sendMemberMessage()">➤ Send Message</button><p id="memberMessageStatus" class="status" aria-live="polite"></p><h3>💬 Private Chat with Admin</h3><div id="memberMessageHistory" class="vr1-chat-history notice">Messages ലോഡ് ചെയ്യുന്നു…</div></section>
  <h3>🏆 Winner History</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Winner</th><th>Announcement</th></tr></thead><tbody id="myWinnerRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
  <p id="memberDashboardStatus" class="status" role="status"></p>
@@ -3324,27 +3325,46 @@ async function sendMemberMessage(){
 async function loadMemberMessages(kuriId,memberId){
  const target=$('memberMessageHistory');if(!target)return;target.textContent='Messages ലോഡ് ചെയ്യുന്നു…';
  try{
-  const root=kuriId==='main'?legacyRef():db.collection('kuris').doc(kuriId);const snap=await root.collection('member_messages').where('memberId','==',memberId).limit(50).get();
-  const docs=snap.docs.slice().sort((a,b)=>{const x=a.data().createdAt,y=b.data().createdAt;return (y&&y.toMillis?y.toMillis():0)-(x&&x.toMillis?x.toMillis():0);});
-  target.innerHTML='';docs.forEach(doc=>{const d=doc.data()||{},card=document.createElement('article');card.className='status';const title=document.createElement('strong');title.textContent=d.subject||'Message';const body=document.createElement('p');body.textContent=d.message||'';const reply=document.createElement('p');reply.textContent=d.adminReply?'Admin Reply: '+d.adminReply:'Awaiting Admin reply';const state=document.createElement('small');state.textContent=d.status||'open';card.append(title,body,reply,state);target.appendChild(card);});
+  const root=kuriId==='main'?legacyRef():db.collection('kuris').doc(kuriId);const snap=await root.collection('member_messages').where('memberId','==',memberId).limit(100).get();
+  const docs=snap.docs.slice().sort((a,b)=>{const x=a.data().createdAt,y=b.data().createdAt;return (x&&x.toMillis?x.toMillis():0)-(y&&y.toMillis?y.toMillis():0);});
+  target.innerHTML='';docs.forEach(doc=>{const d=doc.data()||{};vr1AppendChatBubble(target,d.message,d.senderRole||'member',d.createdAt);if(d.adminReply)vr1AppendChatBubble(target,d.adminReply,'admin',d.repliedAt);});
   if(!docs.length)target.textContent='ഇതുവരെ സന്ദേശങ്ങൾ അയച്ചിട്ടില്ല.';
+  target.scrollTop=target.scrollHeight;
  }catch(e){target.textContent='Messages ലഭ്യമല്ല: '+e.message;}
+}
+function vr1AppendChatBubble(target,message,role,createdAt){
+ const bubble=document.createElement('div');bubble.className='vr1-chat-bubble '+(role==='admin'?'admin':'member');
+ const who=document.createElement('strong');who.textContent=role==='admin'?'Admin':'You';
+ const body=document.createElement('p');body.textContent=String(message||'');
+ const time=document.createElement('small');time.textContent=createdAt&&createdAt.toDate?createdAt.toDate().toLocaleString():'';
+ bubble.append(who,body,time);target.appendChild(bubble);
 }
 async function loadAdminMemberMessages(){
  try{
   requireAdmin();const target=$('adminMemberMessageInbox');target.textContent='Loading inbox…';
   const ref=selectedKuri==='main'?legacyRef():db.collection('kuris').doc(selectedKuri);
-  const snap=await ref.collection('member_messages').limit(100).get();
-  const docs=snap.docs.slice().sort((a,b)=>{const x=a.data().createdAt,y=b.data().createdAt;return (y&&y.toMillis?y.toMillis():0)-(x&&x.toMillis?x.toMillis():0);});
-  target.innerHTML='';docs.forEach(doc=>{const d=doc.data()||{},card=document.createElement('article');card.className='status';const heading=document.createElement('strong');heading.textContent=(d.memberName||d.memberId||'Member')+' · '+(d.subject||'Message');const message=document.createElement('p');message.textContent=d.message||'';const reply=document.createElement('textarea');reply.rows=2;reply.maxLength=1500;reply.placeholder='Write reply to member';reply.value=d.adminReply||'';const status=document.createElement('small');status.textContent='Status: '+(d.status||'open');const button=document.createElement('button');button.type='button';button.textContent='Send Reply';button.onclick=()=>replyToMemberMessage(doc.id,reply.value);card.append(heading,message,reply,button,status);target.appendChild(card);});
-  if(!docs.length)target.textContent='ഇപ്പോൾ പുതിയ മെമ്പർ മെസേജുകൾ ഇല്ല.';
+  const snap=await ref.collection('member_messages').limit(300).get(),groups=new Map();
+  snap.forEach(doc=>{const d=doc.data()||{},key=String(d.memberId||'unknown');if(!groups.has(key))groups.set(key,{memberId:key,memberName:d.memberName||key,docs:[]});groups.get(key).docs.push({id:doc.id,...d});});
+  target.innerHTML='';
+  [...groups.values()].sort((a,b)=>a.memberName.localeCompare(b.memberName)).forEach(group=>{
+   group.docs.sort((a,b)=>(a.createdAt&&a.createdAt.toMillis?a.createdAt.toMillis():0)-(b.createdAt&&b.createdAt.toMillis?b.createdAt.toMillis():0));
+   const card=document.createElement('article');card.className='status vr1-chat-thread';
+   const heading=document.createElement('strong');heading.textContent=group.memberName+' · '+group.memberId;
+   const history=document.createElement('div');history.className='vr1-chat-history';
+   group.docs.forEach(d=>{vr1AppendChatBubble(history,d.message,d.senderRole||'member',d.createdAt);if(d.adminReply)vr1AppendChatBubble(history,d.adminReply,'admin',d.repliedAt);});
+   const input=document.createElement('textarea');input.rows=2;input.maxLength=1500;input.placeholder='Reply to this member…';
+   const button=document.createElement('button');button.type='button';button.textContent='Send Reply';button.onclick=()=>replyToMemberMessage(group.memberId,group.memberName,input.value);
+   const status=document.createElement('small');status.textContent=group.docs.length+' message(s)';
+   card.append(heading,history,input,button,status);target.appendChild(card);
+  });
+  if(!groups.size)target.textContent='ഇപ്പോൾ പുതിയ മെമ്പർ മെസ്സേജുകൾ ഇല്ല.';
  }catch(e){msg('adminMemberMessageInbox','Inbox load failed: '+e.message,'error');}
 }
-async function replyToMemberMessage(messageId,replyText){
+async function replyToMemberMessage(memberId,memberName,replyText){
  try{
-  requireAdmin();const reply=String(replyText||'').trim();if(!reply)throw new Error('Reply എഴുതുക.');
-  const ref=(selectedKuri==='main'?legacyRef():db.collection('kuris').doc(selectedKuri)).collection('member_messages').doc(messageId);
-  await ref.update({adminReply:reply,repliedAt:firebase.firestore.FieldValue.serverTimestamp(),repliedBy:currentUser.uid,status:'replied',updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  requireAdmin();const reply=String(replyText||'').trim();if(reply.length<1)throw new Error('Reply എഴുതുക.');if(reply.length>1500)throw new Error('Reply 1500 characters-ൽ താഴെയായിരിക്കണം.');
+  const ref=(selectedKuri==='main'?legacyRef():db.collection('kuris').doc(selectedKuri)).collection('member_messages');
+  await ref.add({memberId,memberName,senderRole:'admin',message:reply,senderUid:currentUser.uid,status:'sent',createdAt:firebase.firestore.FieldValue.serverTimestamp(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   msg('adminMemberMessageInbox','Reply member dashboard-ലേക്ക് അയച്ചു.','success');await loadAdminMemberMessages();
  }catch(e){msg('adminMemberMessageInbox','Reply അയയ്ക്കാൻ കഴിഞ്ഞില്ല: '+e.message,'error');}
 }
