@@ -2791,6 +2791,19 @@ function applyMemberLanguage(en){
  });
  root.querySelectorAll('select option').forEach(el=>{if(!el.dataset.vr1MemberOriginalOption)el.dataset.vr1MemberOriginalOption=el.textContent;el.textContent=translate(el.dataset.vr1MemberOriginalOption);});
 }
+// Member dashboard content is rendered asynchronously after login. Re-apply
+// the selected language whenever new dashboard elements are inserted.
+function watchMemberDashboardLanguage(){
+ const root=document.getElementById('memberDashboard');if(!root||root.dataset.languageObserverReady==='1')return;
+ root.dataset.languageObserverReady='1';
+ const observer=new MutationObserver(records=>{
+  if(records.some(record=>Array.from(record.addedNodes).some(node=>node.nodeType===1))){
+   requestAnimationFrame(()=>applyMemberLanguage(currentLang==='en'));
+  }
+ });
+ observer.observe(root,{childList:true,subtree:true});
+}
+watchMemberDashboardLanguage();
 function toggleLanguage(){setLang(currentLang==='ml'?'en':'ml');if(typeof loadPublic==='function')loadPublic();}
 function togglePasswordVisibility(){
  const field=$('password'),button=$('togglePasswordBtn');
