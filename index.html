@@ -2040,7 +2040,10 @@ header .tag .vr1-love span{
   <div class="card"><small>Paid</small><strong class="metric" id="adminTopPayPaid">0</strong></div>
   <div class="card"><small>Pending</small><strong class="metric" id="adminTopPayPending">0</strong></div>
  </div>
- <p class="notice">Detailed member-wise payment rows are shown once under Payment Management below. The summary above remains available here.</p>
+ <div class="tablewrap"><table>
+<thead><tr><th>No.</th><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Payment Method</th><th>Status</th><th>Payment ID</th></tr></thead>
+<tbody id="adminTopPaymentRows"><tr><td colspan="7">Loading payment list...</td></tr></tbody>
+</table></div>
 </section>
 
 <details>
@@ -2167,17 +2170,6 @@ header .tag .vr1-love span{
 <label>Reference / Note</label><input id="paymentNote">
 <button onclick="addPayment()">Save Payment</button>
 <div id="paymentMessage" class="status"></div>
-<hr><h3>📋 All Members Payment Status</h3>
-<p class="notice">തിരഞ്ഞെടുത്ത Kuri-യിലെ എല്ലാ അംഗങ്ങളുടെയും ഈ മാസത്തെ Payment Status ഇവിടെ ഒരുമിച്ച് കാണാം.</p>
-<div class="grid">
- <div class="card"><small>Total Members</small><strong id="allPayTotal">—</strong></div>
- <div class="card"><small>Paid</small><strong id="allPayPaid">—</strong></div>
- <div class="card"><small>Pending</small><strong id="allPayPending">—</strong></div>
-</div>
-<div class="tablewrap"><table>
-<thead><tr><th>No.</th><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Payment Method</th><th>Status</th><th>Payment ID</th></tr></thead>
-<tbody id="allMemberPaymentRows"></tbody>
-</table></div>
 <hr><h3>Individual Payment History (Optional)</h3>
 <label>Choose Member</label><select id="historyMember" onchange="loadPaymentHistory(this.value)"></select>
 <div class="tablewrap"><table>
