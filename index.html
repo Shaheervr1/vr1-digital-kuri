@@ -2247,7 +2247,17 @@ header .tag .vr1-love span{
 <option value="welcome">New Member Registration / Welcome</option>
 <option value="draw">Monthly Draw Reminder</option>
 <option value="winner">Winner Announcement</option>
-<option value="custom">Custom Message</option>
+<option value="threeDays">⏳ 3 Days Left – Payment Reminder</option>
+<option value="dueToday">📅 Payment Due Today</option>
+<option value="lastDay">🚨 Last Day – Payment Reminder</option>
+<option value="overdue">⚠️ Overdue Payment Follow-up</option>
+<option value="drawToday">🎟️ Draw Today Announcement</option>
+<option value="drawResult">🏆 Draw Result Published</option>
+<option value="monthlyInfo">📢 Monthly Kuri Information</option>
+<option value="paymentMethod">💳 Payment Method & Instructions</option>
+<option value="updateProfile">📝 Member Details Update Request</option>
+<option value="thankYou">🙏 Thank You for Your Support</option>
+<option value="custom">✍️ Custom Message</option>
 </select>
 <label>Member / Recipient</label><select id="waMember" onchange="loadWhatsAppTemplate()"></select>
 <div id="waTemplateInfo" class="notice">അംഗത്തെയും സന്ദേശത്തിന്റെ തരവും തിരഞ്ഞെടുക്കുക. സന്ദേശം അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കാം.</div>
@@ -4765,23 +4775,41 @@ async function loadWhatsAppTemplate(){
   if(type==='custom'){$('waMessage').value=brandWhatsAppMessage($('waMessage').value);msg('waTemplateInfo','Custom message: ഇംഗ്ലീഷും മലയാളവും ചേർത്ത് സന്ദേശം ടൈപ്പ് ചെയ്യാം.','status');return;}
   if(!m){$('waMessage').value='';msg('waTemplateInfo','ആദ്യം ഒരു Member തിരഞ്ഞെടുക്കുക.','status');return;}
   const name=m.name||'Member',kuriName=$('selectedKuriLabel')?.textContent||'VR1 Digital Kuri';
+  const amount='₹'+Number(selectedKuriAmount||0).toLocaleString('en-IN');
+  const day=$('sDrawDay')?.value||'the scheduled date';
   let message='';
   if(type==='pending'){
-   const amount='₹'+Number(selectedKuriAmount||0).toLocaleString('en-IN');
    message=bilingualWhatsApp('Dear '+name+', your monthly payment of '+amount+' for '+kuriName+' is pending. Kindly complete your payment. Thank you.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ലേക്കുള്ള നിങ്ങളുടെ '+amount+' മാസ അടവ് ഇനിയും ലഭിച്ചിട്ടില്ല. ദയവായി പേയ്മെന്റ് പൂർത്തിയാക്കുക. നന്ദി.');
-  }else if(type==='welcome){
+  }else if(type==='welcome'){
    message=bilingualWhatsApp('Welcome to '+kuriName+', '+name+'! Your Member ID is '+id+'. We are happy to have you with us.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ലേക്ക് സ്വാഗതം! നിങ്ങളുടെ മെമ്പർ ഐഡി '+id+' ആണ്. ഞങ്ങളുടെ കുടുംബത്തിലേക്ക് നിങ്ങളെ സ്വാഗതം ചെയ്യുന്നതിൽ സന്തോഷമുണ്ട്.');
   }else if(type==='draw'){
-   const day=$('sDrawDay')?.value||'the scheduled date';
    message=bilingualWhatsApp('Dear '+name+', this is a reminder that the '+kuriName+' monthly draw is scheduled for '+day+'. Thank you.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ന്റെ ഈ മാസത്തെ നറുക്കെടുപ്പ് '+day+'-ന് നടത്തുന്നതാണ്. ദയവായി ശ്രദ്ധിക്കുക. നന്ദി.');
-  }else if(type==='winner'){
-   message=bilingualWhatsApp('Dear '+name+', the latest winner announcement for '+kuriName+' is now available. Please check the Member/Public Dashboard. Congratulations to the winner!','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ന്റെ പുതിയ വിജയി പ്രഖ്യാപനം പ്രസിദ്ധീകരിച്ചിട്ടുണ്ട്. Member/Public Dashboard പരിശോധിക്കുക. വിജയിക്ക് ഹൃദയം നിറഞ്ഞ അഭിനന്ദനങ്ങൾ!');
+  }else if(type==='winner'||type==='drawResult'){
+   message=bilingualWhatsApp('Dear '+name+', the latest winner / draw result announcement for '+kuriName+' is now available. Please check the Member/Public Dashboard. Congratulations to the winner!','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ന്റെ നറുക്കെടുപ്പ് ഫലവും വിജയി വിവരങ്ങളും പ്രസിദ്ധീകരിച്ചിട്ടുണ്ട്. Member/Public Dashboard പരിശോധിക്കുക. വിജയിക്ക് ഹൃദയം നിറഞ്ഞ അഭിനന്ദനങ്ങൾ!');
+  }else if(type==='threeDays'){
+   message=bilingualWhatsApp('Dear '+name+', a friendly reminder: only 3 days are left to complete your '+kuriName+' monthly payment of '+amount+'. Kindly pay within the collection period.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ലെ '+amount+' മാസ അടവ് പൂർത്തിയാക്കാൻ ഇനി 3 ദിവസം മാത്രം. നിശ്ചിത പേയ്മെന്റ് കാലാവധിക്കുള്ളിൽ അടവ് പൂർത്തിയാക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.');
+  }else if(type==='dueToday'){
+   message=bilingualWhatsApp('Dear '+name+', your '+kuriName+' monthly payment of '+amount+' is due today. Kindly complete the payment and share the confirmation.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ലെ '+amount+' മാസ അടവ് ഇന്ന് അടയ്ക്കേണ്ടതാണ്. ദയവായി പേയ്മെന്റ് പൂർത്തിയാക്കി വിവരം അറിയിക്കുക.');
+  }else if(type==='lastDay'){
+   message=bilingualWhatsApp('Dear '+name+', today is the last day of the payment collection period for '+kuriName+'. Kindly complete your monthly payment of '+amount+' today.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ലെ ഈ മാസത്തെ പേയ്മെന്റ് സ്വീകരിക്കുന്ന അവസാന ദിവസമാണ് ഇന്ന്. '+amount+' മാസ അടവ് ഇന്ന് തന്നെ പൂർത്തിയാക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.');
+  }else if(type==='overdue'){
+   message=bilingualWhatsApp('Dear '+name+', our records show that your '+kuriName+' monthly payment of '+amount+' is still pending. If you have already paid, please share the payment details so we can update the record.','പ്രിയപ്പെട്ട '+name+', ഞങ്ങളുടെ രേഖകൾ പ്രകാരം '+kuriName+'-ലെ '+amount+' മാസ അടവ് ഇനിയും ലഭിച്ചിട്ടില്ല. ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ രേഖ പുതുക്കുന്നതിനായി പേയ്മെന്റ് വിവരങ്ങൾ അയക്കുക.');
+  }else if(type==='drawToday'){
+   message=bilingualWhatsApp('Dear '+name+', the '+kuriName+' monthly draw is scheduled for today. Best wishes to all members!','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ന്റെ ഈ മാസത്തെ നറുക്കെടുപ്പ് ഇന്നാണ്. എല്ലാ അംഗങ്ങൾക്കും ആശംസകൾ!');
+  }else if(type==='monthlyInfo'){
+   message=bilingualWhatsApp('Dear '+name+', this is an update regarding '+kuriName+'. Monthly contribution: '+amount+'. Please follow the announced payment schedule and check the portal for updates.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' സംബന്ധിച്ച അറിയിപ്പ്: മാസ അടവ് '+amount+'. പ്രഖ്യാപിച്ച പേയ്മെന്റ് സമയക്രമം പാലിക്കുകയും പുതിയ വിവരങ്ങൾക്കായി പോർട്ടൽ പരിശോധിക്കുകയും ചെയ്യുക.');
+  }else if(type==='paymentMethod'){
+   message=bilingualWhatsApp('Dear '+name+', please log in to the '+kuriName+' portal and check the published payment details before making your payment. After payment, share the transaction reference with the organizer.','പ്രിയപ്പെട്ട '+name+', പേയ്മെന്റ് നടത്തുന്നതിന് മുമ്പ് '+kuriName+' പോർട്ടലിൽ പ്രസിദ്ധീകരിച്ച പേയ്മെന്റ് വിവരങ്ങൾ പരിശോധിക്കുക. പേയ്മെന്റ് ചെയ്ത ശേഷം ട്രാൻസാക്ഷൻ റഫറൻസ് സംഘാടകനുമായി പങ്കിടുക.');
+  }else if(type==='updateProfile'){
+   message=bilingualWhatsApp('Dear '+name+', kindly review your member profile in the '+kuriName+' portal and inform the organizer if any details need correction.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' പോർട്ടലിലെ നിങ്ങളുടെ മെമ്പർ പ്രൊഫൈൽ പരിശോധിക്കുക. ഏതെങ്കിലും വിവരങ്ങൾ തിരുത്തേണ്ടതുണ്ടെങ്കിൽ സംഘാടകനെ അറിയിക്കുക.');
+  }else if(type==='thankYou'){
+   message=bilingualWhatsApp('Dear '+name+', thank you for being a valued member of '+kuriName+'. Your cooperation and support are greatly appreciated.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ന്റെ വിലപ്പെട്ട അംഗമായിരിക്കുന്നതിനും നിങ്ങളുടെ സഹകരണത്തിനും പിന്തുണയ്ക്കും ഹൃദയം നിറഞ്ഞ നന്ദി.');
   }else if(type==='paid'||type==='receipt'){
    const snap=await paymentRef(id).orderBy('paymentDate','desc').limit(1).get();
    if(snap.empty)throw new Error('ഈ Member-ന് Paid Payment Record ലഭ്യമല്ല.');
    const doc=snap.docs[0],p=doc.data()||{};
    if(String(p.status||'paid').toLowerCase()!=='paid')throw new Error('ഏറ്റവും പുതിയ Payment Paid status-ൽ അല്ല.');
-   const amount=Number(p.amount)||0,month=p.month||'—',paymentId=doc.id,formatted='₹'+amount.toLocaleString('en-IN');
+   const paidAmount=Number(p.amount)||0,month=p.month||'—',paymentId=doc.id,formatted='₹'+paidAmount.toLocaleString('en-IN');
    message=type==='paid'
     ?bilingualWhatsApp('Dear '+name+', we have received your payment of '+formatted+' for '+month+'. Payment ID: '+paymentId+'. Thank you.','പ്രിയപ്പെട്ട '+name+', '+month+' മാസത്തേക്കുള്ള നിങ്ങളുടെ '+formatted+' പേയ്മെന്റ് ലഭിച്ചതായി അറിയിക്കുന്നു. പേയ്മെന്റ് ഐഡി: '+paymentId+'. നന്ദി.')
     :bilingualWhatsApp('PAYMENT DETAILS\nMember: '+name+'\nMember ID: '+id+'\nMonth: '+month+'\nAmount: '+formatted+'\nPayment ID: '+paymentId+'\nStatus: PAID\nThank you.','പേയ്മെന്റ് വിവരങ്ങൾ\nഅംഗം: '+name+'\nമെമ്പർ ഐഡി: '+id+'\nമാസം: '+month+'\nതുക: '+formatted+'\nപേയ്മെന്റ് ഐഡി: '+paymentId+'\nനില: ലഭിച്ചു\nനന്ദി.');
