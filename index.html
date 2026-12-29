@@ -1759,6 +1759,11 @@ header .tag .vr1-love span{
 </div>
 
 <section class="panel hidden" id="memberDashboard">
+ <div class="nav member-language-switch" aria-label="Member dashboard language">
+  <strong id="memberLanguageLabel">ഭാഷ / Language</strong>
+  <button type="button" class="secondary" onclick="setLang('ml')">മലയാളം</button>
+  <button type="button" class="secondary" onclick="setLang('en')">English</button>
+ </div>
  <div class="panel" id="memberDashboardLoading" role="status" aria-live="polite"><strong>ലോഗിൻ വിജയിച്ചു…</strong><p style="margin:8px 0 0">നിങ്ങളുടെ Member Dashboard വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു. ദയവായി കാത്തിരിക്കുക.</p><div style="height:5px;background:#234b36;border-radius:8px;overflow:hidden;margin-top:12px"><div style="height:100%;width:35%;background:linear-gradient(90deg,#e4b52f,#fff0a0);animation:vr1LoginLoad 1.2s ease-in-out infinite alternate"></div></div></div>
  <h2>🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard</h2>
  <div class="status">Signed in: <strong id="memberWelcome">Member</strong></div>
@@ -2678,6 +2683,7 @@ function setLang(lang){
  if(status)status.textContent=en?'English selected':'മലയാളം തിരഞ്ഞെടുത്തു';
  document.querySelectorAll('.admin-language button').forEach(b=>b.setAttribute('aria-pressed',String(b.textContent.trim()===(en?'English':'മലയാളം'))));
  applyAdminLanguage(en);
+ applyMemberLanguage(en);
 }
 const adminTranslations={
 '🔐 VR1 Admin Control Center':'🔐 വിആർ1 അഡ്മിൻ നിയന്ത്രണ കേന്ദ്രം','Admin authentication verified':'അഡ്മിൻ പ്രവേശനം സ്ഥിരീകരിച്ചു','Selected Kuri:':'തിരഞ്ഞെടുത്ത കുറി:','Admin Kuri Selector':'അഡ്മിൻ കുറി തിരഞ്ഞെടുക്കൽ',
@@ -2703,6 +2709,48 @@ function applyAdminLanguage(en){
   ['placeholder','title','aria-label'].forEach(attr=>{const v=el.getAttribute(attr);if(!v)return;const key='vr1Original'+attr;if(!el.dataset[key])el.dataset[key]=v;const o=el.dataset[key];el.setAttribute(attr,en?o:(adminTranslations[o]||o));});
  });
  root.querySelectorAll('select option').forEach(el=>{if(!el.dataset.vr1OriginalOption)el.dataset.vr1OriginalOption=el.textContent;const o=el.dataset.vr1OriginalOption.trim();el.textContent=en?el.dataset.vr1OriginalOption:(adminTranslations[o]||o);});
+}
+const memberTranslations={
+ 'ഭാഷ / Language':'Language','🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard':'🏠 Main Dashboard',
+ 'കുറി തിരഞ്ഞെടുക്കുക / Select Kuri':'Select Kuri','കുറി / Kuri':'Kuri','ആകെ അംഗങ്ങൾ / Total Members':'Total Members',
+ 'പ്രതിമാസ അംഗത്വ തുക / Monthly Amount per Member':'Monthly Amount per Member','ആകെ ലഭിച്ച തുക / Total Collection':'Total Collection',
+ '💵 Total Cash':'💵 Total Cash','📱 Total Google Pay':'📱 Total Google Pay','🏦 Total Bank Transfer':'🏦 Total Bank Transfer','💰 Total Paid':'💰 Total Paid','⏳ Pending Amount':'⏳ Pending Amount',
+ '📊 Kuri Collection Progress / കുറി കളക്ഷൻ ഗ്രാഫ്':'📊 Kuri Collection Progress','ഈ മാസത്തെ കളക്ഷൻ':'This Month Collection',
+ 'Logout':'Logout','↻ Refresh':'↻ Refresh','👤 MEMBER PROFILE':'👤 MEMBER PROFILE','YOUR MEMBER ID':'YOUR MEMBER ID',
+ 'Full Name':'Full Name','Date of Birth':'Date of Birth','Mobile Number':'Mobile Number','Gmail Address':'Gmail Address','Full Address':'Full Address',
+ 'Place / Town':'Place / Town','Reference Person':'Reference Person','Issue Date':'Issue Date','Member Status':'Member Status','DIGITAL KURI ORGANIZER':'DIGITAL KURI ORGANIZER',
+ '💰 My Payment Summary / എന്റെ പേയ്‌മെന്റ് സംഗ്രഹം':'💰 My Payment Summary','💵 My Cash Paid':'💵 My Cash Paid',
+ '📱 My Google Pay / Bank':'📱 My Google Pay / Bank','⏳ My Pending Amount':'⏳ My Pending Amount','💰 My Total Paid':'💰 My Total Paid',
+ '📊 Kuri Total Payment Summary / കുറിയുടെ മൊത്തം പേയ്‌മെന്റ്':'📊 Kuri Total Payment Summary','My Payment History / എന്റെ പേയ്‌മെന്റ് ലിസ്റ്റ്':'My Payment History',
+ 'PAID ആയ പേയ്‌മെന്റുകൾക്ക് മാത്രം Premium Gold VR1 Receipt PDF തയ്യാറാക്കി Download / WhatsApp Share ചെയ്യാം.':'Premium Gold VR1 Receipt PDFs can be downloaded or shared on WhatsApp for PAID payments only.',
+ 'Month':'Month','Amount':'Amount','Status':'Status','Method':'Method','Receipt / Share':'Receipt / Share','Loading...':'Loading...',
+ '🧾 VR1 Premium Payment Receipt':'🧾 VR1 Premium Payment Receipt','✕ Close':'✕ Close','📲 Share to WhatsApp':'📲 Share to WhatsApp',
+ '👥 All Members Payment List / എല്ലാ അംഗങ്ങളുടെയും പേയ്‌മെന്റ് ലിസ്റ്റ്':'👥 All Members Payment List',
+ 'ഈ മാസത്തെ പ്രസിദ്ധീകരിച്ച പേയ്‌മെന്റ് വിവരങ്ങൾ':'Published payment details for this month','Member ID':'Member ID','Member Name':'Member Name',
+ 'Monthly Status':'Monthly Status','📢 Announcement / Notice Board':'📢 Announcement / Notice Board','No announcements published yet.':'No announcements published yet.',
+ '🖼️ Posters, Greetings & Videos':'🖼️ Posters, Greetings & Videos','Published media ലോഡ് ചെയ്യുന്നു…':'Loading published media…',
+ '✉️ Contact Admin / അഡ്മിനുമായി ബന്ധപ്പെടുക':'✉️ Contact Admin','Message Type':'Message Type','General Enquiry':'General Enquiry',
+ 'Payment Issue':'Payment Issue','Receipt Issue':'Receipt Issue','Profile Update':'Profile Update','Other':'Other','Your Message':'Your Message',
+ 'Write your message to Admin':'Write your message to Admin','Send Message':'Send Message','My Messages & Admin Replies':'My Messages & Admin Replies',
+ 'Messages ലോഡ് ചെയ്യുന്നു…':'Loading messages…','🏆 Winner History':'🏆 Winner History',
+ 'നിങ്ങളുടെ Member Dashboard വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു. ദയവായി കാത്തിരിക്കുക.':'Loading your Member Dashboard information. Please wait.',
+ 'ലോഗിൻ വിജയിച്ചു…':'Login successful…','നിങ്ങളുടെ അക്കൗണ്ടിലെ വിവരങ്ങൾ മാത്രം കാണിക്കുന്നു.':'Showing information for your account only.',
+ 'പണമടച്ച നില':'Payment Status','പണമടച്ച രീതി':'Payment Method','അംഗങ്ങളുടെ വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…':'Loading member details…'
+};
+function applyMemberLanguage(en){
+ const root=document.getElementById('memberDashboard');if(!root)return;
+ const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(node=>{
+  const p=node.parentElement;if(!p||/^(SCRIPT|STYLE)$/.test(p.tagName)||p.closest('input,textarea,select,option'))return;
+  if(!node.__vr1MemberOriginal)node.__vr1MemberOriginal=node.nodeValue;
+  const original=node.__vr1MemberOriginal,trim=original.trim(),translated=memberTranslations[trim];
+  if(translated)node.nodeValue=original.replace(trim,en?trim:translated);
+ });
+ root.querySelectorAll('input[placeholder],textarea[placeholder],button[title],button[aria-label]').forEach(el=>{
+  ['placeholder','title','aria-label'].forEach(attr=>{const v=el.getAttribute(attr);if(!v)return;const key='vr1MemberOriginal'+attr;if(!el.dataset[key])el.dataset[key]=v;const o=el.dataset[key];el.setAttribute(attr,en?o:(memberTranslations[o]||o));});
+ });
+ root.querySelectorAll('select option').forEach(el=>{if(!el.dataset.vr1MemberOriginalOption)el.dataset.vr1MemberOriginalOption=el.textContent;const o=el.dataset.vr1MemberOriginalOption.trim();el.textContent=en?el.dataset.vr1MemberOriginalOption:(memberTranslations[o]||o);});
 }
 function toggleLanguage(){setLang(currentLang==='ml'?'en':'ml');if(typeof loadPublic==='function')loadPublic();}
 function togglePasswordVisibility(){
