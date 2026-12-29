@@ -1840,6 +1840,30 @@ header .tag .vr1-love span{
 <button class="danger" onclick="logout()">Logout</button>
 </div>
 
+<section class="panel" id="adminTopLists">
+ <h3>👥 Member List / അംഗങ്ങളുടെ ലിസ്റ്റ്</h3>
+ <div class="grid">
+  <div class="card"><small>Total Members</small><strong class="metric" id="adminTopMemberCount">0</strong></div>
+  <div class="card"><small>Active Members</small><strong class="metric" id="adminTopActiveCount">0</strong></div>
+ </div>
+ <div class="tablewrap"><table>
+  <thead><tr><th>Member ID</th><th>Member Name</th><th>Mobile</th><th>Status</th></tr></thead>
+  <tbody id="adminTopMemberRows"><tr><td colspan="4">Loading members...</td></tr></tbody>
+ </table></div>
+ <hr>
+ <h3>💳 Payment List / പേയ്‌മെന്റ് ലിസ്റ്റ്</h3>
+ <label>Payment Month</label><input id="adminTopPaymentMonth" type="month" onchange="loadAllMemberPaymentList(this.value)">
+ <div class="grid">
+  <div class="card"><small>Total</small><strong class="metric" id="adminTopPayTotal">0</strong></div>
+  <div class="card"><small>Paid</small><strong class="metric" id="adminTopPayPaid">0</strong></div>
+  <div class="card"><small>Pending</small><strong class="metric" id="adminTopPayPending">0</strong></div>
+ </div>
+ <div class="tablewrap"><table>
+  <thead><tr><th>No.</th><th>Member ID</th><th>Member Name</th><th>Amount</th><th>Method</th><th>Status</th><th>Payment ID</th></tr></thead>
+  <tbody id="adminTopPaymentRows"><tr><td colspan="7">Loading payments...</td></tr></tbody>
+ </table></div>
+</section>
+
 <details>
 <summary>📊 1. Dashboard Overview</summary>
 <div class="sectionBody">
@@ -3539,8 +3563,15 @@ function showMemberDetails(id){
 }
 function renderMembers(){
  const body=$('memberRows');body.innerHTML='';
+ const topBody=$('adminTopMemberRows');if(topBody)topBody.innerHTML='';
  const active=members.filter(m=>String(m.status||'active').toLowerCase()==='active').length;
  const inactive=members.length-active;
+ if($('adminTopMemberCount'))$('adminTopMemberCount').textContent=String(members.length);
+ if($('adminTopActiveCount'))$('adminTopActiveCount').textContent=String(active);
+ if(topBody){
+  if(!members.length)topBody.innerHTML='<tr><td colspan="4">Members not found.</td></tr>';
+  members.forEach(m=>{const tr=document.createElement('tr');[m.id,m.name||'—',m.phone||'—',m.status||'active'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});topBody.appendChild(tr);});
+ }
  if($('memberTotalCount'))$('memberTotalCount').textContent=String(members.length);
  if($('memberActiveCount'))$('memberActiveCount').textContent=String(active);
  if($('memberInactiveCount'))$('memberInactiveCount').textContent=String(inactive);
@@ -3871,8 +3902,11 @@ async function addPayment(){
    without writing a pending/payment document or generating a Payment ID. */
 async function loadAllMemberPaymentList(month=$('paymentMonth').value||monthNow()){
  const body=$('allMemberPaymentRows');
- if(!body)return;
- body.innerHTML='';
+ const topBody=$('adminTopPaymentRows');
+ if(body)body.innerHTML='';
+ if(topBody)topBody.innerHTML='';
+ if(!body&&!topBody)return;
+ if($('adminTopPaymentMonth'))$('adminTopPaymentMonth').value=month;
  try{
   const amount=Number(selectedKuriAmount)||0;
   const records=await Promise.all(members.map(async member=>{
@@ -3889,16 +3923,29 @@ async function loadAllMemberPaymentList(month=$('paymentMonth').value||monthNow(
    if(r.status==='paid')paid++;else pending++;
    const tr=document.createElement('tr');
    [String(i+1),r.member.id,r.member.name||'—',money(r.amount),r.method||'—',r.status==='paid'?'✅ Paid':'🟠 Pending',r.paymentId||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.appendChild(td);});
-   body.appendChild(tr);
+   if(body)body.appendChild(tr);
+   if(topBody){
+    const topTr=document.createElement('tr');
+    [String(i+1),r.member.id,r.member.name||'—',money(r.amount),r.method||'—',r.status==='paid'?'✅ Paid':'🟠 Pending',r.paymentId||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=v;topTr.appendChild(td);});
+    topBody.appendChild(topTr);
+   }
   });
-  if(!records.length)body.innerHTML='<tr><td colspan="7">ഈ Kuri-യിൽ അംഗങ്ങൾ ചേർത്തിട്ടില്ല.</td></tr>';
+  if(!records.length){
+   if(body)body.innerHTML='<tr><td colspan="7">ഈ Kuri-യിൽ അംഗങ്ങൾ ചേർത്തിട്ടില്ല.</td></tr>';
+   if(topBody)topBody.innerHTML='<tr><td colspan="7">ഈ Kuri-യിൽ അംഗങ്ങൾ ചേർത്തിട്ടില്ല.</td></tr>';
+  }
+  if($('adminTopPayTotal'))$('adminTopPayTotal').textContent=String(records.length);
+  if($('adminTopPayPaid'))$('adminTopPayPaid').textContent=String(paid);
+  if($('adminTopPayPending'))$('adminTopPayPending').textContent=String(pending);
   if($('allPayTotal'))$('allPayTotal').textContent=String(records.length);
   if($('allPayPaid'))$('allPayPaid').textContent=String(paid);
   if($('allPayPending'))$('allPayPending').textContent=String(pending);
   // Avoid rebuilding the public payment projection on every dashboard refresh.
   // Payment saves and Kuri settings already trigger the required public sync.
  }catch(e){
-  body.innerHTML='<tr><td colspan="7">Payment list load failed: '+esc(e.message)+'</td></tr>';
+  const errorRow='<tr><td colspan="7">Payment list load failed: '+esc(e.message)+'</td></tr>';
+  if(body)body.innerHTML=errorRow;
+  if(topBody)topBody.innerHTML=errorRow;
  }
 }
 async function loadPaymentHistory(id){
