@@ -1138,6 +1138,60 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
 }
 
 
+
+/* Premium Admin Control Center header and larger official wall logo */
+#adminPanel>.admin-brand{
+ display:block!important;
+ padding:24px 16px 22px!important;
+ margin:4px auto 20px!important;
+ border:1.5px solid #d7b64f;
+ border-radius:26px;
+ background:
+  radial-gradient(ellipse at 50% 12%,rgba(28,135,75,.48),transparent 58%),
+  linear-gradient(145deg,#0b4329 0%,#031b12 58%,#082d1c 100%);
+ box-shadow:0 0 0 4px rgba(215,182,79,.10),0 14px 32px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.12);
+}
+#adminPanel>.admin-brand img{
+ width:clamp(220px,58vw,300px)!important;
+ max-width:82vw!important;
+ height:auto!important;
+ max-height:none!important;
+ margin:0 auto 14px!important;
+ filter:drop-shadow(0 8px 18px rgba(225,185,62,.42))!important;
+}
+#adminPanel>.admin-brand>div:not([style*="display:none"]){
+ font-size:clamp(20px,4.8vw,27px)!important;
+ letter-spacing:2px!important;
+ text-shadow:0 2px 12px rgba(228,181,47,.22);
+}
+#adminPanel>.admin-brand small{
+ font-size:12px;
+ letter-spacing:3px!important;
+}
+#adminPanel>h2{
+ text-align:center;
+ margin:10px auto 18px;
+ font-size:clamp(21px,4.8vw,29px);
+ text-shadow:0 2px 12px rgba(228,181,47,.16);
+}
+#adminPanel>.admin-language{
+ display:flex;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:10px;
+ margin:12px auto 18px;
+}
+#adminPanel>.admin-language button{
+ min-width:118px;
+ padding:12px 18px;
+ border-radius:14px;
+ box-shadow:0 4px 14px rgba(0,0,0,.2);
+}
+@media(max-width:600px){
+ #adminPanel>.admin-brand{padding:20px 12px!important;border-radius:22px}
+ #adminPanel>.admin-brand img{width:clamp(220px,66vw,270px)!important}
+}
+
 </style>
 
 <style id="vr1-member-card-reference-layout">
