@@ -3349,40 +3349,66 @@ async function editMember(id){
 }
 async function deleteMember(id){
  const m=members.find(x=>x.id===id);if(!m)return;
- if(!confirm('ഈ മെമ്പറെ നീക്കം ചെയ്യണോ?\n'+(m.name||id)+' ('+id+')'))return;
+ if(!confirm('ഈ മെമ്പറെയും എല്ലാ ബന്ധപ്പെട്ട രേഖകളും സ്ഥിരമായി Delete ചെയ്യണോ?\\n\\n'+(m.name||id)+' ('+id+')\\n\\nPayment History, Receipts, Monthly Status, Draw / Winner Records എന്നിവയും നീക്കം ചെയ്യും. ഈ നടപടി തിരിച്ചെടുക്കാൻ കഴിയില്ല.'))return;
+ if(!confirm('FINAL CONFIRMATION\\n\\nഈ Member-ന്റെ എല്ലാ Kuri രേഖകളും പൂർണ്ണമായി നീക്കം ചെയ്യട്ടേ?'))return;
  try{
   requireAdmin();
   const memberRef=membersRef().doc(id);
-  // Preserve every linked history record: payments, monthly pending markers,
-  // scheduled draws (current and legacy field names), and winner records.
-  const [paymentSnap,pendingSnap,drawSnap,legacyDrawSnap,winnerSnap]=await Promise.all([
-   memberRef.collection('payments').limit(1).get(),
-   memberRef.collection('monthly_status').limit(1).get(),
-   drawsRef().where('eligibleMemberId','==',id).limit(1).get(),
-   drawsRef().where('memberId','==',id).limit(1).get(),
-   winnersRef().where('memberId','==',id).limit(1).get()
+  const rootRef=kuriRef();
+  const rootSnap=await rootRef.get();
+  const memberSnap=await memberRef.get();
+  if(!memberSnap.exists)throw new Error('Member record not found. Already deleted?');
+
+  // Delete every document in the member's known Firestore subcollections.
+  const deleteSnapshotInBatches=async snap=>{
+   for(let i=0;i<snap.docs.length;i+=400){
+    const batch=db.batch();
+    snap.docs.slice(i,i+400).forEach(doc=>batch.delete(doc.ref));
+    await batch.commit();
+   }
+  };
+  const [paymentsSnap,monthlyStatusSnap,drawByEligibleSnap,drawByMemberSnap,winnerSnap]=await Promise.all([
+   memberRef.collection('payments').get(),
+   memberRef.collection('monthly_status').get(),
+   drawsRef().where('eligibleMemberId','==',id).get(),
+   drawsRef().where('memberId','==',id).get(),
+   winnersRef().where('memberId','==',id).get()
   ]);
-  if(!paymentSnap.empty||!pendingSnap.empty||!drawSnap.empty||!legacyDrawSnap.empty||!winnerSnap.empty){
-   if(!confirm('ഈ മെമ്പറിന് Payment / Pending / Draw / Winner ചരിത്ര രേഖകളുണ്ട്. ഡാറ്റ നഷ്ടപ്പെടാതിരിക്കാൻ Delete ചെയ്യാതെ INACTIVE ആക്കട്ടേ?'))return;
-   await memberRef.update({status:'inactive',publicVisible:false,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-   await syncPublicMemberDirectory();
-   msg('memberStatus','ചരിത്ര രേഖകൾ സംരക്ഷിച്ചു. Member Inactive ആക്കി.','success');
-  }else{
-   if(!confirm('ഈ മെമ്പറിന് ബന്ധപ്പെട്ട ചരിത്ര രേഖകളില്ല. സ്ഥിരമായി Delete ചെയ്യട്ടേ? ഈ നടപടി തിരിച്ചെടുക്കാൻ കഴിയില്ല.'))return;
-   await db.runTransaction(async tx=>{
-    const rootRef=kuriRef(),rootSnap=await tx.get(rootRef),memberSnap=await tx.get(memberRef);
-    if(!memberSnap.exists)throw new Error('Member already removed.');
-    const count=Math.max(0,Number((rootSnap.data()||{}).memberCount||0)-1);
-    tx.delete(memberRef);
-    tx.set(rootRef,{memberCount:count,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-    if((rootSnap.data()||{}).publicVisible===true){
-     tx.set(db.collection('public_kuris').doc(selectedKuri),{memberCount:count,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-    }
-   });
-   await syncPublicMemberDirectory();
-   msg('memberStatus','Member permanently deleted.','success');
+
+  // Remove related history first; de-duplicate draw documents that match both fields.
+  await deleteSnapshotInBatches(paymentsSnap);
+  await deleteSnapshotInBatches(monthlyStatusSnap);
+  const drawRefs=new Map();
+  [...drawByEligibleSnap.docs,...drawByMemberSnap.docs].forEach(doc=>drawRefs.set(doc.ref.path,doc.ref));
+  for(const refs of [Array.from(drawRefs.values()),winnerSnap.docs.map(doc=>doc.ref)]){
+   for(let i=0;i<refs.length;i+=400){
+    const batch=db.batch();refs.slice(i,i+400).forEach(ref=>batch.delete(ref));await batch.commit();
+   }
   }
+
+  // Remove public projections so no deleted member remains on the Public Dashboard.
+  const publicRef=db.collection('public_kuris').doc(selectedKuri);
+  await Promise.all([
+   publicRef.collection('public_members').doc(id).delete().catch(()=>{}),
+   publicRef.collection('public_payment_status').doc(id).delete().catch(()=>{})
+  ]);
+
+  // Delete the private member profile and update the Kuri member count.
+  await db.runTransaction(async tx=>{
+   const latestRoot=await tx.get(rootRef),latestMember=await tx.get(memberRef);
+   if(!latestMember.exists)throw new Error('Member record was already removed.');
+   const count=Math.max(0,Number((latestRoot.data()||{}).memberCount||0)-1);
+   tx.delete(memberRef);
+   tx.set(rootRef,{memberCount:count,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   if((latestRoot.data()||{}).publicVisible===true){
+    tx.set(publicRef,{memberCount:count,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+   }
+  });
+
+  await syncPublicMemberDirectory();
   await refreshAll();
+  if(typeof syncPublicPaymentRegister==='function')await syncPublicPaymentRegister().catch(e=>console.warn('Public payment summary refresh:',e.message));
+  msg('memberStatus','Member-ന്റെയും ബന്ധപ്പെട്ട Payment / Monthly / Draw / Winner / Public records-ന്റെയും deletion പൂർത്തിയായി.','success');
  }catch(e){msg('memberStatus','Delete failed: '+e.message,'error');}
 }
 function showMemberDetails(id){
