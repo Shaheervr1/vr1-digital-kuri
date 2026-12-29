@@ -1242,16 +1242,17 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
 }
 #adminPanel .admin-payment-month-filter input#adminTopPaymentMonth{
  display:block!important;position:relative!important;inset:auto!important;float:none!important;
- box-sizing:border-box!important;width:250px!important;max-width:100%!important;min-width:0!important;
- height:44px!important;min-height:44px!important;margin:0!important;padding:7px 12px!important;
- line-height:1.2!important;border:1px solid #d5b447!important;border-radius:10px!important;
- background:#fff!important;color:#17251c!important;z-index:1!important;font-size:15px!important;
+ box-sizing:border-box!important;width:100%!important;max-width:100%!important;min-width:0!important;
+ height:120px!important;min-height:120px!important;margin:0!important;padding:18px 30px!important;
+ line-height:1.3!important;border:3px solid #d5b447!important;border-radius:30px!important;
+ background:#fff!important;color:#17251c!important;z-index:1!important;
+ font-size:clamp(24px,4vw,40px)!important;text-align:left!important;
 }
 #adminPanel .admin-payment-month-filter+.grid{display:grid!important;position:relative!important;clear:both!important;margin:0 0 16px!important;gap:12px!important}
 @media(max-width:600px){
  #adminPanel .admin-payment-month-filter{width:100%!important;max-width:100%!important;margin:18px 0 26px!important;gap:9px!important}
  #adminPanel .admin-payment-month-filter label{font-size:15px!important;line-height:1.55!important}
- #adminPanel .admin-payment-month-filter input#adminTopPaymentMonth{width:230px!important;max-width:100%!important;height:42px!important;min-height:42px!important;font-size:14px!important}
+ #adminPanel .admin-payment-month-filter input#adminTopPaymentMonth{width:100%!important;max-width:100%!important;height:120px!important;min-height:120px!important;font-size:clamp(24px,5vw,36px)!important;padding:18px 24px!important;border-radius:30px!important}
  #adminPanel .admin-payment-month-filter+.grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;margin-top:0!important}
 }
 
