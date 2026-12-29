@@ -2697,18 +2697,26 @@ const adminTranslations={
 };
 function applyAdminLanguage(en){
  const root=document.getElementById('adminPanel');if(!root)return;
+ const mlToEn=Object.fromEntries(Object.entries(adminTranslations).map(([english,malayalam])=>[malayalam,english]));
+ const translate=(value)=>{
+  const key=String(value??'').trim();
+  if(!key)return value;
+  if(en)return adminTranslations[key] ? key : (mlToEn[key]||key);
+  return adminTranslations[key]||key;
+ };
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
  while(walker.nextNode())nodes.push(walker.currentNode);
  nodes.forEach(node=>{
   const p=node.parentElement;if(!p||/^(SCRIPT|STYLE)$/.test(p.tagName)||p.closest('input,textarea,select,option'))return;
-  if(!node.__vr1Original)node.__vr1Original=node.nodeValue;
-  const original=node.__vr1Original,trim=original.trim(),translated=adminTranslations[trim];
-  if(translated)node.nodeValue=original.replace(trim,en?trim:translated);
+  if(node.__vr1Original===undefined)node.__vr1Original=node.nodeValue;
+  const original=node.__vr1Original,trim=original.trim(),translated=translate(trim);
+  if(translated!==trim)node.nodeValue=original.replace(trim,translated);
+  else node.nodeValue=original;
  });
  root.querySelectorAll('input[placeholder],textarea[placeholder],button[title],button[aria-label]').forEach(el=>{
-  ['placeholder','title','aria-label'].forEach(attr=>{const v=el.getAttribute(attr);if(!v)return;const key='vr1Original'+attr;if(!el.dataset[key])el.dataset[key]=v;const o=el.dataset[key];el.setAttribute(attr,en?o:(adminTranslations[o]||o));});
+  ['placeholder','title','aria-label'].forEach(attr=>{const v=el.getAttribute(attr);if(v===null)return;const key='vr1Original'+attr;if(!el.dataset[key])el.dataset[key]=v;el.setAttribute(attr,translate(el.dataset[key]));});
  });
- root.querySelectorAll('select option').forEach(el=>{if(!el.dataset.vr1OriginalOption)el.dataset.vr1OriginalOption=el.textContent;const o=el.dataset.vr1OriginalOption.trim();el.textContent=en?el.dataset.vr1OriginalOption:(adminTranslations[o]||o);});
+ root.querySelectorAll('select option').forEach(el=>{if(!el.dataset.vr1OriginalOption)el.dataset.vr1OriginalOption=el.textContent;el.textContent=translate(el.dataset.vr1OriginalOption);});
 }
 const memberTranslations={
  'ഭാഷ / Language':'Language','🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard':'🏠 Main Dashboard',
@@ -2763,19 +2771,25 @@ const memberMalayalamTranslations={
 };
 function applyMemberLanguage(en){
  const root=document.getElementById('memberDashboard');if(!root)return;
+ const mlToEn=Object.fromEntries(Object.entries(memberMalayalamTranslations).map(([english,malayalam])=>[malayalam,english]));
+ const translate=(value)=>{
+  const key=String(value??'').trim();
+  if(!key)return value;
+  if(en)return memberTranslations[key]||mlToEn[key]||key;
+  return memberMalayalamTranslations[key]||key;
+ };
  const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),nodes=[];
  while(walker.nextNode())nodes.push(walker.currentNode);
  nodes.forEach(node=>{
   const p=node.parentElement;if(!p||/^(SCRIPT|STYLE)$/.test(p.tagName)||p.closest('input,textarea,select,option'))return;
-  if(!node.__vr1MemberOriginal)node.__vr1MemberOriginal=node.nodeValue;
-  const original=node.__vr1MemberOriginal,trim=original.trim();
-  const translated=en?memberTranslations[trim]:memberMalayalamTranslations[trim];
-  if(translated)node.nodeValue=original.replace(trim,translated);
+  if(node.__vr1MemberOriginal===undefined)node.__vr1MemberOriginal=node.nodeValue;
+  const original=node.__vr1MemberOriginal,trim=original.trim(),translated=translate(trim);
+  node.nodeValue=translated!==trim?original.replace(trim,translated):original;
  });
  root.querySelectorAll('input[placeholder],textarea[placeholder],button[title],button[aria-label]').forEach(el=>{
-  ['placeholder','title','aria-label'].forEach(attr=>{const v=el.getAttribute(attr);if(!v)return;const key='vr1MemberOriginal'+attr;if(!el.dataset[key])el.dataset[key]=v;const o=el.dataset[key];el.setAttribute(attr,en?o:(memberMalayalamTranslations[o]||o));});
+  ['placeholder','title','aria-label'].forEach(attr=>{const v=el.getAttribute(attr);if(v===null)return;const key='vr1MemberOriginal'+attr;if(!el.dataset[key])el.dataset[key]=v;el.setAttribute(attr,translate(el.dataset[key]));});
  });
- root.querySelectorAll('select option').forEach(el=>{if(!el.dataset.vr1MemberOriginalOption)el.dataset.vr1MemberOriginalOption=el.textContent;const o=el.dataset.vr1MemberOriginalOption.trim();el.textContent=en?el.dataset.vr1MemberOriginalOption:(memberMalayalamTranslations[o]||o);});
+ root.querySelectorAll('select option').forEach(el=>{if(!el.dataset.vr1MemberOriginalOption)el.dataset.vr1MemberOriginalOption=el.textContent;el.textContent=translate(el.dataset.vr1MemberOriginalOption);});
 }
 function toggleLanguage(){setLang(currentLang==='ml'?'en':'ml');if(typeof loadPublic==='function')loadPublic();}
 function togglePasswordVisibility(){
