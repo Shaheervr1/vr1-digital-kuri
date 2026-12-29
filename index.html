@@ -1790,6 +1790,28 @@ header .tag .vr1-love span{
 <div class="status"><strong>Selected Kuri:</strong> <span id="selectedKuriLabel">Main Kuri</span></div>
 <label>Admin Kuri Selector</label>
 <select id="adminKuri" onchange="selectAdminKuri(this.value)"><option value="main">Main Kuri</option></select>
+<section class="panel" id="adminKuriOverview">
+ <h3>🏠 Main Dashboard / പ്രധാന ഡാഷ്ബോർഡ്</h3>
+ <div class="grid">
+  <div class="card"><small>കുറി / Kuri</small><strong class="metric" id="adminOverviewName">—</strong></div>
+  <div class="card"><small>ആകെ അംഗങ്ങൾ / Total Members</small><strong class="metric" id="adminOverviewCount">—</strong></div>
+  <div class="card"><small>പ്രതിമാസ അംഗത്വ തുക / Monthly Amount per Member</small><strong class="metric" id="adminOverviewAmount">—</strong></div>
+  <div class="card"><small>ആകെ ലഭിച്ച തുക / Total Collection</small><strong class="metric" id="adminOverviewCollection">—</strong></div>
+  <div class="card"><small>💵 Total Cash</small><strong class="metric" id="adminOverviewCash">—</strong></div>
+  <div class="card"><small>📱 Total Google Pay</small><strong class="metric" id="adminOverviewGpay">—</strong></div>
+  <div class="card"><small>🏦 Total Bank Transfer</small><strong class="metric" id="adminOverviewBank">—</strong></div>
+  <div class="card"><small>💰 Total Paid</small><strong class="metric" id="adminOverviewPaid">—</strong></div>
+  <div class="card"><small>⏳ Pending Amount</small><strong class="metric" id="adminOverviewPending">—</strong></div>
+ </div>
+ <section class="panel" id="adminCollectionProgress">
+  <h3>📊 Kuri Collection Progress / കുറി കളക്ഷൻ ഗ്രാഫ്</h3>
+  <p class="notice" id="adminCollectionMonth">ഈ മാസത്തെ കളക്ഷൻ</p>
+  <div style="height:20px;border:1px solid #c9a63d;border-radius:20px;overflow:hidden;background:#062719;margin:12px 0">
+   <div id="adminCollectionBar" style="height:100%;width:0%;background:linear-gradient(90deg,#16834d,#f1cf58);border-radius:20px"></div>
+  </div>
+  <p class="notice" id="adminCollectionPercent">Monthly collection summary is loading...</p>
+ </section>
+</section>
 <div class="nav">
 <button class="secondary" onclick="refreshAll()">↻ Refresh</button>
 <button class="danger" onclick="logout()">Logout</button>
@@ -3251,6 +3273,11 @@ async function loadReports(){
  const set=(id,value)=>{if($(id))$(id).textContent=String(value);};
  set('aMembers',members.length);set('aPaid',paid.length);set('aPending',pending.length);set('aCollection',money(paidAmount));
  set('aDigitalCollection',money(digital));set('aCashCollection',money(cash));set('aBankCollection',money(bank));
+ set('adminOverviewCollection',money(paidAmount));set('adminOverviewCash',money(cash));set('adminOverviewGpay',money(digital));set('adminOverviewBank',money(bank));set('adminOverviewPaid',money(paidAmount));set('adminOverviewPending',money(pendingAmount));
+ const kuriTarget=Math.max(0,selectedKuriAmount*members.length),kuriPercent=kuriTarget?Math.min(100,Math.round(paidAmount/kuriTarget*100)):0;
+ set('adminCollectionMonth',(currentLang==='en'?'Collection month: ':'കളക്ഷൻ മാസം: ')+month);
+ if($('adminCollectionBar'))$('adminCollectionBar').style.width=kuriTarget?kuriPercent+'%':'0%';
+ set('adminCollectionPercent',kuriTarget?(kuriPercent+'% of monthly target collected · '+money(paidAmount)+' / '+money(kuriTarget)):'Monthly target is not available.');
  set('rMembers',members.length);set('rPayments',current.length);set('rPaidCount',paid.length);set('rPendingCount',pending.length);
  set('rPaid',money(paidAmount));set('rPending',money(pendingAmount));
 }
@@ -3268,6 +3295,9 @@ async function refreshAll(){
   renderMembers();renderMemberSelectors();
   $('pName').textContent=k.groupName||'Main Kuri';
   $('pMembers').textContent=k.memberCount??members.length;
+  $('adminOverviewName').textContent=(k.locked===true?'🔒 LOCKED · ':'')+(k.groupName||k.name||selectedKuri);
+  $('adminOverviewCount').textContent=k.memberCount??members.length;
+  $('adminOverviewAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
   $('pAmount').textContent=k.monthlyContribution==null?'—':money(k.monthlyContribution);
   $('sName').value=k.groupName||'';
   $('sAmount').value=k.monthlyContribution??'';
