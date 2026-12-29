@@ -2743,7 +2743,12 @@ const memberTranslations={
  'Messages ലോഡ് ചെയ്യുന്നു…':'Loading messages…','🏆 Winner History':'🏆 Winner History',
  'നിങ്ങളുടെ Member Dashboard വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു. ദയവായി കാത്തിരിക്കുക.':'Loading your Member Dashboard information. Please wait.',
  'ലോഗിൻ വിജയിച്ചു…':'Login successful…','നിങ്ങളുടെ അക്കൗണ്ടിലെ വിവരങ്ങൾ മാത്രം കാണിക്കുന്നു.':'Showing information for your account only.',
- 'പണമടച്ച നില':'Payment Status','പണമടച്ച രീതി':'Payment Method','അംഗങ്ങളുടെ വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…':'Loading member details…'
+ 'പണമടച്ച നില':'Payment Status','പണമടച്ച രീതി':'Payment Method','അംഗങ്ങളുടെ വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു…':'Loading member details…',
+ 'Collection Month:':'Collection Month:','Admin payment totals publish ചെയ്തിട്ടില്ല.':'Admin payment totals have not been published.',
+ 'Admin ഇതുവരെ എല്ലാ അംഗങ്ങളുടെയും പേയ്‌മെന്റ് ലിസ്റ്റ് പ്രസിദ്ധീകരിച്ചിട്ടില്ല, അല്ലെങ്കിൽ വിശദമായ ലിസ്റ്റ് ലഭ്യമല്ല.':'The admin has not published the all-members payment list yet, or the detailed list is unavailable.',
+ 'Payment records ലഭ്യമല്ല.':'Payment records are unavailable.','📄 View Receipt':'📄 View Receipt','Pending':'Pending',
+ 'Payment Month:':'Payment Month:','നിങ്ങളുടെ Member Dashboard വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു. ദയവായി കാത്തിരിക്കുക.':'Loading your Member Dashboard information. Please wait.',
+ 'ഈ മാസത്തെ പ്രസിദ്ധീകരിച്ച പേയ്‌മെന്റ് വിവരങ്ങൾ':'Published payment details for this month','ഈ മാസത്തെ കളക്ഷൻ':'This month collection'
 };
 const memberMalayalamTranslations={
  '🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard':'🏠 പ്രധാന ഡാഷ്ബോർഡ്','കുറി തിരഞ്ഞെടുക്കുക / Select Kuri':'കുറി തിരഞ്ഞെടുക്കുക',
@@ -2797,7 +2802,7 @@ function watchMemberDashboardLanguage(){
  const root=document.getElementById('memberDashboard');if(!root||root.dataset.languageObserverReady==='1')return;
  root.dataset.languageObserverReady='1';
  const observer=new MutationObserver(records=>{
-  if(records.some(record=>Array.from(record.addedNodes).some(node=>node.nodeType===1))){
+  if(records.some(record=>Array.from(record.addedNodes).some(node=>node.nodeType===1||node.nodeType===3))){
    requestAnimationFrame(()=>applyMemberLanguage(currentLang==='en'));
   }
  });
