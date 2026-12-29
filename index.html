@@ -3393,6 +3393,33 @@ async function deleteMember(id){
    publicRef.collection('public_payment_status').doc(id).delete().catch(()=>{})
   ]);
 
+  // Remove this Kuri membership from the linked login account. Keep other Kuri memberships intact.
+  const linkedUid=String((memberSnap.data()||{}).accountUid||'');
+  if(linkedUid){
+   const accountRef=db.collection('member_accounts').doc(linkedUid);
+   const accountSnap=await accountRef.get();
+   if(accountSnap.exists){
+    const account=accountSnap.data()||{};
+    const remaining=(Array.isArray(account.memberships)?account.memberships:[])
+     .filter(x=>!(x&&String(x.kuriId)===String(selectedKuri)&&String(x.memberId)===String(id)));
+    const remainingKeys=(Array.isArray(account.membershipKeys)?account.membershipKeys:[])
+     .filter(x=>String(x)!==String(selectedKuri)+'__'+String(id));
+    if(remaining.length){
+     const first=remaining[0];
+     await accountRef.update({
+      memberships:remaining,membershipKeys:remainingKeys,
+      kuriIds:Array.from(new Set(remaining.map(x=>String(x.kuriId||'')).filter(Boolean))),
+      kuriId:first.kuriId||'',memberId:first.memberId||'',memberName:first.memberName||'',
+      updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+     });
+    }else{
+     await accountRef.delete();
+     const accessCode=String(account.accessCode||'');
+     if(accessCode)await db.collection('member_access_codes').doc(accessCode).delete().catch(()=>{});
+    }
+   }
+  }
+
   // Delete the private member profile and update the Kuri member count.
   await db.runTransaction(async tx=>{
    const latestRoot=await tx.get(rootRef),latestMember=await tx.get(memberRef);
