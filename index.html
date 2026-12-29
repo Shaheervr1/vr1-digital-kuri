@@ -2267,12 +2267,29 @@ header .tag .vr1-love span{
 <option value="drawPostponed">⏰ Draw Date Change Notice</option>
 <option value="memberInactive">🔔 Member Follow-up</option>
 <option value="portalUpdate">🌐 Portal Update Announcement</option>
+<option value="partialPayment">💰 Partial Payment Received</option>
+<option value="paymentProof">🧾 Payment Proof Request</option>
+<option value="paymentCorrection">✏️ Payment Record Correction</option>
+<option value="paymentRejected">❗ Payment Details Need Verification</option>
+<option value="receiptReady">📄 Receipt Available</option>
+<option value="monthlyStatement">📊 Monthly Account Statement</option>
+<option value="finalNotice">📣 Final Payment Notice</option>
+<option value="memberConfirm">✅ Membership Confirmation</option>
+<option value="nomineeDetails">👤 Nominee Details Request</option>
+<option value="meetingReminder">🕒 Meeting Reminder</option>
+<option value="meetingThanks">🤝 Meeting Thank You</option>
+<option value="kuriComplete">🏁 Kuri Completion Announcement</option>
+<option value="drawThanks">🎟️ Draw Participation Thanks</option>
+<option value="adminNotice">📢 Important Admin Notice</option>
+<option value="holidayNotice">📅 Holiday / Office Closure Notice</option>
+<option value="contactAdmin">☎️ Contact Organizer</option>
 <option value="custom">✍️ Custom Message</option>
 </select>
 <label>Message Language / സന്ദേശത്തിന്റെ ഭാഷ</label>
 <select id="waLanguage" onchange="changeWhatsAppLanguage()">
 <option value="en" selected>English</option>
 <option value="ml">മലയാളം</option>
+<option value="both">Both – മലയാളം + English</option>
 </select>
 <label>Member / Recipient</label><select id="waMember" onchange="loadWhatsAppTemplate()"></select>
 <div id="waTemplateInfo" class="notice">അംഗത്തെയും സന്ദേശത്തിന്റെ തരവും തിരഞ്ഞെടുക്കുക. സന്ദേശം അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കാം.</div>
@@ -4793,7 +4810,9 @@ function changeWhatsAppLanguage(){
 }
 function bilingualWhatsApp(en,ml){
  const language=$('waLanguage')?.value||'en';
- return language==='ml'?ml:en;
+ if(language==='ml')return ml;
+ if(language==='both')return en+'\n\n'+ml;
+ return en;
 }
 async function loadWhatsAppTemplate(){
  try{
@@ -4850,7 +4869,39 @@ async function loadWhatsAppTemplate(){
    message=bilingualWhatsApp('Dear '+name+', we have not received an update from you regarding your '+kuriName+' membership. Kindly contact the organizer if you need any assistance or wish to update your status.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' അംഗത്വവുമായി ബന്ധപ്പെട്ട് നിങ്ങളുടെ പുതിയ വിവരം ലഭിച്ചിട്ടില്ല. സഹായം ആവശ്യമുണ്ടെങ്കിൽ അല്ലെങ്കിൽ അംഗത്വ നില അറിയിക്കണമെങ്കിൽ സംഘാടകനെ ബന്ധപ്പെടുക.');
   }else if(type==='portalUpdate'){
    message=bilingualWhatsApp('Dear '+name+', the '+kuriName+' portal has been updated. Please visit the portal to view the latest announcements and available member information.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' പോർട്ടൽ പുതുക്കിയിട്ടുണ്ട്. പുതിയ അറിയിപ്പുകളും അംഗങ്ങൾക്ക് ലഭ്യമായ വിവരങ്ങളും കാണാൻ പോർട്ടൽ സന്ദർശിക്കുക.');
-  }else if(type==='paid'||type==='receipt'){
+  }else if(type==='partialPayment'){
+    message=bilingualWhatsApp('Dear '+name+', we have received a partial payment for your '+kuriName+' monthly contribution. Please contact the organizer to confirm the remaining balance and payment status.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' മാസ അടവിന്റെ ഭാഗിക പേയ്മെന്റ് ലഭിച്ചിട്ടുണ്ട്. ബാക്കി തുകയും പേയ്മെന്റ് നിലയും ഉറപ്പാക്കാൻ സംഘാടകനെ ബന്ധപ്പെടുക.');
+   }else if(type==='paymentProof'){
+    message=bilingualWhatsApp('Dear '+name+', kindly share your payment screenshot or transaction reference for '+kuriName+' so we can verify and update your payment record.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' പേയ്മെന്റ് സ്ഥിരീകരിച്ച് രേഖ പുതുക്കുന്നതിനായി പേയ്മെന്റ് സ്ക്രീൻഷോട്ടോ ട്രാൻസാക്ഷൻ റഫറൻസോ അയക്കണമെന്ന് അഭ്യർത്ഥിക്കുന്നു.');
+   }else if(type==='paymentCorrection'){
+    message=bilingualWhatsApp('Dear '+name+', please contact the organizer if you notice any mistake in your '+kuriName+' payment record. We will review the details and update the record if required.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' പേയ്മെന്റ് രേഖയിൽ എന്തെങ്കിലും തെറ്റ് ശ്രദ്ധയിൽപ്പെട്ടാൽ സംഘാടകനെ അറിയിക്കുക. വിവരങ്ങൾ പരിശോധിച്ച് ആവശ്യമായ തിരുത്തൽ നടത്തുന്നതാണ്.');
+   }else if(type==='paymentRejected'){
+    message=bilingualWhatsApp('Dear '+name+', we could not verify the payment details submitted for '+kuriName+'. Kindly check the transaction reference and contact the organizer. The payment status will remain unchanged until verification.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-നായി നൽകിയ പേയ്മെന്റ് വിവരങ്ങൾ സ്ഥിരീകരിക്കാൻ കഴിഞ്ഞിട്ടില്ല. ട്രാൻസാക്ഷൻ റഫറൻസ് പരിശോധിച്ച് സംഘാടകനെ ബന്ധപ്പെടുക. സ്ഥിരീകരണം പൂർത്തിയാകുന്നതുവരെ പേയ്മെന്റ് നില മാറ്റിയിട്ടില്ല.');
+   }else if(type==='receiptReady'){
+    message=bilingualWhatsApp('Dear '+name+', your '+kuriName+' payment receipt is ready. Please log in to the member portal to view or download it.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' പേയ്മെന്റ് രസീത് തയ്യാറാണ്. രസീത് കാണുന്നതിനോ ഡൗൺലോഡ് ചെയ്യുന്നതിനോ മെമ്പർ പോർട്ടലിൽ പ്രവേശിക്കുക.');
+   }else if(type==='monthlyStatement'){
+    message=bilingualWhatsApp('Dear '+name+', your monthly '+kuriName+' account statement is available in the member portal. Please review the entries and contact the organizer if you have questions.','പ്രിയപ്പെട്ട '+name+', നിങ്ങളുടെ മാസത്തെ '+kuriName+' അക്കൗണ്ട് സ്റ്റേറ്റ്മെന്റ് മെമ്പർ പോർട്ടലിൽ ലഭ്യമാണ്. വിവരങ്ങൾ പരിശോധിക്കുക. സംശയങ്ങളുണ്ടെങ്കിൽ സംഘാടകനെ ബന്ധപ്പെടുക.');
+   }else if(type==='finalNotice'){
+    message=bilingualWhatsApp('Dear '+name+', this is a final reminder to complete your pending '+kuriName+' contribution. If you have already paid, please share the transaction details to update our records.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ലേക്കുള്ള കുടിശ്ശിക അടവ് പൂർത്തിയാക്കുന്നതിനുള്ള അവസാന ഓർമ്മപ്പെടുത്തലാണിത്. ഇതിനകം അടച്ചിട്ടുണ്ടെങ്കിൽ രേഖ പുതുക്കുന്നതിനായി ട്രാൻസാക്ഷൻ വിവരങ്ങൾ അയക്കുക.');
+   }else if(type==='memberConfirm'){
+    message=bilingualWhatsApp('Dear '+name+', your membership details have been received for '+kuriName+'. Please review your Member ID and profile information and inform the organizer if a correction is needed.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' അംഗത്വ വിവരങ്ങൾ ലഭിച്ചിട്ടുണ്ട്. നിങ്ങളുടെ മെമ്പർ ഐഡിയും പ്രൊഫൈൽ വിവരങ്ങളും പരിശോധിച്ച് തിരുത്തൽ ആവശ്യമുണ്ടെങ്കിൽ സംഘാടകനെ അറിയിക്കുക.');
+   }else if(type==='nomineeDetails'){
+    message=bilingualWhatsApp('Dear '+name+', kindly provide or verify your nominee details for the '+kuriName+' membership. Please contact the organizer if you need help.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' അംഗത്വത്തിനായുള്ള നോമിനി വിവരങ്ങൾ നൽകുകയോ പരിശോധിച്ച് ഉറപ്പാക്കുകയോ ചെയ്യുക. സഹായം ആവശ്യമെങ്കിൽ സംഘാടകനെ ബന്ധപ്പെടുക.');
+   }else if(type==='meetingReminder'){
+    message=bilingualWhatsApp('Reminder: the '+kuriName+' members meeting is coming up. Please check the date, time and instructions shared by the organizer. We look forward to your participation.','ഓർമ്മപ്പെടുത്തൽ: '+kuriName+' അംഗങ്ങളുടെ യോഗം ഉടൻ നടക്കുന്നതാണ്. സംഘാടകൻ പങ്കുവെച്ച തീയതി, സമയം, നിർദ്ദേശങ്ങൾ എന്നിവ പരിശോധിക്കുക. നിങ്ങളുടെ പങ്കാളിത്തം പ്രതീക്ഷിക്കുന്നു.');
+   }else if(type==='meetingThanks'){
+    message=bilingualWhatsApp('Dear '+name+', thank you for attending and contributing to the '+kuriName+' members meeting. Your time and cooperation are appreciated.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' അംഗങ്ങളുടെ യോഗത്തിൽ പങ്കെടുത്തതിനും സഹകരിച്ചതിനും നന്ദി. നിങ്ങളുടെ സമയവും പങ്കാളിത്തവും വിലമതിക്കുന്നു.');
+   }else if(type==='kuriComplete'){
+    message=bilingualWhatsApp('Dear '+name+', the '+kuriName+' Kuri cycle has been completed. Thank you to all members for your cooperation. Please contact the organizer for final account information.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' കുറി കാലാവധി പൂർത്തിയായി. സഹകരിച്ച എല്ലാ അംഗങ്ങൾക്കും നന്ദി. അവസാന അക്കൗണ്ട് വിവരങ്ങൾക്കായി സംഘാടകനെ ബന്ധപ്പെടുക.');
+   }else if(type==='drawThanks'){
+    message=bilingualWhatsApp('Dear '+name+', thank you for being part of the '+kuriName+' monthly draw. Best wishes to all members and congratulations to the winner.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' മാസ നറുക്കെടുപ്പിന്റെ ഭാഗമായതിന് നന്ദി. എല്ലാ അംഗങ്ങൾക്കും ആശംസകൾ. വിജയിക്ക് ഹൃദയം നിറഞ്ഞ അഭിനന്ദനങ്ങൾ.');
+   }else if(type==='adminNotice'){
+    message=bilingualWhatsApp('Important notice from the '+kuriName+' admin team: please read the latest official announcement in the portal or group and follow the organizer instructions.',''+kuriName+' അഡ്മിൻ ടീമിന്റെ പ്രധാന അറിയിപ്പ്: പോർട്ടലിലോ ഗ്രൂപ്പിലോ പ്രസിദ്ധീകരിച്ച ഏറ്റവും പുതിയ ഔദ്യോഗിക അറിയിപ്പ് വായിച്ച് സംഘാടകൻ നൽകിയ നിർദ്ദേശങ്ങൾ പാലിക്കുക.');
+   }else if(type==='holidayNotice'){
+    message=bilingualWhatsApp('Dear '+name+', please note that the '+kuriName+' admin team may have limited availability during the announced holiday. For urgent matters, contact the organizer directly.','പ്രിയപ്പെട്ട '+name+', പ്രഖ്യാപിച്ച അവധി ദിവസങ്ങളിൽ '+kuriName+' അഡ്മിൻ ടീമിന്റെ സേവനം പരിമിതമായിരിക്കാം. അടിയന്തര കാര്യങ്ങൾക്ക് സംഘാടകനെ നേരിട്ട് ബന്ധപ്പെടുക.');
+   }else if(type==='contactAdmin'){
+    message=bilingualWhatsApp('Dear '+name+', for questions about your '+kuriName+' membership, payment or draw details, please contact the organizer through the official group or portal.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' അംഗത്വം, പേയ്മെന്റ്, നറുക്കെടുപ്പ് വിവരങ്ങൾ എന്നിവയെക്കുറിച്ച് സംശയങ്ങളുണ്ടെങ്കിൽ ഔദ്യോഗിക ഗ്രൂപ്പിലൂടെയോ പോർട്ടലിലൂടെയോ സംഘാടകനെ ബന്ധപ്പെടുക.');
+   }else if(type==='paid'||type==='receipt'){
    const snap=await paymentRef(id).orderBy('paymentDate','desc').limit(1).get();
    if(snap.empty)throw new Error('ഈ Member-ന് Paid Payment Record ലഭ്യമല്ല.');
    const doc=snap.docs[0],p=doc.data()||{};
@@ -4861,7 +4912,7 @@ async function loadWhatsAppTemplate(){
     :bilingualWhatsApp('PAYMENT DETAILS\nMember: '+name+'\nMember ID: '+id+'\nMonth: '+month+'\nAmount: '+formatted+'\nPayment ID: '+paymentId+'\nStatus: PAID\nThank you.','പേയ്മെന്റ് വിവരങ്ങൾ\nഅംഗം: '+name+'\nമെമ്പർ ഐഡി: '+id+'\nമാസം: '+month+'\nതുക: '+formatted+'\nപേയ്മെന്റ് ഐഡി: '+paymentId+'\nനില: ലഭിച്ചു\nനന്ദി.');
   }
   $('waMessage').value=brandWhatsAppMessage(message);
-  msg('waTemplateInfo','ഇംഗ്ലീഷ് + മലയാളം സന്ദേശം തയ്യാറാക്കി. അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക.','success');
+  msg('waTemplateInfo',$('waLanguage')?.value==='both'?'മലയാളം + English രണ്ട് ഭാഷകളിലുമുള്ള സന്ദേശം തയ്യാറാക്കി. പരിശോധിച്ച് അയയ്ക്കുക.':$('waLanguage')?.value==='ml'?'മലയാളം സന്ദേശം തയ്യാറാക്കി. പരിശോധിച്ച് അയയ്ക്കുക.':'English message is ready. Please review before sending.','success');
  }catch(e){$('waMessage').value='';msg('waTemplateInfo',e.message||String(e),'error');}
 }
 function sendWhatsApp(){
