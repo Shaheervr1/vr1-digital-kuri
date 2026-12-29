@@ -1761,8 +1761,8 @@ header .tag .vr1-love span{
 <section class="panel hidden" id="memberDashboard">
  <div class="nav member-language-switch" aria-label="Member dashboard language">
   <strong id="memberLanguageLabel">ഭാഷ / Language</strong>
-  <button type="button" class="secondary" onclick="setLang('ml')">മലയാളം</button>
-  <button type="button" class="secondary" onclick="setLang('en')">English</button>
+  <button type="button" class="secondary" onclick="setMemberLang('ml')">മലയാളം</button>
+  <button type="button" class="secondary" onclick="setMemberLang('en')">English</button>
  </div>
  <div class="panel" id="memberDashboardLoading" role="status" aria-live="polite"><strong>ലോഗിൻ വിജയിച്ചു…</strong><p style="margin:8px 0 0">നിങ്ങളുടെ Member Dashboard വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു. ദയവായി കാത്തിരിക്കുക.</p><div style="height:5px;background:#234b36;border-radius:8px;overflow:hidden;margin-top:12px"><div style="height:100%;width:35%;background:linear-gradient(90deg,#e4b52f,#fff0a0);animation:vr1LoginLoad 1.2s ease-in-out infinite alternate"></div></div></div>
  <h2>🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard</h2>
@@ -2804,7 +2804,18 @@ function watchMemberDashboardLanguage(){
  observer.observe(root,{childList:true,subtree:true});
 }
 watchMemberDashboardLanguage();
-function toggleLanguage(){setLang(currentLang==='ml'?'en':'ml');if(typeof loadPublic==='function')loadPublic();}
+function setMemberLang(lang){
+ currentLang=lang==='en'?'en':'ml';
+ document.documentElement.lang=currentLang;
+ applyMemberLanguage(currentLang==='en');
+ const root=document.getElementById('memberDashboard');
+ if(root){
+  root.querySelectorAll('.member-language-switch button').forEach(button=>{
+   const selected=(currentLang==='en'&&button.textContent.trim()==='English')||(currentLang==='ml'&&button.textContent.trim()==='മലയാളം');
+   button.setAttribute('aria-pressed',String(selected));
+  });
+ }
+}
 function togglePasswordVisibility(){
  const field=$('password'),button=$('togglePasswordBtn');
  if(!field||!button)return;
