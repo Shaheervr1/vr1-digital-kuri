@@ -2257,6 +2257,16 @@ header .tag .vr1-love span{
 <option value="paymentMethod">💳 Payment Method & Instructions</option>
 <option value="updateProfile">📝 Member Details Update Request</option>
 <option value="thankYou">🙏 Thank You for Your Support</option>
+<option value="birthday">🎂 Birthday Wishes</option>
+<option value="festival">🌙 Festival / Special Day Wishes</option>
+<option value="congratulations">🎉 Congratulations</option>
+<option value="meeting">🤝 Member Meeting Invitation</option>
+<option value="groupRules">📋 Group Rules & Guidelines</option>
+<option value="scheduleChange">🗓️ Payment Schedule Update</option>
+<option value="newKuri">🪙 New Kuri Opening Announcement</option>
+<option value="drawPostponed">⏰ Draw Date Change Notice</option>
+<option value="memberInactive">🔔 Member Follow-up</option>
+<option value="portalUpdate">🌐 Portal Update Announcement</option>
 <option value="custom">✍️ Custom Message</option>
 </select>
 <label>Member / Recipient</label><select id="waMember" onchange="loadWhatsAppTemplate()"></select>
@@ -4804,6 +4814,26 @@ async function loadWhatsAppTemplate(){
    message=bilingualWhatsApp('Dear '+name+', kindly review your member profile in the '+kuriName+' portal and inform the organizer if any details need correction.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' പോർട്ടലിലെ നിങ്ങളുടെ മെമ്പർ പ്രൊഫൈൽ പരിശോധിക്കുക. ഏതെങ്കിലും വിവരങ്ങൾ തിരുത്തേണ്ടതുണ്ടെങ്കിൽ സംഘാടകനെ അറിയിക്കുക.');
   }else if(type==='thankYou'){
    message=bilingualWhatsApp('Dear '+name+', thank you for being a valued member of '+kuriName+'. Your cooperation and support are greatly appreciated.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ന്റെ വിലപ്പെട്ട അംഗമായിരിക്കുന്നതിനും നിങ്ങളുടെ സഹകരണത്തിനും പിന്തുണയ്ക്കും ഹൃദയം നിറഞ്ഞ നന്ദി.');
+  }else if(type==='birthday'){
+   message=bilingualWhatsApp('Happy Birthday, '+name+'! Wishing you good health, happiness and success. Warm wishes from the VR1 Digital Kuri family.','പ്രിയപ്പെട്ട '+name+', ജന്മദിനാശംസകൾ! നല്ല ആരോഗ്യവും സന്തോഷവും വിജയവും നിറഞ്ഞ ഒരു വർഷം ആശംസിക്കുന്നു. VR1 Digital Kuri കുടുംബത്തിന്റെ ഹൃദയം നിറഞ്ഞ ആശംസകൾ.');
+  }else if(type==='festival'){
+   message=bilingualWhatsApp('Dear '+name+', warm wishes to you and your family on this special occasion. May your day be filled with peace, happiness and blessings. – '+kuriName,'പ്രിയപ്പെട്ട '+name+', ഈ വിശേഷദിനത്തിൽ നിങ്ങൾക്കും കുടുംബത്തിനും ഹൃദയം നിറഞ്ഞ ആശംസകൾ. സമാധാനവും സന്തോഷവും അനുഗ്രഹങ്ങളും നിറയട്ടെ. – '+kuriName);
+  }else if(type==='congratulations'){
+   message=bilingualWhatsApp('Congratulations, '+name+'! We are happy to celebrate this special moment with you. Best wishes from the '+kuriName+' family.','അഭിനന്ദനങ്ങൾ, '+name+'! ഈ സന്തോഷകരമായ നിമിഷത്തിൽ നിങ്ങളോടൊപ്പം പങ്കുചേരുന്നതിൽ ഞങ്ങൾക്ക് സന്തോഷമുണ്ട്. '+kuriName+' കുടുംബത്തിന്റെ ആശംസകൾ.');
+  }else if(type==='meeting'){
+   message=bilingualWhatsApp('Dear '+name+', you are invited to the '+kuriName+' members meeting. Date, time and meeting details will be shared by the organizer. Kindly confirm your availability.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' അംഗങ്ങളുടെ യോഗത്തിലേക്ക് നിങ്ങളെ ക്ഷണിക്കുന്നു. തീയതി, സമയം, യോഗത്തിന്റെ വിവരങ്ങൾ എന്നിവ സംഘാടകൻ അറിയിക്കുന്നതാണ്. പങ്കെടുക്കാനാകുമോ എന്ന് അറിയിക്കുക.');
+  }else if(type==='groupRules'){
+   message=bilingualWhatsApp('Dear '+name+', kindly follow the '+kuriName+' group guidelines: communicate respectfully, follow the announced payment schedule, keep payment records safe and contact the organizer for official clarification.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' ഗ്രൂപ്പിന്റെ നിർദ്ദേശങ്ങൾ പാലിക്കുക: എല്ലാവരോടും മാന്യമായി ആശയവിനിമയം നടത്തുക, പ്രഖ്യാപിച്ച പേയ്മെന്റ് സമയക്രമം പാലിക്കുക, പേയ്മെന്റ് രേഖകൾ സൂക്ഷിക്കുക, ഔദ്യോഗിക സംശയങ്ങൾക്ക് സംഘാടകനെ ബന്ധപ്പെടുക.');
+  }else if(type==='scheduleChange'){
+   message=bilingualWhatsApp('Dear '+name+', please note that the payment collection schedule for '+kuriName+' has been updated. Kindly check the latest dates announced by the organizer before making your payment.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ന്റെ പേയ്മെന്റ് സ്വീകരിക്കുന്ന സമയക്രമത്തിൽ മാറ്റം വരുത്തിയിട്ടുണ്ട്. പേയ്മെന്റ് നടത്തുന്നതിന് മുമ്പ് സംഘാടകൻ അറിയിച്ച പുതിയ തീയതികൾ പരിശോധിക്കുക.');
+  }else if(type==='newKuri'){
+   message=bilingualWhatsApp('Good news, '+name+'! A new Kuri is being announced by '+kuriName+'. Please check the portal or contact the organizer for contribution, dates and registration details.','സന്തോഷവാർത്ത, '+name+'! '+kuriName+' വഴി പുതിയ കുറി പ്രഖ്യാപിക്കുന്നു. തുക, തീയതികൾ, രജിസ്ട്രേഷൻ വിവരങ്ങൾ എന്നിവയ്ക്കായി പോർട്ടൽ പരിശോധിക്കുകയോ സംഘാടകനെ ബന്ധപ്പെടുകയോ ചെയ്യുക.');
+  }else if(type==='drawPostponed'){
+   message=bilingualWhatsApp('Dear '+name+', please note that the '+kuriName+' draw date has been changed. The revised date and details will be announced by the organizer. Thank you for your understanding.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ന്റെ നറുക്കെടുപ്പ് തീയതിയിൽ മാറ്റം വന്നിട്ടുണ്ട്. പുതുക്കിയ തീയതിയും വിവരങ്ങളും സംഘാടകൻ അറിയിക്കുന്നതാണ്. നിങ്ങളുടെ സഹകരണത്തിന് നന്ദി.');
+  }else if(type==='memberInactive'){
+   message=bilingualWhatsApp('Dear '+name+', we have not received an update from you regarding your '+kuriName+' membership. Kindly contact the organizer if you need any assistance or wish to update your status.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' അംഗത്വവുമായി ബന്ധപ്പെട്ട് നിങ്ങളുടെ പുതിയ വിവരം ലഭിച്ചിട്ടില്ല. സഹായം ആവശ്യമുണ്ടെങ്കിൽ അല്ലെങ്കിൽ അംഗത്വ നില അറിയിക്കണമെങ്കിൽ സംഘാടകനെ ബന്ധപ്പെടുക.');
+  }else if(type==='portalUpdate'){
+   message=bilingualWhatsApp('Dear '+name+', the '+kuriName+' portal has been updated. Please visit the portal to view the latest announcements and available member information.','പ്രിയപ്പെട്ട '+name+', '+kuriName+' പോർട്ടൽ പുതുക്കിയിട്ടുണ്ട്. പുതിയ അറിയിപ്പുകളും അംഗങ്ങൾക്ക് ലഭ്യമായ വിവരങ്ങളും കാണാൻ പോർട്ടൽ സന്ദർശിക്കുക.');
   }else if(type==='paid'||type==='receipt'){
    const snap=await paymentRef(id).orderBy('paymentDate','desc').limit(1).get();
    if(snap.empty)throw new Error('ഈ Member-ന് Paid Payment Record ലഭ്യമല്ല.');
