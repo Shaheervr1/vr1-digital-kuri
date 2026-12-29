@@ -1304,6 +1304,9 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
 @media(max-width:420px){.vr1-greeting-studio{padding:10px!important}.wish-template-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.wish-studio-steps span{font-size:9px;padding:8px 2px}.wish-fields-two{grid-template-columns:1fr}.wish-studio-mark{font-size:10px}}
 @media print{#printArea.print-wish #wishCardPreview{max-width:none!important}}
 
+/* Prevent iOS Safari scroll anchoring from moving the page while dashboard sections render. */
+html,body,.wrap{overflow-anchor:none!important}
+body.admin-session{scroll-behavior:auto!important}
 /* Admin Control Center is intentionally static: no entrance, pulse, shimmer, or transition effects. */
 #adminPanel,
 #adminPanel *,
@@ -2587,6 +2590,11 @@ function closeMemberAccess(){
  if(panel)panel.classList.add('hidden');
  clearLoginCredentials();
 }
+function keepAdminDashboardAtTop(){
+ try{if(history.scrollRestoration)history.scrollRestoration='manual';}catch(e){}
+ window.scrollTo(0,0);
+ requestAnimationFrame(()=>window.scrollTo(0,0));
+}
 function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');}else{$('loginPanel').classList.remove('hidden');}}
 function clearLoginCredentials(){['email','password','memberLoginEmail','memberLoginPassword'].forEach(id=>{const el=$(id);if(el)el.value='';});const pw=$('password');if(pw)pw.type='password';const toggle=$('togglePasswordBtn');if(toggle)toggle.textContent='Show';}
 function closeLogin(){clearLoginCredentials();$('loginPanel').classList.add('hidden');}
@@ -3053,12 +3061,17 @@ auth.onAuthStateChanged(async user=>{
   return;
  }
  if(isAdmin){
+  keepAdminDashboardAtTop();
   $('publicDashboardView').classList.remove('hidden');
   armDashboardBackLogout();
   resetVR1AutoLogoutTimer();
   closeLogin();
-  try{await loadKuris();if(token!==vr1AuthTransitionToken)return;await refreshAll();if(token!==vr1AuthTransitionToken)return;await loadAccessKuris();}
-  catch(e){console.error('Admin dashboard initialization:',e);msg('overviewStatus','Admin Dashboard ലോഡ് ചെയ്യാനായില്ല: '+(e.message||'Firebase/Firestore error'),'error');}
+  try{
+   await loadKuris();if(token!==vr1AuthTransitionToken)return;
+   await refreshAll();if(token!==vr1AuthTransitionToken)return;
+   await loadAccessKuris();if(token!==vr1AuthTransitionToken)return;
+   keepAdminDashboardAtTop();
+  }catch(e){console.error('Admin dashboard initialization:',e);msg('overviewStatus','Admin Dashboard ലോഡ് ചെയ്യാനായില്ല: '+(e.message||'Firebase/Firestore error'),'error');}
   return;
  }
  try{
