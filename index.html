@@ -1577,6 +1577,17 @@ header .tag .vr1-love span{
 #loginPanel.hidden{display:none!important}
 #loginPanel>*{width:min(100%,440px);margin-left:auto;margin-right:auto}
 #loginPanel h2{margin-top:0}
+/* Authenticated Admin Control Center opens over the entrance, not after it in page flow. */
+#adminPanel{
+ position:fixed!important;inset:0!important;z-index:10002!important;
+ width:auto!important;max-width:none!important;height:100vh;height:100dvh!important;
+ margin:0!important;border-radius:0!important;box-sizing:border-box!important;
+ overflow-y:auto!important;-webkit-overflow-scrolling:touch;
+ padding:18px 14px calc(28px + env(safe-area-inset-bottom))!important;
+ background:#031d12!important;
+}
+#adminPanel.hidden{display:none!important}
+#adminPanel>*{max-width:1150px;margin-left:auto;margin-right:auto}
 #memberAccessPanel .entrance-member-card{
  width:min(100%,440px)!important;max-height:calc(100dvh - 40px);
  overflow-y:auto;box-sizing:border-box;
@@ -1597,7 +1608,7 @@ header .tag .vr1-love span{
 
 </style>
 </head>
-<body class="signed-out" data-vr1-build="all-dashboard-back-logout-bfcache-20261222">
+<body class="signed-out" data-vr1-build="admin-control-center-overlay-20261229">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit" role="button" tabindex="0" aria-label="Open Member Access" title="Member Access" onclick="openMemberAccess()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMemberAccess()}"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"><span class="entrance-gold-sweep" aria-hidden="true"></span></div></div>
@@ -2624,7 +2635,7 @@ function closeMemberAccess(){
  if(panel)panel.classList.add('hidden');
  clearLoginCredentials();
 }
-function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');$('adminPanel').scrollIntoView({behavior:'smooth',block:'start'});}else{const panel=$('loginPanel');panel.classList.remove('hidden');const input=$('email');if(input)setTimeout(()=>input.focus({preventScroll:true}),250);}}
+function openLogin(){if(isAdmin){const panel=$('adminPanel');panel.classList.remove('hidden');panel.scrollTop=0;}else{const panel=$('loginPanel');panel.classList.remove('hidden');const input=$('email');if(input)setTimeout(()=>input.focus({preventScroll:true}),250);}}
 function clearLoginCredentials(){['email','password','memberLoginEmail','memberLoginPassword'].forEach(id=>{const el=$(id);if(el)el.value='';});const pw=$('password');if(pw)pw.type='password';const toggle=$('togglePasswordBtn');if(toggle)toggle.textContent='Show';}
 function closeLogin(){clearLoginCredentials();$('loginPanel').classList.add('hidden');}
 
