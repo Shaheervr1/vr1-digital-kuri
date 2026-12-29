@@ -1565,6 +1565,18 @@ header .tag .vr1-love span{
  overflow-y:auto!important;-webkit-overflow-scrolling:touch;
 }
 #memberAccessPanel.hidden{display:none!important}
+/* Admin login opens as a centered fixed overlay, never below the entrance screen. */
+#loginPanel{
+ position:fixed!important;inset:0!important;z-index:10001!important;
+ width:auto!important;max-width:none!important;margin:0!important;
+ padding:20px!important;box-sizing:border-box!important;
+ display:flex;flex-direction:column;justify-content:center;
+ background:rgba(0,12,7,.82)!important;
+ overflow-y:auto!important;-webkit-overflow-scrolling:touch;
+}
+#loginPanel.hidden{display:none!important}
+#loginPanel>*{width:min(100%,440px);margin-left:auto;margin-right:auto}
+#loginPanel h2{margin-top:0}
 #memberAccessPanel .entrance-member-card{
  width:min(100%,440px)!important;max-height:calc(100dvh - 40px);
  overflow-y:auto;box-sizing:border-box;
@@ -2612,7 +2624,7 @@ function closeMemberAccess(){
  if(panel)panel.classList.add('hidden');
  clearLoginCredentials();
 }
-function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');}else{$('loginPanel').classList.remove('hidden');}}
+function openLogin(){if(isAdmin){$('adminPanel').classList.remove('hidden');$('adminPanel').scrollIntoView({behavior:'smooth',block:'start'});}else{const panel=$('loginPanel');panel.classList.remove('hidden');const input=$('email');if(input)setTimeout(()=>input.focus({preventScroll:true}),250);}}
 function clearLoginCredentials(){['email','password','memberLoginEmail','memberLoginPassword'].forEach(id=>{const el=$(id);if(el)el.value='';});const pw=$('password');if(pw)pw.type='password';const toggle=$('togglePasswordBtn');if(toggle)toggle.textContent='Show';}
 function closeLogin(){clearLoginCredentials();$('loginPanel').classList.add('hidden');}
 
