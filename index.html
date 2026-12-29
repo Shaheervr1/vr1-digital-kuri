@@ -4754,7 +4754,14 @@ async function saveKuriSettings(){
   if(locked)await clearPublicPaymentRegister();else if($('sPublicPaymentStatus').checked||$('sPublicPaymentTotals').checked)await syncPublicPaymentRegister($('paymentMonth').value||monthNow());
   selectedKuriLocked=locked;
   const currentKuri=kuriList.find(k=>k.id===selectedKuri);
-  if(currentKuri){currentKuri.data={...(currentKuri.data||{}),...data};renderKuriList();}
+  if(currentKuri){currentKuri.name=name;currentKuri.data={...(currentKuri.data||{}),...data};renderKuriList();}
+  // Keep the selected-name label and both selectors in sync immediately after a rename.
+  $('selectedKuriLabel').textContent=name;
+  $('settingsSelectedKuri').textContent=name+' ('+selectedKuri+')';
+  ['adminKuri','publicKuri'].forEach(id=>{
+   const select=$(id);if(!select)return;
+   Array.from(select.options).forEach(option=>{if(option.value===selectedKuri)option.textContent=name;});
+  });
   msg('settingsStatus','Settings saved.','success');await refreshAll();
  }catch(e){msg('settingsStatus','Settings update failed: '+e.message,'error');}
 }
