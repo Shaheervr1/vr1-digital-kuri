@@ -2270,7 +2270,7 @@ header .tag .vr1-love span{
 <option value="custom">✍️ Custom Message</option>
 </select>
 <label>Message Language / സന്ദേശത്തിന്റെ ഭാഷ</label>
-<select id="waLanguage" onchange="loadWhatsAppTemplate()">
+<select id="waLanguage" onchange="changeWhatsAppLanguage()">
 <option value="both" selected>English + മലയാളം (Both)</option>
 <option value="en">English മാത്രം</option>
 <option value="ml">മലയാളം മാത്രം</option>
@@ -4783,6 +4783,14 @@ function brandWhatsAppMessage(value){
  if(!body.startsWith('VR1 DIGITAL KURI'))body=header+'\n\n'+body;
  if(!body.endsWith(footer))body=body+'\n\n'+footer;
  return body;
+}
+function changeWhatsAppLanguage(){
+ const type=$('waTemplate')?.value||'pending';
+ if(type==='custom'){
+  msg('waTemplateInfo','Custom Message-ൽ തിരഞ്ഞെടുത്ത ഭാഷയിൽ തന്നെ എഴുതി നൽകുക. സ്വയം വിവർത്തനം ചെയ്യില്ല.','status');
+  return;
+ }
+ loadWhatsAppTemplate();
 }
 function bilingualWhatsApp(en,ml){
  const language=$('waLanguage')?.value||'both';
