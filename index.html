@@ -1139,6 +1139,49 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
 
 
 
+/* Admin panel welcome wall — inspired by the supplied VR1 green & gold reference */
+#adminPanel>.admin-wall-banner{
+ width:100%!important;max-width:1150px!important;min-height:clamp(420px,64vh,650px);
+ box-sizing:border-box!important;display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;text-align:center!important;
+ padding:34px 18px 38px!important;margin:4px auto 22px!important;position:relative!important;
+ overflow:hidden!important;isolation:isolate!important;border:5px double #d9b13c!important;
+ border-radius:28px!important;
+ background:radial-gradient(ellipse at 50% 35%,#174b2d 0%,#082c1c 52%,#031b12 100%)!important;
+ box-shadow:inset 0 0 0 5px #e8c34a16,inset 0 0 55px #d8ad3512,0 14px 38px #0008!important;
+}
+#adminPanel>.admin-wall-banner:before{
+ content:"";position:absolute;inset:8px;border:1px solid #cda83d;border-radius:20px;
+ pointer-events:none;z-index:-1;
+}
+#adminPanel>.admin-wall-banner img{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:clamp(230px,48vw,390px)!important;max-width:82%!important;height:auto!important;
+ max-height:none!important;object-fit:contain!important;margin:0 auto 24px!important;
+ filter:drop-shadow(0 8px 18px #d7ad3f66)!important;
+}
+#adminPanel>.admin-wall-banner .admin-wall-title{
+ color:#f5d66b!important;font-size:clamp(27px,5.5vw,48px)!important;
+ font-weight:900!important;letter-spacing:clamp(1px,.45vw,4px)!important;
+ text-shadow:0 3px 18px #d6ad3f55!important;margin:0 auto 22px!important;
+}
+#adminPanel>.admin-wall-banner .admin-wall-motto{
+ color:#f7e8b5!important;font-size:clamp(19px,4.3vw,34px)!important;
+ font-weight:800!important;margin:0 auto 34px!important;line-height:1.5!important;
+}
+#adminPanel>.admin-wall-banner .admin-wall-heart{color:#f4cf58!important;margin-left:8px!important}
+#adminPanel>.admin-wall-banner .admin-wall-subtitle{
+ color:#f1dfaa!important;font-size:clamp(14px,3.5vw,27px)!important;
+ font-weight:500!important;letter-spacing:clamp(.5px,.18vw,2px)!important;
+ line-height:1.5!important;
+}
+#adminPanel>.admin-wall-banner .admin-wall-subtitle span{color:#e8c34a!important;padding:0 5px!important}
+@media(max-width:600px){
+ #adminPanel>.admin-wall-banner{min-height:440px;padding:30px 12px!important;border-radius:22px!important}
+ #adminPanel>.admin-wall-banner img{width:clamp(220px,68vw,300px)!important;margin-bottom:22px!important}
+ #adminPanel>.admin-wall-banner .admin-wall-motto{margin-bottom:30px!important}
+}
+
 /* Premium Admin Control Center header and larger official wall logo */
 #adminPanel>.admin-brand{
  display:block!important;
@@ -1866,7 +1909,13 @@ header .tag .vr1-love span{
 </section>
 
 <section class="panel hidden" id="adminPanel">
-<div class="admin-brand" style="display:block!important;visibility:visible!important;text-align:center!important;width:100%;padding:14px 0 18px;margin:0 auto 8px;position:relative;z-index:5"><img src="https://raw.githubusercontent.com/shaheervr1/vr1-digital-kuri/main/vr1-logo-official-transparent.png?v=20261229" alt="VR1 Digital Kuri Official Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'" style="display:block!important;visibility:visible!important;opacity:1!important;width:clamp(150px,42vw,210px)!important;height:auto!important;max-height:210px;object-fit:contain;margin:0 auto 10px;filter:drop-shadow(0 4px 10px #d6ad3f66)"><div style="display:none;color:#f5d66b;font-size:22px;font-weight:900">VR1</div><div style="font-weight:900;font-size:18px;letter-spacing:1.5px;color:#f5d66b">VR1 DIGITAL KURI</div><small style="display:block;color:#e9d99e;letter-spacing:2px;margin-top:4px">WE ARE ONE</small></div>
+<div class="admin-brand admin-wall-banner">
+ <img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri Official Logo" onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
+ <div class="admin-wall-fallback" style="display:none">VR1</div>
+ <div class="admin-wall-title">VR1 DIGITAL KURI</div>
+ <div class="admin-wall-motto">നമ്മളൊന്ന് – WE ARE ONE <span class="admin-wall-heart">♥</span></div>
+ <div class="admin-wall-subtitle">PREMIUM GREEN &amp; GOLD <span>•</span> DIGITAL KURI PORTAL</div>
+</div>
 <h2>🔐 VR1 Admin Control Center</h2>
 <div class="admin-language" aria-label="Admin language selection"><button class="secondary" type="button" onclick="setLang('ml')">മലയാളം</button><button class="secondary" type="button" onclick="setLang('en')">English</button></div>
 <p class="success">Admin authentication verified</p>
