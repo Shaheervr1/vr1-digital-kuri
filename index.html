@@ -4749,10 +4749,19 @@ async function deleteWinnerMedia(type){
 }
 
 /* WhatsApp */
+function brandWhatsAppMessage(value){
+ const header='VR1 DIGITAL KURI\nനമ്മളൊന്ന് – WE ARE ONE ❤️';
+ const footer='— VR1 Digital Kuri Team';
+ let body=String(value||'').trim();
+ if(!body)return '';
+ if(!body.startsWith('VR1 DIGITAL KURI'))body=header+'\n\n'+body;
+ if(!body.endsWith(footer))body=body+'\n\n'+footer;
+ return body;
+}
 async function loadWhatsAppTemplate(){
  try{
   const id=$('waMember').value,m=members.find(x=>x.id===id),type=$('waTemplate').value;
-  if(type==='custom'){msg('waTemplateInfo','Custom message: നിങ്ങളുടെ സന്ദേശം ടൈപ്പ് ചെയ്യാം.','status');return;}
+  if(type==='custom'){$('waMessage').value=brandWhatsAppMessage($('waMessage').value);msg('waTemplateInfo','Custom message: നിങ്ങളുടെ സന്ദേശം ടൈപ്പ് ചെയ്യാം.','status');return;}
   if(!m){$('waMessage').value='';msg('waTemplateInfo','ആദ്യം ഒരു Member തിരഞ്ഞെടുക്കുക.','status');return;}
   const name=m.name||'Member',kuriName=$('selectedKuriLabel')?.textContent||'VR1 Digital Kuri';
   let message='';
@@ -4774,15 +4783,16 @@ async function loadWhatsAppTemplate(){
     ?'Dear '+name+', we have received your payment of ₹'+amount.toLocaleString('en-IN')+' for '+month+'. Payment ID: '+paymentId+'. Thank you.'
     :'VR1 DIGITAL KURI – PAYMENT DETAILS\nMember: '+name+'\nMember ID: '+id+'\nMonth: '+month+'\nAmount: ₹'+amount.toLocaleString('en-IN')+'\nPayment ID: '+paymentId+'\nStatus: PAID\nThank you.';
   }
-  $('waMessage').value=message;
-  msg('waTemplateInfo','സന്ദേശം തയ്യാറാക്കി. അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക.','success');
+  $('waMessage').value=brandWhatsAppMessage(message);
+  msg('waTemplateInfo','VR1 Digital Kuri പേര് ചേർത്ത് സന്ദേശം തയ്യാറാക്കി. അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക.','success');
  }catch(e){$('waMessage').value='';msg('waTemplateInfo',e.message||String(e),'error');}
 }
 function sendWhatsApp(){
  const id=$('waMember').value,m=members.find(x=>x.id===id);
  if(!m||!m.phone){alert('Phone Number ലഭ്യമല്ല.');return;}
- const message=$('waMessage').value.trim();
+ const message=brandWhatsAppMessage($('waMessage').value.trim());
  if(!message){alert('WhatsApp message തയ്യാറാക്കുക.');return;}
+ $('waMessage').value=message;
  let phone=m.phone.replace(/\D/g,'');
  if(phone.startsWith('00'))phone=phone.slice(2);
  if(phone.length<8){alert('Phone number ശരിയാണെന്ന് പരിശോധിക്കുക. Country code ഉൾപ്പെടുത്തുക.');return;}
