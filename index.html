@@ -3862,6 +3862,41 @@ function showMemberDetails(id){
   item.append(strong,p);grid.appendChild(item);
  });
  panel.appendChild(grid);
+ // Show this member's payment record for the currently selected Kuri in Admin Member Details.
+ const paymentSection=document.createElement('section');paymentSection.className='panel';
+ const paymentTitle=document.createElement('h3');paymentTitle.textContent='💳 Member Payment Status / അംഗത്തിന്റെ പേയ്‌മെന്റ് വിവരങ്ങൾ';
+ const paymentMonth=document.createElement('p');paymentMonth.className='notice';paymentMonth.textContent='Payment Month: '+monthNow();
+ const paymentSummary=document.createElement('div');paymentSummary.className='grid';
+ const paymentTableWrap=document.createElement('div');paymentTableWrap.className='tablewrap';
+ const paymentTable=document.createElement('table');
+ paymentTable.innerHTML='<thead><tr><th>Month</th><th>Amount</th><th>Method</th><th>Status</th><th>Payment ID</th></tr></thead><tbody><tr><td colspan="5">Loading payment details...</td></tr></tbody>';
+ paymentTableWrap.appendChild(paymentTable);
+ paymentSection.append(paymentTitle,paymentMonth,paymentSummary,paymentTableWrap);panel.appendChild(paymentSection);
+ (async()=>{
+  const paymentBody=paymentTable.querySelector('tbody');
+  try{
+   const month=monthNow();
+   const [paymentsSnap,pendingSnap]=await Promise.all([paymentRef(id).get(),monthlyStatusRef(id).doc(month).get()]);
+   const monthDocs=paymentsSnap.docs.filter(doc=>monthKey((doc.data()||{}).month)===monthKey(month));
+   const paidDoc=monthDocs.find(doc=>String((doc.data()||{}).status||'').toLowerCase()==='paid');
+   const pendingDoc=monthDocs.find(doc=>String((doc.data()||{}).status||'').toLowerCase()==='pending');
+   const pendingMarker=pendingSnap.exists?pendingSnap.data()||{}:null;
+   const paidData=paidDoc?paidDoc.data()||{}:{};
+   const pendingData=pendingMarker||pendingDoc?.data()||{};
+   const isPaid=!!paidDoc;
+   const amount=Number((isPaid?paidData:pendingData).amount)||Number(selectedKuriAmount)||0;
+   const method=isPaid?(paidData.method||paidData.paymentMethod||paidData.payment_method||paidData.mode||'—'):'—';
+   paymentSummary.innerHTML='<div class="card"><small>Status</small><strong class="metric"></strong></div><div class="card"><small>Amount</small><strong class="metric"></strong></div>';
+   paymentSummary.children[0].querySelector('strong').textContent=isPaid?'✅ Paid':'🟠 Pending';
+   paymentSummary.children[1].querySelector('strong').textContent=money(amount);
+   paymentBody.innerHTML='';
+   const tr=document.createElement('tr');
+   [month,money(amount),method,isPaid?'✅ Paid':'🟠 Pending',isPaid?paidDoc.id:'—'].forEach(value=>{const td=document.createElement('td');td.textContent=String(value);tr.appendChild(td);});
+   paymentBody.appendChild(tr);
+  }catch(error){
+   paymentBody.innerHTML='<tr><td colspan="5">Payment details unavailable: '+esc(error.message)+'</td></tr>';
+  }
+ })();
  const signature=document.createElement('div');signature.className='member-detail-signature';
  const role=document.createElement('div');role.className='signature-role';role.textContent='DIGITAL KURI ORGANIZER';
  const organizerName=document.createElement('div');organizerName.className='signature-organizer-name';organizerName.textContent='MOHAMMED SHAHEER';
