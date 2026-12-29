@@ -3867,7 +3867,8 @@ async function loadAllMemberPaymentList(month=$('paymentMonth').value||monthNow(
   if($('allPayTotal'))$('allPayTotal').textContent=String(records.length);
   if($('allPayPaid'))$('allPayPaid').textContent=String(paid);
   if($('allPayPending'))$('allPayPending').textContent=String(pending);
-   await syncPublicPaymentRegister(month);
+  // Avoid rebuilding the public payment projection on every dashboard refresh.
+  // Payment saves and Kuri settings already trigger the required public sync.
  }catch(e){
   body.innerHTML='<tr><td colspan="7">Payment list load failed: '+esc(e.message)+'</td></tr>';
  }
