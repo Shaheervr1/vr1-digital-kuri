@@ -2269,6 +2269,12 @@ header .tag .vr1-love span{
 <option value="portalUpdate">🌐 Portal Update Announcement</option>
 <option value="custom">✍️ Custom Message</option>
 </select>
+<label>Message Language / സന്ദേശത്തിന്റെ ഭാഷ</label>
+<select id="waLanguage" onchange="loadWhatsAppTemplate()">
+<option value="both" selected>English + മലയാളം (Both)</option>
+<option value="en">English മാത്രം</option>
+<option value="ml">മലയാളം മാത്രം</option>
+</select>
 <label>Member / Recipient</label><select id="waMember" onchange="loadWhatsAppTemplate()"></select>
 <div id="waTemplateInfo" class="notice">അംഗത്തെയും സന്ദേശത്തിന്റെ തരവും തിരഞ്ഞെടുക്കുക. സന്ദേശം അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കാം.</div>
 <label>WhatsApp Message (editable)</label>
@@ -4778,7 +4784,12 @@ function brandWhatsAppMessage(value){
  if(!body.endsWith(footer))body=body+'\n\n'+footer;
  return body;
 }
-function bilingualWhatsApp(en,ml){return en+'\n\nമലയാളം:\n'+ml;}
+function bilingualWhatsApp(en,ml){
+ const language=$('waLanguage')?.value||'both';
+ if(language==='en')return en;
+ if(language==='ml')return ml;
+ return en+'\n\nമലയാളം:\n'+ml;
+}
 async function loadWhatsAppTemplate(){
  try{
   const id=$('waMember').value,m=members.find(x=>x.id===id),type=$('waTemplate').value;
