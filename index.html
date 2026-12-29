@@ -3056,13 +3056,16 @@ auth.onAuthStateChanged(async user=>{
   return;
  }
  if(isAdmin){
-  // Admin login must show only the Admin Control Center, not the public dashboard above it.
-  $('publicDashboardView').classList.add('hidden');
+  // Preserve the original admin landing layout: public Main Dashboard first,
+  // followed by the existing Admin Control Center and its original sections.
+  $('publicDashboardView').classList.remove('hidden');
   armDashboardBackLogout();
   resetVR1AutoLogoutTimer();
   closeLogin();
   try{
    await loadKuris();if(token!==vr1AuthTransitionToken)return;
+   try{await loadPublic();}catch(publicError){console.warn('Public dashboard summary unavailable:',publicError.message);}
+   if(token!==vr1AuthTransitionToken)return;
    await refreshAll();if(token!==vr1AuthTransitionToken)return;
    await loadAccessKuris();if(token!==vr1AuthTransitionToken)return;
   }catch(e){console.error('Admin dashboard initialization:',e);msg('overviewStatus','Admin Dashboard ലോഡ് ചെയ്യാനായില്ല: '+(e.message||'Firebase/Firestore error'),'error');}
