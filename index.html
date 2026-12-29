@@ -3056,7 +3056,6 @@ auth.onAuthStateChanged(async user=>{
   return;
  }
  if(isAdmin){
-  keepAdminDashboardAtTop();
   // Admin login must show only the Admin Control Center, not the public dashboard above it.
   $('publicDashboardView').classList.add('hidden');
   armDashboardBackLogout();
