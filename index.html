@@ -4792,13 +4792,15 @@ async function deleteWinnerMedia(type){
 
 /* WhatsApp */
 function brandWhatsAppMessage(value){
- const header='VR1 DIGITAL KURI\nവിആർ1 ഡിജിറ്റൽ കുറി\nനമ്മളൊന്ന് – WE ARE ONE ❤️';
- const footer='— VR1 DIGITAL PORTAL';
+ const language=$('waLanguage')?.value||'en';
+ const header=language==='ml'?'വിആർ1 ഡിജിറ്റൽ കുറി\nനമ്മളൊന്ന് ❤️':language==='both'?'VR1 DIGITAL KURI\nവിആർ1 ഡിജിറ്റൽ കുറി\nനമ്മളൊന്ന് – WE ARE ONE ❤️':'VR1 DIGITAL KURI\nWE ARE ONE ❤️';
+ const footer=language==='ml'?'— VR1 ഡിജിറ്റൽ പോർട്ടൽ':language==='both'?'— VR1 DIGITAL PORTAL | VR1 ഡിജിറ്റൽ പോർട്ടൽ':'— VR1 DIGITAL PORTAL';
  let body=String(value||'').trim();
  if(!body)return '';
- if(!body.startsWith('VR1 DIGITAL KURI'))body=header+'\n\n'+body;
- if(!body.endsWith(footer))body=body+'\n\n'+footer;
- return body;
+ if(!body.startsWith('VR1 DIGITAL KURI')&&!body.startsWith('വിആർ1 ഡിജിറ്റൽ കുറി'))body=header+'\n\n'+body;
+ else if(language!=='both'&&body.includes('നമ്മളൊന്ന് – WE ARE ONE ❤️'))body=body.replace('നമ്മളൊന്ന് – WE ARE ONE ❤️',language==='ml'?'നമ്മളൊന്ന് ❤️':'WE ARE ONE ❤️');
+ body=body.replace(/\n\n— VR1 DIGITAL PORTAL$|\n\n— VR1 ഡിജിറ്റൽ പോർട്ടൽ$|\n\n— VR1 DIGITAL PORTAL \| VR1 ഡിജിറ്റൽ പോർട്ടൽ$/,'');
+ return body+'\n\n'+footer;
 }
 function changeWhatsAppLanguage(){
  const type=$('waTemplate')?.value||'pending';
