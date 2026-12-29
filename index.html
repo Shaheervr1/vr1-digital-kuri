@@ -3395,6 +3395,9 @@ async function addMember(){
   $('mPublic').checked=false;
   msg('memberStatus','Member added: '+id,'success');
   await refreshAll();
+  // Refresh public payment rows after the updated member list is loaded.
+  if(typeof syncPublicPaymentRegister==='function')await syncPublicPaymentRegister($('paymentMonth').value||monthNow());
+  await loadPublic();
  }catch(e){msg('memberStatus','Member save failed: '+e.message,'error');}
 }
 async function editMember(id){
@@ -3408,6 +3411,8 @@ async function editMember(id){
   await membersRef().doc(id).update({name:name.trim(),phone:phone.trim(),normalizedPhone:phone.replace(/\s+/g,''),status:status.trim(),publicVisible:publicChoice,updatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   await syncPublicMemberDirectory();
   await refreshAll();
+  if(typeof syncPublicPaymentRegister==='function')await syncPublicPaymentRegister($('paymentMonth').value||monthNow());
+  await loadPublic();
  }catch(e){alert('Update failed: '+e.message);}
 }
 async function deleteMember(id){
