@@ -4750,41 +4750,44 @@ async function deleteWinnerMedia(type){
 
 /* WhatsApp */
 function brandWhatsAppMessage(value){
- const header='VR1 DIGITAL KURI\nനമ്മളൊന്ന് – WE ARE ONE ❤️';
- const footer='— VR1 Digital Kuri Team';
+ const header='VR1 DIGITAL KURI\nവിആർ1 ഡിജിറ്റൽ കുറി\nനമ്മളൊന്ന് – WE ARE ONE ❤️';
+ const footer='— VR1 Digital Kuri Team\n— VR1 ഡിജിറ്റൽ കുറി ടീം';
  let body=String(value||'').trim();
  if(!body)return '';
  if(!body.startsWith('VR1 DIGITAL KURI'))body=header+'\n\n'+body;
  if(!body.endsWith(footer))body=body+'\n\n'+footer;
  return body;
 }
+function bilingualWhatsApp(en,ml){return en+'\n\nമലയാളം:\n'+ml;}
 async function loadWhatsAppTemplate(){
  try{
   const id=$('waMember').value,m=members.find(x=>x.id===id),type=$('waTemplate').value;
-  if(type==='custom'){$('waMessage').value=brandWhatsAppMessage($('waMessage').value);msg('waTemplateInfo','Custom message: നിങ്ങളുടെ സന്ദേശം ടൈപ്പ് ചെയ്യാം.','status');return;}
+  if(type==='custom'){$('waMessage').value=brandWhatsAppMessage($('waMessage').value);msg('waTemplateInfo','Custom message: ഇംഗ്ലീഷും മലയാളവും ചേർത്ത് സന്ദേശം ടൈപ്പ് ചെയ്യാം.','status');return;}
   if(!m){$('waMessage').value='';msg('waTemplateInfo','ആദ്യം ഒരു Member തിരഞ്ഞെടുക്കുക.','status');return;}
   const name=m.name||'Member',kuriName=$('selectedKuriLabel')?.textContent||'VR1 Digital Kuri';
   let message='';
   if(type==='pending'){
-   message='Dear '+name+', your monthly payment of ₹'+Number(selectedKuriAmount||0).toLocaleString('en-IN')+' for '+kuriName+' is pending. Kindly complete your payment. Thank you.';
-  }else if(type==='welcome'){
-   message='Welcome to '+kuriName+', '+name+'! Your Member ID is '+id+'. We are happy to have you with us.';
+   const amount='₹'+Number(selectedKuriAmount||0).toLocaleString('en-IN');
+   message=bilingualWhatsApp('Dear '+name+', your monthly payment of '+amount+' for '+kuriName+' is pending. Kindly complete your payment. Thank you.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ലേക്കുള്ള നിങ്ങളുടെ '+amount+' മാസ അടവ് ഇനിയും ലഭിച്ചിട്ടില്ല. ദയവായി പേയ്മെന്റ് പൂർത്തിയാക്കുക. നന്ദി.');
+  }else if(type==='welcome){
+   message=bilingualWhatsApp('Welcome to '+kuriName+', '+name+'! Your Member ID is '+id+'. We are happy to have you with us.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ലേക്ക് സ്വാഗതം! നിങ്ങളുടെ മെമ്പർ ഐഡി '+id+' ആണ്. ഞങ്ങളുടെ കുടുംബത്തിലേക്ക് നിങ്ങളെ സ്വാഗതം ചെയ്യുന്നതിൽ സന്തോഷമുണ്ട്.');
   }else if(type==='draw'){
-   message='Dear '+name+', this is a reminder that the '+kuriName+' monthly draw is scheduled for '+($('sDrawDay')?.value||'the scheduled date')+'. Thank you.';
+   const day=$('sDrawDay')?.value||'the scheduled date';
+   message=bilingualWhatsApp('Dear '+name+', this is a reminder that the '+kuriName+' monthly draw is scheduled for '+day+'. Thank you.','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ന്റെ ഈ മാസത്തെ നറുക്കെടുപ്പ് '+day+'-ന് നടത്തുന്നതാണ്. ദയവായി ശ്രദ്ധിക്കുക. നന്ദി.');
   }else if(type==='winner'){
-   message='Dear '+name+', the latest winner announcement for '+kuriName+' is now available. Please check the Member/Public Dashboard. Congratulations to the winner!';
+   message=bilingualWhatsApp('Dear '+name+', the latest winner announcement for '+kuriName+' is now available. Please check the Member/Public Dashboard. Congratulations to the winner!','പ്രിയപ്പെട്ട '+name+', '+kuriName+'-ന്റെ പുതിയ വിജയി പ്രഖ്യാപനം പ്രസിദ്ധീകരിച്ചിട്ടുണ്ട്. Member/Public Dashboard പരിശോധിക്കുക. വിജയിക്ക് ഹൃദയം നിറഞ്ഞ അഭിനന്ദനങ്ങൾ!');
   }else if(type==='paid'||type==='receipt'){
    const snap=await paymentRef(id).orderBy('paymentDate','desc').limit(1).get();
    if(snap.empty)throw new Error('ഈ Member-ന് Paid Payment Record ലഭ്യമല്ല.');
    const doc=snap.docs[0],p=doc.data()||{};
    if(String(p.status||'paid').toLowerCase()!=='paid')throw new Error('ഏറ്റവും പുതിയ Payment Paid status-ൽ അല്ല.');
-   const amount=Number(p.amount)||0,month=p.month||'—',paymentId=doc.id;
+   const amount=Number(p.amount)||0,month=p.month||'—',paymentId=doc.id,formatted='₹'+amount.toLocaleString('en-IN');
    message=type==='paid'
-    ?'Dear '+name+', we have received your payment of ₹'+amount.toLocaleString('en-IN')+' for '+month+'. Payment ID: '+paymentId+'. Thank you.'
-    :'VR1 DIGITAL KURI – PAYMENT DETAILS\nMember: '+name+'\nMember ID: '+id+'\nMonth: '+month+'\nAmount: ₹'+amount.toLocaleString('en-IN')+'\nPayment ID: '+paymentId+'\nStatus: PAID\nThank you.';
+    ?bilingualWhatsApp('Dear '+name+', we have received your payment of '+formatted+' for '+month+'. Payment ID: '+paymentId+'. Thank you.','പ്രിയപ്പെട്ട '+name+', '+month+' മാസത്തേക്കുള്ള നിങ്ങളുടെ '+formatted+' പേയ്മെന്റ് ലഭിച്ചതായി അറിയിക്കുന്നു. പേയ്മെന്റ് ഐഡി: '+paymentId+'. നന്ദി.')
+    :bilingualWhatsApp('PAYMENT DETAILS\nMember: '+name+'\nMember ID: '+id+'\nMonth: '+month+'\nAmount: '+formatted+'\nPayment ID: '+paymentId+'\nStatus: PAID\nThank you.','പേയ്മെന്റ് വിവരങ്ങൾ\nഅംഗം: '+name+'\nമെമ്പർ ഐഡി: '+id+'\nമാസം: '+month+'\nതുക: '+formatted+'\nപേയ്മെന്റ് ഐഡി: '+paymentId+'\nനില: ലഭിച്ചു\nനന്ദി.');
   }
   $('waMessage').value=brandWhatsAppMessage(message);
-  msg('waTemplateInfo','VR1 Digital Kuri പേര് ചേർത്ത് സന്ദേശം തയ്യാറാക്കി. അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക.','success');
+  msg('waTemplateInfo','ഇംഗ്ലീഷ് + മലയാളം സന്ദേശം തയ്യാറാക്കി. അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക.','success');
  }catch(e){$('waMessage').value='';msg('waTemplateInfo',e.message||String(e),'error');}
 }
 function sendWhatsApp(){
