@@ -1968,6 +1968,11 @@ header .tag .vr1-love span{
   </section>
   <div class="status" id="memberKuriName"></div>
  </section>
+ <section class="panel" id="memberAnnouncementPanel">
+  <h3>📢 Announcement / Notice Board</h3>
+  <div id="memberAnnouncementList" class="notice">No announcements published yet.</div>
+ </section>
+ <section class="panel" id="memberMediaPanel"><h3>🖼️ Posters, Greetings & Videos</h3><div id="memberMediaGallery" class="grid"><p class="notice">Published media ലോഡ് ചെയ്യുന്നു…</p></div></section>
  <div class="nav"><button class="danger" onclick="logout()">Logout</button><button class="secondary" onclick="loadMemberDashboard()">↻ Refresh</button></div>
 
  <h3>💰 My Payment Summary / എന്റെ പേയ്‌മെന്റ് സംഗ്രഹം</h3>
@@ -2006,11 +2011,6 @@ header .tag .vr1-love span{
   <summary>📅 Monthly Status / മാസത്തെ സ്റ്റാറ്റസ്</summary>
   <div class="tablewrap"><table><thead><tr><th>Month</th><th>Status</th><th>Amount</th></tr></thead><tbody id="myMonthlyRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
  </details>
- <section class="panel" id="memberAnnouncementPanel">
-  <h3>📢 Announcement / Notice Board</h3>
-  <div id="memberAnnouncementList" class="notice">No announcements published yet.</div>
- </section>
- <section class="panel" id="memberMediaPanel"><h3>🖼️ Posters, Greetings & Videos</h3><div id="memberMediaGallery" class="grid"><p class="notice">Published media ലോഡ് ചെയ്യുന്നു…</p></div></section>
  <details class="member-directory-section member-contact-menu" id="memberContactMenu"><summary>✉️ Contact Admin / അഡ്മിനുമായി ബന്ധപ്പെടുക</summary><div class="sectionBody"><section class="panel" id="memberContactPanel"><h3>✉️ Contact Admin / അഡ്മിനുമായി ബന്ധപ്പെടുക</h3><label for="memberMessageSubject">Message Type</label><select id="memberMessageSubject"><option value="General Enquiry">General Enquiry</option><option value="Payment Issue">Payment Issue</option><option value="Receipt Issue">Receipt Issue</option><option value="Profile Update">Profile Update</option><option value="Other">Other</option></select><label for="memberMessageText">Message / സന്ദേശം</label><textarea id="memberMessageText" rows="3" maxlength="1500" placeholder="Type your message to Admin…"></textarea><button type="button" onclick="sendMemberMessage()">➤ Send Message</button><p id="memberMessageStatus" class="status" aria-live="polite"></p><h3>💬 Private Chat with Admin</h3><div id="memberMessageHistory" class="vr1-chat-history notice">Messages ലോഡ് ചെയ്യുന്നു…</div></section></div></details>
  <section class="panel member-open-content" id="memberWinnerHistoryPanel"><h3>🏆 Winner History / വിജയികളുടെ ചരിത്രം</h3>
  <div class="tablewrap"><table><thead><tr><th>Month</th><th>Winner</th><th>Announcement</th></tr></thead><tbody id="myWinnerRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div></section>
