@@ -5516,7 +5516,7 @@ async function shareMyMemberIdCard(mode='pdf'){
    if(img.naturalWidth===0)throw new Error('ID Card ചിത്രം ലോഡ് ആയില്ല: '+(img.alt||'image'));
   }));
   const rect=card.getBoundingClientRect();
-  const canvas=await html2canvas(card,{scale:4,width:Math.ceil(rect.width),height:Math.ceil(rect.height),windowWidth:Math.max(window.innerWidth,1200),useCORS:true,allowTaint:false,backgroundColor:'#987222',logging:false,imageTimeout:20000,onclone:function(clonedDoc){applyMemberCardExportTheme(clonedDoc,'memberCardFrontShareExport');}});
+  const canvas=await html2canvas(card,{scale:4,width:Math.ceil(rect.width),height:Math.ceil(rect.height),windowWidth:Math.max(window.innerWidth,1200),useCORS:true,allowTaint:false,backgroundColor:'#032819',logging:false,imageTimeout:20000,onclone:function(clonedDoc){applyMemberCardExportTheme(clonedDoc,'memberCardFrontShareExport');}});
   if(!canvas||canvas.width<500||canvas.height<200)throw new Error('ID Card ചിത്രം ശരിയായി തയ്യാറായില്ല.');
   const pngBlob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.')),'image/png'));
   if(pngBlob.size<3000)throw new Error('ID Card ചിത്രം ശൂന്യമാണ്.');
