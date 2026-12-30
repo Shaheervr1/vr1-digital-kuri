@@ -5252,11 +5252,11 @@ function previewMemberCardPhoto(event){
  const file=event.target.files&&event.target.files[0];if(!file)return;
  if(!$('qrMember').value){event.target.value='';msg('memberPhotoStatus','ആദ്യം Select Existing Member-ൽ ഒരു മെമ്പറെ തിരഞ്ഞെടുക്കുക.','error');return;}
  if(!file.type.startsWith('image/')){alert('Image file മാത്രം തിരഞ്ഞെടുക്കുക.');event.target.value='';return;}
- if(file.size>5*1024*1024){alert('Photo 5 MB-ൽ താഴെയാക്കുക.');event.target.value='';return;}
+ if(file.size>20*1024*1024){alert('Photo 20 MB-ൽ താഴെയുള്ളത് തിരഞ്ഞെടുക്കുക.');event.target.value='';return;}
  if(memberPhotoPreviewUrl)URL.revokeObjectURL(memberPhotoPreviewUrl);
  memberPhotoPreviewUrl=URL.createObjectURL(file);resetMemberPhotoCrop();
  const photo=$('memberCardPhotoPreview');
- photo.onload=()=>{photo.classList.remove('hidden');$('memberPhotoCropControls')?.classList.remove('hidden');updateMemberPhotoCrop();msg('memberPhotoStatus','ഫോട്ടോ ഫ്രെയിമിൽ ക്രമീകരിച്ച് Save Member Photo അമർത്തുക.','success');};
+ photo.onload=()=>{photo.classList.remove('hidden');$('memberPhotoCropControls')?.classList.remove('hidden');updateMemberPhotoCrop();msg('memberPhotoStatus','ഫോട്ടോ തിരഞ്ഞെടുത്തു. Crop ക്രമീകരിക്കുക; Save അമർത്തുമ്പോൾ JPEG ആയി സ്വയം convert ചെയ്ത് compress ചെയ്യും.','success');};
  photo.onerror=()=>{photo.classList.add('hidden');msg('memberPhotoStatus','Selected image could not be previewed. Choose another image.','error');};
  photo.src=memberPhotoPreviewUrl;photo.classList.remove('hidden');
 }
