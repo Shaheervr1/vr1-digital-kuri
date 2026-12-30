@@ -142,8 +142,8 @@ button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
 .id-card-brand img{display:none}
 .id-card-identity{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
 .id-card-official-logo{width:82px;height:62px;object-fit:contain;filter:drop-shadow(0 2px 4px #000b)}
-.id-card-photo-wrap{width:82px;height:98px;position:relative;align-self:center;display:grid;place-items:center}
-.id-card-photo{display:block;width:82px;height:98px;object-fit:cover;border:2px solid #f0ce58;border-radius:9px;background:#eee;box-shadow:0 3px 9px #0007}
+.id-card-photo-wrap{width:82px;height:102.5px;aspect-ratio:4/5;position:relative;align-self:center;display:grid;place-items:center;overflow:hidden}
+.id-card-photo{display:block;width:82px;height:102.5px;aspect-ratio:4/5;object-fit:cover;object-position:center;border:2px solid #f0ce58;border-radius:9px;background:#eee;box-shadow:0 3px 9px #0007}
 .id-card-photo-placeholder{position:absolute;inset:0;display:grid;place-items:center;border:2px dashed #c9a13a;border-radius:8px;color:#e9d28e;font-size:10px;letter-spacing:1px}
 .id-card-photo-wrap:has(.id-card-photo:not(.hidden)) .id-card-photo-placeholder{display:none}
 .member-photo-crop-controls{border:1px solid var(--gold);border-radius:12px;padding:12px;margin:8px 0 12px;background:#063b27}
