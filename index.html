@@ -1898,6 +1898,69 @@ header .tag .vr1-love span{
  color:#ffe17a!important;
 }
 
+
+/* FINAL OVERRIDE — keep all member dashboard accordion surfaces green */
+#memberDashboard #memberDirectoryMenu details#memberPaymentListSection,
+#memberDashboard #memberDirectoryMenu details#kuriMembersSection,
+#memberDashboard details#memberMonthlyStatusSection,
+#memberDashboard details#memberContactMenu{
+ background:#082f1e!important;
+ background-color:#082f1e!important;
+ color:#ffffff!important;
+ padding:0!important;
+ border:1px solid #c5a13a!important;
+}
+#memberDashboard #memberDirectoryMenu details#memberPaymentListSection>summary,
+#memberDashboard #memberDirectoryMenu details#kuriMembersSection>summary,
+#memberDashboard details#memberMonthlyStatusSection>summary,
+#memberDashboard details#memberContactMenu>summary{
+ display:block!important;
+ width:100%!important;
+ min-height:56px!important;
+ box-sizing:border-box!important;
+ margin:0!important;
+ padding:15px 16px!important;
+ background:#0d5735!important;
+ background-color:#0d5735!important;
+ color:#ffe27a!important;
+ border:0!important;
+ border-radius:10px!important;
+}
+#memberDashboard #memberDirectoryMenu details#memberPaymentListSection[open]>summary,
+#memberDashboard #memberDirectoryMenu details#kuriMembersSection[open]>summary,
+#memberDashboard details#memberMonthlyStatusSection[open]>summary,
+#memberDashboard details#memberContactMenu[open]>summary{
+ margin:0!important;
+ border-bottom:1px solid #b89537!important;
+}
+#memberDashboard #memberDirectoryMenu details#memberPaymentListSection>*:not(summary),
+#memberDashboard #memberDirectoryMenu details#kuriMembersSection>*:not(summary),
+#memberDashboard details#memberMonthlyStatusSection>*:not(summary),
+#memberDashboard details#memberContactMenu>*:not(summary){
+ background:#082f1e!important;
+ background-color:#082f1e!important;
+ color:#ffffff!important;
+ border-color:#b89537!important;
+}
+#memberDashboard details#memberPaymentListSection .tablewrap,
+#memberDashboard details#kuriMembersSection .tablewrap,
+#memberDashboard details#memberMonthlyStatusSection .tablewrap{
+ padding:10px!important;
+}
+#memberDashboard details#memberPaymentListSection table,
+#memberDashboard details#kuriMembersSection table,
+#memberDashboard details#memberMonthlyStatusSection table,
+#memberDashboard details.member-directory-section tr,
+#memberDashboard details.member-directory-section th,
+#memberDashboard details.member-directory-section td{
+ background:#082f1e!important;
+ background-color:#082f1e!important;
+ color:#ffffff!important;
+}
+#memberDashboard details.member-directory-section th{color:#ffe27a!important}
+#memberDashboard details.member-directory-section td{color:#ffffff!important}
+#memberDashboard details.member-directory-section summary:after{color:#ffe27a!important}
+
 </style>
 </head>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20261229">
