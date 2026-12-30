@@ -1310,6 +1310,35 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
 }
 
 .member-directory-menu{margin-top:18px}.member-directory-section{border:1px solid var(--border,#d8d8d8);border-radius:12px;margin:12px 0;padding:0 14px;background:var(--card,#fff)}.member-directory-section summary{cursor:pointer;list-style:none;font-weight:700;padding:16px 2px}.member-directory-section summary::-webkit-details-marker{display:none}.member-directory-section summary::after{content:'＋';float:right;color:var(--gold,#b89436)}.member-directory-section[open] summary::after{content:'−'}.member-directory-section[open] summary{border-bottom:1px solid var(--border,#d8d8d8);margin-bottom:12px}
+
+/* Premium compact member dashboard layout */
+.member-dashboard-brand{display:flex;align-items:center;justify-content:center;gap:14px;padding:16px 18px;margin:12px 0 14px;border:1px solid #e4c45b;border-radius:20px;background:linear-gradient(135deg,#0d5835,#03190f 72%);box-shadow:0 12px 30px #0005,inset 0 1px #fff2}
+.member-dashboard-brand img{width:76px;height:76px;object-fit:contain;filter:drop-shadow(0 4px 9px #0008)}
+.member-dashboard-brand div{display:flex;flex-direction:column;gap:5px;text-align:left}
+.member-dashboard-brand strong{font-size:clamp(18px,4vw,25px);letter-spacing:.06em;color:#f4d36c}
+.member-dashboard-brand span{font-size:13px;color:#fff0b8}
+.member-profile-details{padding:0!important;overflow:hidden;border:1px solid #d8b34a!important;border-radius:18px!important;background:linear-gradient(145deg,#0a3d27,#031a11)!important}
+.member-profile-details>summary{display:flex;align-items:center;gap:14px;padding:13px 16px;background:linear-gradient(100deg,#0b5430,#062416)!important}
+.member-profile-details>summary:after{align-self:center}
+.member-profile-summary .member-dashboard-photo-wrap{width:58px;height:58px;flex:0 0 58px;margin:0;border:2px solid #f0ce58;border-radius:50%;overflow:hidden}
+.member-profile-summary .member-dashboard-photo,.member-profile-summary .member-dashboard-photo-placeholder{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.member-profile-summary-text{display:flex;flex-direction:column;gap:3px;min-width:0}
+.member-profile-summary-text strong{color:#ffdf72;font-size:1rem}
+.member-profile-summary-text small{color:#f2e4b5}
+.member-profile-summary-text em{font-size:.75rem;color:#d9c17b;font-style:normal}
+.member-profile-content{padding:14px}
+.member-profile-content .member-detail-signature{margin-bottom:4px}
+.member-overview-premium{border:1px solid #e2bd51;background:linear-gradient(145deg,#0b422a,#03180f);box-shadow:0 12px 28px #0004}
+.member-directory-menu{margin-top:14px}
+.member-directory-menu>h3{margin-top:0}
+.member-directory-section{margin:9px 0!important;border-color:#b9912c!important}
+.member-directory-section>summary{padding:14px 16px}
+.member-open-content{border:1px solid #b9912c;background:linear-gradient(145deg,#082f1e,#03170f)}
+.member-contact-menu .sectionBody{padding:10px}
+.member-contact-menu #memberContactPanel{margin:0;padding:12px;border:0;box-shadow:none}
+#memberAnnouncementPanel,#memberMediaPanel,#memberWinnerHistoryPanel{display:block}
+@media(max-width:600px){.member-dashboard-brand{justify-content:flex-start;padding:12px}.member-dashboard-brand img{width:62px;height:62px}.member-profile-summary .member-dashboard-photo-wrap{width:52px;height:52px;flex-basis:52px}.member-profile-content{padding:10px}}
+
 </style>
 
 <style id="vr1-member-card-reference-layout">
@@ -1885,7 +1914,37 @@ header .tag .vr1-love span{
  <div class="panel" id="memberDashboardLoading" role="status" aria-live="polite"><strong>ലോഗിൻ വിജയിച്ചു…</strong><p style="margin:8px 0 0">നിങ്ങളുടെ Member Dashboard വിവരങ്ങൾ ലോഡ് ചെയ്യുന്നു. ദയവായി കാത്തിരിക്കുക.</p><div style="height:5px;background:#234b36;border-radius:8px;overflow:hidden;margin-top:12px"><div style="height:100%;width:35%;background:linear-gradient(90deg,#e4b52f,#fff0a0);animation:vr1LoginLoad 1.2s ease-in-out infinite alternate"></div></div></div>
  <h2>🏠 പ്രധാന ഡാഷ്ബോർഡ് / Main Dashboard</h2>
  <div class="status">Signed in: <strong id="memberWelcome">Member</strong></div>
- <section class="panel" id="memberKuriOverview">
+ <section class="member-dashboard-brand" aria-label="VR1 Digital Kuri Member Dashboard">
+  <img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri Logo" onerror="this.style.display='none'">
+  <div><strong>VR1 DIGITAL KURI</strong><span>നമ്മളൊന്ന് – WE ARE ONE</span></div>
+ </section>
+ <details class="member-profile-card member-profile-details" id="memberProfileDetails">
+ <summary class="member-profile-summary"><span class="member-dashboard-photo-wrap"><img id="myMemberPhoto" class="member-dashboard-photo hidden" alt="Your saved member photo"><span id="myMemberPhotoPlaceholder" class="member-dashboard-photo-placeholder">👤</span></span><span class="member-profile-summary-text"><strong id="memberProfileSummaryName">Member Profile</strong><small id="memberProfileSummaryId">Member ID</small><em>View Profile Details</em></span></summary>
+ <div class="member-profile-content">
+ <h3 class="member-profile-heading">👤 MEMBER PROFILE</h3>
+ <div class="member-id-highlight" aria-label="Your Member ID">
+  <span>YOUR MEMBER ID</span>
+  <strong id="myMemberIdTop">—</strong>
+ </div>
+ <div class="member-detail-grid">
+  <div><strong>Full Name</strong><p id="myMemberName">—</p></div>
+  <div><strong>Date of Birth</strong><p id="myMemberDob">—</p></div>
+  <div><strong>Mobile Number</strong><p id="myMemberPhone">—</p></div>
+  <div><strong>Gmail Address</strong><p id="myMemberEmail">—</p></div>
+  <div><strong>Full Address</strong><p id="myMemberAddress">—</p></div>
+  <div><strong>Place / Town</strong><p id="myMemberPlace">—</p></div>
+  <div><strong>Reference Person</strong><p id="myMemberReference">—</p></div>
+  <div><strong>Issue Date</strong><p id="myMemberIssueDate">—</p></div>
+  <div><strong>Member Status</strong><p id="myMemberStatus">—</p></div>
+ </div>
+ <div class="member-detail-signature">
+  <div class="signature-role">DIGITAL KURI ORGANIZER</div>
+  <div class="signature-organizer-name">MOHAMMED SHAHEER</div>
+  <img class="member-detail-original-signature" src="./assets/shaheer-gold-signature.svg" alt="Organizer signature" onerror="this.style.display='none'">
+ </div>
+ </div>
+ </details>
+ <section class="panel member-overview-premium" id="memberKuriOverview">
   <label for="memberKuriSelector">കുറി തിരഞ്ഞെടുക്കുക / Select Kuri</label>
   <select id="memberKuriSelector" onchange="selectMemberKuri(this.value)"></select>
   <div class="grid">
@@ -1910,34 +1969,7 @@ header .tag .vr1-love span{
   <div class="status" id="memberKuriName"></div>
  </section>
  <div class="nav"><button class="danger" onclick="logout()">Logout</button><button class="secondary" onclick="loadMemberDashboard()">↻ Refresh</button></div>
- <section class="member-profile-card" aria-label="Member Profile">
- <div class="member-detail-brand">
-  <img class="member-detail-logo" src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri Logo" onerror="this.style.display='none'">
-  <h3>VR1 DIGITAL KURI</h3><p>നമ്മളൊന്ന് – WE ARE ONE</p>
- </div>
- <h3 class="member-profile-heading">👤 MEMBER PROFILE</h3>
- <div class="member-dashboard-photo-wrap"><img id="myMemberPhoto" class="member-dashboard-photo hidden" alt="Your saved member photo"><span id="myMemberPhotoPlaceholder" class="member-dashboard-photo-placeholder">👤</span></div>
- <div class="member-id-highlight" aria-label="Your Member ID">
-  <span>YOUR MEMBER ID</span>
-  <strong id="myMemberIdTop">—</strong>
- </div>
- <div class="member-detail-grid">
-  <div><strong>Full Name</strong><p id="myMemberName">—</p></div>
-  <div><strong>Date of Birth</strong><p id="myMemberDob">—</p></div>
-  <div><strong>Mobile Number</strong><p id="myMemberPhone">—</p></div>
-  <div><strong>Gmail Address</strong><p id="myMemberEmail">—</p></div>
-  <div><strong>Full Address</strong><p id="myMemberAddress">—</p></div>
-  <div><strong>Place / Town</strong><p id="myMemberPlace">—</p></div>
-  <div><strong>Reference Person</strong><p id="myMemberReference">—</p></div>
-  <div><strong>Issue Date</strong><p id="myMemberIssueDate">—</p></div>
-  <div><strong>Member Status</strong><p id="myMemberStatus">—</p></div>
- </div>
- <div class="member-detail-signature">
-  <div class="signature-role">DIGITAL KURI ORGANIZER</div>
-  <div class="signature-organizer-name">MOHAMMED SHAHEER</div>
-  <img class="member-detail-original-signature" src="./assets/shaheer-gold-signature.svg" alt="Organizer signature" onerror="this.style.display='none'">
- </div>
- </section>
+
  <h3>💰 My Payment Summary / എന്റെ പേയ്‌മെന്റ് സംഗ്രഹം</h3>
  <div class="grid">
   <div class="card"><small>💵 My Cash Paid</small><strong class="metric" id="myPayCash">—</strong></div>
@@ -1979,9 +2011,9 @@ header .tag .vr1-love span{
   <div id="memberAnnouncementList" class="notice">No announcements published yet.</div>
  </section>
  <section class="panel" id="memberMediaPanel"><h3>🖼️ Posters, Greetings & Videos</h3><div id="memberMediaGallery" class="grid"><p class="notice">Published media ലോഡ് ചെയ്യുന്നു…</p></div></section>
- <section class="panel" id="memberContactPanel"><h3>✉️ Contact Admin / അഡ്മിനുമായി ബന്ധപ്പെടുക</h3><label for="memberMessageSubject">Message Type</label><select id="memberMessageSubject"><option value="General Enquiry">General Enquiry</option><option value="Payment Issue">Payment Issue</option><option value="Receipt Issue">Receipt Issue</option><option value="Profile Update">Profile Update</option><option value="Other">Other</option></select><label for="memberMessageText">Message / സന്ദേശം</label><textarea id="memberMessageText" rows="3" maxlength="1500" placeholder="Type your message to Admin…"></textarea><button type="button" onclick="sendMemberMessage()">➤ Send Message</button><p id="memberMessageStatus" class="status" aria-live="polite"></p><h3>💬 Private Chat with Admin</h3><div id="memberMessageHistory" class="vr1-chat-history notice">Messages ലോഡ് ചെയ്യുന്നു…</div></section>
- <h3>🏆 Winner History</h3>
- <div class="tablewrap"><table><thead><tr><th>Month</th><th>Winner</th><th>Announcement</th></tr></thead><tbody id="myWinnerRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div>
+ <details class="member-directory-section member-contact-menu" id="memberContactMenu"><summary>✉️ Contact Admin / അഡ്മിനുമായി ബന്ധപ്പെടുക</summary><div class="sectionBody"><section class="panel" id="memberContactPanel"><h3>✉️ Contact Admin / അഡ്മിനുമായി ബന്ധപ്പെടുക</h3><label for="memberMessageSubject">Message Type</label><select id="memberMessageSubject"><option value="General Enquiry">General Enquiry</option><option value="Payment Issue">Payment Issue</option><option value="Receipt Issue">Receipt Issue</option><option value="Profile Update">Profile Update</option><option value="Other">Other</option></select><label for="memberMessageText">Message / സന്ദേശം</label><textarea id="memberMessageText" rows="3" maxlength="1500" placeholder="Type your message to Admin…"></textarea><button type="button" onclick="sendMemberMessage()">➤ Send Message</button><p id="memberMessageStatus" class="status" aria-live="polite"></p><h3>💬 Private Chat with Admin</h3><div id="memberMessageHistory" class="vr1-chat-history notice">Messages ലോഡ് ചെയ്യുന്നു…</div></section></div></details>
+ <section class="panel member-open-content" id="memberWinnerHistoryPanel"><h3>🏆 Winner History / വിജയികളുടെ ചരിത്രം</h3>
+ <div class="tablewrap"><table><thead><tr><th>Month</th><th>Winner</th><th>Announcement</th></tr></thead><tbody id="myWinnerRows"><tr><td colspan="3">Loading...</td></tr></tbody></table></div></section>
  <p id="memberDashboardStatus" class="status" role="status"></p>
 </section>
 
@@ -3142,6 +3174,8 @@ async function loadMemberDashboard(){
   $('memberKuriName').textContent=(k.groupName||kuriId)+' · '+memberId;
   renderMemberKuriSelector();
   $('myMemberIdTop').textContent=memberId;
+  $('memberProfileSummaryName').textContent=m.name||active.memberName||'Member Profile';
+  $('memberProfileSummaryId').textContent='Member ID: '+memberId;
   const profilePhoto=$('myMemberPhoto'),profilePhotoPlaceholder=$('myMemberPhotoPlaceholder');
   profilePhoto.onload=()=>{profilePhoto.classList.remove('hidden');profilePhotoPlaceholder.classList.add('hidden');};
   profilePhoto.onerror=()=>{profilePhoto.removeAttribute('src');profilePhoto.classList.add('hidden');profilePhotoPlaceholder.classList.remove('hidden');};
