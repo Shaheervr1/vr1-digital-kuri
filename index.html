@@ -5400,22 +5400,41 @@ function renderMemberDashboardIdCard(m,memberId,kuriId){
  const sig=card.querySelector('#memberCardOfficialSignature');if(sig){sig.src='./assets/shaheer-gold-signature.svg';sig.classList.remove('hidden');}
 }
 async function shareMyMemberIdCard(){
+ let staging=null;
  try{
-  const card=$('memberDashboardCardHost')?.querySelector('#memberCardFront');
-  if(!card)throw new Error('Member ID Card ലഭ്യമല്ല. Dashboard Refresh ചെയ്യുക.');
+  const liveCard=$('memberDashboardCardHost')?.querySelector('#memberCardFront');
+  if(!liveCard)throw new Error('Member ID Card ലഭ്യമല്ല. Dashboard Refresh ചെയ്യുക.');
   if(typeof html2canvas!=='function')throw new Error('Image library load ആയിട്ടില്ല. പേജ് വീണ്ടും തുറക്കുക.');
-  const canvas=await html2canvas(card,{scale:3,useCORS:true,allowTaint:false,backgroundColor:'#032718',logging:false});
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  const card=liveCard.cloneNode(true);
+  staging=document.createElement('div');
+  staging.style.cssText='position:fixed;left:-12000px;top:0;width:800px;padding:20px;background:#032718;z-index:-1;overflow:visible;';
+  const frame=document.createElement('div');
+  frame.id='memberCardPreview';frame.className='id-card-preview';
+  frame.style.cssText='display:block;width:760px;max-width:none;margin:0;padding:0;gap:0;';
+  card.style.setProperty('width','760px','important');
+  card.style.setProperty('max-width','none','important');
+  card.style.setProperty('height','auto','important');
+  card.style.setProperty('min-height','0','important');
+  card.style.setProperty('aspect-ratio','2.2 / 1','important');
+  card.style.setProperty('margin','0','important');
+  frame.appendChild(card);staging.appendChild(frame);document.body.appendChild(staging);
+  const imgs=[...card.querySelectorAll('img')];
+  await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,5000);})));
+  const rect=card.getBoundingClientRect();
+  const canvas=await html2canvas(card,{scale:4,width:Math.ceil(rect.width),height:Math.ceil(rect.height),windowWidth:Math.max(window.innerWidth,1200),useCORS:true,allowTaint:false,backgroundColor:'#032718',logging:false,imageTimeout:15000});
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
-  if(!blob)throw new Error('ID Card ചിത്രം തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.');
-  const file=new File([blob],'VR1-Member-ID.png',{type:'image/png'});
+  if(!blob)throw new Error('High-resolution ID Card ചിത്രം തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.');
+  const file=new File([blob],'VR1-Member-ID-HD.png',{type:'image/png'});
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
    await navigator.share({files:[file],title:'VR1 Digital Kuri Member ID Card',text:'My VR1 Digital Kuri Membership ID Card'});
-   msg('memberDashboardCardStatus','ID Card Share ചെയ്യാൻ തയ്യാറാണ്.','success');
+   msg('memberDashboardCardStatus','High-quality ID Card share ചെയ്യാൻ തയ്യാറാണ്.','success');
   }else{
    const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   msg('memberDashboardCardStatus','ID Card ചിത്രം ഡൗൺലോഡ് ചെയ്തു. WhatsApp-ൽ attach ചെയ്ത് ഷെയർ ചെയ്യാം.','success');
+   msg('memberDashboardCardStatus','High-quality ID Card ഡൗൺലോഡ് ചെയ്തു. WhatsApp-ൽ attach ചെയ്ത് ഷെയർ ചെയ്യാം.','success');
   }
  }catch(e){if(e&&e.name==='AbortError')return;msg('memberDashboardCardStatus','Share failed: '+(e.message||'Unknown error'),'error');}
+ finally{if(staging)staging.remove();}
 }
 function downloadCSV(name,rows){
  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
