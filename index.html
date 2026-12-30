@@ -5349,27 +5349,26 @@ async function removeMemberCardPhoto(){
  }catch(e){msg('memberPhotoStatus','Photo removal failed: '+e.message,'error');}
 }
 function applyMemberCardExportTheme(clonedDoc,targetId='memberCardFront'){
- // Export staging can contain duplicate template IDs. Select the exact staged card.
+ // Keep the approved emerald + premium-gold design during PNG/PDF export.
  const matches=[...clonedDoc.querySelectorAll('[id="'+targetId+'"]')];
  const card=matches[matches.length-1];
  if(!card)return;
- // Lock the approved Gold + Green membership-card palette for image/PDF export.
- card.style.setProperty('background-color','#987222','important');
- card.style.setProperty('background-image','radial-gradient(ellipse at 50% 0%,#c49a3b 0%,transparent 58%),linear-gradient(135deg,#987222 0%,#ad872f 48%,#927022 100%)','important');
+ card.style.setProperty('background-color','#032819','important');
+ card.style.setProperty('background-image','radial-gradient(ellipse at 8% 10%,#137447 0%,transparent 38%),radial-gradient(ellipse at 90% 95%,#087744 0%,transparent 36%),linear-gradient(120deg,#032819 0%,#004327 48%,#021c12 100%)','important');
  card.style.setProperty('background-blend-mode','normal','important');
- card.style.setProperty('border','3px solid #123d22','important');
- card.style.setProperty('box-shadow','0 8px 24px #0008,inset 0 0 0 3px #e8c64f,inset 0 0 0 7px #123d22,inset 0 0 0 9px #e8c64f','important');
- card.style.setProperty('color','#fff0b2','important');
+ card.style.setProperty('border','3px solid #f2cf52','important');
+ card.style.setProperty('box-shadow','0 8px 24px #0008,inset 0 0 0 3px #9b741b,inset 0 0 0 6px #f4d45e55','important');
+ card.style.setProperty('color','#fff9e7','important');
  card.style.setProperty('-webkit-print-color-adjust','exact','important');
  card.style.setProperty('print-color-adjust','exact','important');
  card.style.setProperty('color-scheme','only light','important');
  const set=(selector,styles)=>card.querySelectorAll(selector).forEach(el=>{
   Object.entries(styles).forEach(([key,value])=>el.style.setProperty(key,value,'important'));
  });
- set('.id-card-brand',{color:'#fff0b2','border-bottom-color':'#e8c64f'});
- set('.id-card-info h3,.id-card-info p,.id-card-info .id-card-id,.id-card-back-brand',{color:'#fff0b2'});
- set('.id-card-photo',{ 'border-color':'#e8c64f'});
- set('.id-card-front .id-card-qr',{ 'border-color':'#e8c64f','background-color':'#ffffff'});
+ set('.id-card-brand',{color:'#ffe17b','border-bottom-color':'#d6ad36'});
+ set('.id-card-info h3,.id-card-info p,.id-card-info .id-card-id,.id-card-back-brand',{color:'#fff9e7'});
+ set('.id-card-photo',{ 'border-color':'#f3d15d'});
+ set('.id-card-front .id-card-qr',{ 'border-color':'#f0cf55','background-color':'#ffffff'});
 }
 async function memberCardCanvas(){
  await loadOfficialSignature();
