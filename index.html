@@ -3369,7 +3369,30 @@ async function loadMemberDashboard(){
    tr.appendChild(receiptCell);$('myPaymentRows').appendChild(tr);
   });
   if(!payRows.length)$('myPaymentRows').innerHTML='<tr><td colspan="5">Payment records ലഭ്യമല്ല.</td></tr>';
-  const statusRows=[];statusSnap.forEach(d=>statusRows.push({month:d.id,...(d.data()||{})}));
+  const statusByMonth=new Map();
+  statusSnap.forEach(d=>{
+   const row={month:d.id,...(d.data()||{})};
+   if(row.month)statusByMonth.set(String(row.month),row);
+  });
+  // Merge the actual payment history into Monthly Status so a paid receipt
+  // is reflected as PAID even when a separate monthly_status document is absent.
+  payRows.forEach(p=>{
+   const month=String(p.month||p.paymentMonth||p.payment_month||'').trim();
+   if(!month)return;
+   const key=month;
+   const existing=statusByMonth.get(key)||{};
+   const paid=String(p.status||'paid').trim().toLowerCase()==='paid';
+   const existingPaid=String(existing.status||'').trim().toLowerCase()==='paid';
+   if(paid||!existingPaid){
+    statusByMonth.set(key,{
+     ...existing,
+     month:key,
+     status:paid?'PAID':(existing.status||p.status||'PENDING'),
+     amount:Number(p.amount)||Number(existing.amount)||0
+    });
+   }
+  });
+  const statusRows=Array.from(statusByMonth.values());
   statusRows.sort((x,y)=>String(y.month).localeCompare(String(x.month)));
   const paidTotal=payRows.reduce((sum,p)=>sum+(String(p.status||'paid').toLowerCase()==='paid'?(Number(p.amount)||0):0),0);
   const methodKey=p=>String(p.method||p.paymentMethod||p.payment_method||p.mode||'').toLowerCase().replace(/[^a-z0-9]/g,'');
