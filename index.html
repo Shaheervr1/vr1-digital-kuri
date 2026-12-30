@@ -931,7 +931,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 @media(prefers-reduced-motion:reduce){.entrance-logo-ring,.entrance-logo,.entrance-emblem,.entrance-brand{animation:none!important}}
 
 /* Dedicated premium Member Profile panel */
-.member-dashboard-photo-wrap{display:flex;justify-content:center;align-items:center;margin:12px auto 18px;width:124px;height:124px;border:4px solid #e4bd4c;border-radius:22px;overflow:hidden;background:linear-gradient(145deg,#0b6840,#031b12);box-shadow:0 5px 18px #0006}.member-dashboard-photo{width:100%;height:100%;object-fit:cover}.member-dashboard-photo-placeholder{font-size:54px;color:#ffe28a}.member-dashboard-photo.hidden{display:none}
+.member-dashboard-photo-wrap{display:flex;justify-content:center;align-items:center;margin:2px 10px 2px 0;width:64px;height:64px;flex:0 0 64px;border:3px solid #e4bd4c;border-radius:50%;padding:3px;overflow:hidden;background:linear-gradient(145deg,#0b6840,#031b12);box-shadow:0 0 0 2px #092b1b,0 3px 12px #0007}.member-dashboard-photo{width:100%;height:100%;object-fit:cover;border-radius:50%}.member-dashboard-photo-placeholder{font-size:28px;color:#ffe28a}.member-profile-summary{display:flex;align-items:center;gap:8px}.member-dashboard-photo.hidden{display:none}
 .member-profile-card{position:relative;isolation:isolate;overflow:hidden;margin:18px 0 22px;padding:18px 16px 16px;border:1.5px solid #d8b447;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#17633b 0%,transparent 52%),linear-gradient(145deg,#062d1d 0%,#031a11 72%,#052b1a 100%);box-shadow:0 10px 28px #0005,inset 0 0 0 3px #d7b44a18,inset 0 0 20px #e6bf4b12}
 .member-profile-card:before{content:"";position:absolute;inset:7px;z-index:-1;border:1px solid #d7b44a66;border-radius:16px;pointer-events:none}
 .member-profile-card .member-detail-brand{padding:6px 8px 13px;margin-bottom:15px;border-bottom:1px solid #d6b34b}
@@ -3179,7 +3179,7 @@ async function loadMemberDashboard(){
   const profilePhoto=$('myMemberPhoto'),profilePhotoPlaceholder=$('myMemberPhotoPlaceholder');
   profilePhoto.onload=()=>{profilePhoto.classList.remove('hidden');profilePhotoPlaceholder.classList.add('hidden');};
   profilePhoto.onerror=()=>{profilePhoto.removeAttribute('src');profilePhoto.classList.add('hidden');profilePhotoPlaceholder.classList.remove('hidden');};
-  if(m.photoUrl){profilePhoto.src=m.photoUrl;}else{profilePhoto.removeAttribute('src');profilePhoto.classList.add('hidden');profilePhotoPlaceholder.classList.remove('hidden');}
+  const savedProfilePhoto=m.profilePhotoData||m.photoUrl;if(savedProfilePhoto){profilePhoto.src=savedProfilePhoto;}else{profilePhoto.removeAttribute('src');profilePhoto.classList.add('hidden');profilePhotoPlaceholder.classList.remove('hidden');}
   $('myMemberName').textContent=m.name||'—';
   $('myMemberDob').textContent=m.dob?new Date(m.dob+'T00:00:00').toLocaleDateString('en-GB'):'—';
   $('myMemberPhone').textContent=m.phone||'—';
@@ -4990,10 +4990,10 @@ function generateMemberCard(){
  const photo=$('memberCardPhotoPreview');
  if(memberPhotoPreviewUrl){
   photo.src=memberPhotoPreviewUrl;photo.classList.remove('hidden');
- }else if(m.photoUrl){
+ }else if(m.profilePhotoData||m.photoUrl){
   photo.onload=()=>photo.classList.remove('hidden');
   photo.onerror=memberCardPhotoLoadError;
-  photo.src=m.photoUrl;
+  photo.src=m.profilePhotoData||m.photoUrl;
   if(photo.complete&&photo.naturalWidth>0)photo.classList.remove('hidden');
   else photo.classList.add('hidden');
  }else{
@@ -5001,7 +5001,7 @@ function generateMemberCard(){
  }
  const qr=$('memberQr');
  qr.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent('VR1|'+selectedKuri+'|'+m.id);
- msg('memberPhotoStatus',memberPhotoPreviewUrl?'Photo preview ready. Press Save Member Photo to upload it.':m.photoUrl?'Saved member photo loaded.':'Upload a photo for this member.','status');
+ msg('memberPhotoStatus',memberPhotoPreviewUrl?'Photo preview ready. Press Save Member Photo to upload it.':(m.profilePhotoData||m.photoUrl)?'Saved member photo loaded.':'Upload a photo for this member.','status');
 }
 function previewMemberCardPhoto(event){
  const file=event.target.files&&event.target.files[0];if(!file)return;
@@ -5029,30 +5029,35 @@ async function saveMemberCardPhoto(){
   const id=$('qrMember').value,file=$('memberCardPhoto').files[0];
   if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
   if(!file)throw new Error('Member Photo തിരഞ്ഞെടുക്കുക.');
-  const oldMember=members.find(x=>x.id===id);
-  const ref=storage.ref('member-photos/'+selectedKuri+'/'+id+'/profile-'+Date.now()+'.'+(file.name.split('.').pop()||'jpg'));
-  const uploaded=await ref.put(file);
-  const photoUrl=await uploaded.ref.getDownloadURL();
-  await membersRef().doc(id).update({photoUrl,photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  if(oldMember&&oldMember.photoUrl){
-   try{await storage.refFromURL(oldMember.photoUrl).delete();}catch(cleanupError){console.warn('Previous member photo cleanup:',cleanupError);}
-  }
+  if(!file.type.startsWith('image/'))throw new Error('Image file മാത്രം തിരഞ്ഞെടുക്കുക.');
+  // Keep the profile thumbnail small so it can be stored safely in the Firestore member document.
+  const dataUrl=await new Promise((resolve,reject)=>{
+   const img=new Image(),url=URL.createObjectURL(file);
+   img.onload=()=>{
+    try{
+     const canvas=document.createElement('canvas'),size=96;
+     canvas.width=size;canvas.height=size;
+     const ctx=canvas.getContext('2d');
+     const side=Math.min(img.naturalWidth,img.naturalHeight);
+     const sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2;
+     ctx.drawImage(img,sx,sy,side,side,0,0,size,size);
+     URL.revokeObjectURL(url);
+     resolve(canvas.toDataURL('image/jpeg',0.68));
+    }catch(error){URL.revokeObjectURL(url);reject(error);}
+   };
+   img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Photo തുറക്കാൻ കഴിഞ്ഞില്ല.'));};
+   img.src=url;
+  });
+  if(dataUrl.length>85000)throw new Error('ഫോട്ടോ കൂടുതൽ വലുതാണ്. ചെറിയ ഫോട്ടോ തിരഞ്ഞെടുക്കുക.');
+  await membersRef().doc(id).update({profilePhotoData:dataUrl,photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   if(memberPhotoPreviewUrl){URL.revokeObjectURL(memberPhotoPreviewUrl);memberPhotoPreviewUrl='';}
   $('memberCardPhoto').value='';
   await refreshAll();
   $('qrMember').value=id;generateMemberCard();
-  msg('memberPhotoStatus','Member photo saved. Previous uploaded photo cleanup attempted.','success');
+  msg('memberPhotoStatus','ചെറിയ VR1 പ്രൊഫൈൽ ഫോട്ടോ സേവ് ചെയ്തു.','success');
  }catch(e){
-  console.error('Member photo upload failed:',e,e&&e.customData);
-  let detail=e&&e.message?e.message:'Unknown error';
-  if(e&&e.code==='storage/unknown'){
-   detail='Firebase Storage returned storage/unknown. The selected photo preview is kept. Check that the Firebase Storage bucket exists and matches '+(firebaseConfig.storageBucket||'the project bucket')+', then verify Storage rules and project billing/service status.';
-  }else if(e&&e.code==='storage/unauthorized'){
-   detail='Firebase Storage permission denied. Check Storage Rules for the signed-in admin.';
-  }else if(e&&e.code==='storage/bucket-not-found'){
-   detail='Firebase Storage bucket not found. Configure the exact bucket name in Firebase project settings.';
-  }
-  msg('memberPhotoStatus','Photo upload failed: '+detail,'error');
+  console.error('Member photo save failed:',e);
+  msg('memberPhotoStatus','Photo save failed: '+(e.message||'Unknown error'),'error');
  }
 }
 async function removeMemberCardPhoto(){
@@ -5060,14 +5065,11 @@ async function removeMemberCardPhoto(){
   requireAdmin();
   const id=$('qrMember').value,m=members.find(x=>x.id===id);
   if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
-  if(!m||!m.photoUrl)throw new Error('ഈ അംഗത്തിന് Saved Photo ഇല്ല.');
-  if(!confirm('ഈ അംഗത്തിന്റെ Saved Photo സ്ഥിരമായി നീക്കം ചെയ്യണോ?'))return;
-  try{await storage.refFromURL(m.photoUrl).delete();}catch(storageError){
-   if(storageError.code!=='storage/object-not-found')throw storageError;
-  }
-  await membersRef().doc(id).update({photoUrl:firebase.firestore.FieldValue.delete(),photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  if(!m||(!m.profilePhotoData&&!m.photoUrl))throw new Error('ഈ അംഗത്തിന് Saved Photo ഇല്ല.');
+  if(!confirm('ഈ അംഗത്തിന്റെ Saved Photo നീക്കം ചെയ്യണോ?'))return;
+  await membersRef().doc(id).update({profilePhotoData:firebase.firestore.FieldValue.delete(),photoUrl:firebase.firestore.FieldValue.delete(),photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   await refreshAll();$('qrMember').value=id;generateMemberCard();
-  msg('memberPhotoStatus','Saved member photo removed.','success');
+  msg('memberPhotoStatus','Member photo നീക്കം ചെയ്തു.','success');
  }catch(e){msg('memberPhotoStatus','Photo removal failed: '+e.message,'error');}
 }
 async function memberCardCanvas(){
