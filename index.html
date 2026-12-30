@@ -4159,6 +4159,16 @@ function showMemberDetails(id){
  const tagline=document.createElement('p');tagline.textContent='നമ്മളൊന്ന് – WE ARE ONE';
  brand.append(logo,brandTitle,tagline);panel.appendChild(brand);
  const title=document.createElement('h3');title.textContent='👤 Member Full Details';panel.appendChild(title);
+ // Keep the admin detail view bound to the same saved profile photo used by the ID card and member dashboard.
+ const savedPhoto=m.profilePhotoData||m.photoUrl||'';
+ if(savedPhoto){
+  const photo=document.createElement('img');
+  photo.src=savedPhoto;photo.alt=(m.name||'Member')+' profile photo';
+  photo.loading='lazy';
+  photo.style.cssText='display:block;width:132px;height:132px;object-fit:cover;object-position:center;border:3px solid #d8b64a;border-radius:16px;margin:12px auto;box-shadow:0 4px 14px rgba(0,0,0,.22);';
+  photo.onerror=()=>{photo.remove();};
+  panel.appendChild(photo);
+ }
  const fields=[
   ['Member ID',m.id],['Full Name',m.name],['Date of Birth',m.dob],['Mobile Number',m.phone],
   ['Gmail Address',m.email],['Full Address',m.address],['Place / Town',m.place],
@@ -4890,7 +4900,7 @@ function suggestWish(){
 function loadWishPhoto(event){
  const file=event.target.files&&event.target.files[0];if(!file)return;
  if(!file.type.startsWith('image/')){alert('Image file മാത്രം തിരഞ്ഞെടുക്കുക.');event.target.value='';return;}
- if(file.size>5*1024*1024){alert('Photo 5 MB-ൽ താഴെയാക്കുക.');event.target.value='';return;}
+ if(file.size>20*1024*1024){alert('Photo 20 MB-ൽ താഴെയുള്ളത് തിരഞ്ഞെടുക്കുക.');event.target.value='';return;}
  if(wishPhotoUrl)URL.revokeObjectURL(wishPhotoUrl);
  wishPhotoUrl=URL.createObjectURL(file);
  $('wishPreviewPhoto').src=wishPhotoUrl;$('wishPreviewPhoto').classList.remove('hidden');
@@ -5303,7 +5313,9 @@ async function saveMemberCardPhoto(){
   $('memberCardPhoto').value='';$('memberPhotoCropControls')?.classList.add('hidden');
   await refreshAll();
   $('qrMember').value=id;generateMemberCard();
-  msg('memberPhotoStatus','ഫോട്ടോ സ്വയം കംപ്രസ് ചെയ്ത് സേവ് ചെയ്തു. ID Card, Member Profile എന്നിവയിൽ അപ്ഡേറ്റ് ചെയ്തു.','success');
+  const detailPanel=$('memberDetailPanel');
+  if(detailPanel&&!detailPanel.classList.contains('hidden'))showMemberDetails(id);
+  msg('memberPhotoStatus','ഫോട്ടോ സ്വയം കംപ്രസ് ചെയ്ത് സേവ് ചെയ്തു. ID Card, Admin Member Details, Member Dashboard എന്നിവയിൽ ഒരേ ഫോട്ടോ ഉപയോഗിക്കും.','success');
  }catch(e){
   console.error('Member photo save failed:',e);
   msg('memberPhotoStatus','Photo save failed: '+(e.message||'Unknown error'),'error');
