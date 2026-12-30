@@ -143,7 +143,7 @@ button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
 .id-card-identity{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
 .id-card-official-logo{width:82px;height:62px;object-fit:contain;filter:drop-shadow(0 2px 4px #000b)}
 .id-card-photo-wrap{width:82px;height:102.5px;aspect-ratio:4/5;position:relative;align-self:center;display:grid;place-items:center;overflow:hidden}
-.id-card-photo{display:block;width:82px;height:102.5px;aspect-ratio:4/5;object-fit:cover;object-position:center;border:2px solid #f0ce58;border-radius:9px;background:#eee;box-shadow:0 3px 9px #0007}
+.id-card-photo{display:block;width:82px;height:102.5px;aspect-ratio:4/5;object-fit:cover;object-position:center 18%;border:2px solid #f0ce58;border-radius:9px;background:#eee;box-shadow:0 3px 9px #0007}
 .id-card-photo-placeholder{position:absolute;inset:0;display:grid;place-items:center;border:2px dashed #c9a13a;border-radius:8px;color:#e9d28e;font-size:10px;letter-spacing:1px}
 .id-card-photo-wrap:has(.id-card-photo:not(.hidden)) .id-card-photo-placeholder{display:none}
 .member-photo-crop-controls{border:1px solid var(--gold);border-radius:12px;padding:12px;margin:8px 0 12px;background:#063b27}
@@ -945,7 +945,7 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 @media(prefers-reduced-motion:reduce){.entrance-logo-ring,.entrance-logo,.entrance-emblem,.entrance-brand{animation:none!important}}
 
 /* Dedicated premium Member Profile panel */
-.member-dashboard-photo-wrap{display:flex;justify-content:center;align-items:center;margin:2px 10px 2px 0;width:64px;height:64px;flex:0 0 64px;border:3px solid #e4bd4c;border-radius:50%;padding:3px;overflow:hidden;background:linear-gradient(145deg,#0b6840,#031b12);box-shadow:0 0 0 2px #092b1b,0 3px 12px #0007}.member-dashboard-photo{width:100%;height:100%;object-fit:cover;border-radius:50%}.member-dashboard-photo-placeholder{font-size:28px;color:#ffe28a}.member-profile-summary{display:flex;align-items:center;gap:8px}.member-dashboard-photo.hidden{display:none}
+.member-dashboard-photo-wrap{display:flex;justify-content:center;align-items:center;margin:2px 10px 2px 0;width:64px;height:64px;flex:0 0 64px;border:3px solid #e4bd4c;border-radius:50%;padding:3px;overflow:hidden;background:linear-gradient(145deg,#0b6840,#031b12);box-shadow:0 0 0 2px #092b1b,0 3px 12px #0007}.member-dashboard-photo{width:100%;height:100%;object-fit:cover;object-position:center 20%;border-radius:50%}.member-dashboard-photo-placeholder{font-size:28px;color:#ffe28a}.member-profile-summary{display:flex;align-items:center;gap:8px}.member-dashboard-photo.hidden{display:none}
 .member-profile-card{position:relative;isolation:isolate;overflow:hidden;margin:18px 0 22px;padding:18px 16px 16px;border:1.5px solid #d8b447;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#17633b 0%,transparent 52%),linear-gradient(145deg,#062d1d 0%,#031a11 72%,#052b1a 100%);box-shadow:0 10px 28px #0005,inset 0 0 0 3px #d7b44a18,inset 0 0 20px #e6bf4b12}
 .member-profile-card:before{content:"";position:absolute;inset:7px;z-index:-1;border:1px solid #d7b44a66;border-radius:16px;pointer-events:none}
 .member-profile-card .member-detail-brand{padding:6px 8px 13px;margin-bottom:15px;border-bottom:1px solid #d6b34b}
@@ -2491,7 +2491,7 @@ header .tag .vr1-love span{
   <div class="notice">4:5 Portrait Frame — എല്ലാ മെമ്പർമാർക്കും ഒരേ ഫോട്ടോ അനുപാതം. മുഖവും തോളും ഫ്രെയിമിൽ വരുന്നതുപോലെ ക്രമീകരിക്കുക. / Standard 4:5 portrait crop for all members.</div>
   <label for="memberPhotoZoom">Zoom / വലുതാക്കുക</label><input id="memberPhotoZoom" type="range" min="1" max="3" step="0.01" value="1" oninput="updateMemberPhotoCrop()">
   <label for="memberPhotoX">Left ↔ Right / ഇടത് - വലത്</label><input id="memberPhotoX" type="range" min="-100" max="100" step="1" value="0" oninput="updateMemberPhotoCrop()">
-  <label for="memberPhotoY">Up ↕ Down / മുകളിൽ - താഴെ</label><input id="memberPhotoY" type="range" min="-100" max="100" step="1" value="0" oninput="updateMemberPhotoCrop()">
+  <label for="memberPhotoY">Up ↕ Down / മുകളിൽ - താഴെ</label><input id="memberPhotoY" type="range" min="-100" max="100" step="1" value="-65" oninput="updateMemberPhotoCrop()">
   <button class="secondary" type="button" onclick="resetMemberPhotoCrop()">Reset Crop</button>
  </div>
 <div class="member-photo-actions">
@@ -4165,7 +4165,7 @@ function showMemberDetails(id){
   const photo=document.createElement('img');
   photo.src=savedPhoto;photo.alt=(m.name||'Member')+' profile photo';
   photo.loading='lazy';
-  photo.style.cssText='display:block;width:132px;height:165px;aspect-ratio:4/5;object-fit:cover;object-position:center center;border:3px solid #d8b64a;border-radius:16px;margin:12px auto;box-shadow:0 4px 14px rgba(0,0,0,.22);';
+  photo.style.cssText='display:block;width:132px;height:165px;aspect-ratio:4/5;object-fit:cover;object-position:center 18%;border:3px solid #d8b64a;border-radius:16px;margin:12px auto;box-shadow:0 4px 14px rgba(0,0,0,.22);';
   photo.onerror=()=>{photo.remove();};
   panel.appendChild(photo);
  }
@@ -5245,7 +5245,7 @@ function updateMemberPhotoCrop(){
  photo.style.transform='scale('+zoom+') translate('+x+'%,'+y+'%)';
 }
 function resetMemberPhotoCrop(){
- ['memberPhotoZoom','memberPhotoX','memberPhotoY'].forEach((id,i)=>{const el=$(id);if(el)el.value=[1,0,0][i];});
+ ['memberPhotoZoom','memberPhotoX','memberPhotoY'].forEach((id,i)=>{const el=$(id);if(el)el.value=[1,0,-65][i];});
  updateMemberPhotoCrop();
 }
 function previewMemberCardPhoto(event){
@@ -5300,7 +5300,7 @@ async function saveMemberCardPhoto(){
       const ctx=canvas.getContext('2d');
       if(!ctx)throw new Error('Photo processing is not supported in this browser.');
       ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-      ctx.fillStyle='#ffffff';ctx.fillRect(0,0,size,size);
+      ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height);
       ctx.drawImage(img,sx,sy,cropW,cropH,0,0,width,height);
       for(const quality of qualities){
        compact=canvas.toDataURL('image/jpeg',quality);
