@@ -650,10 +650,10 @@ input,select,textarea{border-radius:12px;padding:13px;border:1px solid #d0b45f}
 
 /* Compact single-side ID card and top editor */
 #memberCardPreview .id-card-page{width:min(100%,430px)!important;padding:11px!important;border-radius:13px!important}
-#memberCardPreview .id-card-front{grid-template-columns:76px minmax(0,1fr) 62px!important;gap:5px 8px!important}
+#memberCardPreview .id-card-front{grid-template-columns:88px minmax(0,1fr) 62px!important;gap:5px 8px!important}
 #memberCardPreview .id-card-brand{font-size:15px!important;padding-bottom:5px!important}
 #memberCardPreview .id-card-official-logo{width:64px!important;height:48px!important}
-#memberCardPreview .id-card-photo-wrap,#memberCardPreview .id-card-photo{width:62px!important;height:76px!important}
+#memberCardPreview .id-card-photo-wrap,#memberCardPreview .id-card-photo{width:72px!important;height:90px!important;aspect-ratio:4/5!important}
 #memberCardPreview .id-card-info{gap:3px!important;min-width:0!important}
 #memberCardPreview .id-card-info h3{font-size:13px!important;margin:0!important;overflow-wrap:anywhere}
 #memberCardPreview .id-card-info .id-card-id{font-size:10px!important;margin:0!important}
@@ -944,8 +944,12 @@ body.signed-out main.wrap>header,body.signed-out main.wrap>footer,body.signed-ou
 @keyframes vr1LogoFullTurn{0%{transform:perspective(900px) rotateY(0deg) rotateX(0deg)}50%{transform:perspective(900px) rotateY(180deg) rotateX(4deg)}100%{transform:perspective(900px) rotateY(360deg) rotateX(0deg)}}
 @media(prefers-reduced-motion:reduce){.entrance-logo-ring,.entrance-logo,.entrance-emblem,.entrance-brand{animation:none!important}}
 
+/* Medium portrait thumbnails in Admin member lists */
+.admin-member-list-photo{display:block;width:54px;height:68px;aspect-ratio:4/5;object-fit:cover;object-position:center 18%;border:2px solid #d8b64a;border-radius:9px;background:#063b27;box-shadow:0 2px 7px #0005}
+#memberRows td:first-child,#adminTopMemberRows td:first-child{width:68px;text-align:center;vertical-align:middle}
+
 /* Dedicated premium Member Profile panel */
-.member-dashboard-photo-wrap{display:flex;justify-content:center;align-items:center;margin:2px 10px 2px 0;width:64px;height:64px;flex:0 0 64px;border:3px solid #e4bd4c;border-radius:50%;padding:3px;overflow:hidden;background:linear-gradient(145deg,#0b6840,#031b12);box-shadow:0 0 0 2px #092b1b,0 3px 12px #0007}.member-dashboard-photo{width:100%;height:100%;object-fit:cover;object-position:center 20%;border-radius:50%}.member-dashboard-photo-placeholder{font-size:28px;color:#ffe28a}.member-profile-summary{display:flex;align-items:center;gap:8px}.member-dashboard-photo.hidden{display:none}
+.member-dashboard-photo-wrap{display:flex;justify-content:center;align-items:center;margin:2px 10px 2px 0;width:72px;height:72px;flex:0 0 72px;border:3px solid #e4bd4c;border-radius:50%;padding:3px;overflow:hidden;background:linear-gradient(145deg,#0b6840,#031b12);box-shadow:0 0 0 2px #092b1b,0 3px 12px #0007}.member-dashboard-photo{width:100%;height:100%;object-fit:cover;object-position:center 20%;border-radius:50%}.member-dashboard-photo-placeholder{font-size:28px;color:#ffe28a}.member-profile-summary{display:flex;align-items:center;gap:8px}.member-dashboard-photo.hidden{display:none}
 .member-profile-card{position:relative;isolation:isolate;overflow:hidden;margin:18px 0 22px;padding:18px 16px 16px;border:1.5px solid #d8b447;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,#17633b 0%,transparent 52%),linear-gradient(145deg,#062d1d 0%,#031a11 72%,#052b1a 100%);box-shadow:0 10px 28px #0005,inset 0 0 0 3px #d7b44a18,inset 0 0 20px #e6bf4b12}
 .member-profile-card:before{content:"";position:absolute;inset:7px;z-index:-1;border:1px solid #d7b44a66;border-radius:16px;pointer-events:none}
 .member-profile-card .member-detail-brand{padding:6px 8px 13px;margin-bottom:15px;border-bottom:1px solid #d6b34b}
@@ -1334,7 +1338,7 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
 .member-profile-details{padding:0!important;overflow:hidden;border:1px solid #d8b34a!important;border-radius:18px!important;background:linear-gradient(145deg,#0a3d27,#031a11)!important}
 .member-profile-details>summary{display:flex;align-items:center;gap:14px;padding:13px 16px;background:linear-gradient(100deg,#0b5430,#062416)!important}
 .member-profile-details>summary:after{align-self:center}
-.member-profile-summary .member-dashboard-photo-wrap{width:58px;height:58px;flex:0 0 58px;margin:0;border:2px solid #f0ce58;border-radius:50%;overflow:hidden}
+.member-profile-summary .member-dashboard-photo-wrap{width:68px;height:68px;flex:0 0 68px;margin:0;border:2px solid #f0ce58;border-radius:50%;overflow:hidden}
 .member-profile-summary .member-dashboard-photo,.member-profile-summary .member-dashboard-photo-placeholder{width:100%;height:100%;border-radius:50%;object-fit:cover}
 .member-profile-summary-text{display:flex;flex-direction:column;gap:3px;min-width:0}
 .member-profile-summary-text strong{color:#ffdf72;font-size:1rem}
@@ -1351,7 +1355,7 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
 .member-contact-menu .sectionBody{padding:10px}
 .member-contact-menu #memberContactPanel{margin:0;padding:12px;border:0;box-shadow:none}
 #memberAnnouncementPanel,#memberMediaPanel,#memberWinnerHistoryPanel{display:block}
-@media(max-width:600px){.member-dashboard-brand{justify-content:flex-start;padding:12px}.member-dashboard-brand img{width:62px;height:62px}.member-profile-summary .member-dashboard-photo-wrap{width:52px;height:52px;flex-basis:52px}.member-profile-content{padding:10px}}
+@media(max-width:600px){.member-dashboard-brand{justify-content:flex-start;padding:12px}.member-dashboard-brand img{width:62px;height:62px}.member-profile-summary .member-dashboard-photo-wrap{width:62px;height:62px;flex-basis:62px}.member-profile-content{padding:10px}}
 
 </style>
 
@@ -2253,7 +2257,7 @@ header .tag .vr1-love span{
   <div class="card"><small>Active Members</small><strong class="metric" id="adminTopActiveCount">0</strong></div>
  </div>
  <div class="tablewrap"><table>
-  <thead><tr><th>Member ID</th><th>Member Name</th><th>Mobile</th><th>Status</th></tr></thead>
+  <thead><tr><th>Photo</th><th>Member ID</th><th>Member Name</th><th>Mobile</th><th>Status</th></tr></thead>
   <tbody id="adminTopMemberRows"><tr><td colspan="4">Loading members...</td></tr></tbody>
  </table></div>
  <hr>
@@ -2336,7 +2340,7 @@ header .tag .vr1-love span{
 <p class="notice">ഒരു Member-ന്റെ പേരിലോ Row-യിലോ അമർത്തിയാൽ Full Details കാണാം.</p>
 <div id="memberDetailPanel" class="card hidden" aria-live="polite"></div>
 <div class="tablewrap"><table>
-<thead><tr><th>ID</th><th>Name</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
+<thead><tr><th>Photo</th><th>ID</th><th>Name</th><th>Phone</th><th>Status</th><th>Action</th></tr></thead>
 <tbody id="memberRows"></tbody>
 </table></div>
 <hr><h3>🔐 പഴയ Firebase Account Linking</h3>
@@ -4165,7 +4169,7 @@ function showMemberDetails(id){
   const photo=document.createElement('img');
   photo.src=savedPhoto;photo.alt=(m.name||'Member')+' profile photo';
   photo.loading='lazy';
-  photo.style.cssText='display:block;width:132px;height:165px;aspect-ratio:4/5;object-fit:cover;object-position:center 18%;border:3px solid #d8b64a;border-radius:16px;margin:12px auto;box-shadow:0 4px 14px rgba(0,0,0,.22);';
+  photo.style.cssText='display:block;width:150px;height:187.5px;aspect-ratio:4/5;object-fit:cover;object-position:center 18%;border:3px solid #d8b64a;border-radius:16px;margin:12px auto;box-shadow:0 4px 14px rgba(0,0,0,.22);';
   photo.onerror=()=>{photo.remove();};
   panel.appendChild(photo);
  }
@@ -4234,7 +4238,7 @@ function renderMembers(){
  if($('adminTopActiveCount'))$('adminTopActiveCount').textContent=String(active);
  if(topBody){
   if(!members.length)topBody.innerHTML='<tr><td colspan="4">Members not found.</td></tr>';
-  members.forEach(m=>{const tr=document.createElement('tr');[m.id,m.name||'—',m.phone||'—',m.status||'active'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});topBody.appendChild(tr);});
+  members.forEach(m=>{const tr=document.createElement('tr');const photoCell=document.createElement('td'),photo=document.createElement('img');photo.className='admin-member-list-photo';photo.alt=(m.name||'Member')+' photo';photo.loading='lazy';const savedPhoto=m.profilePhotoData||m.photoUrl||'';if(savedPhoto){photo.src=savedPhoto;photo.onerror=()=>{photoCell.textContent='👤';};photoCell.appendChild(photo);}else{photoCell.textContent='👤';}tr.appendChild(photoCell);[m.id,m.name||'—',m.phone||'—',m.status||'active'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});topBody.appendChild(tr);});
  }
  if($('memberTotalCount'))$('memberTotalCount').textContent=String(members.length);
  if($('memberActiveCount'))$('memberActiveCount').textContent=String(active);
@@ -4242,6 +4246,7 @@ function renderMembers(){
  if(!members.length){body.innerHTML='<tr><td colspan="5">Members not found.</td></tr>';return;}
  members.forEach(m=>{
   const tr=document.createElement('tr');tr.style.cursor='pointer';tr.title='Tap to view full member details';tr.onclick=()=>showMemberDetails(m.id);
+  const photoCell=document.createElement('td'),photo=document.createElement('img');photo.className='admin-member-list-photo';photo.alt=(m.name||'Member')+' photo';photo.loading='lazy';const savedPhoto=m.profilePhotoData||m.photoUrl||'';if(savedPhoto){photo.src=savedPhoto;photo.onerror=()=>{photoCell.textContent='👤';};photoCell.appendChild(photo);}else{photoCell.textContent='👤';}tr.appendChild(photoCell);
   [m.id,m.name||'—',m.phone||'—',m.status||'—'].forEach(v=>{const td=document.createElement('td');td.textContent=String(v);tr.appendChild(td);});
   const td=document.createElement('td');
   const detail=document.createElement('button');detail.type='button';detail.textContent='Details';detail.onclick=e=>{e.stopPropagation();showMemberDetails(m.id);};
