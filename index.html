@@ -5264,7 +5264,9 @@ async function saveMemberCardPhoto(){
   if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
   if(!file)throw new Error('Member Photo തിരഞ്ഞെടുക്കുക.');
   if(!file.type.startsWith('image/'))throw new Error('Image file മാത്രം തിരഞ്ഞെടുക്കുക.');
-  // Apply the exact crop shown in the ID-card frame, then store a compact square profile image.
+  if(file.size>20*1024*1024)throw new Error('ഫോട്ടോ 20 MB-ൽ താഴെയുള്ളത് തിരഞ്ഞെടുക്കുക.');
+  // Render the exact selected crop to a compact JPEG. Reduce quality and dimensions
+  // automatically until the Firestore-safe data URL size is reached.
   const dataUrl=await new Promise((resolve,reject)=>{
    const img=new Image(),url=URL.createObjectURL(file);
    img.onload=()=>{
@@ -5274,21 +5276,34 @@ async function saveMemberCardPhoto(){
      const maxX=img.naturalWidth-side,maxY=img.naturalHeight-side;
      const sx=Math.max(0,Math.min(maxX,maxX/2+(x/100)*(maxX/2)));
      const sy=Math.max(0,Math.min(maxY,maxY/2+(y/100)*(maxY/2)));
-     const canvas=document.createElement('canvas'),size=512;canvas.width=size;canvas.height=size;
-     const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-     ctx.drawImage(img,sx,sy,side,side,0,0,size,size);
-     URL.revokeObjectURL(url);resolve(canvas.toDataURL('image/jpeg',0.86));
+     const sizes=[512,448,384,320,256,224,192];
+     const qualities=[0.82,0.76,0.70,0.64,0.58,0.52,0.46,0.40];
+     let compact='';
+     for(const size of sizes){
+      const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
+      const ctx=canvas.getContext('2d');
+      if(!ctx)throw new Error('Photo processing is not supported in this browser.');
+      ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+      ctx.fillStyle='#ffffff';ctx.fillRect(0,0,size,size);
+      ctx.drawImage(img,sx,sy,side,side,0,0,size,size);
+      for(const quality of qualities){
+       compact=canvas.toDataURL('image/jpeg',quality);
+       if(compact.length<=78000){URL.revokeObjectURL(url);resolve(compact);return;}
+      }
+     }
+     URL.revokeObjectURL(url);
+     reject(new Error('ഫോട്ടോ സ്വയം കംപ്രസ് ചെയ്തിട്ടും ആവശ്യമായ പരിധിയിൽ എത്തിയില്ല. മറ്റൊരു ഫോട്ടോ തിരഞ്ഞെടുക്കുക.'));
     }catch(error){URL.revokeObjectURL(url);reject(error);}
    };
-   img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Photo തുറക്കാൻ കഴിഞ്ഞില്ല.'));};img.src=url;
+   img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Photo തുറക്കാൻ കഴിഞ്ഞില്ല.'));};
+   img.src=url;
   });
-  if(dataUrl.length>85000)throw new Error('ഫോട്ടോ കൂടുതൽ വലുതാണ്. ചെറിയ ഫോട്ടോ തിരഞ്ഞെടുക്കുക.');
   await membersRef().doc(id).update({profilePhotoData:dataUrl,photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   if(memberPhotoPreviewUrl){URL.revokeObjectURL(memberPhotoPreviewUrl);memberPhotoPreviewUrl='';}
   $('memberCardPhoto').value='';$('memberPhotoCropControls')?.classList.add('hidden');
   await refreshAll();
   $('qrMember').value=id;generateMemberCard();
-  msg('memberPhotoStatus','ചെറിയ VR1 പ്രൊഫൈൽ ഫോട്ടോ സേവ് ചെയ്തു.','success');
+  msg('memberPhotoStatus','ഫോട്ടോ സ്വയം കംപ്രസ് ചെയ്ത് സേവ് ചെയ്തു. ID Card, Member Profile എന്നിവയിൽ അപ്ഡേറ്റ് ചെയ്തു.','success');
  }catch(e){
   console.error('Member photo save failed:',e);
   msg('memberPhotoStatus','Photo save failed: '+(e.message||'Unknown error'),'error');
