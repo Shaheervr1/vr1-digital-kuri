@@ -1845,6 +1845,59 @@ header .tag .vr1-love span{
  border-color:#b89537!important;
 }
 
+
+/* Force every member menu surface to remain dark VR1 green, including expanded content */
+#memberDashboard details.member-directory-section,
+#memberDashboard details.member-directory-section[open],
+#memberDashboard details.member-directory-section > :not(summary){
+ background-color:#0b3d27!important;
+ color:#f7f3df!important;
+}
+#memberDashboard details.member-directory-section{
+ padding:0!important;
+ border:1px solid #c6a13a!important;
+ overflow:hidden!important;
+}
+#memberDashboard details.member-directory-section > summary{
+ display:block!important;
+ width:100%!important;
+ margin:0!important;
+ padding:16px 14px!important;
+ box-sizing:border-box!important;
+ background:#145536!important;
+ color:#ffe17a!important;
+ border:0!important;
+}
+#memberDashboard details.member-directory-section[open] > summary{
+ background:#145536!important;
+ color:#ffe17a!important;
+ border-bottom:1px solid #b89537!important;
+}
+#memberDashboard details.member-directory-section > p,
+#memberDashboard details.member-directory-section > div,
+#memberDashboard details.member-directory-section .tablewrap{
+ background:#0b3d27!important;
+ color:#f7f3df!important;
+}
+#memberDashboard details.member-directory-section table,
+#memberDashboard details.member-directory-section thead,
+#memberDashboard details.member-directory-section tbody,
+#memberDashboard details.member-directory-section tr,
+#memberDashboard details.member-directory-section th,
+#memberDashboard details.member-directory-section td{
+ background:#0b3d27!important;
+ color:#f7f3df!important;
+}
+#memberDashboard details.member-directory-section th{
+ color:#ffe17a!important;
+}
+#memberDashboard details.member-directory-section td{
+ color:#fff!important;
+}
+#memberDashboard details.member-directory-section summary::after{
+ color:#ffe17a!important;
+}
+
 </style>
 </head>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20261229">
