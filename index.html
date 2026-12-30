@@ -3392,7 +3392,24 @@ async function loadMemberDashboard(){
     });
    }
   });
-  const statusRows=Array.from(statusByMonth.values());
+  let statusRows=Array.from(statusByMonth.values());
+  // Final fallback: if the monthly_status collection is empty, build the
+  // monthly table directly from the payment rows already rendered above.
+  if(!statusRows.length&&payRows.length){
+   const fromPayments=new Map();
+   payRows.forEach(p=>{
+    const month=String(p.month||p.paymentMonth||p.payment_month||'').trim();
+    if(!month)return;
+    const key=month,paid=String(p.status||'paid').trim().toLowerCase()==='paid';
+    const prior=fromPayments.get(key)||{};
+    fromPayments.set(key,{
+     month:key,
+     status:paid?'PAID':(prior.status||'PENDING'),
+     amount:(Number(prior.amount)||0)+(Number(p.amount)||0)
+    });
+   });
+   statusRows=Array.from(fromPayments.values());
+  }
   statusRows.sort((x,y)=>String(y.month).localeCompare(String(x.month)));
   const paidTotal=payRows.reduce((sum,p)=>sum+(String(p.status||'paid').toLowerCase()==='paid'?(Number(p.amount)||0):0),0);
   const methodKey=p=>String(p.method||p.paymentMethod||p.payment_method||p.mode||'').toLowerCase().replace(/[^a-z0-9]/g,'');
