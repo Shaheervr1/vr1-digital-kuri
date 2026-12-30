@@ -146,6 +146,10 @@ button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
 .id-card-photo{display:block;width:82px;height:98px;object-fit:cover;border:2px solid #f0ce58;border-radius:9px;background:#eee;box-shadow:0 3px 9px #0007}
 .id-card-photo-placeholder{position:absolute;inset:0;display:grid;place-items:center;border:2px dashed #c9a13a;border-radius:8px;color:#e9d28e;font-size:10px;letter-spacing:1px}
 .id-card-photo-wrap:has(.id-card-photo:not(.hidden)) .id-card-photo-placeholder{display:none}
+.member-photo-crop-controls{border:1px solid var(--gold);border-radius:12px;padding:12px;margin:8px 0 12px;background:#063b27}
+.member-photo-crop-controls label{display:block;margin:8px 0 3px;color:#f5df8a}
+.member-photo-crop-controls input[type=range]{width:100%;accent-color:#e4bd42}
+#memberCardPhotoPreview{transform-origin:center center}
 .member-photo-file-row{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:8px;align-items:center}
 .member-photo-file-row input{min-width:0;margin:6px 0 12px}
 .photo-icon-button{width:38px;height:38px;min-width:38px;padding:0;border-radius:50%;display:grid;place-items:center;font-size:24px;line-height:1;background:#7b241c;color:#fff;border:1px solid var(--gold)}
@@ -2483,6 +2487,13 @@ header .tag .vr1-love span{
  <input id="memberCardPhoto" type="file" accept="image/*" onchange="previewMemberCardPhoto(event)">
  <button class="photo-icon-button" type="button" aria-label="Clear selected photo file" title="Clear selected file" onclick="clearMemberPhotoSelection()">×</button>
 </div>
+ <div id="memberPhotoCropControls" class="member-photo-crop-controls hidden">
+  <div class="notice">ഫോട്ടോ ഫ്രെയിമിൽ ശരിയാക്കുക / Adjust photo in frame</div>
+  <label for="memberPhotoZoom">Zoom / വലുതാക്കുക</label><input id="memberPhotoZoom" type="range" min="1" max="3" step="0.01" value="1" oninput="updateMemberPhotoCrop()">
+  <label for="memberPhotoX">Left ↔ Right / ഇടത് - വലത്</label><input id="memberPhotoX" type="range" min="-100" max="100" step="1" value="0" oninput="updateMemberPhotoCrop()">
+  <label for="memberPhotoY">Up ↕ Down / മുകളിൽ - താഴെ</label><input id="memberPhotoY" type="range" min="-100" max="100" step="1" value="0" oninput="updateMemberPhotoCrop()">
+  <button class="secondary" type="button" onclick="resetMemberPhotoCrop()">Reset Crop</button>
+ </div>
 <div class="member-photo-actions">
  <button class="secondary" type="button" onclick="saveMemberCardPhoto()">Save Member Photo</button>
  <button class="secondary" type="button" onclick="removeMemberCardPhoto()">Remove Saved Photo</button>
@@ -5218,18 +5229,26 @@ function generateMemberCard(){
  qr.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent('VR1|'+selectedKuri+'|'+m.id);
  msg('memberPhotoStatus',memberPhotoPreviewUrl?'Photo preview ready. Press Save Member Photo to upload it.':(m.profilePhotoData||m.photoUrl)?'Saved member photo loaded.':'Upload a photo for this member.','status');
 }
+function updateMemberPhotoCrop(){
+ const photo=$('memberCardPhotoPreview');if(!photo)return;
+ const zoom=Number($('memberPhotoZoom')?.value||1),x=Number($('memberPhotoX')?.value||0),y=Number($('memberPhotoY')?.value||0);
+ photo.style.transform='scale('+zoom+') translate('+x+'%,'+y+'%)';
+}
+function resetMemberPhotoCrop(){
+ ['memberPhotoZoom','memberPhotoX','memberPhotoY'].forEach((id,i)=>{const el=$(id);if(el)el.value=[1,0,0][i];});
+ updateMemberPhotoCrop();
+}
 function previewMemberCardPhoto(event){
  const file=event.target.files&&event.target.files[0];if(!file)return;
  if(!$('qrMember').value){event.target.value='';msg('memberPhotoStatus','ആദ്യം Select Existing Member-ൽ ഒരു മെമ്പറെ തിരഞ്ഞെടുക്കുക.','error');return;}
  if(!file.type.startsWith('image/')){alert('Image file മാത്രം തിരഞ്ഞെടുക്കുക.');event.target.value='';return;}
  if(file.size>5*1024*1024){alert('Photo 5 MB-ൽ താഴെയാക്കുക.');event.target.value='';return;}
  if(memberPhotoPreviewUrl)URL.revokeObjectURL(memberPhotoPreviewUrl);
- memberPhotoPreviewUrl=URL.createObjectURL(file);
+ memberPhotoPreviewUrl=URL.createObjectURL(file);resetMemberPhotoCrop();
  const photo=$('memberCardPhotoPreview');
- photo.onload=()=>{photo.classList.remove('hidden');msg('memberPhotoStatus','Photo preview ready. Press Save Member Photo to upload it.','success');};
+ photo.onload=()=>{photo.classList.remove('hidden');$('memberPhotoCropControls')?.classList.remove('hidden');updateMemberPhotoCrop();msg('memberPhotoStatus','ഫോട്ടോ ഫ്രെയിമിൽ ക്രമീകരിച്ച് Save Member Photo അമർത്തുക.','success');};
  photo.onerror=()=>{photo.classList.add('hidden');msg('memberPhotoStatus','Selected image could not be previewed. Choose another image.','error');};
- photo.src=memberPhotoPreviewUrl;
- photo.classList.remove('hidden');
+ photo.src=memberPhotoPreviewUrl;photo.classList.remove('hidden');
 }
 function clearMemberPhotoSelection(){
  const input=$('memberCardPhoto');if(input)input.value='';
@@ -5245,28 +5264,28 @@ async function saveMemberCardPhoto(){
   if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
   if(!file)throw new Error('Member Photo തിരഞ്ഞെടുക്കുക.');
   if(!file.type.startsWith('image/'))throw new Error('Image file മാത്രം തിരഞ്ഞെടുക്കുക.');
-  // Keep the profile thumbnail small so it can be stored safely in the Firestore member document.
+  // Apply the exact crop shown in the ID-card frame, then store a compact square profile image.
   const dataUrl=await new Promise((resolve,reject)=>{
    const img=new Image(),url=URL.createObjectURL(file);
    img.onload=()=>{
     try{
-     const canvas=document.createElement('canvas'),size=96;
-     canvas.width=size;canvas.height=size;
-     const ctx=canvas.getContext('2d');
-     const side=Math.min(img.naturalWidth,img.naturalHeight);
-     const sx=(img.naturalWidth-side)/2,sy=(img.naturalHeight-side)/2;
+     const zoom=Number($('memberPhotoZoom')?.value||1),x=Number($('memberPhotoX')?.value||0),y=Number($('memberPhotoY')?.value||0);
+     const side=Math.min(img.naturalWidth,img.naturalHeight)/zoom;
+     const maxX=img.naturalWidth-side,maxY=img.naturalHeight-side;
+     const sx=Math.max(0,Math.min(maxX,maxX/2+(x/100)*(maxX/2)));
+     const sy=Math.max(0,Math.min(maxY,maxY/2+(y/100)*(maxY/2)));
+     const canvas=document.createElement('canvas'),size=512;canvas.width=size;canvas.height=size;
+     const ctx=canvas.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
      ctx.drawImage(img,sx,sy,side,side,0,0,size,size);
-     URL.revokeObjectURL(url);
-     resolve(canvas.toDataURL('image/jpeg',0.68));
+     URL.revokeObjectURL(url);resolve(canvas.toDataURL('image/jpeg',0.86));
     }catch(error){URL.revokeObjectURL(url);reject(error);}
    };
-   img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Photo തുറക്കാൻ കഴിഞ്ഞില്ല.'));};
-   img.src=url;
+   img.onerror=()=>{URL.revokeObjectURL(url);reject(new Error('Photo തുറക്കാൻ കഴിഞ്ഞില്ല.'));};img.src=url;
   });
   if(dataUrl.length>85000)throw new Error('ഫോട്ടോ കൂടുതൽ വലുതാണ്. ചെറിയ ഫോട്ടോ തിരഞ്ഞെടുക്കുക.');
   await membersRef().doc(id).update({profilePhotoData:dataUrl,photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
   if(memberPhotoPreviewUrl){URL.revokeObjectURL(memberPhotoPreviewUrl);memberPhotoPreviewUrl='';}
-  $('memberCardPhoto').value='';
+  $('memberCardPhoto').value='';$('memberPhotoCropControls')?.classList.add('hidden');
   await refreshAll();
   $('qrMember').value=id;generateMemberCard();
   msg('memberPhotoStatus','ചെറിയ VR1 പ്രൊഫൈൽ ഫോട്ടോ സേവ് ചെയ്തു.','success');
