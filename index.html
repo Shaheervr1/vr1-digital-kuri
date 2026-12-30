@@ -5388,7 +5388,7 @@ async function memberCardCanvas(){
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  const canvas=await html2canvas(front,{
-  scale:4,useCORS:true,allowTaint:false,backgroundColor:'#987222',logging:false,
+  scale:4,useCORS:true,allowTaint:false,backgroundColor:null,logging:false,
   imageTimeout:20000,
   onclone:function(clonedDoc){
    // Resolve the competing old-green/new-gold CSS rules deterministically for export.
@@ -5493,12 +5493,21 @@ async function shareMyMemberIdCard(mode='pdf'){
   const card=liveCard.cloneNode(true);
   card.id='memberCardFrontShareExport';
   staging=document.createElement('div');
-  staging.style.cssText='position:fixed;left:-20000px;top:0;width:800px;padding:20px;background:#987222;z-index:1;overflow:visible;pointer-events:none;';
+  // Export at the actual membership-card ratio (85.6 x 54 mm), not a stretched banner.
+  staging.style.cssText='position:fixed;left:-20000px;top:0;width:560px;padding:20px;background:transparent;z-index:1;overflow:visible;pointer-events:none;';
   const frame=document.createElement('div');frame.className='id-card-preview';frame.id='memberCardPreview';
-  frame.style.cssText='display:block;width:760px;max-width:none;margin:0;padding:0;gap:0;';
-  card.style.setProperty('width','760px','important');card.style.setProperty('max-width','none','important');
-  card.style.setProperty('height','auto','important');card.style.setProperty('min-height','0','important');
-  card.style.setProperty('aspect-ratio','2.2 / 1','important');card.style.setProperty('margin','0','important');
+  frame.style.cssText='display:block;width:520px;max-width:none;margin:0;padding:0;gap:0;';
+  card.style.setProperty('display','grid','important');
+  card.style.setProperty('box-sizing','border-box','important');
+  card.style.setProperty('width','520px','important');card.style.setProperty('max-width','520px','important');
+  card.style.setProperty('height','328px','important');card.style.setProperty('min-height','328px','important');
+  card.style.setProperty('aspect-ratio','1.586 / 1','important');card.style.setProperty('margin','0','important');
+  card.style.setProperty('grid-template-columns','104px minmax(0,1fr) 82px','important');
+  card.style.setProperty('grid-template-rows','auto 1fr','important');
+  card.style.setProperty('gap','8px 12px','important');
+  card.style.setProperty('align-items','center','important');
+  card.style.setProperty('overflow','hidden','important');
+  card.style.setProperty('padding','16px','important');
   frame.appendChild(card);staging.appendChild(frame);document.body.appendChild(staging);
   const imgs=[...card.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
   await Promise.all(imgs.map(async img=>{
