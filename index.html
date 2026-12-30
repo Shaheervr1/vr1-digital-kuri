@@ -5344,6 +5344,27 @@ async function removeMemberCardPhoto(){
   msg('memberPhotoStatus','Member photo നീക്കം ചെയ്തു.','success');
  }catch(e){msg('memberPhotoStatus','Photo removal failed: '+e.message,'error');}
 }
+function applyMemberCardExportTheme(clonedDoc){
+ const card=clonedDoc.getElementById('memberCardFront');
+ if(!card)return;
+ // Lock the approved Gold + Green membership-card palette for image/PDF export.
+ card.style.setProperty('background-color','#987222','important');
+ card.style.setProperty('background-image','radial-gradient(ellipse at 50% 0%,#c49a3b 0%,transparent 58%),linear-gradient(135deg,#987222 0%,#ad872f 48%,#927022 100%)','important');
+ card.style.setProperty('background-blend-mode','normal','important');
+ card.style.setProperty('border','3px solid #123d22','important');
+ card.style.setProperty('box-shadow','0 8px 24px #0008,inset 0 0 0 3px #e8c64f,inset 0 0 0 7px #123d22,inset 0 0 0 9px #e8c64f','important');
+ card.style.setProperty('color','#fff0b2','important');
+ card.style.setProperty('-webkit-print-color-adjust','exact','important');
+ card.style.setProperty('print-color-adjust','exact','important');
+ card.style.setProperty('color-scheme','only light','important');
+ const set=(selector,styles)=>card.querySelectorAll(selector).forEach(el=>{
+  Object.entries(styles).forEach(([key,value])=>el.style.setProperty(key,value,'important'));
+ });
+ set('.id-card-brand',{color:'#fff0b2','border-bottom-color':'#e8c64f'});
+ set('.id-card-info h3,.id-card-info p,.id-card-info .id-card-id,.id-card-back-brand',{color:'#fff0b2'});
+ set('.id-card-photo',{ 'border-color':'#e8c64f'});
+ set('.id-card-front .id-card-qr',{ 'border-color':'#e8c64f','background-color':'#ffffff'});
+}
 async function memberCardCanvas(){
  await loadOfficialSignature();
  const front=$('memberCardFront');
@@ -5362,14 +5383,11 @@ async function memberCardCanvas(){
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  const canvas=await html2canvas(front,{
-  scale:4,useCORS:true,allowTaint:false,backgroundColor:null,logging:false,
+  scale:4,useCORS:true,allowTaint:false,backgroundColor:'#987222',logging:false,
   imageTimeout:20000,
   onclone:function(clonedDoc){
-   const card=clonedDoc.getElementById('memberCardFront');if(!card)return;
-   // Keep the live approved card's own background, gradients, borders and text colours.
-   card.style.setProperty('-webkit-print-color-adjust','exact','important');
-   card.style.setProperty('print-color-adjust','exact','important');
-   card.style.setProperty('color-scheme','only light','important');
+   // Resolve the competing old-green/new-gold CSS rules deterministically for export.
+   applyMemberCardExportTheme(clonedDoc);
   }
  });
  if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Member ID Card capture blank ആണ്.');
@@ -5421,7 +5439,7 @@ async function createAndShareMemberCardPDF(){
   // Match the PDF page ratio to the actual card canvas to avoid stretching or colour-altering recompression.
   const pdfWidth=160;
   const pdfHeight=pdfWidth*(cardCanvas.height/cardCanvas.width);
-  const pdf=new JsPDF({unit:'mm',format:[pdfWidth,pdfHeight],orientation:'landscape',compress:true,putOnlyUsedFonts:true});
+  const pdf=new JsPDF({unit:'mm',format:[pdfWidth,pdfHeight],orientation:'landscape',compress:false,putOnlyUsedFonts:true});
   pdf.setProperties({title:'VR1 Digital Kuri Membership ID Card - '+id,subject:'Original-colour membership ID card',creator:'VR1 Digital Kuri'});
   // Embed the captured PNG losslessly; do not use jsPDF FAST JPEG-style re-encoding.
   pdf.addImage(imageData,'PNG',0,0,pdfWidth,pdfHeight,undefined,'NONE');
@@ -5483,7 +5501,7 @@ async function shareMyMemberIdCard(){
   const imgs=[...card.querySelectorAll('img')];
   await Promise.all(imgs.map(img=>img.complete?Promise.resolve():new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,5000);})));
   const rect=card.getBoundingClientRect();
-  const canvas=await html2canvas(card,{scale:4,width:Math.ceil(rect.width),height:Math.ceil(rect.height),windowWidth:Math.max(window.innerWidth,1200),useCORS:true,allowTaint:false,backgroundColor:'#032718',logging:false,imageTimeout:15000});
+  const canvas=await html2canvas(card,{scale:4,width:Math.ceil(rect.width),height:Math.ceil(rect.height),windowWidth:Math.max(window.innerWidth,1200),useCORS:true,allowTaint:false,backgroundColor:'#987222',logging:false,imageTimeout:20000,onclone:function(clonedDoc){applyMemberCardExportTheme(clonedDoc);}});
   const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!blob)throw new Error('High-resolution ID Card ചിത്രം തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.');
   const file=new File([blob],'VR1-Member-ID-HD.png',{type:'image/png'});
