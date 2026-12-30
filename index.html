@@ -2488,7 +2488,7 @@ header .tag .vr1-love span{
  <button class="photo-icon-button" type="button" aria-label="Clear selected photo file" title="Clear selected file" onclick="clearMemberPhotoSelection()">×</button>
 </div>
  <div id="memberPhotoCropControls" class="member-photo-crop-controls hidden">
-  <div class="notice">ഫോട്ടോ ഫ്രെയിമിൽ ശരിയാക്കുക / Adjust photo in frame</div>
+  <div class="notice">4:5 Portrait Frame — എല്ലാ മെമ്പർമാർക്കും ഒരേ ഫോട്ടോ അനുപാതം. മുഖവും തോളും ഫ്രെയിമിൽ വരുന്നതുപോലെ ക്രമീകരിക്കുക. / Standard 4:5 portrait crop for all members.</div>
   <label for="memberPhotoZoom">Zoom / വലുതാക്കുക</label><input id="memberPhotoZoom" type="range" min="1" max="3" step="0.01" value="1" oninput="updateMemberPhotoCrop()">
   <label for="memberPhotoX">Left ↔ Right / ഇടത് - വലത്</label><input id="memberPhotoX" type="range" min="-100" max="100" step="1" value="0" oninput="updateMemberPhotoCrop()">
   <label for="memberPhotoY">Up ↕ Down / മുകളിൽ - താഴെ</label><input id="memberPhotoY" type="range" min="-100" max="100" step="1" value="0" oninput="updateMemberPhotoCrop()">
@@ -4165,7 +4165,7 @@ function showMemberDetails(id){
   const photo=document.createElement('img');
   photo.src=savedPhoto;photo.alt=(m.name||'Member')+' profile photo';
   photo.loading='lazy';
-  photo.style.cssText='display:block;width:132px;height:132px;object-fit:cover;object-position:center;border:3px solid #d8b64a;border-radius:16px;margin:12px auto;box-shadow:0 4px 14px rgba(0,0,0,.22);';
+  photo.style.cssText='display:block;width:132px;height:165px;aspect-ratio:4/5;object-fit:cover;object-position:center center;border:3px solid #d8b64a;border-radius:16px;margin:12px auto;box-shadow:0 4px 14px rgba(0,0,0,.22);';
   photo.onerror=()=>{photo.remove();};
   panel.appendChild(photo);
  }
@@ -5282,20 +5282,26 @@ async function saveMemberCardPhoto(){
    img.onload=()=>{
     try{
      const zoom=Number($('memberPhotoZoom')?.value||1),x=Number($('memberPhotoX')?.value||0),y=Number($('memberPhotoY')?.value||0);
-     const side=Math.min(img.naturalWidth,img.naturalHeight)/zoom;
-     const maxX=img.naturalWidth-side,maxY=img.naturalHeight-side;
+     // Standard portrait crop: 4:5 for every member photo, matching the ID-card frame.
+     const targetRatio=4/5;
+     let cropW=img.naturalWidth,cropH=img.naturalHeight;
+     if(cropW/cropH>targetRatio)cropW=cropH*targetRatio;
+     else cropH=cropW/targetRatio;
+     cropW/=zoom;cropH/=zoom;
+     const maxX=img.naturalWidth-cropW,maxY=img.naturalHeight-cropH;
      const sx=Math.max(0,Math.min(maxX,maxX/2+(x/100)*(maxX/2)));
      const sy=Math.max(0,Math.min(maxY,maxY/2+(y/100)*(maxY/2)));
-     const sizes=[512,448,384,320,256,224,192];
-     const qualities=[0.82,0.76,0.70,0.64,0.58,0.52,0.46,0.40];
+     const sizes=[500,450,400,360,320,280,240,200];
+     const qualities=[0.84,0.80,0.76,0.72,0.68,0.64,0.58,0.52,0.46,0.40];
      let compact='';
-     for(const size of sizes){
-      const canvas=document.createElement('canvas');canvas.width=size;canvas.height=size;
+     for(const width of sizes){
+      const height=Math.round(width/targetRatio);
+      const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;
       const ctx=canvas.getContext('2d');
       if(!ctx)throw new Error('Photo processing is not supported in this browser.');
       ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
       ctx.fillStyle='#ffffff';ctx.fillRect(0,0,size,size);
-      ctx.drawImage(img,sx,sy,side,side,0,0,size,size);
+      ctx.drawImage(img,sx,sy,cropW,cropH,0,0,width,height);
       for(const quality of qualities){
        compact=canvas.toDataURL('image/jpeg',quality);
        if(compact.length<=78000){URL.revokeObjectURL(url);resolve(compact);return;}
