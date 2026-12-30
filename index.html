@@ -5495,7 +5495,7 @@ async function shareMyMemberIdCard(mode='pdf'){
   card.id='memberCardFrontShareExport';
   staging=document.createElement('div');
   staging.style.cssText='position:fixed;left:-20000px;top:0;width:800px;padding:20px;background:#987222;z-index:1;overflow:visible;pointer-events:none;';
-  const frame=document.createElement('div');frame.className='id-card-preview';
+  const frame=document.createElement('div');frame.className='id-card-preview';frame.id='memberCardPreview';
   frame.style.cssText='display:block;width:760px;max-width:none;margin:0;padding:0;gap:0;';
   card.style.setProperty('width','760px','important');card.style.setProperty('max-width','none','important');
   card.style.setProperty('height','auto','important');card.style.setProperty('min-height','0','important');
