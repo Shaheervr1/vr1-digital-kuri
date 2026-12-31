@@ -5563,26 +5563,31 @@ async function memberCardCanvas(){
  await loadOfficialSignature();
  const front=$('memberCardFront');
  if(!front)throw new Error('Member ID Card preview ലഭ്യമല്ല.');
+ const preview=$('memberCardPreview');
+ if(!preview||!preview.contains(front))throw new Error('Member ID Card preview container ലഭ്യമല്ല.');
+ // Wait until every visible card image has decoded before capturing the exact preview.
  const images=[...front.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
  for(const img of images){
-  if(!img.complete||img.naturalWidth===0){
-   if(typeof img.decode==='function')await img.decode();
-   else await new Promise((resolve,reject)=>{
+  if(typeof img.decode==='function'){
+   try{await img.decode();}catch(e){}
+  }else if(!img.complete){
+   await new Promise((resolve,reject)=>{
     img.addEventListener('load',resolve,{once:true});
     img.addEventListener('error',()=>reject(new Error('Member ID-യിലെ ചിത്രം load ആയില്ല: '+(img.alt||'image'))),{once:true});
    });
   }
-  if(img.naturalWidth===0)throw new Error('Member ID-യിലെ ചിത്രം ലഭ്യമല്ല: '+(img.alt||'image'));
+  if(!img.complete||img.naturalWidth===0)throw new Error('Member ID-യിലെ ചിത്രം ലഭ്യമല്ല: '+(img.alt||'image'));
  }
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  const canvas=await html2canvas(front,{
-  scale:4,useCORS:true,allowTaint:false,backgroundColor:null,logging:false,
+  scale:4,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,
   imageTimeout:20000,
-  onclone:function(clonedDoc){
-   // Resolve the competing old-green/new-gold CSS rules deterministically for export.
-   applyMemberCardExportTheme(clonedDoc);
-  }
+  windowWidth:document.documentElement.clientWidth,
+  windowHeight:document.documentElement.clientHeight,
+  scrollX:0,scrollY:0,
+  // Do not inject an export-only theme or rewrite any card colours, fonts, borders or layout.
+  // PNG and PDF are both generated from this one capture of the visible original preview.
  });
  if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Member ID Card capture blank ആണ്.');
  return canvas;
