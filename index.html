@@ -2265,6 +2265,44 @@ header .tag .vr1-love span{
  width:112%!important;height:112%!important;justify-self:center!important;align-self:center!important;
 }
 </style>
+<style id="vr1-logo-only-no-white-final">
+/* Precise logo-only crop: clip the original square artwork at the circular emblem edge */
+#memberCardPreview .id-card-identity,
+#memberCardFront .id-card-identity,
+#memberDashboardCardHost .id-card-identity{
+ position:absolute!important;right:3.5%!important;top:3%!important;
+ width:22%!important;height:34%!important;min-width:0!important;min-height:0!important;
+ max-width:132px!important;max-height:132px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ padding:0!important;overflow:hidden!important;clip-path:circle(50%)!important;
+ border:0!important;border-radius:50%!important;background:transparent!important;
+ box-shadow:none!important;
+}
+#memberCardPreview .id-card-official-logo,
+#memberCardFront .id-card-official-logo,
+#memberDashboardCardHost .id-card-official-logo{
+ display:block!important;flex:none!important;
+ width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;
+ object-fit:cover!important;object-position:50% 50%!important;
+ padding:0!important;margin:0!important;
+ border:0!important;border-radius:50%!important;
+ background:transparent!important;box-shadow:none!important;
+ clip-path:circle(50%)!important;
+ transform:scale(1.72)!important;transform-origin:center!important;
+ filter:none!important;
+}
+@media(max-width:600px){
+ #memberCardPreview .id-card-identity,
+ #memberCardFront .id-card-identity,
+ #memberDashboardCardHost .id-card-identity{
+  width:23%!important;height:35%!important;right:3%!important;top:3%!important;
+ }
+ #memberCardPreview .id-card-official-logo,
+ #memberCardFront .id-card-official-logo,
+ #memberDashboardCardHost .id-card-official-logo{transform:scale(1.72)!important}
+}
+</style>
 </head>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20261229">
 <main class="wrap">
