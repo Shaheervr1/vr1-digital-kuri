@@ -5443,11 +5443,50 @@ async function removeMemberCardPhoto(){
  }catch(e){msg('memberPhotoStatus','Photo removal failed: '+e.message,'error');}
 }
 function applyMemberCardExportTheme(clonedDoc,targetId='memberCardFront'){
- // Target the exact cloned card being captured. Duplicate IDs exist because the
- // member dashboard mirrors the admin template; selecting the last match can
- // style a different/hidden card and produce a wrongly laid-out export.
+ // Apply the approved palette directly to the exact cloned card. The dashboard
+ // card is outside #memberCardPreview, so preview-only CSS selectors do not
+ // reach it; that mismatch caused the PDF to retain the old gold/green blocks.
  const card=clonedDoc.getElementById(targetId);
  if(!card)return;
+ const style=clonedDoc.createElement('style');
+ style.textContent=`
+ #${targetId}, #${targetId}.id-card-page, #${targetId}.id-card-front{
+  background:#fff!important;background-image:none!important;color:#111!important;
+  border-color:#c99a22!important;box-shadow:0 0 0 2px #f4d36c,inset 0 0 0 3px #d6a52b!important;
+  print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important;
+ }
+ #${targetId}:before{border-color:#d6a52b!important;box-shadow:none!important}
+ #${targetId}:after{content:none!important;display:none!important}
+ #${targetId} .id-card-brand,
+ #${targetId} .id-card-info,
+ #${targetId} .id-card-info h3,
+ #${targetId} .id-card-info .id-card-id,
+ #${targetId} .id-card-info p,
+ #${targetId} .id-card-info .id-card-detail,
+ #${targetId} .id-card-info .id-card-detail b,
+ #${targetId} .id-card-motto,
+ #${targetId} .organizer-signature-name,
+ #${targetId} .organizer-issue-date,
+ #${targetId} .id-card-issue,
+ #${targetId} .id-card-issue p{color:#111!important;text-shadow:none!important}
+ #${targetId} .id-card-brand,
+ #${targetId} .id-card-motto{border-color:#c99a22!important}
+ #${targetId} .id-card-photo-wrap,
+ #${targetId} .id-card-identity,
+ #${targetId} .id-card-front .id-card-qr,
+ #${targetId} .id-card-qr{border-color:#c99a22!important}
+ #${targetId} .id-card-photo-wrap,
+ #${targetId} .id-card-identity,
+ #${targetId} .id-card-back{background:#fff!important;background-image:none!important}
+ #${targetId} .id-card-official-logo{filter:none!important}
+ #${targetId} .id-card-front .id-card-qr,
+ #${targetId} .id-card-qr{background:#fff!important;box-shadow:none!important}
+ `;
+ clonedDoc.head.appendChild(style);
+ card.style.setProperty('background','#fff','important');
+ card.style.setProperty('background-image','none','important');
+ card.style.setProperty('color','#111','important');
+ card.style.setProperty('border-color','#c99a22','important');
  card.style.setProperty('-webkit-print-color-adjust','exact','important');
  card.style.setProperty('print-color-adjust','exact','important');
 }
