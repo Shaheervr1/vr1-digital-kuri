@@ -2184,6 +2184,64 @@ header .tag .vr1-love span{
 #memberCardPreview .id-card-issue,
 #memberDashboardIdCardPanel .id-card-issue{background:#fff!important}
 </style>
+<style id="vr1-classic-emerald-gold-card">
+/* === VR1 classic emerald & gold membership card — dashboard display only === */
+#memberCardPreview .id-card-page,
+#memberDashboardIdCardPanel #memberCardFront{
+ background:linear-gradient(145deg,#075232 0%,#034027 48%,#012719 100%)!important;
+ background-color:#034027!important;
+ color:#f7d96b!important;
+ border:4px solid #d8ad35!important;
+ border-radius:20px!important;
+ box-shadow:0 8px 22px #0008,inset 0 0 0 2px #f5dc83,inset 0 0 0 7px #b486252e!important;
+}
+#memberCardPreview .id-card-page:before,
+#memberDashboardIdCardPanel #memberCardFront:before{
+ content:""!important;display:block!important;position:absolute!important;z-index:0!important;
+ inset:8px!important;border:1.5px solid #e9c85d!important;border-radius:13px!important;
+ pointer-events:none!important;box-shadow:inset 0 0 14px #f5d56b22!important;
+}
+#memberCardPreview .id-card-page:after,
+#memberDashboardIdCardPanel #memberCardFront:after{display:none!important;content:none!important}
+#memberCardPreview .id-card-brand,
+#memberDashboardIdCardPanel #memberCardFront .id-card-brand{
+ color:#ffe17a!important;border-color:#d9b448!important;
+ text-shadow:0 2px 5px #000b,0 0 10px #eac95a55!important;
+}
+#memberCardPreview .id-card-info,
+#memberCardPreview .id-card-info h3,
+#memberCardPreview .id-card-info .id-card-id,
+#memberCardPreview .id-card-info p,
+#memberCardPreview .id-card-info .id-card-detail,
+#memberCardPreview .id-card-info .id-card-detail b,
+#memberCardPreview .id-card-motto,
+#memberCardPreview .organizer-signature-name,
+#memberCardPreview .organizer-issue-date,
+#memberCardPreview .organizer-issue-date b,
+#memberDashboardIdCardPanel #memberCardFront .id-card-info,
+#memberDashboardIdCardPanel #memberCardFront .id-card-info h3,
+#memberDashboardIdCardPanel #memberCardFront .id-card-info .id-card-id,
+#memberDashboardIdCardPanel #memberCardFront .id-card-info p,
+#memberDashboardIdCardPanel #memberCardFront .id-card-motto,
+#memberDashboardIdCardPanel #memberCardFront .organizer-signature-name,
+#memberDashboardIdCardPanel #memberCardFront .organizer-issue-date{
+ color:#ffebaa!important;text-shadow:0 1px 3px #0008!important;
+}
+#memberCardPreview .id-card-info h3:before,
+#memberCardPreview .id-card-info .id-card-id:before{
+ color:#e8c45b!important;
+}
+#memberCardPreview .id-card-photo,
+#memberDashboardIdCardPanel #memberCardFront .id-card-photo{
+ border:3px solid #e8c45b!important;box-shadow:0 3px 10px #0009!important;
+}
+#memberCardPreview .id-card-qr,
+#memberDashboardIdCardPanel #memberCardFront .id-card-qr{
+ border:3px solid #e8c45b!important;background:#fff!important;
+}
+#memberCardPreview .id-card-issue,
+#memberDashboardIdCardPanel #memberCardFront .id-card-issue{border-color:#d9b448!important}
+</style>
 </head>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20261229">
 <main class="wrap">
@@ -2324,11 +2382,7 @@ header .tag .vr1-love span{
   <h3>🪪 Member ID Card / മെമ്പർ ഐഡി കാർഡ്</h3>
   <p class="notice">Admin സേവ് ചെയ്ത ഔദ്യോഗിക Member ID Card</p>
   <div id="memberDashboardCardHost" class="member-dashboard-card-host"><p class="notice">നിങ്ങളുടെ ID Card ലോഡ് ചെയ്യുന്നു…</p></div>
-  <div class="member-card-actions">
-   <button type="button" onclick="shareMyMemberIdCard('png-download')">📸 Capture / Save ID Card</button>
-   <button type="button" onclick="shareMyMemberIdCard('png-share')">📲 Share ID Card</button>
-  </div>
-  <p id="memberDashboardCardStatus" class="status" aria-live="polite">WhatsApp-ൽ അയയ്ക്കാൻ Share അമർത്തി WhatsApp തിരഞ്ഞെടുക്കുക. കൂടുതൽ വ്യക്തതയ്ക്കായി ലഭ്യമെങ്കിൽ Document ആയി അയയ്ക്കുക.</p>
+
  </section>
  <section class="panel" id="memberAnnouncementPanel">
   <h3>📢 Announcement / Notice Board</h3>
@@ -2745,12 +2799,7 @@ header .tag .vr1-love span{
  </div>
 
 </div>
-<div class="member-card-actions">
- <button type="button" onclick="downloadMemberCardScreenshot()">📸 Capture ID Card Screenshot</button>
- <button type="button" onclick="shareMemberCardImages()">📲 Share ID Card</button>
-</div>
-<div id="memberCardShareStatus" class="status" aria-live="polite">Member തിരഞ്ഞെടുക്കുക. തുടർന്ന് Original Quality Share അമർത്തുക.</div>
-<p class="notice">പോർട്ടലിലെ അതേ ID Card preview-യിൽ നിന്നുള്ള PNG ഫയൽ തയ്യാറാക്കും. WhatsApp-ൽ അയയ്ക്കുമ്പോൾ ലഭ്യമെങ്കിൽ Document ആയി അയയ്ക്കുക.</p>
+
 
 </div>
 </details>
