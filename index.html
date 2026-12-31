@@ -1406,6 +1406,46 @@ body[data-vr1-theme="vr1-signature"] header{border:2px solid #c39a32;box-shadow:
   box-shadow:none!important;text-shadow:none!important;
 }
 #memberCardPreview .id-card-back-brand{color:#111!important;text-shadow:none!important}
+
+/* VR1 premium ID-card presentation refinement — preserves existing emerald/gold identity */
+#memberCardPreview .id-card-page{
+ border:3px solid #e8c45b!important;border-radius:22px!important;
+ background:linear-gradient(138deg,#06452d 0%,#032b1d 54%,#011b13 100%)!important;
+ box-shadow:0 14px 34px #0009,inset 0 0 0 1px #f8e5a0,inset 0 0 0 7px #d2a83b26!important;
+}
+#memberCardPreview .id-card-page:before{
+ inset:9px!important;border:1px solid #e8c45b!important;border-radius:15px!important;
+ box-shadow:inset 0 0 18px #e9c75a18!important;
+}
+#memberCardPreview .id-card-brand{
+ letter-spacing:2px!important;text-shadow:0 2px 4px #000b,0 0 14px #f1d16b55!important;
+ border-bottom-color:#e8c45b!important;
+}
+#memberCardPreview .id-card-photo{
+ border:3px solid #f1d77c!important;border-radius:13px!important;
+ box-shadow:0 5px 14px #0009,0 0 0 2px #805d1c!important;
+}
+#memberCardPreview .id-card-qr{
+ border:3px solid #f1d77c!important;border-radius:10px!important;
+ box-shadow:0 5px 14px #0009!important;
+}
+#memberCardPreview .id-card-info h3{letter-spacing:.25px!important}
+#memberCardPreview .id-card-info .id-card-id{
+ color:#ffe7a0!important;text-shadow:0 1px 3px #0009!important;
+}
+#memberCardPreview .id-card-motto{
+ color:#f8dfa0!important;letter-spacing:1.2px!important;
+}
+#memberDashboardIdCardPanel .member-card-actions,
+#memberCardPreview~.member-card-actions{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;
+}
+#memberDashboardIdCardPanel .member-card-actions button,
+#memberCardPreview~.member-card-actions button{
+ min-height:46px;border:1px solid #e8c45b;border-radius:12px;
+ font-weight:800;letter-spacing:.15px;box-shadow:0 4px 12px #0003;
+}
+
 </style>
 
 <style id="vr1-member-card-reference-layout">
@@ -2285,7 +2325,8 @@ header .tag .vr1-love span{
   <p class="notice">Admin സേവ് ചെയ്ത ഔദ്യോഗിക Member ID Card</p>
   <div id="memberDashboardCardHost" class="member-dashboard-card-host"><p class="notice">നിങ്ങളുടെ ID Card ലോഡ് ചെയ്യുന്നു…</p></div>
   <div class="member-card-actions">
-   <button type="button" onclick="shareMyMemberIdCard('png-share')">📲 Original Quality ID Card Share</button>
+   <button type="button" onclick="shareMyMemberIdCard('png-download')">📸 Capture / Save ID Card</button>
+   <button type="button" onclick="shareMyMemberIdCard('png-share')">📲 Share ID Card</button>
   </div>
   <p id="memberDashboardCardStatus" class="status" aria-live="polite">WhatsApp-ൽ അയയ്ക്കാൻ Share അമർത്തി WhatsApp തിരഞ്ഞെടുക്കുക. കൂടുതൽ വ്യക്തതയ്ക്കായി ലഭ്യമെങ്കിൽ Document ആയി അയയ്ക്കുക.</p>
  </section>
@@ -2705,7 +2746,8 @@ header .tag .vr1-love span{
 
 </div>
 <div class="member-card-actions">
- <button type="button" onclick="shareMemberCardImages()">📲 Original Quality Member ID Share</button>
+ <button type="button" onclick="downloadMemberCardScreenshot()">📸 Capture ID Card Screenshot</button>
+ <button type="button" onclick="shareMemberCardImages()">📲 Share ID Card</button>
 </div>
 <div id="memberCardShareStatus" class="status" aria-live="polite">Member തിരഞ്ഞെടുക്കുക. തുടർന്ന് Original Quality Share അമർത്തുക.</div>
 <p class="notice">പോർട്ടലിലെ അതേ ID Card preview-യിൽ നിന്നുള്ള PNG ഫയൽ തയ്യാറാക്കും. WhatsApp-ൽ അയയ്ക്കുമ്പോൾ ലഭ്യമെങ്കിൽ Document ആയി അയയ്ക്കുക.</p>
@@ -5602,6 +5644,16 @@ function downloadMemberCardFiles(files){
   a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
  });
+}
+async function downloadMemberCardScreenshot(){
+ try{
+  requireAdmin();
+  const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
+  const canvas=await memberCardCanvas();
+  const file=await canvasToFile(canvas,'VR1-'+id+'-Member-ID.png');
+  downloadMemberCardFiles([file]);
+  msg('memberCardShareStatus','ID Card മാത്രം High Quality PNG ആയി Save ചെയ്തു.','success');
+ }catch(e){msg('memberCardShareStatus','Screenshot save failed: '+e.message,'error');}
 }
 async function shareMemberCardImages(){
  try{
