@@ -2246,6 +2246,45 @@ header .tag .vr1-love span{
  clip-path:none!important;transform:none!important;filter:none!important;
 }
 </style>
+<style id="vr1-logo-position-and-size-repair">
+/* Layout repair: keep logo in its own top-right cell; never stretch across card */
+#memberCardPreview #memberCardFront,
+#memberDashboardCardHost #memberCardFront{
+ position:relative!important;
+}
+#memberCardPreview #memberCardFront .id-card-identity,
+#memberDashboardCardHost #memberCardFront .id-card-identity{
+ position:absolute!important;
+ top:5%!important;right:4.5%!important;left:auto!important;bottom:auto!important;
+ z-index:3!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:18%!important;height:29%!important;
+ min-width:0!important;min-height:0!important;
+ max-width:104px!important;max-height:104px!important;
+ margin:0!important;padding:0!important;gap:0!important;
+ overflow:hidden!important;clip-path:circle(50%)!important;
+ border:0!important;border-radius:50%!important;
+ background:transparent!important;box-shadow:none!important;
+}
+#memberCardPreview #memberCardFront .id-card-official-logo,
+#memberDashboardCardHost #memberCardFront .id-card-official-logo{
+ display:block!important;flex:0 0 100%!important;
+ width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;
+ aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;
+ margin:0!important;padding:0!important;
+ border:0!important;border-radius:50%!important;
+ background:transparent!important;box-shadow:none!important;
+ clip-path:circle(50%)!important;transform:none!important;filter:none!important;
+}
+@media(max-width:600px){
+ #memberCardPreview #memberCardFront .id-card-identity,
+ #memberDashboardCardHost #memberCardFront .id-card-identity{
+  top:5%!important;right:4.5%!important;width:18%!important;height:28%!important;
+  min-width:0!important;min-height:0!important;
+ }
+}
+</style>
 </head>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20261229">
 <main class="wrap">
