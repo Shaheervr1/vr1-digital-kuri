@@ -2284,7 +2284,10 @@ header .tag .vr1-love span{
   <h3>🪪 Member ID Card / മെമ്പർ ഐഡി കാർഡ്</h3>
   <p class="notice">Admin സേവ് ചെയ്ത ഔദ്യോഗിക Member ID Card</p>
   <div id="memberDashboardCardHost" class="member-dashboard-card-host"><p class="notice">നിങ്ങളുടെ ID Card ലോഡ് ചെയ്യുന്നു…</p></div>
-
+  <div class="member-card-actions">
+   <button type="button" onclick="shareMyMemberIdCard('png-share')">📲 Original Quality ID Card Share</button>
+  </div>
+  <p id="memberDashboardCardStatus" class="status" aria-live="polite">WhatsApp-ൽ അയയ്ക്കാൻ Share അമർത്തി WhatsApp തിരഞ്ഞെടുക്കുക. കൂടുതൽ വ്യക്തതയ്ക്കായി ലഭ്യമെങ്കിൽ Document ആയി അയയ്ക്കുക.</p>
  </section>
  <section class="panel" id="memberAnnouncementPanel">
   <h3>📢 Announcement / Notice Board</h3>
@@ -2701,6 +2704,11 @@ header .tag .vr1-love span{
  </div>
 
 </div>
+<div class="member-card-actions">
+ <button type="button" onclick="shareMemberCardImages()">📲 Original Quality Member ID Share</button>
+</div>
+<div id="memberCardShareStatus" class="status" aria-live="polite">Member തിരഞ്ഞെടുക്കുക. തുടർന്ന് Original Quality Share അമർത്തുക.</div>
+<p class="notice">പോർട്ടലിലെ അതേ ID Card preview-യിൽ നിന്നുള്ള PNG ഫയൽ തയ്യാറാക്കും. WhatsApp-ൽ അയയ്ക്കുമ്പോൾ ലഭ്യമെങ്കിൽ Document ആയി അയയ്ക്കുക.</p>
 
 </div>
 </details>
