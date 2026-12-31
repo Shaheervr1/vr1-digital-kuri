@@ -5349,9 +5349,10 @@ async function removeMemberCardPhoto(){
  }catch(e){msg('memberPhotoStatus','Photo removal failed: '+e.message,'error');}
 }
 function applyMemberCardExportTheme(clonedDoc,targetId='memberCardFront'){
- // Export must preserve the exact live card design. Do not repaint or recolour it.
- const matches=[...clonedDoc.querySelectorAll('[id="'+targetId+'"]')];
- const card=matches[matches.length-1];
+ // Target the exact cloned card being captured. Duplicate IDs exist because the
+ // member dashboard mirrors the admin template; selecting the last match can
+ // style a different/hidden card and produce a wrongly laid-out export.
+ const card=clonedDoc.getElementById(targetId);
  if(!card)return;
  card.style.setProperty('-webkit-print-color-adjust','exact','important');
  card.style.setProperty('print-color-adjust','exact','important');
