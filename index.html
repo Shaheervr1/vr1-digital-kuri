@@ -2285,6 +2285,37 @@ header .tag .vr1-love span{
  }
 }
 </style>
+<style id="vr1-photo-logo-top-alignment">
+/* Align official VR1 emblem with the member photo: same top edge, opposite side */
+#memberCardPreview #memberCardFront .id-card-photo-wrap,
+#memberDashboardCardHost #memberCardFront .id-card-photo-wrap{
+ position:absolute!important;left:4.5%!important;right:auto!important;
+ top:5%!important;bottom:auto!important;
+ width:19%!important;height:auto!important;aspect-ratio:4/5!important;
+ align-self:start!important;margin:0!important;
+}
+#memberCardPreview #memberCardFront .id-card-identity,
+#memberDashboardCardHost #memberCardFront .id-card-identity{
+ position:absolute!important;right:4.5%!important;left:auto!important;
+ top:5%!important;bottom:auto!important;
+ width:19%!important;height:auto!important;aspect-ratio:4/5!important;
+ max-width:112px!important;max-height:none!important;
+ min-width:0!important;min-height:0!important;
+ display:flex!important;align-items:flex-start!important;justify-content:center!important;
+ margin:0!important;padding:0!important;overflow:visible!important;
+ border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;
+ clip-path:none!important;
+}
+#memberCardPreview #memberCardFront .id-card-official-logo,
+#memberDashboardCardHost #memberCardFront .id-card-official-logo{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;
+ aspect-ratio:1/1!important;object-fit:contain!important;object-position:center top!important;
+ margin:0!important;padding:0!important;border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+ transform:none!important;clip-path:none!important;filter:drop-shadow(0 2px 4px #0008)!important;
+}
+</style>
 </head>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20261229">
 <main class="wrap">
