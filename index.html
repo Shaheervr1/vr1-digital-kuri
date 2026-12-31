@@ -2237,6 +2237,34 @@ header .tag .vr1-love span{
  overflow:hidden!important;
 }
 </style>
+<style id="vr1-logo-white-halo-crop-final">
+/* Final logo correction: crop away the white halo embedded in the logo image itself */
+#memberCardPreview .id-card-identity,
+#memberDashboardIdCardPanel #memberCardFront .id-card-identity{
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ display:grid!important;place-items:center!important;
+ overflow:hidden!important;clip-path:circle(50%)!important;
+ border-radius:50%!important;background:transparent!important;
+ border:0!important;box-shadow:none!important;padding:0!important;
+}
+#memberCardPreview .id-card-official-logo,
+#memberDashboardIdCardPanel #memberCardFront .id-card-official-logo{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:none!important;max-height:none!important;
+ object-fit:cover!important;object-position:center!important;
+ transform:scale(1.42)!important;transform-origin:center!important;
+ clip-path:circle(50%)!important;border:0!important;border-radius:50%!important;
+ padding:0!important;margin:0!important;background:transparent!important;
+ box-shadow:none!important;filter:drop-shadow(0 2px 3px #0009)!important;
+}
+/* Give the logo area more room without changing the card layout or member details */
+#memberCardPreview .id-card-front .id-card-identity{
+ width:112%!important;height:112%!important;justify-self:center!important;align-self:center!important;
+}
+#memberDashboardIdCardPanel #memberCardFront .id-card-front .id-card-identity{
+ width:112%!important;height:112%!important;justify-self:center!important;align-self:center!important;
+}
+</style>
 </head>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20261229">
 <main class="wrap">
