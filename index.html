@@ -5349,26 +5349,12 @@ async function removeMemberCardPhoto(){
  }catch(e){msg('memberPhotoStatus','Photo removal failed: '+e.message,'error');}
 }
 function applyMemberCardExportTheme(clonedDoc,targetId='memberCardFront'){
- // Keep the approved emerald + premium-gold design during PNG/PDF export.
+ // Export must preserve the exact live card design. Do not repaint or recolour it.
  const matches=[...clonedDoc.querySelectorAll('[id="'+targetId+'"]')];
  const card=matches[matches.length-1];
  if(!card)return;
- card.style.setProperty('background-color','#032819','important');
- card.style.setProperty('background-image','radial-gradient(ellipse at 8% 10%,#137447 0%,transparent 38%),radial-gradient(ellipse at 90% 95%,#087744 0%,transparent 36%),linear-gradient(120deg,#032819 0%,#004327 48%,#021c12 100%)','important');
- card.style.setProperty('background-blend-mode','normal','important');
- card.style.setProperty('border','3px solid #f2cf52','important');
- card.style.setProperty('box-shadow','0 8px 24px #0008,inset 0 0 0 3px #9b741b,inset 0 0 0 6px #f4d45e55','important');
- card.style.setProperty('color','#fff9e7','important');
  card.style.setProperty('-webkit-print-color-adjust','exact','important');
  card.style.setProperty('print-color-adjust','exact','important');
- card.style.setProperty('color-scheme','only light','important');
- const set=(selector,styles)=>card.querySelectorAll(selector).forEach(el=>{
-  Object.entries(styles).forEach(([key,value])=>el.style.setProperty(key,value,'important'));
- });
- set('.id-card-brand',{color:'#ffe17b','border-bottom-color':'#d6ad36'});
- set('.id-card-info h3,.id-card-info p,.id-card-info .id-card-id,.id-card-back-brand',{color:'#fff9e7'});
- set('.id-card-photo',{ 'border-color':'#f3d15d'});
- set('.id-card-front .id-card-qr',{ 'border-color':'#f0cf55','background-color':'#ffffff'});
 }
 async function memberCardCanvas(){
  await loadOfficialSignature();
@@ -5516,7 +5502,7 @@ async function shareMyMemberIdCard(mode='pdf'){
    if(img.naturalWidth===0)throw new Error('ID Card ചിത്രം ലോഡ് ആയില്ല: '+(img.alt||'image'));
   }));
   const rect=card.getBoundingClientRect();
-  const canvas=await html2canvas(card,{scale:4,width:Math.ceil(rect.width),height:Math.ceil(rect.height),windowWidth:Math.max(window.innerWidth,1200),useCORS:true,allowTaint:false,backgroundColor:'#032819',logging:false,imageTimeout:20000,onclone:function(clonedDoc){applyMemberCardExportTheme(clonedDoc,'memberCardFrontShareExport');}});
+  const canvas=await html2canvas(card,{scale:4,width:Math.ceil(rect.width),height:Math.ceil(rect.height),windowWidth:Math.max(window.innerWidth,1200),useCORS:true,allowTaint:false,backgroundColor:null,logging:false,imageTimeout:20000,onclone:function(clonedDoc){applyMemberCardExportTheme(clonedDoc,'memberCardFrontShareExport');}});
   if(!canvas||canvas.width<500||canvas.height<200)throw new Error('ID Card ചിത്രം ശരിയായി തയ്യാറായില്ല.');
   const pngBlob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.')),'image/png'));
   if(pngBlob.size<3000)throw new Error('ID Card ചിത്രം ശൂന്യമാണ്.');
