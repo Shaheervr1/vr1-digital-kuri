@@ -2287,7 +2287,7 @@ header .tag .vr1-love span{
   <div class="row member-card-actions" style="flex-wrap:wrap;gap:8px;margin-top:12px">
    <button type="button" onclick="shareMyMemberIdCard('pdf')">📄 PDF Download / Share</button>
    <button type="button" class="secondary" onclick="shareMyMemberIdCard('png-download')">🖼️ Photo Download (PNG)</button>
-   <button type="button" class="secondary" onclick="shareMyMemberIdCard('png-share')">📲 WhatsApp Photo Share</button>
+   <button type="button" onclick="shareMyMemberIdCard('png-share')">📲 WhatsApp-ൽ ചിത്രം അയക്കുക / Send ID Photo</button>
   </div>
   <p id="memberDashboardCardStatus" class="status" aria-live="polite"></p>
  </section>
@@ -5700,7 +5700,7 @@ async function shareMyMemberIdCard(mode='pdf'){
   const canvas=await html2canvas(liveCard,{
    scale:4,width:Math.ceil(rect.width),height:Math.ceil(rect.height),
    useCORS:true,allowTaint:false,backgroundColor:null,logging:false,imageTimeout:20000,
-   onclone:function(clonedDoc){applyMemberCardExportTheme(clonedDoc,'memberCardFront');}
+   // Capture the exact visible member card; never apply a second export-only colour/layout theme.
   });
   if(!canvas||canvas.width<500||canvas.height<200)throw new Error('ID Card ചിത്രം ശരിയായി തയ്യാറായില്ല.');
   const pngBlob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.')),'image/png'));
@@ -5713,10 +5713,10 @@ async function shareMyMemberIdCard(mode='pdf'){
   if(mode==='png-share'){
    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[pngFile]})){
     await navigator.share({files:[pngFile],title:'VR1 Digital Kuri Member ID Card',text:'My VR1 Digital Kuri Membership ID Card'});
-    msg('memberDashboardCardStatus','Member ID Card Photo Share ചെയ്തു.','success');
+    msg('memberDashboardCardStatus','ചിത്രം Share ചെയ്യാൻ തയ്യാറായി. Share ലിസ്റ്റിൽ WhatsApp തിരഞ്ഞെടുക്കുക.','success');
    }else{
     const url=URL.createObjectURL(pngBlob),a=document.createElement('a');a.href=url;a.download=pngFile.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    msg('memberDashboardCardStatus','ഈ ഉപകരണത്തിൽ Photo Share ലഭ്യമല്ല; PNG ഡൗൺലോഡ് ചെയ്തു. WhatsApp-ൽ Photo ആയി attach ചെയ്യാം.','success');
+    msg('memberDashboardCardStatus','Direct image share ലഭ്യമല്ല. PNG ഡൗൺലോഡ് ചെയ്തു; WhatsApp-ൽ Photo ആയി attach ചെയ്യാം.','status');
    }return;
   }
   const JsPDF=window.jspdf&&window.jspdf.jsPDF;
