@@ -2219,43 +2219,31 @@ header .tag .vr1-love span{
 
 
 
-<style id="vr1-logo-reference-clean-circle">
-/* Reference-matched official logo: circular emblem only, no surrounding white/blue artwork */
+
+<style id="vr1-logo-full-artwork-no-crop">
+/* Restore complete official logo artwork; no zoom/crop/filters */
 #memberCardPreview .id-card-identity,
-#memberCardFront .id-card-identity,
-#memberDashboardCardHost .id-card-identity{
- position:static!important;right:auto!important;top:auto!important;
- width:auto!important;height:100%!important;min-width:0!important;min-height:0!important;
- display:grid!important;grid-template-rows:43% 1fr!important;
- align-items:center!important;justify-items:center!important;gap:7px!important;
+#memberDashboardIdCardPanel #memberCardFront .id-card-identity,
+#memberCardFront .id-card-identity{
+ display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:center!important;
+ width:100%!important;height:100%!important;min-width:0!important;min-height:0!important;
+ gap:0!important;padding:0!important;margin:0!important;
  overflow:visible!important;clip-path:none!important;
- border:0!important;border-radius:0!important;background:transparent!important;
- box-shadow:none!important;padding:0!important;
+ background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
 }
 #memberCardPreview .id-card-official-logo,
-#memberCardFront .id-card-official-logo,
-#memberDashboardCardHost .id-card-official-logo{
+#memberDashboardIdCardPanel #memberCardFront .id-card-official-logo,
+#memberCardFront .id-card-official-logo{
  display:block!important;
- width:clamp(76px,10vw,118px)!important;
- height:auto!important;aspect-ratio:1/1!important;
- max-width:100%!important;max-height:none!important;
- object-fit:cover!important;object-position:center!important;
- padding:0!important;margin:0!important;
- border:3px solid #e9c44e!important;border-radius:50%!important;
- background:transparent!important;box-shadow:0 2px 8px #0009!important;
- clip-path:circle(50%)!important;
- transform:scale(1.12)!important;transform-origin:center!important;
-}
-@media(max-width:520px){
- #memberCardPreview .id-card-identity,
- #memberCardFront .id-card-identity,
- #memberDashboardCardHost .id-card-identity{grid-template-rows:43% 1fr!important;gap:4px!important}
- #memberCardPreview .id-card-official-logo,
- #memberCardFront .id-card-official-logo,
- #memberDashboardCardHost .id-card-official-logo{
-  width:clamp(54px,16vw,78px)!important;max-width:100%!important;
-  transform:scale(1.12)!important;
- }
+ width:clamp(70px,12vw,112px)!important;
+ height:clamp(70px,12vw,112px)!important;
+ max-width:100%!important;max-height:100%!important;
+ aspect-ratio:1/1!important;object-fit:contain!important;object-position:center!important;
+ padding:0!important;margin:0 auto!important;
+ border:0!important;border-radius:0!important;
+ background:transparent!important;box-shadow:none!important;
+ clip-path:none!important;transform:none!important;filter:none!important;
 }
 </style>
 </head>
