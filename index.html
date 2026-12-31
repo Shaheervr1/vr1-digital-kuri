@@ -2115,75 +2115,7 @@ header .tag .vr1-love span{
 #memberCardPreview .id-card-back-title{color:#111!important;background:#fff!important;border-color:#c99a22!important;box-shadow:none!important;text-shadow:none!important}
 </style>
 
-<style id="vr1-member-card-black-white-theme">
-/* Approved VR1 Membership ID: black frame, white field, black text. */
-#memberCardPreview .id-card-page,
-#memberCardFront.id-card-page,
-#memberDashboardIdCardPanel .id-card-page{
- background:#fff!important;background-image:none!important;color:#111!important;
- border:4px solid #111!important;border-radius:18px!important;
- box-shadow:inset 0 0 0 2px #111!important;
- print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important;
-}
-#memberCardPreview .id-card-page:before,
-#memberCardFront.id-card-page:before,
-#memberDashboardIdCardPanel .id-card-page:before{
- border:1.5px solid #111!important;box-shadow:none!important;
-}
-#memberCardPreview .id-card-brand,
-#memberDashboardIdCardPanel .id-card-brand{
- color:#111!important;text-shadow:none!important;border-color:#111!important;
-}
-#memberCardPreview .id-card-info,
-#memberCardPreview .id-card-info h3,
-#memberCardPreview .id-card-info p,
-#memberCardPreview .id-card-info .id-card-id,
-#memberCardPreview .id-card-info .id-card-detail,
-#memberCardPreview .id-card-info .id-card-detail b,
-#memberCardPreview .id-card-motto,
-#memberCardPreview .organizer-signature-name,
-#memberCardPreview .organizer-issue-date,
-#memberCardPreview .organizer-issue-date b,
-#memberDashboardIdCardPanel .id-card-info,
-#memberDashboardIdCardPanel .id-card-info h3,
-#memberDashboardIdCardPanel .id-card-info p,
-#memberDashboardIdCardPanel .id-card-info .id-card-id,
-#memberDashboardIdCardPanel .id-card-motto,
-#memberDashboardIdCardPanel .organizer-signature-name,
-#memberDashboardIdCardPanel .organizer-issue-date{
- color:#111!important;text-shadow:none!important;
-}
-#memberCardPreview .id-card-motto,
-#memberCardPreview .id-card-issue,
-#memberDashboardIdCardPanel .id-card-motto,
-#memberDashboardIdCardPanel .id-card-issue{border-color:#111!important}
-#memberCardPreview .id-card-photo,
-#memberCardPreview .id-card-photo-wrap,
-#memberCardPreview .id-card-qr,
-#memberDashboardIdCardPanel .id-card-photo,
-#memberDashboardIdCardPanel .id-card-photo-wrap,
-#memberDashboardIdCardPanel .id-card-qr{
- border-color:#111!important;box-shadow:none!important;
-}
-#memberCardPreview .id-card-photo-wrap,
-#memberCardPreview .id-card-identity,
-#memberCardPreview .id-card-back,
-#memberCardPreview .id-card-qr,
-#memberDashboardIdCardPanel .id-card-photo-wrap,
-#memberDashboardIdCardPanel .id-card-identity,
-#memberDashboardIdCardPanel .id-card-back,
-#memberDashboardIdCardPanel .id-card-qr{background:#fff!important}
-#memberCardPreview .id-card-photo-placeholder{color:#333!important;border-color:#111!important}
-#memberCardPreview .id-card-official-logo,
-#memberDashboardIdCardPanel .id-card-official-logo{filter:none!important}
-#memberCardPreview .id-card-back-title{
- color:#111!important;background:#fff!important;border-color:#111!important;
- box-shadow:none!important;text-shadow:none!important;
-}
-#memberCardPreview .id-card-back-brand{color:#111!important;text-shadow:none!important}
-#memberCardPreview .id-card-issue,
-#memberDashboardIdCardPanel .id-card-issue{background:#fff!important}
-</style>
+
 <style id="vr1-classic-emerald-gold-card">
 /* === VR1 classic emerald & gold membership card — dashboard display only === */
 #memberCardPreview .id-card-page,
@@ -2241,6 +2173,48 @@ header .tag .vr1-love span{
 }
 #memberCardPreview .id-card-issue,
 #memberDashboardIdCardPanel #memberCardFront .id-card-issue{border-color:#d9b448!important}
+</style>
+<style id="vr1-id-card-final-green-gold-fix">
+/* Corrective fix: restore green/gold ID card and remove white signature-image slab */
+#memberCardPreview .id-card-page,
+#memberDashboardIdCardPanel #memberCardFront{
+ background:#034027!important;background-image:linear-gradient(145deg,#075232 0%,#034027 48%,#012719 100%)!important;
+ color:#ffe7a0!important;border:4px solid #d8ad35!important;
+}
+#memberCardPreview .id-card-issue,
+#memberDashboardIdCardPanel #memberCardFront .id-card-issue{
+ background:transparent!important;background-color:transparent!important;
+ border:0!important;box-shadow:none!important;
+}
+#memberCardPreview .id-card-issue img,
+#memberDashboardIdCardPanel #memberCardFront .id-card-issue img{
+ background:transparent!important;background-color:transparent!important;
+ border:0!important;border-radius:0!important;padding:0!important;
+ box-shadow:none!important;mix-blend-mode:multiply!important;
+ object-fit:contain!important;filter:contrast(1.08)!important;
+}
+#memberCardPreview .id-card-issue p,
+#memberDashboardIdCardPanel #memberCardFront .id-card-issue p,
+#memberCardPreview .id-card-issue p b,
+#memberDashboardIdCardPanel #memberCardFront .id-card-issue p b{
+ color:#ffdf70!important;text-shadow:0 1px 3px #00190f!important;
+}
+#memberCardPreview .id-card-brand,
+#memberDashboardIdCardPanel #memberCardFront .id-card-brand,
+#memberCardPreview .id-card-info,
+#memberCardPreview .id-card-info h3,
+#memberCardPreview .id-card-info p,
+#memberCardPreview .id-card-info .id-card-id,
+#memberCardPreview .id-card-info .id-card-detail,
+#memberCardPreview .id-card-info .id-card-detail b,
+#memberCardPreview .id-card-motto,
+#memberDashboardIdCardPanel #memberCardFront .id-card-info,
+#memberDashboardIdCardPanel #memberCardFront .id-card-info h3,
+#memberDashboardIdCardPanel #memberCardFront .id-card-info p,
+#memberDashboardIdCardPanel #memberCardFront .id-card-info .id-card-id,
+#memberDashboardIdCardPanel #memberCardFront .id-card-motto{
+ color:#ffdf70!important;text-shadow:0 1px 3px #00190f!important;
+}
 </style>
 </head>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20261229">
