@@ -5471,46 +5471,37 @@ function renderMemberDashboardIdCard(m,memberId,kuriId){
  const sig=card.querySelector('#memberCardOfficialSignature');if(sig){sig.src='./assets/shaheer-gold-signature.svg';sig.classList.remove('hidden');}
 }
 async function shareMyMemberIdCard(mode='pdf'){
- let staging=null;
  try{
   const liveCard=$('memberDashboardCardHost')?.querySelector('#memberCardFront');
   if(!liveCard)throw new Error('Member ID Card ലഭ്യമല്ല. Dashboard Refresh ചെയ്യുക.');
   if(typeof html2canvas!=='function')throw new Error('Image library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് പേജ് വീണ്ടും തുറക്കുക.');
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  const card=liveCard.cloneNode(true);
-  card.id='memberCardFrontShareExport';
-  staging=document.createElement('div');
-  // Export at the actual membership-card ratio (85.6 x 54 mm), not a stretched banner.
-  staging.style.cssText='position:fixed;left:-20000px;top:0;width:560px;padding:20px;background:transparent;z-index:1;overflow:visible;pointer-events:none;';
-  const frame=document.createElement('div');frame.className='id-card-preview';frame.id='memberCardPreview';
-  frame.style.cssText='display:block;width:520px;max-width:none;margin:0;padding:0;gap:0;';
-  card.style.setProperty('display','grid','important');
-  card.style.setProperty('box-sizing','border-box','important');
-  card.style.setProperty('width','520px','important');card.style.setProperty('max-width','520px','important');
-  card.style.setProperty('height','328px','important');card.style.setProperty('min-height','328px','important');
-  card.style.setProperty('aspect-ratio','1.586 / 1','important');card.style.setProperty('margin','0','important');
-  card.style.setProperty('grid-template-columns','104px minmax(0,1fr) 82px','important');
-  card.style.setProperty('grid-template-rows','auto 1fr','important');
-  card.style.setProperty('gap','8px 12px','important');
-  card.style.setProperty('align-items','center','important');
-  card.style.setProperty('overflow','hidden','important');
-  card.style.setProperty('padding','16px','important');
-  frame.appendChild(card);staging.appendChild(frame);document.body.appendChild(staging);
-  const imgs=[...card.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
+  // Capture the exact card currently shown in the member dashboard.
+  // Do not rebuild it in a hidden staging element or override its dimensions/grid:
+  // those forced styles caused the exported card to differ from the portal preview.
+  const imgs=[...liveCard.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
   await Promise.all(imgs.map(async img=>{
    if(typeof img.decode==='function'){try{await img.decode();}catch(e){}}
-   if(!img.complete||img.naturalWidth===0)await new Promise(resolve=>{img.onload=resolve;img.onerror=resolve;setTimeout(resolve,10000);});
+   if(!img.complete||img.naturalWidth===0)await new Promise(resolve=>{
+    img.onload=resolve;img.onerror=resolve;setTimeout(resolve,10000);
+   });
    if(img.naturalWidth===0)throw new Error('ID Card ചിത്രം ലോഡ് ആയില്ല: '+(img.alt||'image'));
   }));
-  const rect=card.getBoundingClientRect();
-  const canvas=await html2canvas(card,{scale:4,width:Math.ceil(rect.width),height:Math.ceil(rect.height),windowWidth:Math.max(window.innerWidth,1200),useCORS:true,allowTaint:false,backgroundColor:null,logging:false,imageTimeout:20000,onclone:function(clonedDoc){applyMemberCardExportTheme(clonedDoc,'memberCardFrontShareExport');}});
+  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  const rect=liveCard.getBoundingClientRect();
+  if(rect.width<100||rect.height<80)throw new Error('ID Card preview ശരിയായി കാണുന്നില്ല.');
+  const canvas=await html2canvas(liveCard,{
+   scale:4,width:Math.ceil(rect.width),height:Math.ceil(rect.height),
+   useCORS:true,allowTaint:false,backgroundColor:null,logging:false,imageTimeout:20000,
+   onclone:function(clonedDoc){applyMemberCardExportTheme(clonedDoc,'memberCardFront');}
+  });
   if(!canvas||canvas.width<500||canvas.height<200)throw new Error('ID Card ചിത്രം ശരിയായി തയ്യാറായില്ല.');
   const pngBlob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.')),'image/png'));
   if(pngBlob.size<3000)throw new Error('ID Card ചിത്രം ശൂന്യമാണ്.');
   const pngFile=new File([pngBlob],'VR1-Member-ID.png',{type:'image/png'});
   if(mode==='png-download'){
    const url=URL.createObjectURL(pngBlob),a=document.createElement('a');a.href=url;a.download=pngFile.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   msg('memberDashboardCardStatus','Original-colour PNG ഫോട്ടോ ഡൗൺലോഡ് ചെയ്തു.','success');return;
+   msg('memberDashboardCardStatus','Portal preview-നോട് ഒത്ത PNG ഡൗൺലോഡ് ചെയ്തു.','success');return;
   }
   if(mode==='png-share'){
    if(navigator.share&&navigator.canShare&&navigator.canShare({files:[pngFile]})){
@@ -5525,13 +5516,13 @@ async function shareMyMemberIdCard(mode='pdf'){
   if(!JsPDF)throw new Error('PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിക്കുക.');
   const pdfWidth=160,pdfHeight=pdfWidth*(canvas.height/canvas.width);
   const pdf=new JsPDF({unit:'mm',format:[pdfWidth,pdfHeight],orientation:'landscape',compress:false});
-  pdf.setProperties({title:'VR1 Digital Kuri Membership ID Card',subject:'Original-colour membership ID card',creator:'VR1 Digital Kuri'});
+  pdf.setProperties({title:'VR1 Digital Kuri Membership ID Card',subject:'Member ID card captured from portal preview',creator:'VR1 Digital Kuri'});
   pdf.addImage(await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsDataURL(pngBlob);}), 'PNG',0,0,pdfWidth,pdfHeight,undefined,'NONE');
   const blob=pdf.output('blob');if(!blob||blob.size<3000)throw new Error('PDF ഫയൽ തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.');
   const file=new File([blob],'VR1-Member-ID.pdf',{type:'application/pdf'});
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
    await navigator.share({files:[file],title:'VR1 Digital Kuri Member ID Card',text:'My VR1 Digital Kuri Membership ID Card'});
-   msg('memberDashboardCardStatus','Original-colour Member ID Card PDF Share ചെയ്തു.','success');
+   msg('memberDashboardCardStatus','Portal preview-നോട് ഒത്ത Member ID Card PDF Share ചെയ്തു.','success');
   }else{
    const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
    msg('memberDashboardCardStatus','Member ID Card PDF ഡൗൺലോഡ് ചെയ്തു.','success');
@@ -5540,7 +5531,7 @@ async function shareMyMemberIdCard(mode='pdf'){
   if(e&&e.name==='AbortError')return;
   console.error('Member dashboard ID export failed:',e);
   msg('memberDashboardCardStatus','Share / Download പ്രശ്നം: '+(e.message||'Unknown error'),'error');
- }finally{if(staging)staging.remove();}
+ }
 }
 function downloadCSV(name,rows){
  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
