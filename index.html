@@ -5285,20 +5285,20 @@ async function printWishCard(){
   renderWish();
   const card=$('wishCardPreview');
   if(!card)throw new Error('Greeting Card preview ലഭ്യമല്ല.');
-  /* Open synchronously from the button tap so iOS Safari does not block it. */
   printWindow=window.open('','_blank');
-  if(!printWindow)throw new Error('iPhone Safari പുതിയ Print window തുറക്കാൻ അനുവദിച്ചില്ല. Pop-up permission പരിശോധിക്കുക.');
+  if(!printWindow)throw new Error('iPhone Safari Print window തുറന്നില്ല. Pop-up permission പരിശോധിക്കുക.');
   const styles=[...document.querySelectorAll('link[rel="stylesheet"],style')].map(node=>node.outerHTML).join('\n');
   const clone=card.cloneNode(true);
-  /* A blank print tab has no dependable relative URL base on iOS.
-     Resolve every image against the live page before moving the card. */
-  clone.querySelectorAll('img').forEach((img,index)=>{
-   const live=card.querySelectorAll('img')[index];
+  const sourceImages=[...card.querySelectorAll('img')];
+  const cloneImages=[...clone.querySelectorAll('img')];
+  cloneImages.forEach((img,index)=>{
+   const live=sourceImages[index];
    if(live){
     const resolved=live.currentSrc||new URL(live.getAttribute('src')||'',document.baseURI).href;
-    if(resolved)img.src=resolved;
+    if(resolved)img.setAttribute('src',resolved);
+    img.removeAttribute('srcset');
     img.loading='eager';
-    img.decoding='sync';
+    img.decoding='async';
    }
   });
   const printCss=`
@@ -5310,28 +5310,38 @@ async function printWishCard(){
    #wishPrintRoot .wish-organizer{display:flex!important;visibility:visible!important;opacity:1!important}
    #wishPrintRoot .wish-organizer-signature{display:block!important;visibility:visible!important;opacity:1!important;width:100px!important;height:42px!important;max-width:42%!important;object-fit:contain!important}
    #wishPrintRoot .wish-card *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-   #wishPrintRoot img{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+   #wishPrintRoot img{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
    @media print{html,body{width:165mm!important;height:202mm!important}#wishPrintRoot{width:165mm!important;height:202mm!important}}
   `;
   printWindow.document.open();
   printWindow.document.write('<!doctype html><html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+document.baseURI+'">'+styles+'<style>'+printCss+'</style><title>VR1 Greeting Card</title></head><body><main id="wishPrintRoot">'+clone.outerHTML+'</main></body></html>');
   printWindow.document.close();
-  const waitForImages=async()=>{
-   const imgs=[...printWindow.document.images];
-   await Promise.all(imgs.map(async img=>{
-    if(typeof img.decode==='function')await img.decode();
-    else if(!img.complete||img.naturalWidth===0)await new Promise((resolve,reject)=>{
-     img.onload=resolve;img.onerror=()=>reject(new Error('Greeting Card image load ആയില്ല: '+img.alt));
-    });
-    if(img.naturalWidth===0)throw new Error('Greeting Card image ലഭ്യമല്ല: '+img.alt);
-   }));
-  };
+  const waitForImage=img=>new Promise((resolve,reject)=>{
+   const label=img.alt||img.getAttribute('src')||'card image';
+   let finished=false;
+   const done=(error)=>{
+    if(finished)return;
+    finished=true;
+    clearTimeout(timer);
+    img.removeEventListener('load',onLoad);
+    img.removeEventListener('error',onError);
+    if(error)reject(new Error('Image load failed: '+label));
+    else if(img.naturalWidth>0)resolve();
+    else reject(new Error('Image is empty: '+label));
+   };
+   const onLoad=()=>done(false),onError=()=>done(true);
+   const timer=setTimeout(()=>done(img.naturalWidth>0?false:true),8000);
+   img.addEventListener('load',onLoad);
+   img.addEventListener('error',onError);
+   if(img.complete)done(img.naturalWidth===0);
+  });
   if(printWindow.document.fonts&&printWindow.document.fonts.ready)await printWindow.document.fonts.ready;
-  await waitForImages();
-  await new Promise(resolve=>setTimeout(resolve,500));
+  const imgs=[...printWindow.document.images];
+  await Promise.all(imgs.map(waitForImage));
+  await new Promise(resolve=>setTimeout(resolve,350));
   printWindow.focus();
   printWindow.print();
-  msg('wishStatus','Greeting Card images, signature, Malayalam text എന്നിവ ഉൾപ്പെടുത്തി Print / Save PDF തയ്യാറാക്കി.','success');
+  msg('wishStatus','Greeting Card Print തയ്യാറായി. Signature, logo, Malayalam text എന്നിവ പരിശോധിക്കുക.','success');
  }catch(e){
   if(printWindow&&!printWindow.closed)printWindow.close();
   console.error('Greeting card native print failed:',e);
