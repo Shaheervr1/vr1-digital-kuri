@@ -2777,18 +2777,7 @@ header .tag .vr1-love span{
 <label>Winner Photo URL (optional; member profile photo used if blank)</label><input id="winnerPhoto" type="url">
 <button onclick="saveWinner()">Publish Winner</button>
 <div id="winnerStatus" class="status"></div>
-<hr><h3>🎉 Winner Congratulations Poster Studio</h3>
-<p class="notice">വിജയിയുടെ ഫോട്ടോ, പേര്, Member ID, Kuri മാസം, വിജയിച്ച തുക, അഭിനന്ദന സന്ദേശം എന്നിവ ചേർത്ത് പ്രത്യേക പോസ്റ്റർ തയ്യാറാക്കാം.</p>
-<div id="winnerPosterPreview" style="max-width:420px;margin:12px auto;padding:28px 22px;border:5px solid #d6b34b;border-radius:18px;background:linear-gradient(145deg,#073b2a,#0c573b);color:#fff;text-align:center;box-shadow:0 8px 24px #0002">
-<div style="font-size:13px;letter-spacing:3px;color:#f5d978">VR1 DIGITAL KURI</div><div style="font-size:27px;font-weight:900;color:#f8df8a;margin:18px 0 8px">CONGRATULATIONS!</div>
-<div style="width:116px;height:116px;border:4px solid #e8cb65;border-radius:50%;overflow:hidden;margin:12px auto;background:#fff3;display:flex;align-items:center;justify-content:center"><img id="winnerPosterPhoto" alt="Winner photo" style="width:100%;height:100%;object-fit:cover;display:none"><span id="winnerPosterInitial" style="font-size:42px;color:#f8df8a">★</span></div>
-<div id="winnerPosterName" style="font-size:25px;font-weight:800">Winner Name</div><div id="winnerPosterMemberId" style="margin-top:7px;color:#f5d978">Member ID: —</div>
-<div id="winnerPosterKuri" style="margin-top:12px;font-size:15px">VR1 Digital Kuri · —</div><div id="winnerPosterPrize" style="font-size:30px;font-weight:900;color:#f8df8a;margin:18px 0">₹ —</div>
-<div id="winnerPosterMessage" style="font-size:15px;line-height:1.6">Your success is our happiness. Best wishes!</div><div style="margin-top:24px;border-top:1px solid #d8bd68;padding-top:12px;font-size:12px;letter-spacing:2px;color:#f5d978">നമ്മളൊന്ന് · WE ARE ONE</div></div>
-<button type="button" onclick="previewWinnerPoster()">👁️ Preview Winner Poster</button><button type="button" onclick="publishWinnerPoster()">☁️ Generate & Publish Poster</button>
-<button type="button" class="secondary" onclick="downloadWinnerPosterPNG()">⬇️ Download PNG</button><button type="button" class="secondary" onclick="downloadWinnerPosterPDF()">📄 Download PDF</button>
-<div id="winnerPosterStatus" class="status" aria-live="polite"></div>
-</div>
+<p class="notice">ChatGPT-ൽ തയ്യാറാക്കിയ Winner Poster ചിത്രം താഴെയുള്ള Winner Poster Management ഭാഗത്ത് Upload ചെയ്യുക. ആവശ്യമെങ്കിൽ പിന്നീട് Remove Poster ഉപയോഗിച്ച് നീക്കം ചെയ്യാം.</p>
 </details>
 
 <details>
@@ -3010,11 +2999,8 @@ header .tag .vr1-love span{
 <label>UPI ID</label><input id="sUpi">
 <label>Payee Name</label><input id="sPayee">
 <label>Payment Instructions</label><textarea id="sPaymentNote"></textarea>
-<label>Upload Payment QR</label><input type="file" id="sQrUpload" accept="image/*">
-<img id="sQrPreview" class="preview hidden" alt="Payment QR Preview">
 <label><input type="checkbox" id="sShowPayment" style="width:auto"> Show Payment Details Publicly</label>
 <button onclick="savePaymentSettings()">Save Payment Settings</button>
-<button class="secondary" onclick="clearPaymentQR()">Clear QR Selection</button>
 <div id="paymentSettingsStatus" class="status"></div>
 </div>
 </details>
@@ -5110,47 +5096,9 @@ async function saveWinner(){
   const winnerDoc=winnersRef().doc('WIN'+safeMonth);
   await db.runTransaction(async tx=>{const current=await tx.get(winnerDoc);if(current.exists)throw new Error('ഈ മാസത്തെ Winner ഇതിനകം രേഖപ്പെടുത്തിയിട്ടുണ്ട്. Duplicate അനുവദിക്കില്ല.');tx.set(winnerDoc,{memberId,memberName:m.name||memberId,month,note,amount,photoUrl:photo||m.photoUrl||'',createdAt:firebase.firestore.FieldValue.serverTimestamp(),createdBy:currentUser.uid});});
   await db.collection('public_kuris').doc(selectedKuri).set({winnerName:m.name||memberId,winnerMemberId:memberId,winnerMonth:month,winnerNote:note,winnerAmount:amount,winnerPhotoUrl:photo||m.photoUrl||'',updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  msg('winnerStatus','Winner published. Poster Studio-ൽ Preview ചെയ്ത് Generate & Publish അമർത്തുക.','success');await loadPublic();previewWinnerPoster();
+  msg('winnerStatus','Winner details published. ChatGPT-ൽ തയ്യാറാക്കിയ Poster വേറെ Winner Poster Management-ൽ Upload ചെയ്യാം.','success');await loadPublic();
  }catch(e){msg('winnerStatus','Winner save failed: '+e.message,'error');}
 }
-let winnerPosterCanvas=null;
-function previewWinnerPoster(){
- const memberId=$('winnerMember').value,month=$('winnerMonth').value,m=members.find(x=>x.id===memberId)||{},photo=$('winnerPhoto').value.trim()||m.photoUrl||'';
- $('winnerPosterName').textContent=m.name||'Winner Name';$('winnerPosterMemberId').textContent='Member ID: '+(memberId||'—');
- $('winnerPosterKuri').textContent=(document.getElementById('selectedKuriLabel')?.textContent||'VR1 Digital Kuri')+' · '+(month||'—');
- $('winnerPosterPrize').textContent='₹ '+(Number($('winnerAmount').value)||0).toLocaleString('en-IN');
- $('winnerPosterMessage').textContent=$('winnerNote').value.trim()||'Your success is our happiness. Congratulations and best wishes!';
- const img=$('winnerPosterPhoto'),initial=$('winnerPosterInitial');
- if(photo){img.onload=()=>{img.style.display='block';initial.style.display='none';};img.onerror=()=>{img.style.display='none';initial.style.display='block';};img.src=photo;}
- else{img.removeAttribute('src');img.style.display='none';initial.style.display='block';initial.textContent=(m.name||'★').trim().charAt(0).toUpperCase()||'★';}
- return true;
-}
-async function captureWinnerPoster(){
- previewWinnerPoster();if(typeof html2canvas!=='function')throw new Error('Poster image library load ആയിട്ടില്ല.');
- const node=$('winnerPosterPreview');await new Promise(resolve=>setTimeout(resolve,350));
- return await html2canvas(node,{scale:2,useCORS:true,allowTaint:false,backgroundColor:null,logging:false});
-}
-async function downloadWinnerPosterPNG(){
- try{const canvas=await captureWinnerPoster(),blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('PNG തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.');const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='VR1_Winner_'+($('winnerMember').value||'Member')+'.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);msg('winnerPosterStatus','Winner Poster PNG ഡൗൺലോഡ് ചെയ്തു.','success');}
- catch(e){msg('winnerPosterStatus','PNG export failed: '+e.message,'error');}
-}
-async function downloadWinnerPosterPDF(){
- try{const canvas=await captureWinnerPoster(),JsPDF=window.jspdf&&window.jspdf.jsPDF;if(!JsPDF)throw new Error('PDF library load ആയിട്ടില്ല.');const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4'}),data=canvas.toDataURL('image/png'),w=pdf.internal.pageSize.getWidth()-20,h=canvas.height*w/canvas.width;pdf.addImage(data,'PNG',10,10,w,Math.min(h,pdf.internal.pageSize.getHeight()-20));pdf.save('VR1_Winner_'+($('winnerMember').value||'Member')+'.pdf');msg('winnerPosterStatus','Winner Poster PDF ഡൗൺലോഡ് ചെയ്തു.','success');}
- catch(e){msg('winnerPosterStatus','PDF export failed: '+e.message,'error');}
-}
-async function publishWinnerPoster(){
- try{
-  await requireKuriUnlocked();const memberId=$('winnerMember').value,month=$('winnerMonth').value;if(!memberId||!month)throw new Error('ആദ്യം Winner, Month തിരഞ്ഞെടുക്കുക.');
-  const m=members.find(x=>x.id===memberId);if(!m)throw new Error('Member ലഭ്യമല്ല.');
-  const canvas=await captureWinnerPoster(),blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Poster image തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.');
-  const safeMonth=month.replace(/[^0-9A-Za-z]/g,''),path='kuri-media/'+selectedKuri+'/winner-'+safeMonth+'-'+memberId+'.png';
-  const uploaded=await storage.ref(path).put(blob,{contentType:'image/png'}),url=await uploaded.ref.getDownloadURL();
-  await winnersRef().doc('WIN'+safeMonth).set({memberId,memberName:m.name||memberId,month,amount:Number($('winnerAmount').value)||0,note:$('winnerNote').value.trim(),photoUrl:url,posterUrl:url,posterUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  await db.collection('public_kuris').doc(selectedKuri).set({winnerName:m.name||memberId,winnerMemberId:memberId,winnerMonth:month,winnerNote:$('winnerNote').value.trim(),winnerAmount:Number($('winnerAmount').value)||0,winnerPhotoUrl:url,winnerPosterUrl:url,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  msg('winnerPosterStatus','Winner poster വിജയകരമായി പ്രസിദ്ധീകരിച്ചു. Member Dashboard / Public Dashboard-ൽ ലഭ്യമാകും.','success');await loadPublic();
- }catch(e){msg('winnerPosterStatus','Poster publish failed: '+e.message,'error');}
-}
-
 /* Special Day Wishes Creator – bilingual templates and isolated one-page PDF */
 const wishTemplates={
  birthday:{en:'HAPPY BIRTHDAY',ml:'ഹൃദയം നിറഞ്ഞ ജന്മദിനാശംസകൾ',enMsg:'Wishing you a wonderful year filled with happiness, good health, success and beautiful memories!',mlMsg:'സന്തോഷവും ആരോഗ്യവും വിജയവും മനോഹരമായ ഓർമ്മകളും നിറഞ്ഞ ഒരു വർഷം ആശംസിക്കുന്നു!'},
@@ -5651,13 +5599,18 @@ async function saveMemberCardPhoto(){
    img.src=url;
   });
   await membersRef().doc(id).update({profilePhotoData:dataUrl,photoUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  // Update the in-memory member immediately instead of waiting for the full
+  // admin refresh (reports, payments and public projections) to finish.
+  const savedMember=members.find(member=>member.id===id);
+  if(savedMember){savedMember.profilePhotoData=dataUrl;delete savedMember.photoUrl;}
   if(memberPhotoPreviewUrl){URL.revokeObjectURL(memberPhotoPreviewUrl);memberPhotoPreviewUrl='';}
   $('memberCardPhoto').value='';$('memberPhotoCropControls')?.classList.add('hidden');
-  await refreshAll();
-  $('qrMember').value=id;generateMemberCard();
+  $('qrMember').value=id;
+  renderMembers();
+  generateMemberCard();
   const detailPanel=$('memberDetailPanel');
   if(detailPanel&&!detailPanel.classList.contains('hidden'))showMemberDetails(id);
-  msg('memberPhotoStatus','ഫോട്ടോ സ്വയം കംപ്രസ് ചെയ്ത് സേവ് ചെയ്തു. ID Card, Admin Member Details, Member Dashboard എന്നിവയിൽ ഒരേ ഫോട്ടോ ഉപയോഗിക്കും.','success');
+  msg('memberPhotoStatus','ഫോട്ടോ സേവ് ചെയ്തു. Admin Member List, Member Details, ID Card Preview എന്നിവ ഉടൻ അപ്ഡേറ്റ് ചെയ്തു. Member Dashboard വീണ്ടും തുറക്കുമ്പോൾ ഇതേ ഫോട്ടോ ലഭിക്കും.','success');
  }catch(e){
   console.error('Member photo save failed:',e);
   msg('memberPhotoStatus','Photo save failed: '+(e.message||'Unknown error'),'error');
@@ -5674,163 +5627,6 @@ async function removeMemberCardPhoto(){
   await refreshAll();$('qrMember').value=id;generateMemberCard();
   msg('memberPhotoStatus','Member photo നീക്കം ചെയ്തു.','success');
  }catch(e){msg('memberPhotoStatus','Photo removal failed: '+e.message,'error');}
-}
-function applyMemberCardExportTheme(clonedDoc,targetId='memberCardFront'){
- // Keep preview, PNG and PDF on the same approved black-and-white palette.
- const card=clonedDoc.getElementById(targetId);
- if(!card)return;
- const style=clonedDoc.createElement('style');
- style.textContent=`
- #${targetId}, #${targetId}.id-card-page, #${targetId}.id-card-front{
-  background:#fff!important;background-image:none!important;color:#111!important;
-  border:4px solid #111!important;box-shadow:inset 0 0 0 2px #111!important;
-  print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important;
- }
- #${targetId}:before{border-color:#111!important;box-shadow:none!important}
- #${targetId}:after{content:none!important;display:none!important}
- #${targetId} .id-card-brand,
- #${targetId} .id-card-info,
- #${targetId} .id-card-info h3,
- #${targetId} .id-card-info .id-card-id,
- #${targetId} .id-card-info p,
- #${targetId} .id-card-info .id-card-detail,
- #${targetId} .id-card-info .id-card-detail b,
- #${targetId} .id-card-motto,
- #${targetId} .organizer-signature-name,
- #${targetId} .organizer-issue-date,
- #${targetId} .organizer-issue-date b,
- #${targetId} .id-card-issue,
- #${targetId} .id-card-issue p{color:#111!important;text-shadow:none!important}
- #${targetId} .id-card-brand,
- #${targetId} .id-card-motto{border-color:#111!important}
- #${targetId} .id-card-photo-wrap,
- #${targetId} .id-card-photo,
- #${targetId} .id-card-identity,
- #${targetId} .id-card-qr{border-color:#111!important}
- #${targetId} .id-card-photo-wrap,
- #${targetId} .id-card-identity,
- #${targetId} .id-card-back{background:#fff!important;background-image:none!important}
- #${targetId} .id-card-official-logo{filter:none!important}
- #${targetId} .id-card-qr{background:#fff!important;box-shadow:none!important}
- #${targetId} .id-card-issue{background:#fff!important}
- `;
- clonedDoc.head.appendChild(style);
- card.style.setProperty('background','#fff','important');
- card.style.setProperty('background-image','none','important');
- card.style.setProperty('color','#111','important');
- card.style.setProperty('border-color','#111','important');
- card.style.setProperty('-webkit-print-color-adjust','exact','important');
- card.style.setProperty('print-color-adjust','exact','important');
-}
-async function memberCardCanvas(){
- await loadOfficialSignature();
- const front=$('memberCardFront');
- if(!front)throw new Error('Member ID Card preview ലഭ്യമല്ല.');
- const preview=$('memberCardPreview');
- if(!preview||!preview.contains(front))throw new Error('Member ID Card preview container ലഭ്യമല്ല.');
- // Wait until every visible card image has decoded before capturing the exact preview.
- const images=[...front.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
- for(const img of images){
-  if(typeof img.decode==='function'){
-   try{await img.decode();}catch(e){}
-  }else if(!img.complete){
-   await new Promise((resolve,reject)=>{
-    img.addEventListener('load',resolve,{once:true});
-    img.addEventListener('error',()=>reject(new Error('Member ID-യിലെ ചിത്രം load ആയില്ല: '+(img.alt||'image'))),{once:true});
-   });
-  }
-  if(!img.complete||img.naturalWidth===0)throw new Error('Member ID-യിലെ ചിത്രം ലഭ്യമല്ല: '+(img.alt||'image'));
- }
- if(document.fonts&&document.fonts.ready)await document.fonts.ready;
- await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
- const canvas=await html2canvas(front,{
-  scale:4,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,
-  imageTimeout:20000,
-  windowWidth:document.documentElement.clientWidth,
-  windowHeight:document.documentElement.clientHeight,
-  scrollX:0,scrollY:0,
-  // Do not inject an export-only theme or rewrite any card colours, fonts, borders or layout.
-  // PNG and PDF are both generated from this one capture of the visible original preview.
- });
- if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Member ID Card capture blank ആണ്.');
- return canvas;
-}
-function canvasToFile(canvas,name){
- return new Promise((resolve,reject)=>canvas.toBlob(blob=>{
-  if(!blob){reject(new Error('Card image തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.'));return;}
-  resolve(new File([blob],name,{type:'image/png'}));
- },'image/png'));
-}
-function downloadMemberCardFiles(files){
- files.forEach(file=>{
-  const url=URL.createObjectURL(file),a=document.createElement('a');
-  a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
- });
-}
-async function downloadMemberCardScreenshot(){
- try{
-  requireAdmin();
-  const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
-  const canvas=await memberCardCanvas();
-  const file=await canvasToFile(canvas,'VR1-'+id+'-Member-ID.png');
-  downloadMemberCardFiles([file]);
-  msg('memberCardShareStatus','ID Card മാത്രം High Quality PNG ആയി Save ചെയ്തു.','success');
- }catch(e){msg('memberCardShareStatus','Screenshot save failed: '+e.message,'error');}
-}
-async function shareMemberCardImages(){
- try{
-  requireAdmin();
-  const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
-  const canvas=await memberCardCanvas();
-  const file=await canvasToFile(canvas,'VR1-'+id+'-Member-ID.png');
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'VR1 Digital Kuri Membership ID Card',text:'Member ID Card'});
-   msg('memberCardShareStatus','ഒറ്റ Member ID Card ചിത്രം Share ചെയ്യാൻ തയ്യാറാണ്.','success');
-  }else{
-   downloadMemberCardFiles([file]);
-   msg('memberCardShareStatus','ഒറ്റ Member ID Card ചിത്രം ഡൗൺലോഡ് ചെയ്തു.','success');
-  }
- }catch(e){
-  if(e&&e.name==='AbortError')return;
-  msg('memberCardShareStatus','Image share failed: '+e.message,'error');
- }
-}
-let memberCardPdfShareInProgress=false;
-async function createAndShareMemberCardPDF(){
- if(memberCardPdfShareInProgress){msg('memberCardShareStatus','PDF Share ഇതിനകം തുറന്നിട്ടുണ്ട്. പൂർത്തിയാകുന്നത് വരെ കാത്തിരിക്കുക.','status');return;}
- memberCardPdfShareInProgress=true;
- try{
-  requireAdmin();
-  const id=$('qrMember').value;if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
-  const JsPDF=window.jspdf&&window.jspdf.jsPDF;
-  if(typeof html2canvas!=='function'||!JsPDF)throw new Error('PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് പേജ് വീണ്ടും തുറക്കുക.');
-  const cardCanvas=await memberCardCanvas();
-  const imageData=cardCanvas.toDataURL('image/png');
-  if(!imageData||imageData.length<3000)throw new Error('Member ID Card ചിത്രം ശൂന്യമാണ്. Preview പരിശോധിക്കുക.');
-  // Match the PDF page ratio to the actual card canvas to avoid stretching or colour-altering recompression.
-  const pdfWidth=160;
-  const pdfHeight=pdfWidth*(cardCanvas.height/cardCanvas.width);
-  const pdf=new JsPDF({unit:'mm',format:[pdfWidth,pdfHeight],orientation:'landscape',compress:false,putOnlyUsedFonts:true});
-  pdf.setProperties({title:'VR1 Digital Kuri Membership ID Card - '+id,subject:'Original-colour membership ID card',creator:'VR1 Digital Kuri'});
-  // Embed the captured PNG losslessly; do not use jsPDF FAST JPEG-style re-encoding.
-  pdf.addImage(imageData,'PNG',0,0,pdfWidth,pdfHeight,undefined,'NONE');
-  const blob=pdf.output('blob');
-  if(!blob||blob.size<3000)throw new Error('PDF ഫയലിൽ Member ID ഉള്ളടക്കം ലഭിച്ചില്ല.');
-  const fileName='VR1-'+id+'-Membership-ID.pdf';
-  const file=new File([blob],fileName,{type:'application/pdf'});
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'VR1 Digital Kuri Membership ID Card',text:'Member ID Card'});
-   msg('memberCardShareStatus','Member ID Card PDF Share ചെയ്യാൻ തയ്യാറാണ്.','success');
-  }else{
-   const url=URL.createObjectURL(file),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   msg('memberCardShareStatus','Member ID Card PDF ഡൗൺലോഡ് ചെയ്തു.','success');
-  }
- }catch(e){
-  if(e&&e.name==='AbortError')return;
-  console.error('Membership card PDF generation failed:',e);
-  msg('memberCardShareStatus','PDF പ്രശ്നം: '+(e&&e.message?e.message:'Unknown error'),'error');
- }finally{memberCardPdfShareInProgress=false;}
 }
 function renderMemberDashboardIdCard(m,memberId,kuriId){
  const host=$('memberDashboardCardHost');if(!host)return;
@@ -5849,69 +5645,6 @@ function renderMemberDashboardIdCard(m,memberId,kuriId){
  else if(photo){photo.removeAttribute('src');photo.classList.add('hidden');if(placeholder)placeholder.classList.remove('hidden');}
  const qr=card.querySelector('#memberQr');if(qr)qr.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent('VR1|'+kuriId+'|'+memberId);
  const sig=card.querySelector('#memberCardOfficialSignature');if(sig){sig.src='./assets/shaheer-gold-signature.svg';sig.classList.remove('hidden');}
-}
-async function shareMyMemberIdCard(mode='pdf'){
- try{
-  const liveCard=$('memberDashboardCardHost')?.querySelector('#memberCardFront');
-  if(!liveCard)throw new Error('Member ID Card ലഭ്യമല്ല. Dashboard Refresh ചെയ്യുക.');
-  if(typeof html2canvas!=='function')throw new Error('Image library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് പേജ് വീണ്ടും തുറക്കുക.');
-  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  // Capture the exact card currently shown in the member dashboard.
-  // Do not rebuild it in a hidden staging element or override its dimensions/grid:
-  // those forced styles caused the exported card to differ from the portal preview.
-  const imgs=[...liveCard.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
-  await Promise.all(imgs.map(async img=>{
-   if(typeof img.decode==='function'){try{await img.decode();}catch(e){}}
-   if(!img.complete||img.naturalWidth===0)await new Promise(resolve=>{
-    img.onload=resolve;img.onerror=resolve;setTimeout(resolve,10000);
-   });
-   if(img.naturalWidth===0)throw new Error('ID Card ചിത്രം ലോഡ് ആയില്ല: '+(img.alt||'image'));
-  }));
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  const rect=liveCard.getBoundingClientRect();
-  if(rect.width<100||rect.height<80)throw new Error('ID Card preview ശരിയായി കാണുന്നില്ല.');
-  const canvas=await html2canvas(liveCard,{
-   scale:4,width:Math.ceil(rect.width),height:Math.ceil(rect.height),
-   useCORS:true,allowTaint:false,backgroundColor:null,logging:false,imageTimeout:20000,
-   // Capture the exact visible member card; never apply a second export-only colour/layout theme.
-  });
-  if(!canvas||canvas.width<500||canvas.height<200)throw new Error('ID Card ചിത്രം ശരിയായി തയ്യാറായില്ല.');
-  const pngBlob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('PNG തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.')),'image/png'));
-  if(pngBlob.size<3000)throw new Error('ID Card ചിത്രം ശൂന്യമാണ്.');
-  const pngFile=new File([pngBlob],'VR1-Member-ID.png',{type:'image/png'});
-  if(mode==='png-download'){
-   const url=URL.createObjectURL(pngBlob),a=document.createElement('a');a.href=url;a.download=pngFile.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   msg('memberDashboardCardStatus','Portal preview-നോട് ഒത്ത PNG ഡൗൺലോഡ് ചെയ്തു.','success');return;
-  }
-  if(mode==='png-share'){
-   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[pngFile]})){
-    await navigator.share({files:[pngFile],title:'VR1 Digital Kuri Member ID Card',text:'My VR1 Digital Kuri Membership ID Card'});
-    msg('memberDashboardCardStatus','ചിത്രം Share ചെയ്യാൻ തയ്യാറായി. Share ലിസ്റ്റിൽ WhatsApp തിരഞ്ഞെടുക്കുക.','success');
-   }else{
-    const url=URL.createObjectURL(pngBlob),a=document.createElement('a');a.href=url;a.download=pngFile.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-    msg('memberDashboardCardStatus','Direct image share ലഭ്യമല്ല. PNG ഡൗൺലോഡ് ചെയ്തു; WhatsApp-ൽ Photo ആയി attach ചെയ്യാം.','status');
-   }return;
-  }
-  const JsPDF=window.jspdf&&window.jspdf.jsPDF;
-  if(!JsPDF)throw new Error('PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിക്കുക.');
-  const pdfWidth=160,pdfHeight=pdfWidth*(canvas.height/canvas.width);
-  const pdf=new JsPDF({unit:'mm',format:[pdfWidth,pdfHeight],orientation:'landscape',compress:false});
-  pdf.setProperties({title:'VR1 Digital Kuri Membership ID Card',subject:'Member ID card captured from portal preview',creator:'VR1 Digital Kuri'});
-  pdf.addImage(await new Promise(resolve=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.readAsDataURL(pngBlob);}), 'PNG',0,0,pdfWidth,pdfHeight,undefined,'NONE');
-  const blob=pdf.output('blob');if(!blob||blob.size<3000)throw new Error('PDF ഫയൽ തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.');
-  const file=new File([blob],'VR1-Member-ID.pdf',{type:'application/pdf'});
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'VR1 Digital Kuri Member ID Card',text:'My VR1 Digital Kuri Membership ID Card'});
-   msg('memberDashboardCardStatus','Portal preview-നോട് ഒത്ത Member ID Card PDF Share ചെയ്തു.','success');
-  }else{
-   const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
-   msg('memberDashboardCardStatus','Member ID Card PDF ഡൗൺലോഡ് ചെയ്തു.','success');
-  }
- }catch(e){
-  if(e&&e.name==='AbortError')return;
-  console.error('Member dashboard ID export failed:',e);
-  msg('memberDashboardCardStatus','Share / Download പ്രശ്നം: '+(e.message||'Unknown error'),'error');
- }
 }
 function downloadCSV(name,rows){
  const csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\r\n');
@@ -6024,43 +5757,21 @@ async function loadPaymentSettings(){
  try{
   // Clear previous Kuri's values first so they cannot be accidentally saved into another Kuri.
   $('sGpay').value='';$('sUpi').value='';$('sPayee').value='';$('sPaymentNote').value='';$('sShowPayment').checked=false;
-  $('sQrUpload').value='';$('sQrPreview').removeAttribute('src');$('sQrPreview').classList.add('hidden');
   const snap=await settingsRef().doc('payment').get();
   if(!snap.exists)return;
   const p=snap.data()||{};
   $('sGpay').value=p.gpay||'';$('sUpi').value=p.upi||'';$('sPayee').value=p.payee||'';
   $('sPaymentNote').value=p.note||'';$('sShowPayment').checked=p.show===true;
-  if(p.qrUrl){$('sQrPreview').src=p.qrUrl;$('sQrPreview').classList.remove('hidden');}
  }catch(e){console.warn('Payment settings read:',e.message);}
 }
-$('sQrUpload').addEventListener('change',()=>{
- const f=$('sQrUpload').files[0];if(!f)return;
- if(f.size>2*1024*1024){msg('paymentSettingsStatus','QR Image 2 MB-ൽ താഴെയാക്കുക.','error');$('sQrUpload').value='';return;}
- if(!f.type.startsWith('image/')){msg('paymentSettingsStatus','Image file മാത്രം തിരഞ്ഞെടുക്കുക.','error');$('sQrUpload').value='';return;}
- $('sQrPreview').src=URL.createObjectURL(f);$('sQrPreview').classList.remove('hidden');
-});
-function clearPaymentQR(){$('sQrUpload').value='';$('sQrPreview').removeAttribute('src');$('sQrPreview').classList.add('hidden');}
 async function savePaymentSettings(){
  try{
   requireAdmin();
-  let qrUrl;
-  const file=$('sQrUpload').files[0];
-  if(file){
-   const ref=storage.ref('kuri-payment-qr/'+selectedKuri+'/'+Date.now()+'-'+file.name);
-   const result=await ref.put(file);qrUrl=await result.ref.getDownloadURL();
-  }
-  const data={gpay:$('sGpay').value.trim(),upi:$('sUpi').value.trim(),payee:$('sPayee').value.trim(),note:$('sPaymentNote').value.trim(),show:$('sShowPayment').checked,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  if(qrUrl)data.qrUrl=qrUrl;
-  const qrCleared=$('sQrUpload').value===''&&$('sQrPreview').classList.contains('hidden');
-  if(qrCleared)data.qrUrl=firebase.firestore.FieldValue.delete();
+  const data={gpay:$('sGpay').value.trim(),upi:$('sUpi').value.trim(),payee:$('sPayee').value.trim(),note:$('sPaymentNote').value.trim(),show:$('sShowPayment').checked,qrUrl:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   await settingsRef().doc('payment').set(data,{merge:true});
-  // Publish only the explicitly enabled payment fields to the public projection.
+  // Publish only text-based payment details; remove any legacy QR field.
   const publicPaymentRef=db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('payment');
-  const publicData={show:data.show,payee:data.payee,gpay:data.gpay,upi:data.upi,note:data.note,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
-  if(qrUrl)publicData.qrUrl=qrUrl;
-  else if(qrCleared)publicData.qrUrl=firebase.firestore.FieldValue.delete();
-  else if(data.qrUrl)publicData.qrUrl=data.qrUrl;
-  if(!data.show){publicData.show=false;}
+  const publicData={show:data.show,payee:data.payee,gpay:data.gpay,upi:data.upi,note:data.note,qrUrl:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   await publicPaymentRef.set(publicData,{merge:true});
   msg('paymentSettingsStatus','Payment settings saved.','success');await loadPublic();
  }catch(e){msg('paymentSettingsStatus','Save failed: '+e.message,'error');}
@@ -6095,17 +5806,48 @@ async function loadMemberAnnouncements(kuriId){
   if(snap.empty)target.textContent='No announcements published yet.';
  }catch(e){target.textContent='Announcements unavailable: '+e.message;}
 }
+// Store compact poster images directly in Firestore so Winner Poster works without Firebase Storage/Blaze.
+async function compactPosterDataUrl(source){
+ const maxSide=1200,maxChars=650000;
+ const scale=Math.min(1,maxSide/Math.max(source.width,source.height));
+ const baseW=Math.max(1,Math.round(source.width*scale)),baseH=Math.max(1,Math.round(source.height*scale));
+ const widths=[baseW,Math.round(baseW*.9),Math.round(baseW*.8),Math.round(baseW*.7),Math.round(baseW*.6),Math.round(baseW*.5)];
+ const qualities=[0.82,0.76,0.70,0.64,0.58,0.52,0.46,0.40];
+ for(const width of widths){
+  const height=Math.max(1,Math.round(baseH*width/baseW)),canvas=document.createElement('canvas');
+  canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Poster image processing is not supported.');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,0,0,width,height);
+  for(const quality of qualities){
+   const dataUrl=canvas.toDataURL('image/jpeg',quality);
+   if(dataUrl.length<=maxChars)return dataUrl;
+  }
+ }
+ throw new Error('Poster Compress ചെയ്തിട്ടും Firestore പരിധിയിൽ എത്തിയില്ല. ചെറിയ ചിത്രം തിരഞ്ഞെടുക്കുക.');
+}
+async function posterFileToDataUrl(file){
+ if(file.size>20*1024*1024)throw new Error('Poster file 20 MB-ൽ താഴെയായിരിക്കണം.');
+ const url=URL.createObjectURL(file);
+ try{
+  const img=await new Promise((resolve,reject)=>{
+   const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Poster ചിത്രം തുറക്കാൻ കഴിഞ്ഞില്ല.'));image.src=url;
+  });
+  return await compactPosterDataUrl(img);
+ }finally{URL.revokeObjectURL(url);}
+}
 async function uploadWinnerPoster(){
  try{
   requireAdmin();
   const poster=$('posterFile').files[0];
   if(!poster||!poster.type.startsWith('image/'))throw new Error('Choose a poster image.');
-  const ref=storage.ref('kuri-media/'+selectedKuri+'/'+Date.now()+'-'+poster.name);
-  const result=await ref.put(poster),url=await result.ref.getDownloadURL();
-  const data={posterUrl:url,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const posterData=await posterFileToDataUrl(poster);
+  const data={posterUrl:posterData,posterStorage:'firestore',updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   await settingsRef().doc('media').set(data,{merge:true});
   await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('media').set(data,{merge:true});
-  msg('mediaStatus','Winner poster uploaded and published.','success');await loadPublic();
+  await db.collection('public_kuris').doc(selectedKuri).set({winnerPosterUrl:posterData,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  msg('mediaStatus','Winner poster Compress ചെയ്ത് Firestore-ൽ പ്രസിദ്ധീകരിച്ചു. Blaze ആവശ്യമില്ല.','success');await loadPublic();
  }catch(e){msg('mediaStatus','Upload failed: '+e.message,'error');}
 }
 
@@ -6114,33 +5856,18 @@ async function uploadWinnerPoster(){
 async function deleteWinnerMedia(type){
  try{
   requireAdmin();
-  if(!['poster','video'].includes(type))throw new Error('Invalid media type.');
-  const label=type==='poster'?'Poster':'Video';
-  if(!confirm(label+' permanently delete ചെയ്യണോ?'))return;
-  const ref=settingsRef().doc('media');
-  const snap=await ref.get();
-  if(!snap.exists)throw new Error('ഈ Kuri-യിൽ അപ്‌ലോഡ് ചെയ്ത media ലഭ്യമല്ല.');
-  const data=snap.data()||{};
-  const url=data[type+'Url'];
-  if(!url)throw new Error(label+' നിലവിൽ അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.');
-  // Delete the actual Firebase Storage object first; retain Firestore metadata if this fails.
-  await storage.refFromURL(url).delete();
-  await ref.update({
-   [type+'Url']:firebase.firestore.FieldValue.delete(),
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  await db.collection('public_kuris').doc(selectedKuri)
-   .collection('public_settings').doc('media').set({
-    [type+'Url']:firebase.firestore.FieldValue.delete(),
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-   },{merge:true});
-  if(type==='poster')$('posterFile').value='';
-  if(type==='video')$('videoFile').value='';
-  msg('mediaStatus',label+' successfully removed.','success');
+  if(type!=='poster')throw new Error('Only Winner Poster removal is supported here.');
+  if(!confirm('Winner Poster സ്ഥിരമായി നീക്കം ചെയ്യണോ?'))return;
+  const ref=settingsRef().doc('media'),snap=await ref.get();
+  if(!snap.exists||!(snap.data()||{}).posterUrl)throw new Error('ഈ Kuri-യിൽ Winner Poster ലഭ്യമല്ല.');
+  const removeField={posterUrl:firebase.firestore.FieldValue.delete(),posterStorage:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  await ref.update(removeField);
+  await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('media').set(removeField,{merge:true});
+  await db.collection('public_kuris').doc(selectedKuri).set({winnerPosterUrl:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  $('posterFile').value='';
+  msg('mediaStatus','Winner Poster നീക്കം ചെയ്തു. Public Dashboard-ലും Member Dashboard-ലും ഇനി കാണിക്കില്ല.','success');
   await loadPublic();
- }catch(e){
-  msg('mediaStatus','Remove failed: '+e.message,'error');
- }
+ }catch(e){msg('mediaStatus','Remove failed: '+e.message,'error');}
 }
 
 /* WhatsApp */
@@ -6362,7 +6089,7 @@ async function loadPublic(){
    if(!locked&&p.show===true){
     $('publicPaymentPanel').classList.remove('hidden');
     $('pPayment').textContent=[p.payee,p.gpay,p.upi,p.note].filter(Boolean).join(' | ')||'Payment details';
-    if(p.qrUrl){const img=document.createElement('img');img.src=p.qrUrl;img.className='qr';img.alt='Payment QR';$('pPayment').appendChild(document.createElement('br'));$('pPayment').appendChild(img);}
+    
    }
   }
   const mediaSnap=await db.collection('public_kuris').doc(selectedKuri)
