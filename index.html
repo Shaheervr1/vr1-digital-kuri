@@ -5280,62 +5280,48 @@ let wishPdfInProgress=false;
 async function printWishCard(){
  if(wishPdfInProgress)return;
  wishPdfInProgress=true;
+ let printWindow=null;
  try{
   renderWish();
   const card=$('wishCardPreview');
   if(!card)throw new Error('Greeting Card preview ലഭ്യമല്ല.');
-  const JsPDF=window.jspdf&&window.jspdf.jsPDF;
-  if(typeof html2canvas!=='function'||!JsPDF)throw new Error('PDF library load ആയിട്ടില്ല. Internet connection പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക.');
-  const images=[...card.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
-  for(const img of images){
-   if(!img.complete||img.naturalWidth===0){
-    if(typeof img.decode==='function')await img.decode();
-    else await new Promise((resolve,reject)=>{
-     img.addEventListener('load',resolve,{once:true});
-     img.addEventListener('error',()=>reject(new Error('Greeting card image load ആയില്ല: '+(img.alt||'image'))),{once:true});
+  /* Open synchronously from the button tap so iOS Safari does not block it. */
+  printWindow=window.open('','_blank');
+  if(!printWindow)throw new Error('iPhone Safari പുതിയ Print window തുറക്കാൻ അനുവദിച്ചില്ല. Pop-up permission പരിശോധിക്കുക.');
+  const styles=[...document.querySelectorAll('link[rel="stylesheet"],style')].map(node=>node.outerHTML).join('\n');
+  const printCss=`
+   @page{size:165mm 202mm;margin:0}
+   html,body{margin:0!important;padding:0!important;width:165mm!important;min-height:202mm!important;background:#fff!important}
+   body{display:flex!important;align-items:center!important;justify-content:center!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+   #wishPrintRoot{width:165mm!important;height:202mm!important;display:flex!important;align-items:stretch!important;justify-content:center!important;overflow:hidden!important}
+   #wishPrintRoot .wish-card{box-sizing:border-box!important;width:165mm!important;max-width:none!important;height:202mm!important;min-height:202mm!important;margin:0!important;border-radius:0!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
+   #wishPrintRoot .wish-card *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+   #wishPrintRoot img{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
+   @media print{html,body{width:165mm!important;height:202mm!important}#wishPrintRoot{width:165mm!important;height:202mm!important}}
+  `;
+  printWindow.document.open();
+  printWindow.document.write('<!doctype html><html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'<style>'+printCss+'</style><title>VR1 Greeting Card</title></head><body><main id="wishPrintRoot">'+card.outerHTML+'</main></body></html>');
+  printWindow.document.close();
+  const waitForImages=async()=>{
+   const imgs=[...printWindow.document.images];
+   await Promise.all(imgs.map(img=>{
+    if(img.complete&&img.naturalWidth>0)return Promise.resolve();
+    if(typeof img.decode==='function')return img.decode();
+    return new Promise((resolve,reject)=>{
+     img.onload=resolve;img.onerror=()=>reject(new Error('Greeting Card image load ആയില്ല.'));
     });
-   }
-   if(img.naturalWidth===0)throw new Error('Greeting card image ലഭ്യമല്ല: '+(img.alt||'image'));
-  }
-  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-  /* Capture the visible preview at its real dimensions. Do not inject A4-sized
-     clone styles: those overrides were changing the card layout during export. */
-  const rect=card.getBoundingClientRect();
-  const captureWidth=Math.max(1,Math.round(rect.width));
-  const captureHeight=Math.max(1,Math.round(rect.height));
-  const canvas=await html2canvas(card,{
-   scale:2,useCORS:true,allowTaint:false,backgroundColor:null,logging:false,
-   width:captureWidth,height:captureHeight,
-   windowWidth:Math.max(document.documentElement.clientWidth,captureWidth),
-   windowHeight:Math.max(document.documentElement.clientHeight,captureHeight),
-   scrollX:0,scrollY:0
-  });
-  if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Greeting card capture blank ആണ്.');
-  const imageData=canvas.toDataURL('image/jpeg',0.92);
-  if(!imageData||imageData.length<3000)throw new Error('Greeting card ചിത്രം ശൂന്യമാണ്.');
-  /* Use the card's own aspect ratio for the PDF page. This prevents stretching,
-     cropping, or large blank A4 areas and keeps the preview composition intact. */
-  const pageWidth=210;
-  const pageHeight=pageWidth*(canvas.height/canvas.width);
-  const pdf=new JsPDF({orientation:pageHeight>=pageWidth?'portrait':'landscape',unit:'mm',format:[pageWidth,pageHeight],compress:true});
-  pdf.addImage(imageData,'JPEG',0,0,pageWidth,pageHeight,undefined,'FAST');
-  const blob=pdf.output('blob');
-  if(!blob||blob.size<3000)throw new Error('PDF-ൽ Greeting Card ലഭിച്ചില്ല.');
-  const file=new File([blob], 'VR1-Greeting-Card.pdf',{type:'application/pdf'});
-  if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
-   await navigator.share({files:[file],title:'VR1 Greeting Card',text:'VR1 Digital Kuri Greeting Card'});
-   msg('wishStatus','Preview-യിലെ അതേ രൂപത്തിൽ Greeting Card share ചെയ്തു.','success');
-  }else{
-   const url=URL.createObjectURL(file),a=document.createElement('a');
-   a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
-   setTimeout(()=>URL.revokeObjectURL(url),60000);
-   msg('wishStatus','Preview-യിലെ അതേ രൂപത്തിലുള്ള Greeting Card PDF download ചെയ്തു.','success');
-  }
+   }));
+  };
+  if(printWindow.document.fonts&&printWindow.document.fonts.ready)await printWindow.document.fonts.ready;
+  await waitForImages();
+  await new Promise(resolve=>setTimeout(resolve,500));
+  printWindow.focus();
+  printWindow.print();
+  msg('wishStatus','Greeting Card ഒറ്റ പേജിൽ യഥാർത്ഥ HTML Preview ഉപയോഗിച്ച് Print / Save PDF ചെയ്യാം. Print window അടയ്ക്കാതെ പൂർത്തിയാക്കുക.','success');
  }catch(e){
-  if(e&&e.name==='AbortError')return;
-  console.error('Greeting card export failed:',e);
-  msg('wishStatus','Greeting Card share പ്രശ്നം: '+(e&&e.message?e.message:'Unknown error'),'error');
+  if(printWindow&&!printWindow.closed)printWindow.close();
+  console.error('Greeting card native print failed:',e);
+  msg('wishStatus','Greeting Card Print പ്രശ്നം: '+(e&&e.message?e.message:'Unknown error'),'error');
  }finally{wishPdfInProgress=false;}
 }
 /* Keep the isolated print content available until the iOS print preview has finished. */
