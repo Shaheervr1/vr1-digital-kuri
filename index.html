@@ -5142,12 +5142,15 @@ async function publishWinnerPoster(){
  try{
   await requireKuriUnlocked();const memberId=$('winnerMember').value,month=$('winnerMonth').value;if(!memberId||!month)throw new Error('ആദ്യം Winner, Month തിരഞ്ഞെടുക്കുക.');
   const m=members.find(x=>x.id===memberId);if(!m)throw new Error('Member ലഭ്യമല്ല.');
-  const canvas=await captureWinnerPoster(),blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));if(!blob)throw new Error('Poster image തയ്യാറാക്കാൻ കഴിഞ്ഞില്ല.');
-  const safeMonth=month.replace(/[^0-9A-Za-z]/g,''),path='kuri-media/'+selectedKuri+'/winner-'+safeMonth+'-'+memberId+'.png';
-  const uploaded=await storage.ref(path).put(blob,{contentType:'image/png'}),url=await uploaded.ref.getDownloadURL();
-  await winnersRef().doc('WIN'+safeMonth).set({memberId,memberName:m.name||memberId,month,amount:Number($('winnerAmount').value)||0,note:$('winnerNote').value.trim(),photoUrl:url,posterUrl:url,posterUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  await db.collection('public_kuris').doc(selectedKuri).set({winnerName:m.name||memberId,winnerMemberId:memberId,winnerMonth:month,winnerNote:$('winnerNote').value.trim(),winnerAmount:Number($('winnerAmount').value)||0,winnerPhotoUrl:url,winnerPosterUrl:url,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
-  msg('winnerPosterStatus','Winner poster വിജയകരമായി പ്രസിദ്ധീകരിച്ചു. Member Dashboard / Public Dashboard-ൽ ലഭ്യമാകും.','success');await loadPublic();
+  const canvas=await captureWinnerPoster(),posterData=await compactPosterDataUrl(canvas);
+  const safeMonth=month.replace(/[^0-9A-Za-z]/g,'');
+  const profilePhoto=m.profilePhotoData||m.photoUrl||'';
+  await winnersRef().doc('WIN'+safeMonth).set({memberId,memberName:m.name||memberId,month,amount:Number($('winnerAmount').value)||0,note:$('winnerNote').value.trim(),photoUrl:profilePhoto,posterUrl:posterData,posterStorage:'firestore',posterUpdatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  await db.collection('public_kuris').doc(selectedKuri).set({winnerName:m.name||memberId,winnerMemberId:memberId,winnerMonth:month,winnerNote:$('winnerNote').value.trim(),winnerAmount:Number($('winnerAmount').value)||0,winnerPhotoUrl:profilePhoto,winnerPosterUrl:posterData,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  const mediaData={posterUrl:posterData,posterStorage:'firestore',updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  await settingsRef().doc('media').set(mediaData,{merge:true});
+  await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('media').set(mediaData,{merge:true});
+  msg('winnerPosterStatus','Winner Poster Compress ചെയ്ത് Firestore-ൽ പ്രസിദ്ധീകരിച്ചു. Blaze ആവശ്യമില്ല.','success');await loadPublic();
  }catch(e){msg('winnerPosterStatus','Poster publish failed: '+e.message,'error');}
 }
 
@@ -5880,17 +5883,48 @@ async function loadMemberAnnouncements(kuriId){
   if(snap.empty)target.textContent='No announcements published yet.';
  }catch(e){target.textContent='Announcements unavailable: '+e.message;}
 }
+// Store compact poster images directly in Firestore so Winner Poster works without Firebase Storage/Blaze.
+async function compactPosterDataUrl(source){
+ const maxSide=1200,maxChars=650000;
+ const scale=Math.min(1,maxSide/Math.max(source.width,source.height));
+ const baseW=Math.max(1,Math.round(source.width*scale)),baseH=Math.max(1,Math.round(source.height*scale));
+ const widths=[baseW,Math.round(baseW*.9),Math.round(baseW*.8),Math.round(baseW*.7),Math.round(baseW*.6),Math.round(baseW*.5)];
+ const qualities=[0.82,0.76,0.70,0.64,0.58,0.52,0.46,0.40];
+ for(const width of widths){
+  const height=Math.max(1,Math.round(baseH*width/baseW)),canvas=document.createElement('canvas');
+  canvas.width=width;canvas.height=height;
+  const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Poster image processing is not supported.');
+  ctx.fillStyle='#ffffff';ctx.fillRect(0,0,width,height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(source,0,0,width,height);
+  for(const quality of qualities){
+   const dataUrl=canvas.toDataURL('image/jpeg',quality);
+   if(dataUrl.length<=maxChars)return dataUrl;
+  }
+ }
+ throw new Error('Poster Compress ചെയ്തിട്ടും Firestore പരിധിയിൽ എത്തിയില്ല. ചെറിയ ചിത്രം തിരഞ്ഞെടുക്കുക.');
+}
+async function posterFileToDataUrl(file){
+ if(file.size>20*1024*1024)throw new Error('Poster file 20 MB-ൽ താഴെയായിരിക്കണം.');
+ const url=URL.createObjectURL(file);
+ try{
+  const img=await new Promise((resolve,reject)=>{
+   const image=new Image();image.onload=()=>resolve(image);image.onerror=()=>reject(new Error('Poster ചിത്രം തുറക്കാൻ കഴിഞ്ഞില്ല.'));image.src=url;
+  });
+  return await compactPosterDataUrl(img);
+ }finally{URL.revokeObjectURL(url);}
+}
 async function uploadWinnerPoster(){
  try{
   requireAdmin();
   const poster=$('posterFile').files[0];
   if(!poster||!poster.type.startsWith('image/'))throw new Error('Choose a poster image.');
-  const ref=storage.ref('kuri-media/'+selectedKuri+'/'+Date.now()+'-'+poster.name);
-  const result=await ref.put(poster),url=await result.ref.getDownloadURL();
-  const data={posterUrl:url,updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  const posterData=await posterFileToDataUrl(poster);
+  const data={posterUrl:posterData,posterStorage:'firestore',updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
   await settingsRef().doc('media').set(data,{merge:true});
   await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('media').set(data,{merge:true});
-  msg('mediaStatus','Winner poster uploaded and published.','success');await loadPublic();
+  await db.collection('public_kuris').doc(selectedKuri).set({winnerPosterUrl:posterData,updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  msg('mediaStatus','Winner poster Compress ചെയ്ത് Firestore-ൽ പ്രസിദ്ധീകരിച്ചു. Blaze ആവശ്യമില്ല.','success');await loadPublic();
  }catch(e){msg('mediaStatus','Upload failed: '+e.message,'error');}
 }
 
@@ -5899,33 +5933,18 @@ async function uploadWinnerPoster(){
 async function deleteWinnerMedia(type){
  try{
   requireAdmin();
-  if(!['poster','video'].includes(type))throw new Error('Invalid media type.');
-  const label=type==='poster'?'Poster':'Video';
-  if(!confirm(label+' permanently delete ചെയ്യണോ?'))return;
-  const ref=settingsRef().doc('media');
-  const snap=await ref.get();
-  if(!snap.exists)throw new Error('ഈ Kuri-യിൽ അപ്‌ലോഡ് ചെയ്ത media ലഭ്യമല്ല.');
-  const data=snap.data()||{};
-  const url=data[type+'Url'];
-  if(!url)throw new Error(label+' നിലവിൽ അപ്‌ലോഡ് ചെയ്തിട്ടില്ല.');
-  // Delete the actual Firebase Storage object first; retain Firestore metadata if this fails.
-  await storage.refFromURL(url).delete();
-  await ref.update({
-   [type+'Url']:firebase.firestore.FieldValue.delete(),
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  await db.collection('public_kuris').doc(selectedKuri)
-   .collection('public_settings').doc('media').set({
-    [type+'Url']:firebase.firestore.FieldValue.delete(),
-    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-   },{merge:true});
-  if(type==='poster')$('posterFile').value='';
-  if(type==='video')$('videoFile').value='';
-  msg('mediaStatus',label+' successfully removed.','success');
+  if(type!=='poster')throw new Error('Only Winner Poster removal is supported here.');
+  if(!confirm('Winner Poster സ്ഥിരമായി നീക്കം ചെയ്യണോ?'))return;
+  const ref=settingsRef().doc('media'),snap=await ref.get();
+  if(!snap.exists||!(snap.data()||{}).posterUrl)throw new Error('ഈ Kuri-യിൽ Winner Poster ലഭ്യമല്ല.');
+  const removeField={posterUrl:firebase.firestore.FieldValue.delete(),posterStorage:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()};
+  await ref.update(removeField);
+  await db.collection('public_kuris').doc(selectedKuri).collection('public_settings').doc('media').set(removeField,{merge:true});
+  await db.collection('public_kuris').doc(selectedKuri).set({winnerPosterUrl:firebase.firestore.FieldValue.delete(),updatedAt:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  $('posterFile').value='';
+  msg('mediaStatus','Winner Poster നീക്കം ചെയ്തു. Public Dashboard-ലും Member Dashboard-ലും ഇനി കാണിക്കില്ല.','success');
   await loadPublic();
- }catch(e){
-  msg('mediaStatus','Remove failed: '+e.message,'error');
- }
+ }catch(e){msg('mediaStatus','Remove failed: '+e.message,'error');}
 }
 
 /* WhatsApp */
