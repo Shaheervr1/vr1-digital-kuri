@@ -5289,27 +5289,41 @@ async function printWishCard(){
   printWindow=window.open('','_blank');
   if(!printWindow)throw new Error('iPhone Safari പുതിയ Print window തുറക്കാൻ അനുവദിച്ചില്ല. Pop-up permission പരിശോധിക്കുക.');
   const styles=[...document.querySelectorAll('link[rel="stylesheet"],style')].map(node=>node.outerHTML).join('\n');
+  const clone=card.cloneNode(true);
+  /* A blank print tab has no dependable relative URL base on iOS.
+     Resolve every image against the live page before moving the card. */
+  clone.querySelectorAll('img').forEach((img,index)=>{
+   const live=card.querySelectorAll('img')[index];
+   if(live){
+    const resolved=live.currentSrc||new URL(live.getAttribute('src')||'',document.baseURI).href;
+    if(resolved)img.src=resolved;
+    img.loading='eager';
+    img.decoding='sync';
+   }
+  });
   const printCss=`
    @page{size:165mm 202mm;margin:0}
    html,body{margin:0!important;padding:0!important;width:165mm!important;min-height:202mm!important;background:#fff!important}
    body{display:flex!important;align-items:center!important;justify-content:center!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
    #wishPrintRoot{width:165mm!important;height:202mm!important;display:flex!important;align-items:stretch!important;justify-content:center!important;overflow:hidden!important}
    #wishPrintRoot .wish-card{box-sizing:border-box!important;width:165mm!important;max-width:none!important;height:202mm!important;min-height:202mm!important;margin:0!important;border-radius:0!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
+   #wishPrintRoot .wish-organizer{display:flex!important;visibility:visible!important;opacity:1!important}
+   #wishPrintRoot .wish-organizer-signature{display:block!important;visibility:visible!important;opacity:1!important;width:100px!important;height:42px!important;max-width:42%!important;object-fit:contain!important}
    #wishPrintRoot .wish-card *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
    #wishPrintRoot img{print-color-adjust:exact!important;-webkit-print-color-adjust:exact!important}
    @media print{html,body{width:165mm!important;height:202mm!important}#wishPrintRoot{width:165mm!important;height:202mm!important}}
   `;
   printWindow.document.open();
-  printWindow.document.write('<!doctype html><html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+styles+'<style>'+printCss+'</style><title>VR1 Greeting Card</title></head><body><main id="wishPrintRoot">'+card.outerHTML+'</main></body></html>');
+  printWindow.document.write('<!doctype html><html lang="ml"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+document.baseURI+'">'+styles+'<style>'+printCss+'</style><title>VR1 Greeting Card</title></head><body><main id="wishPrintRoot">'+clone.outerHTML+'</main></body></html>');
   printWindow.document.close();
   const waitForImages=async()=>{
    const imgs=[...printWindow.document.images];
-   await Promise.all(imgs.map(img=>{
-    if(img.complete&&img.naturalWidth>0)return Promise.resolve();
-    if(typeof img.decode==='function')return img.decode();
-    return new Promise((resolve,reject)=>{
-     img.onload=resolve;img.onerror=()=>reject(new Error('Greeting Card image load ആയില്ല.'));
+   await Promise.all(imgs.map(async img=>{
+    if(typeof img.decode==='function')await img.decode();
+    else if(!img.complete||img.naturalWidth===0)await new Promise((resolve,reject)=>{
+     img.onload=resolve;img.onerror=()=>reject(new Error('Greeting Card image load ആയില്ല: '+img.alt));
     });
+    if(img.naturalWidth===0)throw new Error('Greeting Card image ലഭ്യമല്ല: '+img.alt);
    }));
   };
   if(printWindow.document.fonts&&printWindow.document.fonts.ready)await printWindow.document.fonts.ready;
@@ -5317,7 +5331,7 @@ async function printWishCard(){
   await new Promise(resolve=>setTimeout(resolve,500));
   printWindow.focus();
   printWindow.print();
-  msg('wishStatus','Greeting Card ഒറ്റ പേജിൽ യഥാർത്ഥ HTML Preview ഉപയോഗിച്ച് Print / Save PDF ചെയ്യാം. Print window അടയ്ക്കാതെ പൂർത്തിയാക്കുക.','success');
+  msg('wishStatus','Greeting Card images, signature, Malayalam text എന്നിവ ഉൾപ്പെടുത്തി Print / Save PDF തയ്യാറാക്കി.','success');
  }catch(e){
   if(printWindow&&!printWindow.closed)printWindow.close();
   console.error('Greeting card native print failed:',e);
