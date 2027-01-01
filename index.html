@@ -5299,92 +5299,43 @@ async function printWishCard(){
   }
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+  /* Capture the visible preview at its real dimensions. Do not inject A4-sized
+     clone styles: those overrides were changing the card layout during export. */
+  const rect=card.getBoundingClientRect();
+  const captureWidth=Math.max(1,Math.round(rect.width));
+  const captureHeight=Math.max(1,Math.round(rect.height));
   const canvas=await html2canvas(card,{
-   scale:1.5,useCORS:true,allowTaint:false,backgroundColor:'#26394a',logging:false,
-   onclone:function(doc){
-    const clone=doc.getElementById('wishCardPreview');if(!clone)return;
-    clone.style.setProperty('width','794px','important');
-    clone.style.setProperty('max-width','794px','important');
-    clone.style.setProperty('height','1123px','important');
-    clone.style.setProperty('min-height','1123px','important');
-    clone.style.setProperty('box-sizing','border-box','important');
-    clone.style.setProperty('margin','0','important');
-    clone.style.setProperty('padding','42px 48px','important');
-    clone.style.setProperty('border-radius','0','important');
-    clone.style.setProperty('box-shadow','none','important');
-    clone.style.setProperty('display','flex','important');
-    clone.style.setProperty('flex-direction','column','important');
-    clone.style.setProperty('align-items','center','important');
-    clone.style.setProperty('justify-content','center','important');
-    clone.style.setProperty('text-align','center','important');
-    clone.style.setProperty('gap','16px','important');
-    clone.style.setProperty('print-color-adjust','exact','important');
-    clone.style.setProperty('-webkit-print-color-adjust','exact','important');
-    const style=doc.createElement('style');
-    style.textContent=`
-     #wishCardPreview:after{content:none!important;display:none!important}
-     #wishCardPreview .wish-photo-wrap{width:100%!important;max-width:520px!important;margin:0 auto 8px!important;flex:0 0 auto!important}
-     #wishCardPreview .wish-card-photo{display:block!important;width:100%!important;height:190px!important;object-fit:cover!important}
-     #wishCardPreview .wish-card-logo{left:16px!important;top:16px!important}
-     #wishCardPreview .wish-card-brand,
-     #wishCardPreview .wish-card-title,
-     #wishCardPreview .wish-card-name,
-     #wishCardPreview .wish-card-message,
-     #wishCardPreview .wish-card-from{display:block!important;width:100%!important;max-width:100%!important;text-align:center!important;margin-left:auto!important;margin-right:auto!important}
-     #wishCardPreview .wish-organizer{width:100%!important;margin:16px auto 0!important;padding-top:14px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;text-align:center!important;border-top:1px solid #d8b45a!important}
-     #wishCardPreview .wish-organizer-signature{display:block!important;width:150px!important;max-width:62%!important;height:58px!important;max-height:58px!important;object-fit:contain!important;margin:0 auto!important;filter:none!important}
-     #wishCardPreview .wish-organizer-name,
-     #wishCardPreview .wish-organizer-label{text-align:center!important;width:100%!important}
-     #wishCardPreview{border:3px double #e2b943!important;outline:1px solid #9d741b!important;outline-offset:-7px!important;box-shadow:inset 0 0 0 2px #f5d878,inset 0 0 0 7px #26394a!important}
-     #wishCardPreview:before{inset:9px!important;border:1.5px solid #e3bd54!important;border-radius:15px!important}
-     #wishCardPreview .wish-brand-row{display:grid!important;grid-template-columns:82px minmax(0,1fr)!important;align-items:center!important;gap:14px!important;width:100%!important;min-height:104px!important}
-     #wishCardPreview .wish-brand-row .wish-card-logo{position:static!important;width:76px!important;height:76px!important;max-width:none!important;justify-self:center!important;filter:none!important;border:2px solid #e8c65a!important;border-radius:50%!important;padding:3px!important}
-     #wishCardPreview .wish-brand-row .wish-photo-wrap{width:104px!important;height:104px!important;max-width:none!important;margin:0 auto!important;padding:5px!important;border:3px solid #e2b943!important;border-radius:13px!important;background:linear-gradient(135deg,#fff0a2,#bd8618 45%,#f7dc78 70%,#98640c)!important;overflow:hidden!important}
-     #wishCardPreview .wish-brand-row .wish-card-photo{width:100%!important;height:100%!important;object-fit:cover!important;border:1px solid #ffe89b!important;border-radius:6px!important}
-     #wishCardPreview .wish-organizer{border-top:2px solid #d8b45a!important}
-     #wishCardPreview .wish-organizer-signature{width:94px!important;height:38px!important;max-width:42%!important;max-height:38px!important;filter:none!important;object-fit:contain!important}
-     #wishCardPreview .wish-card-brand{text-align:center!important;width:100%!important}
-     #wishCardPreview .wish-organizer{align-items:center!important;text-align:center!important;gap:4px!important}
-     #wishCardPreview .wish-organizer-label{order:0!important;text-align:center!important;width:100%!important}
-     #wishCardPreview .wish-organizer-name{order:1!important;text-align:center!important;width:100%!important}
-     #wishCardPreview .wish-organizer-signature{order:2!important;width:112px!important;height:48px!important;max-width:45%!important;max-height:48px!important;filter:none!important;object-fit:contain!important}
-     /* Keep PDF layout centered and compact; no oversized empty photo slot. */
-     #wishCardPreview .wish-brand-row{display:flex!important;justify-content:center!important;align-items:center!important;gap:18px!important;min-height:0!important;margin:0 auto 4px!important}
-     #wishCardPreview .wish-brand-row .wish-card-logo{position:static!important;flex:0 0 25mm!important;width:25mm!important;height:25mm!important;max-width:none!important;margin:0!important}
-     #wishCardPreview .wish-brand-row .wish-photo-wrap{flex:0 0 25mm!important;width:25mm!important;height:25mm!important;max-width:none!important;margin:0!important;padding:1mm!important;border-radius:50%!important}
-     #wishCardPreview .wish-brand-row .wish-card-photo{width:100%!important;height:100%!important;border-radius:50%!important}
-     #wishCardPreview .wish-card-brand{margin:0!important}
-     #wishCardPreview .wish-card-title{margin:4px auto!important;line-height:1.2!important}
-     #wishCardPreview .wish-card-name{margin:0!important}
-     #wishCardPreview .wish-card-message{margin:0 auto!important;line-height:1.5!important}
-     #wishCardPreview .wish-card-from{margin:4px auto 0!important;padding-top:8px!important;border-top:1px solid #d8b45a!important}
-     #wishCardPreview .wish-organizer{margin:18px auto 0!important;padding-top:12px!important}
-    `;
-    doc.head.appendChild(style);
-   }
+   scale:2,useCORS:true,allowTaint:false,backgroundColor:null,logging:false,
+   width:captureWidth,height:captureHeight,
+   windowWidth:Math.max(document.documentElement.clientWidth,captureWidth),
+   windowHeight:Math.max(document.documentElement.clientHeight,captureHeight),
+   scrollX:0,scrollY:0
   });
   if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Greeting card capture blank ആണ്.');
-  const imageData=canvas.toDataURL('image/jpeg',0.84);
-  if(!imageData||imageData.length<3000)throw new Error('Greeting card PDF ചിത്രം ശൂന്യമാണ്.');
-  const pdf=new JsPDF({orientation:'portrait',unit:'mm',format:'a4',compress:true});
-  pdf.addImage(imageData,'JPEG',0,0,210,297,undefined,'FAST');
+  const imageData=canvas.toDataURL('image/jpeg',0.92);
+  if(!imageData||imageData.length<3000)throw new Error('Greeting card ചിത്രം ശൂന്യമാണ്.');
+  /* Use the card's own aspect ratio for the PDF page. This prevents stretching,
+     cropping, or large blank A4 areas and keeps the preview composition intact. */
+  const pageWidth=210;
+  const pageHeight=pageWidth*(canvas.height/canvas.width);
+  const pdf=new JsPDF({orientation:pageHeight>=pageWidth?'portrait':'landscape',unit:'mm',format:[pageWidth,pageHeight],compress:true});
+  pdf.addImage(imageData,'JPEG',0,0,pageWidth,pageHeight,undefined,'FAST');
   const blob=pdf.output('blob');
   if(!blob||blob.size<3000)throw new Error('PDF-ൽ Greeting Card ലഭിച്ചില്ല.');
-  const name='VR1-Greeting-Card.pdf';
-  const file=new File([blob],name,{type:'application/pdf'});
+  const file=new File([blob], 'VR1-Greeting-Card.pdf',{type:'application/pdf'});
   if(navigator.share&&navigator.canShare&&navigator.canShare({files:[file]})){
    await navigator.share({files:[file],title:'VR1 Greeting Card',text:'VR1 Digital Kuri Greeting Card'});
-   msg('wishStatus','ഒറ്റ പേജ്, സെന്റർ ചെയ്ത Greeting Card PDF Share ചെയ്യാൻ തയ്യാറാണ്.','success');
+   msg('wishStatus','Preview-യിലെ അതേ രൂപത്തിൽ Greeting Card share ചെയ്തു.','success');
   }else{
    const url=URL.createObjectURL(file),a=document.createElement('a');
-   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();
+   a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();
    setTimeout(()=>URL.revokeObjectURL(url),60000);
-   msg('wishStatus','ഒറ്റ പേജ്, സെന്റർ ചെയ്ത Greeting Card PDF ഡൗൺലോഡ് ചെയ്തു.','success');
+   msg('wishStatus','Preview-യിലെ അതേ രൂപത്തിലുള്ള Greeting Card PDF download ചെയ്തു.','success');
   }
  }catch(e){
   if(e&&e.name==='AbortError')return;
-  console.error('Greeting card PDF failed:',e);
-  msg('wishStatus','PDF പ്രശ്നം: '+(e&&e.message?e.message:'Unknown error'),'error');
+  console.error('Greeting card export failed:',e);
+  msg('wishStatus','Greeting Card share പ്രശ്നം: '+(e&&e.message?e.message:'Unknown error'),'error');
  }finally{wishPdfInProgress=false;}
 }
 /* Keep the isolated print content available until the iOS print preview has finished. */
