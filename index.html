@@ -5303,6 +5303,9 @@ async function printWishCard(){
   });
   const printCss=`
    @page{size:165mm 202mm;margin:0}
+   /* The shared site print stylesheet hides everything except #printArea. This popup uses #wishPrintRoot, so explicitly restore its visibility and display. */
+   body > #wishPrintRoot{display:flex!important;visibility:visible!important}
+   #wishPrintRoot,#wishPrintRoot *{visibility:visible!important}
    html,body{margin:0!important;padding:0!important;width:165mm!important;min-height:202mm!important;background:#fff!important}
    body{display:flex!important;align-items:center!important;justify-content:center!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
    #wishPrintRoot{width:165mm!important;height:202mm!important;display:flex!important;align-items:stretch!important;justify-content:center!important;overflow:hidden!important}
