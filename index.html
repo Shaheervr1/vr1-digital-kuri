@@ -2458,6 +2458,50 @@ header .tag .vr1-love span{
 }
 </style>
 </style>
+<style id="vr1-signature-spacing-refinement">
+/* Fine spacing: organizer label slightly lower; smaller signature with clear gap from gold rules. */
+#memberCardPreview .organizer-signature-block,
+#memberDashboardCardHost #memberCardFront .organizer-signature-block,
+#memberDashboardIdCardPanel #memberCardFront .organizer-signature-block,
+#printArea.print-member .organizer-signature-block{
+ gap:3px!important;
+ margin-top:3px!important;
+ align-items:center!important;
+}
+#memberCardPreview .organizer-signature-name,
+#memberDashboardCardHost #memberCardFront .organizer-signature-name,
+#memberDashboardIdCardPanel #memberCardFront .organizer-signature-name,
+#printArea.print-member .organizer-signature-name{
+ transform:translateY(2px)!important;
+ font-size:clamp(5.5px,.7vw,7px)!important;
+ line-height:1.15!important;
+}
+#memberCardPreview #memberCardOfficialSignature,
+#memberDashboardCardHost #memberCardFront #memberCardOfficialSignature,
+#memberDashboardIdCardPanel #memberCardFront #memberCardOfficialSignature,
+#printArea.print-member #memberCardOfficialSignature{
+ width:32px!important;height:17px!important;max-width:32px!important;
+ object-fit:contain!important;object-position:center!important;
+ margin-top:1px!important;
+}
+@media(max-width:600px){
+ #memberCardPreview .organizer-signature-block,
+ #memberDashboardCardHost #memberCardFront .organizer-signature-block,
+ #memberDashboardIdCardPanel #memberCardFront .organizer-signature-block,
+ #printArea.print-member .organizer-signature-block{gap:3px!important;margin-top:3px!important}
+ #memberCardPreview #memberCardOfficialSignature,
+ #memberDashboardCardHost #memberCardFront #memberCardOfficialSignature,
+ #memberDashboardIdCardPanel #memberCardFront #memberCardOfficialSignature,
+ #printArea.print-member #memberCardOfficialSignature{
+  width:29px!important;height:15px!important;max-width:29px!important;
+ }
+}
+@media print{
+ #printArea.print-member #memberCardOfficialSignature{
+  width:8mm!important;height:4.2mm!important;max-width:8mm!important;
+ }
+}
+</style>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20270102-member-dashboard-signature-sync">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
