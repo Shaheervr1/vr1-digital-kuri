@@ -2883,7 +2883,6 @@ header .tag .vr1-love span{
 
  <div class="member-card-actions">
   <button type="button" onclick="printMemberCard()">🖨️ Print / Save ID Card PDF</button>
-  <button type="button" class="secondary" onclick="shareMemberCardImages()">📲 Share ID Card to Member</button>
  </div>
  <div id="memberCardShareStatus" class="status" role="status" aria-live="polite">ആദ്യം Member തിരഞ്ഞെടുക്കുക. തുടർന്ന് PDF Print അല്ലെങ്കിൽ Share തിരഞ്ഞെടുക്കാം.</div>
 </div>
@@ -5755,7 +5754,7 @@ async function printMemberCard(){
    '#memberCardPrintRoot img{visibility:visible!important}'+
    '@media print{html,body{width:160mm!important;height:101mm!important}#memberCardPrintRoot{width:160mm!important;height:101mm!important}}';
   printWindow.document.open();
-  printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+document.baseURI+'">'+styles+'<style>'+printCss+'</style><title>VR1 Member ID</title></head><body><main id="memberCardPrintRoot">'+clone.outerHTML+'</main></body></html>');
+  printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+document.baseURI+'">'+styles+'<style>'+printCss+'</style><title>VR1 Member ID</title></head><body><main id="memberCardPreview"><div id="memberCardPrintRoot">'+clone.outerHTML+'</div></main></body></html>');
   printWindow.document.close();
   const waitForImage=img=>new Promise((resolve,reject)=>{
    let finished=false;
@@ -5767,7 +5766,7 @@ async function printMemberCard(){
   await Promise.all([...printWindow.document.images].map(waitForImage));
   await new Promise(resolve=>setTimeout(resolve,350));
   printWindow.focus();printWindow.print();
-  msg('memberCardShareStatus','Greeting Studio പോലെ ID Card മാത്രം Print Preview-ൽ തുറന്നു. Save as PDF തിരഞ്ഞെടുക്കാം.','success');
+  msg('memberCardShareStatus','Greeting Studio പോലെ ID Card മാത്രം തുറന്നു. Print / Save as PDF ചെയ്യാം; iPhone Share ഐക്കൺ വഴി മെമ്പർക്ക് അയക്കാം.','success');
  }catch(e){
   if(printWindow&&!printWindow.closed)printWindow.close();
   console.error('Member ID isolated print failed:',e);
