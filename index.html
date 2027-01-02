@@ -143,7 +143,7 @@ button.danger{background:#7b241c;color:#fff;border:1px solid #e4b52f}
 #memberCardPreview .id-card-page:before{content:"";position:absolute;z-index:-1;inset:6px;border:1px solid #e8c34c;border-radius:12px;pointer-events:none}
 #memberCardPreview .id-card-page:after{content:none!important}
 .id-card-front{display:grid;grid-template-columns:104px minmax(0,1fr) 82px;grid-template-rows:auto 1fr;gap:8px 12px;align-items:center}
-.id-card-brand{grid-column:1/-1;display:flex;align-items:center;justify-content:center;border-bottom:2px solid #c9a13a;padding-bottom:7px;font-weight:1000;color:#ffe07b;font-size:18px;letter-spacing:1.2px;text-shadow:0 2px 5px #9a640c}
+.id-card-brand{grid-column:1/-1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border-bottom:2px solid #c9a13a;padding-bottom:6px;font-weight:1000;color:#ffe07b;font-size:18px;letter-spacing:1.2px;text-shadow:0 2px 5px #9a640c;line-height:1.1}.id-card-brand small{display:block;font-size:10px;letter-spacing:2px;font-weight:900;color:#f6d36a;text-shadow:none}
 .id-card-brand img{display:none}
 .id-card-identity{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:0}
 .id-card-official-logo{width:82px;height:62px;object-fit:contain;filter:drop-shadow(0 2px 4px #000b)}
@@ -2846,7 +2846,7 @@ header .tag .vr1-love span{
 <div class="official-organizer-note">Official Organizer: <b>Shaheer Panangattur</b></div>
 <div id="memberCardPreview" class="id-card-preview">
  <div id="memberCardFront" class="id-card-page id-card-front">
-  <div class="id-card-brand">VR1 DIGITAL KURI</div>
+  <div class="id-card-brand"><span>VR1 DIGITAL KURI</span><small>MEMBER ID CARD</small></div>
   <div class="id-card-identity">
    <img class="id-card-official-logo" src="./vr1-logo-official-transparent.png" alt="Official VR1 Logo">
   </div>
@@ -5726,7 +5726,7 @@ async function printMemberCard(){
   if(!card||!preview||!preview.contains(card))throw new Error('Member ID Card preview ലഭ്യമല്ല.');
   // Open synchronously inside the button tap; iOS Safari blocks popups opened after an await.
   printWindow=window.open('','_blank');
-  if(!printWindow)throw new Error('iPhone Safari പുതിയ Print tab തുറക്കാൻ അനുവദിച്ചില്ല. Safari Pop-up Blocker ഓഫ് ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.');
+  if(!printWindow)throw new Error('Safari പുതിയ print tab തുറക്കാൻ അനുവദിച്ചില്ല. Print window തടയപ്പെട്ടു.');
   await loadOfficialSignature();
   const images=[...card.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
   for(const img of images){
@@ -5746,6 +5746,8 @@ async function printMemberCard(){
    }
   });
   const printCss='@page{size:160mm 101mm;margin:0}'+
+   'body > #memberCardPreview{display:flex!important;visibility:visible!important;width:160mm!important;height:101mm!important;margin:0!important;padding:0!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}'+
+   '#memberCardPreview,#memberCardPreview *{visibility:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
    'html,body{margin:0!important;padding:0!important;width:160mm!important;height:101mm!important;background:#fff!important}'+
    'body{display:flex!important;align-items:center!important;justify-content:center!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
    '#memberCardPrintRoot{display:flex!important;visibility:visible!important;width:160mm!important;height:101mm!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}'+
@@ -5753,7 +5755,7 @@ async function printMemberCard(){
    '#memberCardPrintRoot .id-card-page{box-sizing:border-box!important;width:160mm!important;max-width:none!important;height:100.9mm!important;aspect-ratio:1.586/1!important;margin:0!important;border-radius:4mm!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}'+
    '#memberCardPrintRoot .id-card-front{display:grid!important;grid-template-columns:104px minmax(0,1fr) 82px!important}'+
    '#memberCardPrintRoot img{visibility:visible!important}'+
-   '@media print{html,body{width:160mm!important;height:101mm!important}#memberCardPrintRoot{width:160mm!important;height:101mm!important}}';
+   '@media print{html,body{width:160mm!important;height:101mm!important}body > #memberCardPreview{width:160mm!important;height:101mm!important}#memberCardPrintRoot{width:160mm!important;height:101mm!important}}';
   printWindow.document.open();
   printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+document.baseURI+'">'+styles+'<style>'+printCss+'</style><title>VR1 Member ID</title></head><body><main id="memberCardPreview"><div id="memberCardPrintRoot">'+clone.outerHTML+'</div></main></body></html>');
   printWindow.document.close();
