@@ -2655,6 +2655,87 @@ header .tag .vr1-love span{
  #printArea.print-member #memberCardOfficialSignature{width:6mm!important;height:3mm!important;max-width:6mm!important}
 }
 </style>
+<style id="vr1-footer-organizer-left-signature-issue-date-right">
+/* Final ID-card footer: organizer name and gold signature on the left, issue date on the far right. */
+#memberCardPreview .id-card-issue,
+#memberDashboardCardHost #memberCardFront .id-card-issue,
+#memberDashboardIdCardPanel #memberCardFront .id-card-issue,
+#printArea.print-member .id-card-issue{
+ display:flex!important;flex-direction:row!important;
+ align-items:center!important;justify-content:space-between!important;
+ width:100%!important;box-sizing:border-box!important;
+ gap:8px!important;margin:5px 0 0!important;padding:3px 2px 0!important;
+ overflow:visible!important;
+}
+#memberCardPreview .organizer-signature-block,
+#memberDashboardCardHost #memberCardFront .organizer-signature-block,
+#memberDashboardIdCardPanel #memberCardFront .organizer-signature-block,
+#printArea.print-member .organizer-signature-block{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) auto!important;
+ grid-template-rows:auto auto!important;
+ column-gap:5px!important;row-gap:2px!important;
+ align-items:center!important;justify-items:start!important;
+ flex:1 1 auto!important;width:100%!important;min-width:0!important;max-width:100%!important;
+ margin:3px 0 0!important;padding:0!important;overflow:visible!important;
+}
+#memberCardPreview .organizer-signature-name,
+#memberDashboardCardHost #memberCardFront .organizer-signature-name,
+#memberDashboardIdCardPanel #memberCardFront .organizer-signature-name,
+#printArea.print-member .organizer-signature-name{
+ grid-column:1!important;grid-row:1!important;
+ display:block!important;position:static!important;
+ width:auto!important;max-width:100%!important;
+ color:#ffdf70!important;font-size:6px!important;font-weight:800!important;
+ letter-spacing:.15px!important;line-height:1.15!important;
+ white-space:nowrap!important;text-align:left!important;
+ margin:0!important;transform:none!important;overflow:visible!important;
+}
+#memberCardPreview #memberCardOfficialSignature,
+#memberDashboardCardHost #memberCardFront #memberCardOfficialSignature,
+#memberDashboardIdCardPanel #memberCardFront #memberCardOfficialSignature,
+#printArea.print-member #memberCardOfficialSignature{
+ grid-column:1!important;grid-row:2!important;
+ display:block!important;position:static!important;
+ width:27px!important;height:13px!important;max-width:27px!important;
+ object-fit:contain!important;object-position:left center!important;
+ filter:none!important;mix-blend-mode:normal!important;
+ background:transparent!important;border:0!important;border-radius:0!important;
+ padding:0!important;margin:0!important;
+}
+#memberCardPreview .organizer-issue-date,
+#memberDashboardCardHost #memberCardFront .organizer-issue-date,
+#memberDashboardIdCardPanel #memberCardFront .organizer-issue-date,
+#printArea.print-member .organizer-issue-date{
+ grid-column:2!important;grid-row:1 / span 2!important;
+ display:block!important;position:static!important;
+ margin:0 0 0 auto!important;padding:0!important;
+ font-size:clamp(6px,.8vw,8px)!important;line-height:1.15!important;
+ white-space:nowrap!important;text-align:right!important;align-self:center!important;
+}
+@media(max-width:600px){
+ #memberCardPreview .organizer-signature-block,
+ #memberDashboardCardHost #memberCardFront .organizer-signature-block,
+ #memberDashboardIdCardPanel #memberCardFront .organizer-signature-block,
+ #printArea.print-member .organizer-signature-block{column-gap:3px!important}
+ #memberCardPreview .organizer-signature-name,
+ #memberDashboardCardHost #memberCardFront .organizer-signature-name,
+ #memberDashboardIdCardPanel #memberCardFront .organizer-signature-name,
+ #printArea.print-member .organizer-signature-name{font-size:5.5px!important}
+ #memberCardPreview #memberCardOfficialSignature,
+ #memberDashboardCardHost #memberCardFront #memberCardOfficialSignature,
+ #memberDashboardIdCardPanel #memberCardFront #memberCardOfficialSignature,
+ #printArea.print-member #memberCardOfficialSignature{
+  width:24px!important;height:11px!important;max-width:24px!important;
+ }
+}
+@media print{
+ #printArea.print-member .organizer-signature-name{font-size:5pt!important}
+ #printArea.print-member #memberCardOfficialSignature{
+  width:7mm!important;height:3mm!important;max-width:7mm!important;
+ }
+}
+</style>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20270102-member-dashboard-signature-sync">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
@@ -3202,7 +3283,7 @@ header .tag .vr1-love span{
   <div class="id-card-motto">ONE FAMILY <span>•</span> ONE HEART <span>•</span> WE ARE ONE</div>
   <div class="id-card-issue">
    <div class="organizer-signature-block">
-    <span class="organizer-signature-name">ORGANIZER · SHAHEER PANANGATTUR</span>
+    <span class="organizer-signature-name">ORGANIZER · MOHAMMED SHAHEER</span>
     <img id="memberCardOfficialSignature" alt="Original signature of Shaheer Panangattur" class="hidden">
     <p class="organizer-issue-date"><b>Issue Date:</b> <span id="qrMemberIssueDate">—</span></p>
    </div>
