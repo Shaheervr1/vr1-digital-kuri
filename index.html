@@ -6279,8 +6279,6 @@ async function memberCardCanvas(){
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
  const rect=front.getBoundingClientRect();
  if(rect.width<200||rect.height<100)throw new Error('ID Card preview ശരിയായി തുറന്നിട്ടില്ല. Card കാണുന്ന നിലയിൽ വീണ്ടും ശ്രമിക്കുക.');
- const ratio=rect.width/rect.height;
- if(!Number.isFinite(ratio)||ratio<0.9||ratio>3.5)throw new Error('ID Card preview-യുടെ അളവ് വായിക്കാൻ കഴിഞ്ഞില്ല. Card preview വീണ്ടും തുറക്കുക.');
  const canvas=await html2canvas(front,{
   scale:4,width:Math.ceil(rect.width),height:Math.ceil(rect.height),
   useCORS:true,allowTaint:false,backgroundColor:null,logging:false,imageTimeout:20000,
@@ -6288,7 +6286,6 @@ async function memberCardCanvas(){
   scrollX:0,scrollY:0
  });
  if(!canvas||canvas.width<500||canvas.height<250)throw new Error('Member ID Card capture blank ആണ്.');
- if(!Number.isFinite(canvas.width/canvas.height)||canvas.width/canvas.height<0.9||canvas.width/canvas.height>3.5)throw new Error('Captured ID Card dimensions ശരിയല്ല. PDF സൃഷ്ടിച്ചില്ല.');
  return canvas;
 }
 function canvasToFile(canvas,name){
