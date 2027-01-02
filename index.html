@@ -5715,67 +5715,17 @@ function applyMemberCardExportTheme(clonedDoc,targetId='memberCardFront'){
 }
 let memberCardPrintInProgress=false;
 async function printMemberCard(){
+ // Use the same pixel-perfect preview capture for both PDF saving and native sharing.
+ // Avoid a second HTML print layout, which was changing the card's internal positions.
  if(memberCardPrintInProgress)return;
  memberCardPrintInProgress=true;
- let printWindow=null;
  try{
-  requireAdmin();
-  const id=$('qrMember').value;
-  if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
-  const card=$('memberCardFront'),preview=$('memberCardPreview');
-  if(!card||!preview||!preview.contains(card))throw new Error('Member ID Card preview ലഭ്യമല്ല.');
-  // Open synchronously inside the button tap; iOS Safari blocks popups opened after an await.
-  printWindow=window.open('','_blank');
-  if(!printWindow)throw new Error('Safari പുതിയ print tab തുറക്കാൻ അനുവദിച്ചില്ല. Print window തടയപ്പെട്ടു.');
-  await loadOfficialSignature();
-  const images=[...card.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
-  for(const img of images){
-   if(typeof img.decode==='function'){try{await img.decode();}catch(e){}}
-   if(!img.complete||img.naturalWidth===0)throw new Error('ID Card ചിത്രം load ആയില്ല: '+(img.alt||'image'));
-  }
-  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  const styles=[...document.querySelectorAll('link[rel="stylesheet"],style')].map(node=>node.outerHTML).join('\n');
-  const clone=card.cloneNode(true);
-  const sourceImages=[...card.querySelectorAll('img')],cloneImages=[...clone.querySelectorAll('img')];
-  cloneImages.forEach((img,index)=>{
-   const live=sourceImages[index];
-   if(live){
-    const resolved=live.currentSrc||new URL(live.getAttribute('src')||'',document.baseURI).href;
-    if(resolved)img.setAttribute('src',resolved);
-    img.removeAttribute('srcset');img.loading='eager';img.decoding='async';
-   }
-  });
-  const printCss=`
-   @page{size:A4 portrait;margin:0}
-   html,body{box-sizing:border-box!important;width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}
-   body{display:flex!important;align-items:center!important;justify-content:center!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-   body > #memberCardPreview{display:flex!important;visibility:visible!important;position:relative!important;box-sizing:border-box!important;width:210mm!important;height:297mm!important;margin:0!important;padding:0!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:#fff!important}
-   #memberCardPreview,#memberCardPreview *{visibility:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-   #memberCardPrintRoot{display:flex!important;visibility:visible!important;position:relative!important;box-sizing:border-box!important;width:210mm!important;height:297mm!important;margin:0!important;padding:0!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:#fff!important}
-   #memberCardPrintRoot,#memberCardPrintRoot *{visibility:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
-   /* Preserve the on-screen card's native 520px width and 1.586 ratio. Do not override its internal grid or child dimensions. */
-   #memberCardPrintRoot .id-card-page{box-sizing:border-box!important;display:grid!important;flex:none!important;width:137.58mm!important;max-width:137.58mm!important;height:86.76mm!important;min-height:86.76mm!important;aspect-ratio:1.586/1!important;margin:0!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
-   @media print{html,body{width:210mm!important;height:297mm!important;min-height:297mm!important}body > #memberCardPreview,#memberCardPrintRoot{width:210mm!important;height:297mm!important}}`;
-  printWindow.document.open();
-  printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+document.baseURI+'">'+styles+'<style>'+printCss+'</style><title>VR1 Member ID</title></head><body><main id="memberCardPreview"><div id="memberCardPrintRoot">'+clone.outerHTML+'</div></main></body></html>');
-  printWindow.document.close();
-  const waitForImage=img=>new Promise((resolve,reject)=>{
-   let finished=false;
-   const done=bad=>{if(finished)return;finished=true;clearTimeout(timer);img.removeEventListener('load',onLoad);img.removeEventListener('error',onError);if(bad||!img.naturalWidth)reject(new Error('Print image load failed: '+(img.alt||'image')));else resolve();};
-   const onLoad=()=>done(false),onError=()=>done(true),timer=setTimeout(()=>done(!img.naturalWidth),10000);
-   img.addEventListener('load',onLoad);img.addEventListener('error',onError);if(img.complete)done(!img.naturalWidth);
-  });
-  if(printWindow.document.fonts&&printWindow.document.fonts.ready)await printWindow.document.fonts.ready;
-  await Promise.all([...printWindow.document.images].map(waitForImage));
-  await new Promise(resolve=>setTimeout(resolve,350));
-  printWindow.focus();printWindow.print();
-  msg('memberCardShareStatus','Greeting Studio പോലെ ID Card മാത്രം തുറന്നു. Print / Save as PDF ചെയ്യാം; iPhone Share ഐക്കൺ വഴി മെമ്പർക്ക് അയക്കാം.','success');
- }catch(e){
-  if(printWindow&&!printWindow.closed)printWindow.close();
-  console.error('Member ID isolated print failed:',e);
-  msg('memberCardShareStatus','ID Card Print പ്രശ്നം: '+(e&&e.message?e.message:'Unknown error'),'error');
- }finally{memberCardPrintInProgress=false;}
+  await createAndShareMemberCardPDF();
+ }finally{
+  memberCardPrintInProgress=false;
+ }
 }
+
 async function memberCardCanvas(){
  await loadOfficialSignature();
  const front=$('memberCardFront');
