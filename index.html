@@ -2815,6 +2815,26 @@ header .tag .vr1-love span{
  #printArea.print-member #memberCardOfficialSignature{width:6mm!important;height:2.8mm!important;max-width:6mm!important}
 }
 </style>
+<style id="vr1-member-id-card-aspect-ratio-4-3">
+/* Approved 4:3 membership-card proportions across preview, member view and print. */
+#memberCardPreview .id-card-page,
+#memberDashboardIdCardPanel #memberCardFront,
+#memberDashboardCardHost #memberCardFront{
+  width:min(100%,760px)!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:4 / 3!important;
+  box-sizing:border-box!important;
+}
+@media print{
+  #printArea.print-member .id-card-page{
+    flex:0 0 72mm!important;
+    width:72mm!important;
+    height:54mm!important;
+    aspect-ratio:4 / 3!important;
+  }
+}
+</style>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20270102-member-dashboard-signature-sync">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
