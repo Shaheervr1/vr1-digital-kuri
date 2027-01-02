@@ -5722,17 +5722,18 @@ async function printMemberCard(){
   requireAdmin();
   const id=$('qrMember').value;
   if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
-  await loadOfficialSignature();
   const card=$('memberCardFront'),preview=$('memberCardPreview');
   if(!card||!preview||!preview.contains(card))throw new Error('Member ID Card preview ലഭ്യമല്ല.');
+  // Open synchronously inside the button tap; iOS Safari blocks popups opened after an await.
+  printWindow=window.open('','_blank');
+  if(!printWindow)throw new Error('iPhone Safari പുതിയ Print tab തുറക്കാൻ അനുവദിച്ചില്ല. Safari Pop-up Blocker ഓഫ് ചെയ്ത് വീണ്ടും ശ്രമിക്കുക.');
+  await loadOfficialSignature();
   const images=[...card.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
   for(const img of images){
    if(typeof img.decode==='function'){try{await img.decode();}catch(e){}}
    if(!img.complete||img.naturalWidth===0)throw new Error('ID Card ചിത്രം load ആയില്ല: '+(img.alt||'image'));
   }
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
-  printWindow=window.open('','_blank');
-  if(!printWindow)throw new Error('iPhone Safari Print window തുറന്നില്ല. Pop-up permission പരിശോധിക്കുക.');
   const styles=[...document.querySelectorAll('link[rel="stylesheet"],style')].map(node=>node.outerHTML).join('\n');
   const clone=card.cloneNode(true);
   const sourceImages=[...card.querySelectorAll('img')],cloneImages=[...clone.querySelectorAll('img')];
