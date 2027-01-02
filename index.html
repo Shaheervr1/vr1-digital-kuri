@@ -95,6 +95,11 @@ body *{visibility:hidden}
 .wish-card-title{font-size:clamp(25px,5vw,38px);font-weight:950;line-height:1.2;color:#ffdf75}
 .wish-card-message{font-size:clamp(16px,2.8vw,21px);line-height:1.65;white-space:pre-line;max-width:95%}
 .wish-card-from{margin-top:4px;font-size:15px;color:#f4dfa0}
+.wish-date-controls{margin-top:12px;padding:12px;border:1px solid #c49a25;border-radius:12px;background:#062719}
+.wish-date-toggle{display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.45}
+.wish-date-toggle input{width:19px;height:19px;flex:0 0 19px;margin:0;accent-color:#e4b52f}
+.wish-card-date{order:5;width:100%;text-align:center;color:#f3d98c;font-size:clamp(13px,2.3vw,17px);font-weight:750;letter-spacing:.3px}
+.wish-card-from{order:6}
 .wish-organizer{width:100%;margin-top:auto;padding-top:16px;border-top:1px solid #d8b45a;display:flex;flex-direction:column;align-items:flex-end;gap:5px;color:#f3d98c;text-align:right}
 .wish-organizer-signature{display:block;max-width:150px;max-height:62px;object-fit:contain;filter:brightness(0) invert(1)}
 .wish-organizer-name{font-size:14px;font-weight:750;color:#fff4cf}
@@ -2906,6 +2911,11 @@ header .tag .vr1-love span{
     <label>Greeting Heading / തലക്കെട്ട്</label><input id="wishHeadline" oninput="renderWish()">
     <label>Greeting Message / ആശംസാ സന്ദേശം</label><textarea id="wishMessage" rows="4" oninput="renderWish()"></textarea>
     <label>Greeting Sender / അയക്കുന്നയാൾ</label><input id="wishFrom" value="നമ്മളൊന്ന് – WE ARE ONE" oninput="renderWish()">
+    <div class="wish-date-controls">
+     <label for="wishDate">Select Date / തീയതി തിരഞ്ഞെടുക്കുക</label>
+     <input id="wishDate" type="date" onchange="renderWish()">
+     <label class="wish-date-toggle"><input id="wishShowDate" type="checkbox" checked onchange="renderWish()"> Show Date & Day on Greeting Card / കാർഡിൽ തീയതിയും ദിവസവും കാണിക്കുക</label>
+    </div>
    </section>
    <section class="wish-editor-section">
     <div class="wish-section-title"><span>03</span><div><strong>Design & Colours</strong><small>ആഘോഷത്തിന് അനുയോജ്യമായ തീം തിരഞ്ഞെടുക്കുക</small></div></div>
@@ -2933,7 +2943,8 @@ header .tag .vr1-love span{
     <div id="wishPreviewTitle" class="wish-card-title">HAPPY BIRTHDAY</div>
     <div id="wishPreviewName" class="wish-card-name"></div>
     <div id="wishPreviewMessage" class="wish-card-message">Wishing you happiness, good health and beautiful memories!</div>
-    <div id="wishPreviewFrom" class="wish-card-from">നമ്മളൊന്ന് – WE ARE ONE</div>
+    <div id="wishPreviewDate" class="wish-card-date hidden"></div>
+     <div id="wishPreviewFrom" class="wish-card-from">നമ്മളൊന്ന് – WE ARE ONE</div>
     <div class="wish-organizer"><div class="wish-organizer-label">ORGANIZER</div><div id="wishPreviewOrganizerName" class="wish-organizer-name">MOHAMMED SHAHEER</div><img id="wishPreviewSignature" class="wish-organizer-signature" src="./assets/shaheer-gold-signature.svg" alt="Shaheer gold signature"></div>
    </div>
    <div class="wish-export-actions"><button type="button" onclick="renderWish()">↻ Update Preview</button><button type="button" onclick="printWishCard()">↓ Print / Save PDF</button></div>
@@ -5270,6 +5281,17 @@ function renderWish(){
   $('wishPreviewName').textContent=$('wishPerson').value.trim();
   $('wishPreviewMessage').textContent=message;
   $('wishPreviewFrom').textContent=$('wishFrom').value.trim();
+  const dateInput=$('wishDate'),showDate=$('wishShowDate'),datePreview=$('wishPreviewDate');
+  if(dateInput&&showDate&&datePreview){
+   datePreview.classList.toggle('hidden',!showDate.checked||!dateInput.value);
+   if(showDate.checked&&dateInput.value){
+    const selectedDate=new Date(dateInput.value+'T12:00:00');
+    const locale=lang==='ml'?'ml-IN':'en-GB';
+    const day=new Intl.DateTimeFormat(locale,{weekday:'long'}).format(selectedDate);
+    const dateText=new Intl.DateTimeFormat(locale,{day:'numeric',month:'long',year:'numeric'}).format(selectedDate);
+    datePreview.textContent=day+', '+dateText;
+   }else datePreview.textContent='';
+  }
   $('wishPreviewOrganizerName').textContent=$('wishOrganizerName').value.trim();
   applyWishTheme();
   $('wishPreviewPhoto').classList.toggle('hidden',!wishPhotoUrl);
@@ -6351,6 +6373,7 @@ $('drawMonth').value=monthNow();
 $('winnerMonth').value=monthNow();
 
 // Build the Greeting Studio template gallery and initial live preview.
+if($('wishDate'))$('wishDate').value=localIssueDate();
 if($('wishCategory'))suggestWish();
 
 // Startup UI is controlled only by the Firebase auth-state listener.
