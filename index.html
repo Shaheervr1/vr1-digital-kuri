@@ -5745,17 +5745,30 @@ async function printMemberCard(){
     img.removeAttribute('srcset');img.loading='eager';img.decoding='async';
    }
   });
-  const printCss='@page{size:160mm 101mm;margin:0}'+
-   'body > #memberCardPreview{display:flex!important;visibility:visible!important;width:160mm!important;height:101mm!important;margin:0!important;padding:0!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}'+
-   '#memberCardPreview,#memberCardPreview *{visibility:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
-   'html,body{margin:0!important;padding:0!important;width:160mm!important;height:101mm!important;background:#fff!important}'+
-   'body{display:flex!important;align-items:center!important;justify-content:center!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
-   '#memberCardPrintRoot{display:flex!important;visibility:visible!important;width:160mm!important;height:101mm!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}'+
-   '#memberCardPrintRoot,#memberCardPrintRoot *{visibility:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
-   '#memberCardPrintRoot .id-card-page{box-sizing:border-box!important;width:160mm!important;max-width:none!important;height:100.9mm!important;aspect-ratio:1.586/1!important;margin:0!important;border-radius:4mm!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}'+
-   '#memberCardPrintRoot .id-card-front{display:grid!important;grid-template-columns:104px minmax(0,1fr) 82px!important}'+
-   '#memberCardPrintRoot img{visibility:visible!important}'+
-   '@media print{html,body{width:160mm!important;height:101mm!important}body > #memberCardPreview{width:160mm!important;height:101mm!important}#memberCardPrintRoot{width:160mm!important;height:101mm!important}}';
+  const printCss=`
+   @page{size:A4 portrait;margin:0}
+   html,body{box-sizing:border-box!important;width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;padding:0!important;background:#fff!important;overflow:hidden!important}
+   body{display:flex!important;align-items:center!important;justify-content:center!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+   body > #memberCardPreview{display:flex!important;visibility:visible!important;position:relative!important;box-sizing:border-box!important;flex:0 0 210mm!important;width:210mm!important;max-width:210mm!important;height:297mm!important;min-height:297mm!important;margin:0!important;padding:0!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:#fff!important}
+   #memberCardPreview,#memberCardPreview *{visibility:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+   #memberCardPrintRoot{display:flex!important;visibility:visible!important;position:relative!important;box-sizing:border-box!important;flex:0 0 210mm!important;width:210mm!important;height:297mm!important;margin:0!important;padding:0!important;align-items:center!important;justify-content:center!important;overflow:hidden!important;background:#fff!important}
+   #memberCardPrintRoot,#memberCardPrintRoot *{visibility:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+   #memberCardPrintRoot .id-card-page{display:grid!important;box-sizing:border-box!important;flex:0 0 190mm!important;width:190mm!important;max-width:190mm!important;height:86.36mm!important;min-height:86.36mm!important;aspect-ratio:auto!important;margin:0!important;padding:4mm!important;border-radius:5mm!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}
+   #memberCardPrintRoot .id-card-front{display:grid!important;grid-template-columns:22% minmax(0,1fr) 22%!important;grid-template-rows:31% 1fr!important;gap:2mm 3mm!important}
+   #memberCardPrintRoot .id-card-brand{font-size:19pt!important;padding-bottom:2mm!important}
+   #memberCardPrintRoot .id-card-official-logo{width:82%!important;height:100%!important;max-height:23mm!important}
+   #memberCardPrintRoot .id-card-photo-wrap{width:88%!important;aspect-ratio:1!important}
+   #memberCardPrintRoot .id-card-info h3{font-size:14pt!important}
+   #memberCardPrintRoot .id-card-info h3:before,#memberCardPrintRoot .id-card-info .id-card-id:before{font-size:8pt!important}
+   #memberCardPrintRoot .id-card-info .id-card-id{font-size:11pt!important}
+   #memberCardPrintRoot .id-card-info p{font-size:8pt!important}
+   #memberCardPrintRoot .id-card-front .id-card-qr{width:30mm!important;height:30mm!important}
+   #memberCardPrintRoot img{visibility:visible!important}
+   @media print{
+    html,body{width:210mm!important;height:297mm!important;min-height:297mm!important}
+    body > #memberCardPreview{width:210mm!important;height:297mm!important;min-height:297mm!important}
+    #memberCardPrintRoot{width:210mm!important;height:297mm!important}
+   }`;
   printWindow.document.open();
   printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+document.baseURI+'">'+styles+'<style>'+printCss+'</style><title>VR1 Member ID</title></head><body><main id="memberCardPreview"><div id="memberCardPrintRoot">'+clone.outerHTML+'</div></main></body></html>');
   printWindow.document.close();
