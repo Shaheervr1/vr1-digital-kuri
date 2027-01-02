@@ -2335,7 +2335,7 @@ header .tag .vr1-love span{
 #memberCardPreview .organizer-signature-block #memberCardOfficialSignature.hidden{display:block!important;visibility:visible!important;}
 </style>
 </head>
-<body class="signed-out" data-vr1-build="admin-control-center-overlay-20270102-idcard-signature-storage-key-fix">
+<body class="signed-out" data-vr1-build="admin-control-center-overlay-20270102-member-dashboard-signature-sync">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit" role="button" tabindex="0" aria-label="Open Member Access" title="Member Access" onclick="openMemberAccess()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMemberAccess()}"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"><span class="entrance-gold-sweep" aria-hidden="true"></span></div></div>
@@ -4584,7 +4584,7 @@ function showMemberDetails(id){
  const signature=document.createElement('div');signature.className='member-detail-signature';
  const role=document.createElement('div');role.className='signature-role';role.textContent='DIGITAL KURI ORGANIZER';
  const organizerName=document.createElement('div');organizerName.className='signature-organizer-name';organizerName.textContent='MOHAMMED SHAHEER';
- const originalSignature=document.createElement('img');originalSignature.className='member-detail-original-signature';originalSignature.src=officialSignatureUrl||'./assets/shaheer-gold-signature.svg';originalSignature.alt='Original gold organizer signature';originalSignature.onerror=()=>{originalSignature.style.display='none';};
+ const originalSignature=document.createElement('img');originalSignature.className='member-detail-original-signature';originalSignature.src=localStorage.getItem(OFFICIAL_SIGNATURE_STORAGE_KEY)||officialSignatureUrl||'./assets/shaheer-gold-signature.svg';originalSignature.alt='Original gold organizer signature';originalSignature.onerror=()=>{originalSignature.style.display='none';};
  signature.append(role,organizerName,originalSignature);panel.appendChild(signature);
  const close=document.createElement('button');close.type='button';close.className='secondary';close.textContent='Close Details';close.onclick=()=>panel.classList.add('hidden');panel.appendChild(close);
  panel.scrollIntoView({behavior:'smooth',block:'nearest'});
@@ -5902,7 +5902,7 @@ function renderMemberDashboardIdCard(m,memberId,kuriId){
  if(photo&&src){photo.src=src;photo.classList.remove('hidden');if(placeholder)placeholder.classList.add('hidden');}
  else if(photo){photo.removeAttribute('src');photo.classList.add('hidden');if(placeholder)placeholder.classList.remove('hidden');}
  const qr=card.querySelector('#memberQr');if(qr)qr.src='https://api.qrserver.com/v1/create-qr-code/?size=240x240&data='+encodeURIComponent('VR1|'+kuriId+'|'+memberId);
- const sig=card.querySelector('#memberCardOfficialSignature');if(sig){sig.src='./assets/shaheer-gold-signature.svg';sig.classList.remove('hidden');}
+ const sig=card.querySelector('#memberCardOfficialSignature');if(sig){const savedSignature=localStorage.getItem(OFFICIAL_SIGNATURE_STORAGE_KEY)||officialSignatureUrl||'./assets/shaheer-gold-signature.svg';sig.src=savedSignature;sig.classList.remove('hidden');sig.style.setProperty('display','block','important');sig.style.setProperty('visibility','visible','important');sig.style.setProperty('opacity','1','important');sig.style.setProperty('object-fit','contain','important');}
 }
 async function shareMyMemberIdCard(mode='pdf'){
  try{
