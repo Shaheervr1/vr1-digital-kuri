@@ -2882,7 +2882,7 @@ header .tag .vr1-love span{
 
 
  <div class="member-card-actions">
-  <button type="button" onclick="createAndShareMemberCardPDF()">🖨️ Print / Save ID Card PDF</button>
+  <button type="button" onclick="printMemberCard()">🖨️ Print / Save ID Card PDF</button>
   <button type="button" class="secondary" onclick="shareMemberCardImages()">📲 Share ID Card to Member</button>
  </div>
  <div id="memberCardShareStatus" class="status" role="status" aria-live="polite">ആദ്യം Member തിരഞ്ഞെടുക്കുക. തുടർന്ന് PDF Print അല്ലെങ്കിൽ Share തിരഞ്ഞെടുക്കാം.</div>
@@ -5713,6 +5713,66 @@ function applyMemberCardExportTheme(clonedDoc,targetId='memberCardFront'){
  card.style.setProperty('border-color','#111','important');
  card.style.setProperty('-webkit-print-color-adjust','exact','important');
  card.style.setProperty('print-color-adjust','exact','important');
+}
+let memberCardPrintInProgress=false;
+async function printMemberCard(){
+ if(memberCardPrintInProgress)return;
+ memberCardPrintInProgress=true;
+ let printWindow=null;
+ try{
+  requireAdmin();
+  const id=$('qrMember').value;
+  if(!id)throw new Error('ആദ്യം Member തിരഞ്ഞെടുക്കുക.');
+  await loadOfficialSignature();
+  const card=$('memberCardFront'),preview=$('memberCardPreview');
+  if(!card||!preview||!preview.contains(card))throw new Error('Member ID Card preview ലഭ്യമല്ല.');
+  const images=[...card.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
+  for(const img of images){
+   if(typeof img.decode==='function'){try{await img.decode();}catch(e){}}
+   if(!img.complete||img.naturalWidth===0)throw new Error('ID Card ചിത്രം load ആയില്ല: '+(img.alt||'image'));
+  }
+  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  printWindow=window.open('','_blank');
+  if(!printWindow)throw new Error('iPhone Safari Print window തുറന്നില്ല. Pop-up permission പരിശോധിക്കുക.');
+  const styles=[...document.querySelectorAll('link[rel="stylesheet"],style')].map(node=>node.outerHTML).join('\n');
+  const clone=card.cloneNode(true);
+  const sourceImages=[...card.querySelectorAll('img')],cloneImages=[...clone.querySelectorAll('img')];
+  cloneImages.forEach((img,index)=>{
+   const live=sourceImages[index];
+   if(live){
+    const resolved=live.currentSrc||new URL(live.getAttribute('src')||'',document.baseURI).href;
+    if(resolved)img.setAttribute('src',resolved);
+    img.removeAttribute('srcset');img.loading='eager';img.decoding='async';
+   }
+  });
+  const printCss='@page{size:160mm 101mm;margin:0}'+
+   'html,body{margin:0!important;padding:0!important;width:160mm!important;height:101mm!important;background:#fff!important}'+
+   'body{display:flex!important;align-items:center!important;justify-content:center!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
+   '#memberCardPrintRoot{display:flex!important;visibility:visible!important;width:160mm!important;height:101mm!important;align-items:center!important;justify-content:center!important;overflow:hidden!important}'+
+   '#memberCardPrintRoot,#memberCardPrintRoot *{visibility:visible!important;-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}'+
+   '#memberCardPrintRoot .id-card-page{box-sizing:border-box!important;width:160mm!important;max-width:none!important;height:100.9mm!important;aspect-ratio:1.586/1!important;margin:0!important;border-radius:4mm!important;box-shadow:none!important;break-inside:avoid!important;page-break-inside:avoid!important}'+
+   '#memberCardPrintRoot .id-card-front{display:grid!important;grid-template-columns:104px minmax(0,1fr) 82px!important}'+
+   '#memberCardPrintRoot img{visibility:visible!important}'+
+   '@media print{html,body{width:160mm!important;height:101mm!important}#memberCardPrintRoot{width:160mm!important;height:101mm!important}}';
+  printWindow.document.open();
+  printWindow.document.write('<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+document.baseURI+'">'+styles+'<style>'+printCss+'</style><title>VR1 Member ID</title></head><body><main id="memberCardPrintRoot">'+clone.outerHTML+'</main></body></html>');
+  printWindow.document.close();
+  const waitForImage=img=>new Promise((resolve,reject)=>{
+   let finished=false;
+   const done=bad=>{if(finished)return;finished=true;clearTimeout(timer);img.removeEventListener('load',onLoad);img.removeEventListener('error',onError);if(bad||!img.naturalWidth)reject(new Error('Print image load failed: '+(img.alt||'image')));else resolve();};
+   const onLoad=()=>done(false),onError=()=>done(true),timer=setTimeout(()=>done(!img.naturalWidth),10000);
+   img.addEventListener('load',onLoad);img.addEventListener('error',onError);if(img.complete)done(!img.naturalWidth);
+  });
+  if(printWindow.document.fonts&&printWindow.document.fonts.ready)await printWindow.document.fonts.ready;
+  await Promise.all([...printWindow.document.images].map(waitForImage));
+  await new Promise(resolve=>setTimeout(resolve,350));
+  printWindow.focus();printWindow.print();
+  msg('memberCardShareStatus','Greeting Studio പോലെ ID Card മാത്രം Print Preview-ൽ തുറന്നു. Save as PDF തിരഞ്ഞെടുക്കാം.','success');
+ }catch(e){
+  if(printWindow&&!printWindow.closed)printWindow.close();
+  console.error('Member ID isolated print failed:',e);
+  msg('memberCardShareStatus','ID Card Print പ്രശ്നം: '+(e&&e.message?e.message:'Unknown error'),'error');
+ }finally{memberCardPrintInProgress=false;}
 }
 async function memberCardCanvas(){
  await loadOfficialSignature();
