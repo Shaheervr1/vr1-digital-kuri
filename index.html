@@ -2335,7 +2335,7 @@ header .tag .vr1-love span{
 #memberCardPreview .organizer-signature-block #memberCardOfficialSignature.hidden{display:block!important;visibility:visible!important;}
 </style>
 </head>
-<body class="signed-out" data-vr1-build="admin-control-center-overlay-20270102-idcard-signature-export-fix">
+<body class="signed-out" data-vr1-build="admin-control-center-overlay-20270102-idcard-signature-storage-key-fix">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit" role="button" tabindex="0" aria-label="Open Member Access" title="Member Access" onclick="openMemberAccess()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMemberAccess()}"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"><span class="entrance-gold-sweep" aria-hidden="true"></span></div></div>
@@ -5421,13 +5421,14 @@ function memberCardPhotoLoadError(){
  if(photo)photo.classList.add('hidden');
  msg('memberPhotoStatus','Saved photo could not load. Check the saved image URL or upload the photo again.','error');
 }
+const OFFICIAL_SIGNATURE_STORAGE_KEY='vr1OfficialOrganizerSignature';
 let officialSignatureUrl='',officialSignatureLoadPromise=null;
 async function loadOfficialSignature(){
  const sig=$('memberCardOfficialSignature');
  if(!sig)return '';
  if(officialSignatureLoadPromise)return officialSignatureLoadPromise;
  officialSignatureLoadPromise=(async()=>{
-  const saved=localStorage.getItem(typeof OFFICIAL_SIGNATURE_STORAGE_KEY!=='undefined'?OFFICIAL_SIGNATURE_STORAGE_KEY:'');
+  const saved=localStorage.getItem(OFFICIAL_SIGNATURE_STORAGE_KEY);
   const source=saved||'./assets/shaheer-gold-signature.svg';
   sig.classList.remove('hidden');
   sig.style.setProperty('display','block','important');
@@ -5460,7 +5461,7 @@ async function saveOfficialSignature(){
   if(file.size>2*1024*1024)throw new Error('Signature image 2 MB-ൽ താഴെയാക്കുക.');
   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Image വായിക്കാൻ കഴിഞ്ഞില്ല.'));reader.readAsDataURL(file);});
   localStorage.setItem(OFFICIAL_SIGNATURE_STORAGE_KEY,dataUrl);officialSignatureUrl=dataUrl;
-  const sig=$('memberCardOfficialSignature');if(sig){sig.src=dataUrl;sig.classList.remove('hidden');}
+  const sig=$('memberCardOfficialSignature');if(sig){sig.src=dataUrl;sig.classList.remove('hidden');sig.style.setProperty('display','block','important');sig.style.setProperty('visibility','visible','important');sig.style.setProperty('opacity','1','important');if(typeof sig.decode==='function')await sig.decode();}
   $('officialSignatureUpload').value='';
   msg('officialSignatureStatus','Original signature saved on this device. എല്ലാ Member ID-കളിലും സ്വയം വരും.','success');
  }catch(e){msg('officialSignatureStatus','Signature save failed: '+e.message,'error');}
