@@ -2335,6 +2335,16 @@ header .tag .vr1-love span{
 #memberCardPreview .organizer-signature-block #memberCardOfficialSignature.hidden{display:block!important;visibility:visible!important;}
 </style>
 </head>
+<style id="vr1-official-id-signature-layout-final">
+/* Restore compact gold signature placement and original footer alignment. */
+#memberCardPreview .id-card-issue,#memberDashboardIdCardPanel #memberCardFront .id-card-issue,#printArea.print-member .id-card-issue{left:20%!important;right:5%!important;bottom:6.5%!important;max-height:16%!important;overflow:visible!important}
+#memberCardPreview .organizer-signature-block,#memberDashboardIdCardPanel #memberCardFront .organizer-signature-block,#printArea.print-member .organizer-signature-block{display:grid!important;grid-template-columns:minmax(0,1fr) 70px!important;grid-template-rows:auto auto!important;align-items:center!important;justify-items:start!important;column-gap:8px!important;row-gap:1px!important;width:100%!important;max-width:100%!important;overflow:visible!important}
+#memberCardPreview .organizer-signature-name,#memberDashboardIdCardPanel #memberCardFront .organizer-signature-name,#printArea.print-member .organizer-signature-name{grid-column:1!important;grid-row:1!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:clip!important;font-size:clamp(5.5px,.85vw,9px)!important;line-height:1.1!important}
+#memberCardPreview #memberCardOfficialSignature,#memberDashboardIdCardPanel #memberCardFront #memberCardOfficialSignature,#printArea.print-member #memberCardOfficialSignature{grid-column:2!important;grid-row:1 / span 2!important;display:block!important;visibility:visible!important;opacity:1!important;width:70px!important;height:30px!important;max-width:70px!important;object-fit:contain!important;object-position:center center!important;background:transparent!important;border:0!important;padding:0!important;margin:0!important;mix-blend-mode:normal!important;filter:brightness(0) saturate(100%) invert(78%) sepia(55%) saturate(600%) hue-rotate(5deg) brightness(105%) contrast(105%)!important}
+#memberCardPreview .organizer-issue-date,#memberDashboardIdCardPanel #memberCardFront .organizer-issue-date,#printArea.print-member .organizer-issue-date{grid-column:1!important;grid-row:2!important;display:block!important;margin:0!important;font-size:clamp(6px,.85vw,9px)!important;line-height:1.1!important}
+@media(max-width:600px){#memberCardPreview .organizer-signature-block,#memberDashboardIdCardPanel #memberCardFront .organizer-signature-block,#printArea.print-member .organizer-signature-block{grid-template-columns:minmax(0,1fr) 58px!important;column-gap:5px!important}#memberCardPreview #memberCardOfficialSignature,#memberDashboardIdCardPanel #memberCardFront #memberCardOfficialSignature,#printArea.print-member #memberCardOfficialSignature{width:58px!important;height:25px!important;max-width:58px!important}}
+@media print{#printArea.print-member .organizer-signature-block{grid-template-columns:minmax(0,1fr) 20mm!important}#printArea.print-member #memberCardOfficialSignature{width:20mm!important;height:8mm!important;max-width:20mm!important}}
+</style>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20270102-member-dashboard-signature-sync">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
