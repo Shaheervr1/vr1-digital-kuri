@@ -2582,6 +2582,79 @@ header .tag .vr1-love span{
  #printArea.print-member #memberCardOfficialSignature{width:7mm!important;height:3.5mm!important;max-width:7mm!important}
 }
 </style>
+<style id="vr1-issue-date-right-organizer-signature-left">
+/* Footer: compact organizer name and signature grouped above/below each other; issue date at the far right. */
+#memberCardPreview .id-card-issue,
+#memberDashboardCardHost #memberCardFront .id-card-issue,
+#memberDashboardIdCardPanel #memberCardFront .id-card-issue,
+#printArea.print-member .id-card-issue{
+ display:flex!important;align-items:center!important;justify-content:space-between!important;
+ flex-wrap:nowrap!important;gap:5px!important;margin-top:5px!important;
+ padding-top:2px!important;overflow:visible!important;width:100%!important;
+}
+#memberCardPreview .organizer-signature-block,
+#memberDashboardCardHost #memberCardFront .organizer-signature-block,
+#memberDashboardIdCardPanel #memberCardFront .organizer-signature-block,
+#printArea.print-member .organizer-signature-block{
+ display:flex!important;flex-direction:column!important;
+ align-items:center!important;justify-content:flex-start!important;
+ gap:1px!important;flex:0 1 auto!important;width:max-content!important;
+ min-width:0!important;max-width:65%!important;
+ margin:3px 0 0 10%!important;padding:0!important;overflow:visible!important;
+}
+#memberCardPreview .organizer-signature-name,
+#memberDashboardCardHost #memberCardFront .organizer-signature-name,
+#memberDashboardIdCardPanel #memberCardFront .organizer-signature-name,
+#printArea.print-member .organizer-signature-name{
+ display:block!important;position:static!important;
+ width:auto!important;max-width:100%!important;
+ color:#ffdf70!important;font-size:5.5px!important;font-weight:800!important;
+ letter-spacing:.12px!important;line-height:1.1!important;
+ white-space:nowrap!important;text-align:center!important;
+ margin:2px 0 0!important;transform:none!important;overflow:visible!important;
+}
+#memberCardPreview #memberCardOfficialSignature,
+#memberDashboardCardHost #memberCardFront #memberCardOfficialSignature,
+#memberDashboardIdCardPanel #memberCardFront #memberCardOfficialSignature,
+#printArea.print-member #memberCardOfficialSignature{
+ display:block!important;position:static!important;
+ width:24px!important;height:12px!important;max-width:24px!important;
+ object-fit:contain!important;object-position:center!important;
+ filter:none!important;mix-blend-mode:normal!important;
+ background:transparent!important;border:0!important;border-radius:0!important;
+ padding:0!important;margin:0 auto!important;
+}
+#memberCardPreview .organizer-issue-date,
+#memberDashboardCardHost #memberCardFront .organizer-issue-date,
+#memberDashboardIdCardPanel #memberCardFront .organizer-issue-date,
+#printArea.print-member .organizer-issue-date{
+ display:block!important;position:static!important;
+ flex:0 0 auto!important;margin:0 0 0 auto!important;padding:0!important;
+ font-size:clamp(6px,.8vw,8px)!important;line-height:1.15!important;
+ white-space:nowrap!important;text-align:right!important;align-self:flex-end!important;
+}
+@media(max-width:600px){
+ #memberCardPreview .organizer-signature-block,
+ #memberDashboardCardHost #memberCardFront .organizer-signature-block,
+ #memberDashboardIdCardPanel #memberCardFront .organizer-signature-block,
+ #printArea.print-member .organizer-signature-block{margin-left:8%!important;max-width:62%!important}
+ #memberCardPreview .organizer-signature-name,
+ #memberDashboardCardHost #memberCardFront .organizer-signature-name,
+ #memberDashboardIdCardPanel #memberCardFront .organizer-signature-name,
+ #printArea.print-member .organizer-signature-name{font-size:5px!important}
+ #memberCardPreview #memberCardOfficialSignature,
+ #memberDashboardCardHost #memberCardFront #memberCardOfficialSignature,
+ #memberDashboardIdCardPanel #memberCardFront #memberCardOfficialSignature,
+ #printArea.print-member #memberCardOfficialSignature{
+  width:21px!important;height:10px!important;max-width:21px!important;
+ }
+}
+@media print{
+ #printArea.print-member .organizer-signature-block{margin-left:8%!important}
+ #printArea.print-member .organizer-signature-name{font-size:5pt!important}
+ #printArea.print-member #memberCardOfficialSignature{width:6mm!important;height:3mm!important;max-width:6mm!important}
+}
+</style>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20270102-member-dashboard-signature-sync">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
