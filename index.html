@@ -2344,6 +2344,52 @@ header .tag .vr1-love span{
 #memberCardPreview .organizer-issue-date,#memberDashboardIdCardPanel #memberCardFront .organizer-issue-date,#printArea.print-member .organizer-issue-date{grid-column:1!important;grid-row:2!important;display:block!important;margin:0!important;font-size:clamp(6px,.85vw,9px)!important;line-height:1.1!important}
 @media(max-width:600px){#memberCardPreview .organizer-signature-block,#memberDashboardIdCardPanel #memberCardFront .organizer-signature-block,#printArea.print-member .organizer-signature-block{grid-template-columns:minmax(0,1fr) 58px!important;column-gap:5px!important}#memberCardPreview #memberCardOfficialSignature,#memberDashboardIdCardPanel #memberCardFront #memberCardOfficialSignature,#printArea.print-member #memberCardOfficialSignature{width:66px!important;height:48px!important;max-width:66px!important}}
 @media print{#printArea.print-member .organizer-signature-block{grid-template-columns:minmax(0,1fr) 20mm!important}#printArea.print-member #memberCardOfficialSignature{width:18mm!important;height:13mm!important;max-width:18mm!important}}
+
+/* Signature placement: align the official gold signature beneath the organizer name, at the user's marked point. */
+#memberCardPreview .organizer-signature-block,
+#memberDashboardIdCardPanel #memberCardFront .organizer-signature-block,
+#printArea.print-member .organizer-signature-block{
+ position:relative!important;display:block!important;min-height:42px!important;
+ width:100%!important;overflow:visible!important;
+}
+#memberCardPreview .organizer-signature-name,
+#memberDashboardIdCardPanel #memberCardFront .organizer-signature-name,
+#printArea.print-member .organizer-signature-name{
+ display:block!important;position:relative!important;
+ width:max-content!important;max-width:100%!important;
+ white-space:nowrap!important;overflow:visible!important;
+}
+#memberCardPreview #memberCardOfficialSignature,
+#memberDashboardIdCardPanel #memberCardFront #memberCardOfficialSignature,
+#printArea.print-member #memberCardOfficialSignature{
+ position:absolute!important;left:100px!important;top:7px!important;
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:58px!important;height:42px!important;max-width:58px!important;
+ object-fit:contain!important;object-position:center!important;
+ filter:none!important;mix-blend-mode:multiply!important;
+ background:transparent!important;border:0!important;padding:0!important;margin:0!important;
+}
+#memberCardPreview .organizer-issue-date,
+#memberDashboardIdCardPanel #memberCardFront .organizer-issue-date,
+#printArea.print-member .organizer-issue-date{
+ position:relative!important;display:block!important;
+ margin:3px 0 0!important;line-height:1.1!important;
+}
+@media(max-width:600px){
+ #memberCardPreview .organizer-signature-block,
+ #memberDashboardIdCardPanel #memberCardFront .organizer-signature-block,
+ #printArea.print-member .organizer-signature-block{min-height:39px!important}
+ #memberCardPreview #memberCardOfficialSignature,
+ #memberDashboardIdCardPanel #memberCardFront #memberCardOfficialSignature,
+ #printArea.print-member #memberCardOfficialSignature{
+  left:100px!important;top:6px!important;width:56px!important;height:39px!important;max-width:56px!important;
+ }
+}
+@media print{
+ #printArea.print-member #memberCardOfficialSignature{
+  left:26mm!important;top:2mm!important;width:15mm!important;height:11mm!important;max-width:15mm!important;
+ }
+}
 </style>
 <body class="signed-out" data-vr1-build="admin-control-center-overlay-20270102-member-dashboard-signature-sync">
 <main class="wrap">
