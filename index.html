@@ -2322,7 +2322,7 @@ header .tag .vr1-love span{
 }
 </style>
 </head>
-<body class="signed-out" data-vr1-build="admin-control-center-overlay-20261229">
+<body class="signed-out" data-vr1-build="admin-control-center-overlay-20270102-idcard-export-sync">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit" role="button" tabindex="0" aria-label="Open Member Access" title="Member Access" onclick="openMemberAccess()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMemberAccess()}"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"><span class="entrance-gold-sweep" aria-hidden="true"></span></div></div>
@@ -5732,6 +5732,21 @@ async function memberCardCanvas(){
  if(!front)throw new Error('Member ID Card preview ലഭ്യമല്ല.');
  const preview=$('memberCardPreview');
  if(!preview||!preview.contains(front))throw new Error('Member ID Card preview container ലഭ്യമല്ല.');
+
+ // The official signature is part of the original card. Verify it is visible and decoded.
+ const signature=front.querySelector('#memberCardOfficialSignature');
+ if(!signature)throw new Error('Original organizer signature element ലഭ്യമല്ല.');
+ signature.classList.remove('hidden');
+ if(typeof signature.decode==='function'){
+  try{await signature.decode();}catch(e){throw new Error('Organizer signature load ആയില്ല. Signature asset പരിശോധിക്കുക.');}
+ }else if(!signature.complete){
+  await new Promise((resolve,reject)=>{
+   signature.addEventListener('load',resolve,{once:true});
+   signature.addEventListener('error',()=>reject(new Error('Organizer signature load ആയില്ല.')),{once:true});
+  });
+ }
+ if(!signature.complete||signature.naturalWidth===0)throw new Error('Original organizer signature ചിത്രം ലഭ്യമല്ല.');
+
  // Wait until every visible card image has decoded before capturing the exact preview.
  const images=[...front.querySelectorAll('img')].filter(img=>!img.classList.contains('hidden'));
  for(const img of images){
@@ -5747,16 +5762,18 @@ async function memberCardCanvas(){
  }
  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
  await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+ const rect=front.getBoundingClientRect();
+ if(rect.width<200||rect.height<100)throw new Error('ID Card preview ശരിയായി തുറന്നിട്ടില്ല. Card കാണുന്ന നിലയിൽ വീണ്ടും ശ്രമിക്കുക.');
+ const ratio=rect.width/rect.height;
+ if(ratio<1.35||ratio>1.9)throw new Error('ID Card-ന്റെ യഥാർത്ഥ വീതി/ഉയരം മാറിയിരിക്കുന്നു. PDF സൃഷ്ടിച്ചില്ല; Original card preview പരിശോധിക്കുക.');
  const canvas=await html2canvas(front,{
-  scale:4,useCORS:true,allowTaint:false,backgroundColor:'#ffffff',logging:false,
-  imageTimeout:20000,
-  windowWidth:document.documentElement.clientWidth,
-  windowHeight:document.documentElement.clientHeight,
-  scrollX:0,scrollY:0,
-  // Do not inject an export-only theme or rewrite any card colours, fonts, borders or layout.
-  // PNG and PDF are both generated from this one capture of the visible original preview.
+  scale:4,width:Math.ceil(rect.width),height:Math.ceil(rect.height),
+  useCORS:true,allowTaint:false,backgroundColor:null,logging:false,imageTimeout:20000,
+  windowWidth:document.documentElement.clientWidth,windowHeight:document.documentElement.clientHeight,
+  scrollX:0,scrollY:0
  });
- if(!canvas||canvas.width<100||canvas.height<100)throw new Error('Member ID Card capture blank ആണ്.');
+ if(!canvas||canvas.width<500||canvas.height<250)throw new Error('Member ID Card capture blank ആണ്.');
+ if(canvas.width/canvas.height<1.35||canvas.width/canvas.height>1.9)throw new Error('Captured ID Card ratio തെറ്റാണ്. PDF സൃഷ്ടിച്ചില്ല.');
  return canvas;
 }
 function canvasToFile(canvas,name){
