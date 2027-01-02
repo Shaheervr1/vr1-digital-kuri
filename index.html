@@ -2321,8 +2321,21 @@ header .tag .vr1-love span{
  transform:none!important;clip-path:none!important;filter:drop-shadow(0 2px 4px #0008)!important;
 }
 </style>
+
+<style id="vr1-member-signature-export-visibility">
+/* Keep the organizer's original handwritten signature visible in the live card and its captured PDF. */
+#memberCardPreview #memberCardOfficialSignature{
+ display:block!important;visibility:visible!important;opacity:1!important;
+ width:clamp(76px,18vw,120px)!important;height:40px!important;max-width:120px!important;
+ object-fit:contain!important;object-position:left center!important;
+ background:transparent!important;border:0!important;padding:0!important;margin:0!important;
+ mix-blend-mode:normal!important;
+ filter:brightness(0) saturate(100%) invert(78%) sepia(55%) saturate(600%) hue-rotate(5deg) brightness(105%) contrast(105%)!important;
+}
+#memberCardPreview .organizer-signature-block #memberCardOfficialSignature.hidden{display:block!important;visibility:visible!important;}
+</style>
 </head>
-<body class="signed-out" data-vr1-build="admin-control-center-overlay-20270102-idcard-export-sync">
+<body class="signed-out" data-vr1-build="admin-control-center-overlay-20270102-idcard-signature-export-fix">
 <main class="wrap">
 <section class="entrance-screen" id="entrancePanel">
  <div class="entrance-orbit" role="button" tabindex="0" aria-label="Open Member Access" title="Member Access" onclick="openMemberAccess()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openMemberAccess()}"><div class="entrance-logo-ring"><img src="./vr1-logo-official-transparent.png" alt="VR1 Digital Kuri" class="entrance-logo"><span class="entrance-gold-sweep" aria-hidden="true"></span></div></div>
@@ -5412,13 +5425,32 @@ let officialSignatureUrl='',officialSignatureLoadPromise=null;
 async function loadOfficialSignature(){
  const sig=$('memberCardOfficialSignature');
  if(!sig)return '';
- if(sig.dataset.signatureLoaded==='true'&&sig.src)return officialSignatureUrl;
- officialSignatureUrl='./assets/shaheer-gold-signature.svg';
- sig.src=officialSignatureUrl;
- sig.classList.remove('hidden');
- if(typeof sig.decode==='function')await sig.decode();
- sig.dataset.signatureLoaded='true';
- return officialSignatureUrl;
+ if(officialSignatureLoadPromise)return officialSignatureLoadPromise;
+ officialSignatureLoadPromise=(async()=>{
+  const saved=localStorage.getItem(typeof OFFICIAL_SIGNATURE_STORAGE_KEY!=='undefined'?OFFICIAL_SIGNATURE_STORAGE_KEY:'');
+  const source=saved||'./assets/shaheer-gold-signature.svg';
+  sig.classList.remove('hidden');
+  sig.style.setProperty('display','block','important');
+  sig.style.setProperty('visibility','visible','important');
+  sig.style.setProperty('opacity','1','important');
+  sig.style.setProperty('mix-blend-mode','normal','important');
+  sig.style.setProperty('object-fit','contain','important');
+  if(sig.src!==new URL(source,document.baseURI).href)sig.src=source;
+  if(typeof sig.decode==='function'){
+   try{await sig.decode();}catch(e){throw new Error('Organizer signature image decode ചെയ്യാൻ കഴിഞ്ഞില്ല.');}
+  }else if(!sig.complete){
+   await new Promise((resolve,reject)=>{
+    sig.addEventListener('load',resolve,{once:true});
+    sig.addEventListener('error',()=>reject(new Error('Organizer signature asset load ആയില്ല.')),{once:true});
+   });
+  }
+  if(!sig.complete||!sig.naturalWidth)throw new Error('Organizer signature asset ലഭ്യമല്ല.');
+  sig.dataset.signatureLoaded='true';
+  officialSignatureUrl=source;
+  return source;
+ })();
+ try{return await officialSignatureLoadPromise;}
+ finally{officialSignatureLoadPromise=null;}
 }
 async function saveOfficialSignature(){
  try{
